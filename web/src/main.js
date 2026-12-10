@@ -35,7 +35,8 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff3dc', 2.4);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
-sun.shadow.bias = -0.0004;
+sun.shadow.bias = -0.0002;
+sun.shadow.normalBias = 0.6;
 scene.add(sun, sun.target);
 
 // ---------------------------------------------------------------- pixel post-processing
@@ -128,8 +129,10 @@ function updateShadowCamera() {
   const r = THREE.MathUtils.clamp(dist * 0.9, 250, 1600);
   const cam = sun.shadow.camera;
   if (cam.right !== r) {
+    // tight depth range around the target keeps shadow-map precision high (no acne stripes)
     cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r;
-    cam.near = 1; cam.far = 5000;
+    cam.near = Math.max(1, 2000 - r * 1.5 - 300);
+    cam.far = 2000 + r * 1.5 + 300;
     cam.updateProjectionMatrix();
   }
   const texel = (2 * r) / sun.shadow.mapSize.x;
@@ -152,13 +155,13 @@ function refreshOffset() {
   berlinOffset = wall - Math.floor(simMs / 1000) * 1000;
 }
 refreshOffset();
-const DAYKEY = ['su', 'wd', 'wd', 'wd', 'wd', 'wd', 'sa'];
 const WEEKDAY = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const ymd = (d) => `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
 function clockState() {
   const local = new Date(simMs + berlinOffset);
   const sec = local.getUTCHours() * 3600 + local.getUTCMinutes() * 60 + local.getUTCSeconds() + local.getUTCMilliseconds() / 1000;
-  const dow = local.getUTCDay();
-  return { sec, dow, day: DAYKEY[dow], prev: DAYKEY[(dow + 6) % 7], local };
+  const prev = new Date(local.getTime() - 86400000);
+  return { sec, dow: local.getUTCDay(), today: ymd(local), yesterday: ymd(prev), local };
 }
 for (const b of document.querySelectorAll('#speed button')) {
   b.addEventListener('click', () => {
@@ -171,6 +174,28 @@ document.getElementById('now').addEventListener('click', () => {
   refreshOffset();
 });
 const clockEl = document.getElementById('clock');
+
+// ---------------------------------------------------------------- realtime (only where /api/realtime exists, e.g. on Netlify)
+let rtState = 'off'; // off | live | error
+let rtAt = 0;
+async function pollRealtime() {
+  try {
+    const res = await fetch(new URL('api/realtime', location.href), { cache: 'no-store' });
+    if (!res.ok || !(res.headers.get('content-type') || '').includes('json')) throw new Error(String(res.status));
+    const data = await res.json();
+    if (!data.trips) throw new Error('no data');
+    if (transit) transit.setRealtime(data);
+    rtState = 'live';
+    rtAt = data.t * 1000;
+    setTimeout(pollRealtime, 60000);
+  } catch {
+    // static hosting without the function: stay on the timetable, retry rarely
+    if (rtState === 'live') rtState = 'error';
+    setTimeout(pollRealtime, rtState === 'off' ? 600000 : 120000);
+  }
+}
+// live delays only make sense while the clock shows (roughly) the present
+const isLiveTime = () => speed === 1 && Math.abs(simMs - Date.now()) < 20 * 60000;
 
 // ---------------------------------------------------------------- labels
 const labelsEl = document.getElementById('labels');
@@ -241,8 +266,8 @@ function pick(ev) {
   const hits = raycaster.intersectObjects(Object.values(transit.meshes), false);
   if (!hits.length) return null;
   const m = hits[0].object;
-  const trip = m.userData.info[hits[0].instanceId];
-  return trip ? transit.describe(m.userData.mode, trip) : null;
+  const info = m.userData.info[hits[0].instanceId];
+  return info ? transit.describe(m.userData.mode, info) : null;
 }
 function showTip(ev, info) {
   if (!info) { tip.classList.add('hidden'); return; }
@@ -250,7 +275,9 @@ function showTip(ev, info) {
   const b = document.createElement('b');
   b.textContent = info.name;
   tip.append(b, ` → ${info.head}`);
-  if (info.agency) tip.append(document.createElement('br'), info.agency + ' · nach Fahrplan');
+  let status = 'nach Fahrplan';
+  if (info.live) status = info.delay > 0 ? `+${info.delay} Min (Echtzeit)` : info.delay < 0 ? `${info.delay} Min (Echtzeit)` : 'pünktlich (Echtzeit)';
+  tip.append(document.createElement('br'), [info.agency, status].filter(Boolean).join(' · '));
   tip.style.left = ev.clientX + 14 + 'px';
   tip.style.top = ev.clientY + 14 + 'px';
   tip.classList.remove('hidden');
@@ -308,10 +335,12 @@ function frame() {
     const hh = String(cs.local.getUTCHours()).padStart(2, '0');
     const mm = String(cs.local.getUTCMinutes()).padStart(2, '0');
     const n = transit && transit.counts ? transit.counts.bus + ' Busse · ' + countTrains() + ' Züge' : '';
-    clockEl.textContent = `${WEEKDAY[cs.dow]} ${hh}:${mm} · ${n}`;
+    const live = rtState === 'live' && isLiveTime() ? ' · Echtzeit' : ' · Fahrplan';
+    clockEl.textContent = `${WEEKDAY[cs.dow]} ${hh}:${mm} · ${n}${transit ? live : ''}`;
+    clockEl.title = rtState === 'live' ? 'Verspätungen von gtfs.de (DELFI e.V.), Stand ' + new Date(rtAt).toLocaleTimeString('de-DE') : 'Soll-Fahrplan';
     if (Math.random() < 0.02) refreshOffset();
   }
-  if (transit) transit.update(cs.day, cs.prev, cs.sec);
+  if (transit) transit.update(cs.today, cs.yesterday, cs.sec, rtState === 'live' && isLiveTime());
   updateShadowCamera();
   renderer.setRenderTarget(rt);
   renderer.render(scene, camera);
@@ -323,7 +352,7 @@ function frame() {
 function countTrains() {
   // count trips, not cars
   const seen = new Set();
-  for (const m of [transit.meshes.rv, transit.meshes.fv]) for (let k = 0; k < m.count; k++) seen.add(m.userData.info[k]);
+  for (const m of [transit.meshes.rv, transit.meshes.fv]) for (let k = 0; k < m.count; k++) seen.add(m.userData.info[k].trip);
   return seen.size;
 }
 
@@ -340,6 +369,7 @@ async function main() {
   await world.init((f) => { progress.textContent = Math.round(f * 100) + '%'; });
   addLabels(meta.labels);
   await transitP;
+  pollRealtime();
   document.getElementById('loading').classList.add('done');
 }
 

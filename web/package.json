@@ -9,7 +9,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "gtfs-realtime-bindings": "^1.1.1",
     "three": "^0.187.0",
     "vite": "^8.4.2"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^6.2.0",
+    "tsx": "^4.23.15"
   }
 }

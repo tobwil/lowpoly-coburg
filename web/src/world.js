@@ -12,32 +12,31 @@ export async function fetchJSON(url) {
 
 // ---------------------------------------------------------------- materials
 export function makeBuildingMaterial() {
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
+  // Real per-face normals (no derivative tricks) and window coordinates precomputed per vertex
+  // as small numbers relative to each wall: stays stable on GPUs with low float precision.
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aWin;\nvarying float vWin;\nvarying vec3 vWorld;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvWin = aWin;\nvWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      .replace('#include <common>', '#include <common>\nattribute vec3 aWin;\nvarying vec3 vWin;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWin = aWin;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vWin;\nvarying vec3 vWorld;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWin;')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-        if (vWin > 0.5) {
-          vec3 wn = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
-          if (abs(wn.y) < 0.3) {
-            vec2 t = normalize(vec2(-wn.z, wn.x));
-            float u = dot(vWorld.xz, t) / 3.0;
-            float v = (vWorld.y - 0.9) / 3.1;
-            vec2 f = fract(vec2(u, v));
-            float w = step(0.3, f.x) * step(f.x, 0.7) * step(0.28, f.y) * step(f.y, 0.72);
-            float fade = 1.0 - smoothstep(300.0, 850.0, length(vViewPosition));
-            float lit = step(0.82, fract(sin(dot(floor(vec2(u, v)), vec2(12.9898, 78.233))) * 43758.5453));
-            vec3 glass = mix(vec3(0.09, 0.11, 0.14), vec3(0.5, 0.42, 0.25), lit * 0.35);
-            diffuseColor.rgb = mix(diffuseColor.rgb, glass, w * fade * 0.6);
-          }
+        if (vWin.z > 0.5) {
+          vec2 cell = vWin.xy / vec2(3.0, 3.1);
+          vec2 f = fract(cell);
+          float w = step(0.3, f.x) * step(f.x, 0.7) * step(0.28, f.y) * step(f.y, 0.72);
+          float fade = 1.0 - smoothstep(300.0, 850.0, length(vViewPosition));
+          vec2 id = floor(cell);
+          float lit = step(0.82, fract(sin(id.x * 12.9898 + id.y * 78.233) * 43758.5453));
+          vec3 glass = mix(vec3(0.09, 0.11, 0.14), vec3(0.5, 0.42, 0.25), lit * 0.35);
+          diffuseColor.rgb = mix(diffuseColor.rgb, glass, w * fade * 0.6);
         }`,
       );
   };
+  mat.customProgramCacheKey = () => 'building-win-v2';
   return mat;
 }
 
@@ -222,21 +221,46 @@ export class World {
   }
 
   buildingMesh(d) {
-    const n = d.c.length;
-    const pos = new Float32Array(n * 3);
-    for (let k = 0; k < n * 3; k++) pos[k] = d.p[k] * 0.1;
-    const col = new Float32Array(n * 3);
-    const win = new Float32Array(n);
-    for (let k = 0; k < n; k++) {
-      const c = this.pal[d.c[k]];
-      col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2];
-      win[k] = c[3];
+    // expand to one vertex per triangle corner: flat normals and per-wall window coordinates
+    const idx = d.i;
+    const nt = idx.length / 3;
+    const pos = new Float32Array(nt * 9);
+    const nrm = new Float32Array(nt * 9);
+    const col = new Float32Array(nt * 9);
+    const win = new Float32Array(nt * 9);
+    const P = d.p;
+    for (let t = 0; t < nt; t++) {
+      const a = idx[t * 3], b = idx[t * 3 + 1], c = idx[t * 3 + 2];
+      const ax = P[a * 3] * 0.1, ay = P[a * 3 + 1] * 0.1, az = P[a * 3 + 2] * 0.1;
+      const bx = P[b * 3] * 0.1, by = P[b * 3 + 1] * 0.1, bz = P[b * 3 + 2] * 0.1;
+      const cx = P[c * 3] * 0.1, cy = P[c * 3 + 1] * 0.1, cz = P[c * 3 + 2] * 0.1;
+      let nx = (by - ay) * (cz - az) - (bz - az) * (cy - ay);
+      let ny = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
+      let nz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+      const ln = Math.hypot(nx, ny, nz) || 1;
+      nx /= ln; ny /= ln; nz /= ln;
+      const pc = this.pal[d.c[a]];
+      const o = t * 9;
+      pos.set([ax, ay, az, bx, by, bz, cx, cy, cz], o);
+      nrm.set([nx, ny, nz, nx, ny, nz, nx, ny, nz], o);
+      for (let k = 0; k < 3; k++) { col[o + k * 3] = pc[0]; col[o + k * 3 + 1] = pc[1]; col[o + k * 3 + 2] = pc[2]; }
+      if (pc[3] && Math.abs(ny) < 0.3) {
+        // horizontal axis along the wall; coordinates relative to the first corner, phase kept modulo the window grid
+        let tx = -nz, tz = nx;
+        const tl = Math.hypot(tx, tz) || 1;
+        tx /= tl; tz /= tl;
+        const ua = ax * tx + az * tz;
+        const u0 = ((ua % 3.0) + 3.0) % 3.0;
+        const v0 = (((ay - 0.9) % 3.1) + 3.1) % 3.1;
+        const U = (x, z) => x * tx + z * tz - ua + u0;
+        win.set([u0, v0, 1, U(bx, bz), by - ay + v0, 1, U(cx, cz), cy - ay + v0, 1], o);
+      }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.setAttribute('aWin', new THREE.BufferAttribute(win, 1));
-    g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(d.i, 1) : new THREE.Uint16BufferAttribute(d.i, 1));
+    g.setAttribute('aWin', new THREE.BufferAttribute(win, 3));
     g.computeBoundingSphere();
     const mesh = new THREE.Mesh(g, this.buildingMat);
     mesh.castShadow = true;

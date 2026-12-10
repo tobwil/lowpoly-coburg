@@ -1,13 +1,15 @@
-// Buses and trains moving along pre-routed paths according to the GTFS timetable.
+// Buses and trains moving along pre-routed paths according to the GTFS timetable,
+// shifted by live delays from /api/realtime when that is available (Netlify deployment).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const MODES = {
-  bus: { cars: 1, len: 12, gap: 0, color: '#f2c12e', label: 'Bus' },
-  rv: { cars: 3, len: 22, gap: 1.2, color: '#d0342c', label: '' },
-  fv: { cars: 7, len: 25, gap: 1, color: '#f4f4f2', label: '' },
+  bus: { cars: 1, len: 12, gap: 0, color: '#f2c12e' },
+  rv: { cars: 3, len: 22, gap: 1.2, color: '#d0342c' },
+  fv: { cars: 7, len: 25, gap: 1, color: '#f4f4f2' },
 };
 const MAX = { bus: 220, rv: 120, fv: 60 };
+const SEG = 5; // path, t0, t1, seq_from, seq_to
 
 function paint(g, hex) {
   g = g.index ? g.toNonIndexed() : g;
@@ -39,6 +41,20 @@ function carGeometry(len, fv) {
   ]);
 }
 
+/** Delay (s) at a stop from GTFS-RT stop updates sorted by sequence; later stops inherit the last known delay. */
+function delayAt(u, seq, arrival) {
+  let best = null;
+  for (const x of u) {
+    if (x[0] > seq) break;
+    if (x[0] === seq) {
+      const v = arrival ? (x[1] ?? x[2]) : (x[2] ?? x[1]);
+      return v ?? (best ?? 0);
+    }
+    best = x[2] ?? x[1] ?? best;
+  }
+  return best ?? 0;
+}
+
 export class Transit {
   constructor(scene, data) {
     this.data = data;
@@ -55,10 +71,13 @@ export class Transit {
       }
       return { xyz, cum, len: cum[n - 1], vis: p.v };
     });
-    this.days = {};
-    for (const [key, trips] of Object.entries(data.days)) {
-      this.days[key] = trips.map((t) => ({ r: t[0], h: t[1], s: t.slice(2), t0: t[4], t1: t[t.length - 1] }));
-    }
+    this.dates = data.dates;
+    this.trips = data.trips.map((t) => {
+      const s = t.slice(4);
+      return { r: t[0], h: t[1], id: data.ids[t[2]], mask: t[3], s, t0: s[1], t1: s[s.length - SEG + 2] };
+    });
+    this.rt = null; // { t, trips: {"id|date": {c, u}} }
+    this.rtCache = new Map();
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
     this.meshes = {
       bus: new THREE.InstancedMesh(busGeometry(), mat, MAX.bus),
@@ -82,11 +101,47 @@ export class Transit {
     this._s = new THREE.Vector3(1, 1, 1);
     this._e = new THREE.Euler();
     this.visible = true;
+    this.live = false;
   }
 
   setVisible(v) {
     this.visible = v;
     for (const m of Object.values(this.meshes)) m.visible = v;
+  }
+
+  setRealtime(rt) {
+    this.rt = rt;
+    this.rtCache.clear();
+  }
+
+  /** Index into data.dates for a service date; outside the covered range fall back to the same weekday. */
+  dateIndex(ymd) {
+    const k = this.dates.indexOf(ymd);
+    if (k >= 0) return k;
+    const wd = (s) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8))).getUTCDay();
+    const want = wd(ymd);
+    return this.dates.findIndex((d) => wd(d) === want);
+  }
+
+  /** Segment times for a trip on a date: scheduled, or shifted by live delays. null = cancelled. */
+  times(trip, ymd) {
+    if (!this.live || !this.rt) return trip.s;
+    const key = trip.id + '|' + ymd;
+    let out = this.rtCache.get(key);
+    if (out !== undefined) return out;
+    const r = this.rt.trips[key];
+    if (!r) out = trip.s;
+    else if (r.c) out = null;
+    else {
+      out = trip.s.slice();
+      for (let k = 0; k < out.length; k += SEG) {
+        out[k + 1] += delayAt(r.u, out[k + 3], false);
+        out[k + 2] = Math.max(out[k + 1], out[k + 2] + delayAt(r.u, out[k + 4], true));
+      }
+      out.live = true;
+    }
+    this.rtCache.set(key, out);
+    return out;
   }
 
   // point + direction at distance d along path pi (clamped); returns false if outside the city
@@ -111,15 +166,14 @@ export class Transit {
     return false;
   }
 
-  // position of a trip at time t (s): [pathIndex, distance] of the head, plus previous segment for trailing cars
-  locate(trip, t) {
-    const s = trip.s;
-    for (let k = 0; k < s.length; k += 3) {
+  // head position of a trip at time t (s): segment index k and distance d along its path
+  locate(s, t) {
+    for (let k = 0; k < s.length; k += SEG) {
       const t0 = s[k + 1], t1 = s[k + 2];
       if (t < t0) {
         // dwelling at the stop before this segment: end of the previous segment
         if (k === 0) return { k: 0, d: 0 };
-        return { k: k - 3, d: this.paths[s[k - 3]].len };
+        return { k: k - SEG, d: this.paths[s[k - SEG]].len };
       }
       if (t <= t1) {
         const p = this.paths[s[k]];
@@ -133,42 +187,53 @@ export class Transit {
   }
 
   // place a car "back" metres behind the head, following previous segments if needed
-  placeBehind(trip, loc, back, out, dir) {
+  placeBehind(s, loc, back, out, dir) {
     let k = loc.k, d = loc.d - back;
-    while (d < 0 && k >= 3) {
-      k -= 3;
-      d += this.paths[trip.s[k]].len;
+    while (d < 0 && k >= SEG) {
+      k -= SEG;
+      d += this.paths[s[k]].len;
     }
-    return this.sample(trip.s[k], d, out, dir);
+    return this.sample(s[k], d, out, dir);
   }
 
-  update(dayKey, prevKey, sec) {
+  /** today/yesterday: service dates YYYYMMDD; sec: seconds after midnight today; live: apply realtime */
+  update(today, yesterday, sec, live) {
     if (!this.visible) return;
+    this.live = live;
     const counts = { bus: 0, rv: 0, fv: 0 };
+    let liveCount = 0;
     for (const m of Object.values(this.meshes)) m.userData.info.length = 0;
-    const consider = [[this.days[dayKey], sec], [this.days[prevKey], sec + 86400]];
-    for (const [trips, t] of consider) {
-      if (!trips) continue;
-      for (const trip of trips) {
-        if (t < trip.t0 - 60 || t > trip.t1) continue;
-        const loc = this.locate(trip, t);
+    const consider = [[today, this.dateIndex(today), sec], [yesterday, this.dateIndex(yesterday), sec + 86400]];
+    for (const [ymd, di, t] of consider) {
+      if (di < 0) continue;
+      const bit = 2 ** di;
+      for (const trip of this.trips) {
+        if (!(Math.floor(trip.mask / bit) & 1)) continue;
+        // generous window: delays can push a trip past its scheduled end
+        if (t < trip.t0 - 120 || t > trip.t1 + 3600) continue;
+        const s = this.times(trip, ymd);
+        if (!s || t > s[s.length - SEG + 2]) continue;
+        const loc = this.locate(s, t);
         if (!loc) continue;
         const route = this.routes[trip.r];
         const mode = route.t;
         const cfg = MODES[mode];
         const mesh = this.meshes[mode];
+        let placed = false;
         for (let c = 0; c < cfg.cars; c++) {
           if (counts[mode] >= MAX[mode]) break;
           const back = c * (cfg.len + cfg.gap) + cfg.len / 2;
-          if (!this.placeBehind(trip, loc, back, this._p, this._d)) continue;
+          if (!this.placeBehind(s, loc, back, this._p, this._d)) continue;
           // yaw from heading, pitch from slope (setFromUnitVectors can flip vehicles upside down)
           this._e.set(-Math.asin(THREE.MathUtils.clamp(this._d.y, -1, 1)), Math.atan2(this._d.x, this._d.z), 0, 'YXZ');
           this._q.setFromEuler(this._e);
           this._m.compose(this._p, this._q, this._s);
           const idx = counts[mode]++;
           mesh.setMatrixAt(idx, this._m);
-          mesh.userData.info[idx] = trip;
+          mesh.userData.info[idx] = { trip, s, loc, t };
+          placed = true;
         }
+        if (placed && s.live) liveCount++;
       }
     }
     for (const [mode, m] of Object.entries(this.meshes)) {
@@ -176,11 +241,22 @@ export class Transit {
       m.instanceMatrix.needsUpdate = true;
     }
     this.counts = counts;
+    this.liveCount = liveCount;
   }
 
-  describe(mode, trip) {
+  describe(mode, info) {
+    const { trip, s, loc } = info;
     const r = this.routes[trip.r];
     const name = mode === 'bus' ? `Bus ${r.n}` : r.n;
-    return { name, head: this.data.heads[trip.h] || '', agency: r.a };
+    let delay = null;
+    if (s.live) {
+      // current delay: interpolate between departure and arrival shift of the current segment
+      const k = loc.k;
+      const d0 = s[k + 1] - trip.s[k + 1];
+      const d1 = s[k + 2] - trip.s[k + 2];
+      const f = this.paths[s[k]].len ? loc.d / this.paths[s[k]].len : 1;
+      delay = Math.round((d0 + (d1 - d0) * f) / 60);
+    }
+    return { name, head: this.data.heads[trip.h] || '', agency: r.a, live: !!s.live, delay };
   }
 }

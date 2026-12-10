@@ -1,5 +1,7 @@
 # lowpoly-coburg
 
+**Live:** https://coburg-lowpoly.netlify.app (mit Echtzeit-Verspätungen)
+
 Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gelände und Boden kommen aus offenen Daten. Busse und Züge fahren nach Fahrplan durch die Stadt. Die Idee stammt von der Low-Poly-Karte von Helsinki (helsinki.catjam.fi).
 
 ## Was drin ist
@@ -8,11 +10,13 @@ Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gel
 - **Gebäude**: rund 27.600 LoD2-Gebäude mit echten Dachformen. Fassaden- und Dachfarben stammen aus OSM-Tags, wo welche eingetragen sind. Sonst wählt die Pipeline sie aus einer Palette. Fenster zeichnet ein Shader (nur auf Wohn-, Gewerbe- und öffentlichen Gebäuden).
 - **Zwei Detailstufen**: In der Nähe werden die LoD2-Dächer geladen, weiter weg vereinfachte Klötze. Beim Gelände ist es nah ein 10-m-Raster mit 1-m-Bodentextur, fern ein 20-m-Raster mit einer Übersichtstextur. Fern werden nur 25 % der Bäume gezeichnet.
 - **Wahrzeichen**:
-  - Ehrenburg, St. Moriz, Rathaus, Stadthaus und Veste bekommen Farben nach Referenzfotos.
+  - Ehrenburg, St. Moriz, Rathaus, Stadthaus, Veste, Spitaltor, Judentor, Ketschentor und Schloss Callenberg bekommen Farben nach Referenzfotos.
   - Ehrenburg bekommt dazu Ziertürmchen.
   - Das Rathaus bekommt den Coburger Erker und eine Kupferhaube auf dem Dachreiter.
   - Das Stadthaus bekommt seine beiden Eckerker.
-- **Busse und Züge**: Stadtbus, Regionalbusse, RB/RE und ICE aus den gtfs.de-Feeds, für einen Werktag, einen Samstag und einen Sonntag. Die Wege zwischen den Halten werden über das OSM-Straßen- bzw. Gleisnetz geroutet. Die Uhr läuft in Echtzeit (Europe/Berlin) oder im Zeitraffer. Ein Klick auf ein Fahrzeug zeigt Linie und Ziel.
+  - Die drei Stadttore bekommen welsche Hauben mit Laterne, Callenberg eine Zwiebelhaube.
+- **Busse und Züge**: Stadtbus, Regionalbusse, RB/RE und ICE aus den gtfs.de-Feeds, für die nächsten 8 Tage mit den echten Fahrt-IDs. Die Wege zwischen den Halten werden über das OSM-Straßen- bzw. Gleisnetz geroutet. Die Uhr läuft in Echtzeit (Europe/Berlin) oder im Zeitraffer. Ein Klick auf ein Fahrzeug zeigt Linie, Ziel und Verspätung.
+- **Echtzeit**: Die Netlify-Funktion `/api/realtime` (`web/netlify/functions/realtime.mts`) liest den bundesweiten GTFS-Realtime-Feed von gtfs.de, filtert ihn auf die Coburger Fahrten (`data/rt-ids.json`) und liefert die Verspätungen. Das CDN hält die Antwort eine Minute, daher wird der Feed höchstens etwa einmal pro Minute geladen. Die App verschiebt die Fahrzeuge um die gemeldeten Verspätungen und blendet ausgefallene Fahrten aus. Ohne die Funktion (z. B. als reine statische Seite) läuft sie nach Soll-Fahrplan.
 - **Optik**: Pixel-Look mit niedriger Renderauflösung und Kantenlinien, Schatten und einstellbarem Sonnenstand.
 
 ## Daten und Lizenzen
@@ -57,8 +61,21 @@ npx vite preview        # lokal ansehen
 - `web/src/transit.js`: Fahrzeuge nach Fahrplan, Wagenzüge folgen dem Weg
 - `web/src/main.js`: Szene, Pixel-Nachbearbeitung, Uhr, Beschriftungen, Bedienung
 
+## Tägliche Aktualisierung (GitHub Action → Netlify)
+
+gtfs.de vergibt bei jedem neuen Fahrplanstand neue `trip_id`s. Deshalb baut `.github/workflows/refresh.yml` die Daten jeden Morgen neu und veröffentlicht die Seite auf Netlify. Die Geodaten bleiben eine Woche im Actions-Cache.
+
+Damit die Action veröffentlichen kann, braucht das Repository zwei Secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Wert |
+|---|---|
+| `NETLIFY_AUTH_TOKEN` | Personal Access Token aus Netlify (User settings → Applications) |
+| `NETLIFY_SITE_ID` | `f9239552-7c62-4c1c-ae99-82f3d519d918` (Projekt `coburg-lowpoly`) |
+
+Ohne die Secrets baut die Action trotzdem und überspringt nur das Veröffentlichen.
+
 ## Grenzen
 
-- Der Verkehr folgt dem Soll-Fahrplan. Echtzeit (GTFS-RT von gtfs.de, wie im Projekt `bahnimprove`) bräuchte einen eigenen Server, der den Feed abholt.
-- Feiertage werden nicht berücksichtigt. Gezeigt werden die Fahrpläne von Mittwoch, Samstag und Sonntag aus dem aktuellen Feed.
+- Echtzeit gibt es nur, solange die Fahrt-IDs zum aktuellen gtfs.de-Stand passen. Ohne die tägliche Action passen sie nach etwa einer Woche nicht mehr, und die Karte fällt auf den Soll-Fahrplan zurück.
+- Der Echtzeit-Feed enthält nur Fahrten, für die gerade Meldungen vorliegen. Die übrigen fahren nach Plan.
 - Die Gebäudefarben sind meist geschätzt. LoD2 enthält nur Formen, keine Farben.

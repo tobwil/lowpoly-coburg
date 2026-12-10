@@ -9,7 +9,9 @@ Output: web/public/data/transit.json
   routes  [{n: short name, t: "bus"|"rv"|"fv", a: agency}]
   heads   destination names
   paths   [{p: [x, z, y, ...] in dm (scene frame), v: [d0, d1, ...] visible distance ranges in m}]
-  days    {wd|sa|su: [[route, head, path, t0, t1, path, t0, t1, ...], ...]}   t in s after midnight
+  dates   service dates (YYYYMMDD, Europe/Berlin) covered, starting today
+  trips   [[route, head, id index, date bitmask, path, t0, t1, seq_from, seq_to, ...], ...]  t in s after midnight
+  ids     GTFS trip_id per trip (also written to rt-ids.json for the realtime function)
 """
 import csv
 import io
@@ -30,11 +32,21 @@ from geo import BASE_H, OUT, OX, OY, RAW, boundary_polygon, to_utm
 from osm import load_osm
 from terrain import height_at
 
-DAYS = {"wd": "20261216", "sa": "20261212", "su": "20261213"}  # Wed, Sat, Sun before the holidays
+def _service_dates(n=8):
+    """Today (Europe/Berlin) and the following days: realtime needs the real trip ids of each date."""
+    import datetime
+    import zoneinfo
+    today = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Berlin")).date()
+    if os.environ.get("TRANSIT_START"):
+        today = datetime.datetime.strptime(os.environ["TRANSIT_START"], "%Y%m%d").date()
+    return [(today + datetime.timedelta(days=k)).strftime("%Y%m%d") for k in range(n)]
+
+
+DATES = _service_dates()
 FEEDS = {"fv_free": "fv", "rv_free": "rv", "nv_free": "bus"}
 SELECT_BUFFER = 5000  # m around the city: stops used for segments entering/leaving
 RAIL_TYPES = {2} | set(range(100, 118)) | {109, 400, 401, 402, 403}
-WEEKDAY = {"wd": "wednesday", "sa": "saturday", "su": "sunday"}
+WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
 
 def log(*a):
@@ -51,19 +63,23 @@ def hms(s):
 
 
 def active_services(z):
-    """service_id -> set of day keys it runs on."""
-    out = defaultdict(set)
+    """service_id -> bitmask over DATES."""
+    import datetime
+    wd = [WEEKDAYS[datetime.datetime.strptime(d, "%Y%m%d").weekday()] for d in DATES]
+    out = defaultdict(int)
     for r in rows(z, "calendar.txt"):
-        for key, date in DAYS.items():
-            if r["start_date"] <= date <= r["end_date"] and r[WEEKDAY[key]] == "1":
-                out[r["service_id"]].add(key)
+        for k, date in enumerate(DATES):
+            if r["start_date"] <= date <= r["end_date"] and r[wd[k]] == "1":
+                out[r["service_id"]] |= 1 << k
+    pos = {d: k for k, d in enumerate(DATES)}
     for r in rows(z, "calendar_dates.txt"):
-        for key, date in DAYS.items():
-            if r["date"] == date:
-                if r["exception_type"] == "1":
-                    out[r["service_id"]].add(key)
-                else:
-                    out[r["service_id"]].discard(key)
+        k = pos.get(r["date"])
+        if k is None:
+            continue
+        if r["exception_type"] == "1":
+            out[r["service_id"]] |= 1 << k
+        else:
+            out[r["service_id"]] &= ~(1 << k)
     return {k: v for k, v in out.items() if v}
 
 
@@ -130,8 +146,8 @@ def load_feed(feed, kind, poly, big):
             mode = "rv"
         name = (route["route_short_name"] or route["route_long_name"] or "").strip()
         head = next((s[4] for s in lst if s[4]), "") or names.get(last_stop, "")
-        out.append({"mode": mode, "name": name, "agency": agencies.get(route["agency_id"], ""),
-                    "head": head, "days": services[trips[tid][1]], "stops": [(s[3], s[1], s[2]) for s in lst]})
+        out.append({"id": tid, "mode": mode, "name": name, "agency": agencies.get(route["agency_id"], ""),
+                    "head": head, "days": services[trips[tid][1]], "stops": [(s[3], s[1], s[2], s[0]) for s in lst]})
     return out, stops
 
 
@@ -243,7 +259,7 @@ def main():
     path_index, paths = {}, []
     route_index, routes = {}, []
     head_index, heads = {}, []
-    days = {k: [] for k in DAYS}
+    ids, records = [], []
     t = time.time()
     for tr in trips:
         rail = tr["mode"] != "bus"
@@ -254,9 +270,10 @@ def main():
         if tr["head"] not in head_index:
             head_index[tr["head"]] = len(heads)
             heads.append(tr["head"])
-        rec = [route_index[key_r], head_index[tr["head"]]]
+        # [route, head, trip id index, date mask, (path, t0, t1, seq_from, seq_to) ...]
+        rec = [route_index[key_r], head_index[tr["head"]], len(ids), tr["days"]]
         st = tr["stops"]
-        for (sa, _, dep), (sb, arr, _) in zip(st[:-1], st[1:]):
+        for (sa, _, dep, qa), (sb, arr, _, qb) in zip(st[:-1], st[1:]):
             a = stops[(tr["feed"], sa)]
             b = stops[(tr["feed"], sb)]
             if not (a[2] or b[2]):
@@ -276,19 +293,22 @@ def main():
                     paths.append(fp)
             pi = path_index[pk]
             if pi >= 0 and arr >= dep:
-                rec += [pi, dep, arr]
-        if len(rec) > 2:
-            for d in tr["days"]:
-                days[d].append(rec)
+                rec += [pi, dep, arr, qa, qb]
+        if len(rec) > 4:
+            ids.append(tr["id"])
+            records.append(rec)
     log(f"routed {len(paths)} paths in {time.time() - t:.0f}s: {dict(STATS)}")
-    for d, lst in days.items():
-        log(f"  {d}: {len(lst)} trips", )
-    out = {"routes": routes, "heads": heads, "paths": paths, "days": days, "dates": DAYS,
+    for k, d in enumerate(DATES):
+        log(f"  {d}: {sum(1 for r in records if r[3] >> k & 1)} trips")
+    out = {"routes": routes, "heads": heads, "paths": paths, "dates": DATES, "trips": records, "ids": ids,
            "source": "Fahrplan: gtfs.de / DELFI e.V. (CC BY 4.0)"}
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "transit.json"), "w") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
-    log("transit.json", os.path.getsize(os.path.join(OUT, "transit.json")) // 1024, "KB")
+    # trip ids for the realtime function (it filters the nationwide GTFS-RT feed to these)
+    with open(os.path.join(OUT, "rt-ids.json"), "w") as f:
+        json.dump(ids, f, separators=(",", ":"))
+    log("transit.json", os.path.getsize(os.path.join(OUT, "transit.json")) // 1024, "KB,", len(ids), "trips")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+# The site is built by .github/workflows/refresh.yml (the data pipeline needs ~1.4 GB of raw
+# geodata) and uploaded as a prebuilt deploy: Netlify does not run the pipeline itself.
+[build]
+  base = "web"
+  publish = "dist"
+  command = "npm run build"
+
+[functions]
+  directory = "netlify/functions"

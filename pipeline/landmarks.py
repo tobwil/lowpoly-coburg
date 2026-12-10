@@ -27,6 +27,16 @@ LANDMARKS = [
     {"key": "stadthaus", "label": "Stadthaus", "osm": ("way", 39224062),
      "wall": "#f1ede6", "roof": "#43464d"},
     {"key": "veste", "label": "Veste Coburg", "osm": ("way", 28077969), "wall": "#dcd0b6", "roof": None},
+    # city gate towers with a "welsche Haube" (bell-shaped dome) and lantern
+    {"key": "spitaltor", "label": "Spitaltor", "osm": ("way", 23262611), "wall": "#cbb491", "roof": "#4c4f57",
+     "cap": "bell"},
+    {"key": "judentor", "label": "Judentor", "osm": ("way", 23397411), "wall": "#d3bf9b", "roof": "#4c4f57",
+     "cap": "bell"},
+    {"key": "ketschentor", "label": "Ketschentor", "osm": ("way", 23707203), "wall": "#c5ad89", "roof": "#4c4f57",
+     "cap": "bell"},
+    # neo-gothic castle: light walls, slate roofs, tower with an onion dome
+    {"key": "callenberg", "label": "Schloss Callenberg", "osm": ("node", 5362979095), "wall": "#ece7dc",
+     "roof": "#50545c", "cap": "onion"},
 ]
 LABEL_ONLY = [
     ("Marktplatz", ("way", 23290009)),
@@ -39,6 +49,15 @@ LABEL_ONLY = [
     ("Salvatorkirche", ("way", 338286608)),
     ("Bürglaß-Schlösschen", ("way", 254993676)),
     ("Gymnasium Casimirianum", ("way", 23696949)),
+    ("Palais Edinburgh", ("way", 28279152)),
+    ("Marstall", ("way", 48701287)),
+    ("Reithalle", ("way", 28315970)),
+    ("Münzmeisterhaus", ("way", 90531828)),
+    ("Naturkundemuseum", ("way", 28315237)),
+    ("Arkaden", ("way", 372704754)),
+    ("Schloss Hohenfels", ("way", 366969978)),
+    ("Schloss Falkenegg", ("way", 276706516)),
+    ("Schloss Eichhof", ("way", 95071692)),
 ]
 
 RED = "#c4553a"
@@ -51,8 +70,11 @@ def hexrgb(h):
     return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
 
 
-def footprint(kind, oid):
+def footprint(kind, oid, radius=40.0):
     nodes, ways, rels, utm = load_osm()
+    if kind == "node":
+        lon, lat, _ = nodes[oid]
+        return Point(*to_utm(lon, lat)).buffer(radius, 16)
     if kind == "way":
         c = way_coords(utm, ways[oid][0])
         return Polygon(c) if c is not None and len(c) >= 3 else None
@@ -256,7 +278,71 @@ def details_stadthaus(fp, sh, parts):
         erker(red, cap, pos[0], pos[1], sh.ground + 4.5, eave + 0.6, 1.9, "onion", support=sh.ground)
 
 
-DETAILS = {"ehrenburg": details_ehrenburg, "rathaus": details_rathaus, "stadthaus": details_stadthaus}
+def find_tower(sh, max_area=260.0):
+    """The tallest wall block of the shell: centre, half width, wall-top height (or None).
+    The width comes from all wall points of the upper tower, not just the topmost corners."""
+    if not len(sh.wall_pts):
+        return None
+    top = float(sh.wall_pts[:, 2].max())
+    hi = sh.wall_pts[sh.wall_pts[:, 2] > top - 1.0]
+    if len(hi) < 2:
+        return None
+    c0 = hi[:, :2].mean(axis=0)
+    near = sh.wall_pts[(np.hypot(sh.wall_pts[:, 0] - c0[0], sh.wall_pts[:, 1] - c0[1]) < 9.0)
+                       & (sh.wall_pts[:, 2] > top - 8.0)]
+    hull = shapely.MultiPoint(near[:, :2]).convex_hull
+    if hull.geom_type != "Polygon" or hull.area > max_area or hull.area < 4:
+        return None
+    c = hull.centroid
+    half = math.sqrt(hull.area) / 2
+    return c.x, c.y, half, top
+
+
+def details_tower_cap(fp, sh, parts, style):
+    """Bulbous "welsche Haube" or onion dome with an open lantern on the tallest tower of the shell,
+    sized to enclose whatever roof the LoD2 shell has there (proportions from the Spitaltor photo)."""
+    _, slate = parts(SLATE)
+    _, wall = parts("wall")
+    _, dark = parts("#2e3035")
+    _, gold = parts("#c9a54a")
+    t = find_tower(sh)
+    if t is None:
+        return
+    cx, cy, half, z = t
+    roof_above = sh.roof_pts[np.hypot(sh.roof_pts[:, 0] - cx, sh.roof_pts[:, 1] - cy) < half * 1.6]
+    roof_h = float(roof_above[:, 2].max() - z) if len(roof_above) else 2.0
+    w = half * 1.08
+    H = max(roof_h * 1.25 + 1.0, w * 2.1)
+    n = 8
+    rot = math.pi / 8
+    lathe(wall, cx, cy, [(w * 1.04, z - 0.4), (w * 1.04, z + 0.3)], n, rot)  # cornice
+    if style == "onion":
+        prof = [(w * 0.9, z + 0.3), (w * 1.05, z + H * 0.2), (w * 0.9, z + H * 0.36), (w * 0.35, z + H * 0.5),
+                (w * 0.3, z + H * 0.52)]
+    else:  # bell
+        prof = [(w * 1.0, z + 0.3), (w * 1.1, z + H * 0.17), (w * 1.0, z + H * 0.3), (w * 0.6, z + H * 0.44),
+                (w * 0.42, z + H * 0.5)]
+    lathe(slate, cx, cy, prof, n, rot)
+    zl, lr = prof[-1][1], max(prof[-1][0], 0.6)
+    prism(dark, ngon(cx, cy, lr * 0.85, n, rot), zl, zl + H * 0.2, cap=False)  # open lantern (dark inside)
+    for k in range(n):  # lantern posts
+        a = rot + 2 * math.pi * k / n
+        prism(wall, ngon(cx + lr * math.cos(a), cy + lr * math.sin(a), 0.22, 4), zl, zl + H * 0.2, cap=False)
+    zt = zl + H * 0.2
+    lathe(slate, cx, cy, [(lr * 1.15, zt), (lr * 1.0, zt + H * 0.06), (lr * 0.45, zt + H * 0.14), (0.12, zt + H * 0.2)], n, rot)
+    zt += H * 0.2
+    lathe(gold, cx, cy, [(0.12, zt), (0.45, zt + 0.45), (0.12, zt + 0.9), (0.0, zt + 2.2)], 6)
+
+
+def details_callenberg(fp, sh, parts):
+    details_tower_cap(fp, sh, parts, "onion")
+
+
+DETAILS = {"ehrenburg": details_ehrenburg, "rathaus": details_rathaus, "stadthaus": details_stadthaus,
+           "spitaltor": lambda fp, sh, parts: details_tower_cap(fp, sh, parts, "bell"),
+           "judentor": lambda fp, sh, parts: details_tower_cap(fp, sh, parts, "bell"),
+           "ketschentor": lambda fp, sh, parts: details_tower_cap(fp, sh, parts, "bell"),
+           "callenberg": details_callenberg}
 
 
 # --------------------------------------------------------------------------- interface used by build.py
