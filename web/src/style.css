@@ -59,7 +59,9 @@ button.link:hover, button.link[aria-expanded="true"] { color: #b4513a; }
 #info .vhead { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-bottom: 2px solid #2b2622; }
 #info h2 { margin: 0; font-size: 15px; }
 #info .vhead button { font: inherit; font-size: 18px; line-height: 1; background: none; border: 0; cursor: pointer; padding: 2px 6px; }
-#infoText { margin: 0; padding: 10px 12px; overflow-y: auto; font-family: Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1.5; }
+#infoText { margin: 0; padding: 10px 12px 4px; overflow-y: auto; font-family: Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1.5; }
+#infoText p { margin: 0 0 0.6em; }
+#infoText h3 { margin: 0.9em 0 0.4em; font: bold 13px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #b4513a; }
 #infoSrc { margin: 0; padding: 6px 12px 8px; border-top: 1px solid #d9cfbf; font-size: 11px; color: #6b6258; }
 #infoSrc a { color: #b4513a; }
 

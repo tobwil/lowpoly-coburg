@@ -230,8 +230,26 @@ const infoText = document.getElementById('infoText');
 const infoSrc = document.getElementById('infoSrc');
 const wikiCache = new Map();
 let infoFor = null;
+function paragraphs(text) {
+  return text.split(/\n+/).filter((t) => t.trim()).map((t) => {
+    const p = document.createElement('p');
+    p.textContent = t.trim();
+    return p;
+  });
+}
 function fillInfo(lm, w) {
-  infoText.textContent = w && w.x ? w.x : lm.wiki ? 'Keine Beschreibung erreichbar.' : 'Zu diesem Ort ist noch keine Beschreibung hinterlegt.';
+  infoText.replaceChildren();
+  if (!(w && w.x)) {
+    infoText.textContent = lm.wiki ? 'Keine Beschreibung erreichbar.' : 'Zu diesem Ort ist noch keine Beschreibung hinterlegt.';
+  } else {
+    infoText.append(...paragraphs(w.x));
+    if (w.h) {
+      const h = document.createElement('h3');
+      h.textContent = 'Geschichte';
+      infoText.append(h, ...paragraphs(w.h));
+    }
+  }
+  infoText.scrollTop = 0;
   infoSrc.replaceChildren();
   if (w && w.u) {
     const a = document.createElement('a');
@@ -246,8 +264,7 @@ async function showInfo(lm) {
   infoFor = lm;
   infoTitle.textContent = lm.name;
   infoEl.classList.remove('hidden');
-  if (lm.info) return fillInfo(lm, lm.info);
-  if (!lm.wiki) return fillInfo(lm, null);
+  if (!lm.wiki) return fillInfo(lm, lm.info || null);
   if (wikiCache.has(lm.wiki)) return fillInfo(lm, wikiCache.get(lm.wiki));
   infoText.textContent = 'Lade Beschreibung…';
   infoSrc.replaceChildren();
@@ -259,6 +276,7 @@ async function showInfo(lm) {
     // static hosting without the function
   }
   if (w && w.x) wikiCache.set(lm.wiki, w);
+  else w = lm.info || null; // no function (static hosting): text baked in at build time
   if (infoFor === lm) fillInfo(lm, w);
 }
 document.getElementById('infoClose').addEventListener('click', () => { infoEl.classList.add('hidden'); infoFor = null; });
