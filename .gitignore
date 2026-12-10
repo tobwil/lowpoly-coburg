@@ -1,0 +1,8 @@
+node_modules/
+web/dist/
+web/public/data/
+data/raw/
+data/work/
+__pycache__/
+*.pyc
+data/*.log

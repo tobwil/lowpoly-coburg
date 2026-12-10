@@ -1,0 +1,637 @@
+#!/usr/bin/env python3
+"""Coburg low-poly build: LoD2 buildings + DGM1 terrain + OSM ground -> streaming chunks.
+
+Inputs (data/raw, see fetch_data.py):
+  lod2/*.gml, dgm1/*.tif   Bayerische Vermessungsverwaltung (CC BY 4.0)
+  osm/*.osm                OpenStreetMap (ODbL)
+
+Output (web/public/data):
+  meta.json            area, chunk list, palette, labels
+  skirt.json           earth walls along the city boundary
+  overview.png         whole-city ground texture (8 m/px) for far chunks
+  chunks/c_i_j.json    always loaded: terrain heights, cell mask, trees, LOD1 buildings
+  chunks/b_i_j.json    near only: LOD0 buildings (LoD2 roofs)
+  chunks/g_i_j.png     near only: ground texture (~1 m/px)
+"""
+import glob
+import json
+import os
+import random
+import sys
+import time
+import zlib
+from collections import defaultdict
+
+import mapbox_earcut as earcut
+import numpy as np
+import shapely
+from lxml import etree
+from PIL import Image, ImageColor, ImageDraw
+from shapely.geometry import Polygon
+from shapely.strtree import STRtree
+
+import landmarks
+from geo import (BASE_H, CHUNK, E0, E1, N0, N1, NCX, NCY, OUT, OX, OY, RAW, TERRAIN_STEP as STEP,
+                 boundary_polygon, to_utm, utm_box)
+from osm import assemble_rings, load_osm, way_coords
+from terrain import height_at, terrain
+
+TEX_PX = 1024  # near ground texture per chunk
+OVERVIEW_M_PER_PX = 8
+SKIRT = 4.0  # walls extend below ground so buildings never float on slopes
+SKIRT_BOTTOM = -60.0  # diorama base (scene y)
+
+NS = {"gml": "http://www.opengis.net/gml", "bldg": "http://www.opengis.net/citygml/building/1.0",
+      "gen": "http://www.opengis.net/citygml/generics/1.0"}
+
+
+def log(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+# --------------------------------------------------------------------------- palette
+class Palette:
+    """Global colour table. Entry = (r, g, b, windows) with sRGB 0-255 colours."""
+
+    def __init__(self):
+        self.idx = {}
+        self.items = []
+
+    def __call__(self, rgb, win=0):
+        key = (int(rgb[0]), int(rgb[1]), int(rgb[2]), int(win))
+        if key not in self.idx:
+            self.idx[key] = len(self.items)
+            self.items.append(list(key))
+        return self.idx[key]
+
+
+PAL = Palette()
+WALLS = ["#efe5cf", "#e9d7b5", "#f3efe6", "#dcc7a3", "#e7cdbd", "#d3d8d4", "#f0dcae", "#e2d2c4"]
+ROOFS_PITCHED = ["#b4513a", "#a64636", "#bf603e", "#934636", "#b65a45", "#5c616b", "#6d5049"]
+ROOFS_FLAT = ["#8d8a86", "#9a968f", "#7f7d7a"]
+SHEDS = ["#cdbfa8", "#bfb49e", "#a99f8f"]
+
+
+def hexrgb(h):
+    return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+
+
+def pick(palette, key, salt):
+    return hexrgb(palette[zlib.crc32((key + salt).encode()) % len(palette)])
+
+
+def osm_colour(v):
+    if not v:
+        return None
+    try:
+        c = ImageColor.getrgb(v.strip().replace(" ", ""))
+    except ValueError:
+        return None
+    # soften: tags like "red" or "white" are pure colours, pull them towards the base palette
+    base = np.array([200, 185, 165])
+    return [int(x) for x in (np.array(c[:3]) * 0.75 + base * 0.25)]
+
+
+# --------------------------------------------------------------------------- geometry helpers
+def parse_ring(el):
+    pl = el.find(".//gml:posList", NS)
+    if pl is not None:
+        v = np.array(pl.text.split(), dtype=np.float64).reshape(-1, 3)
+    else:
+        v = np.array([p.text.split() for p in el.findall(".//gml:pos", NS)], dtype=np.float64)
+    if len(v) > 1 and np.allclose(v[0], v[-1]):
+        v = v[:-1]
+    return v
+
+
+def newell(v):
+    a, b = v, np.roll(v, -1, axis=0)
+    n = np.array([np.sum((a[:, 1] - b[:, 1]) * (a[:, 2] + b[:, 2])),
+                  np.sum((a[:, 2] - b[:, 2]) * (a[:, 0] + b[:, 0])),
+                  np.sum((a[:, 0] - b[:, 0]) * (a[:, 1] + b[:, 1]))])
+    ln = np.linalg.norm(n)
+    return n / ln if ln > 0 else n
+
+
+def triangulate(rings):
+    """rings [outer, holes...] in UTM xyz -> (verts, tris) with outward winding, or None."""
+    outer = rings[0]
+    if len(outer) < 3:
+        return None
+    nrm = newell(outer)
+    if not nrm.any():
+        return None
+    drop = int(np.argmax(np.abs(nrm)))
+    keep = [k for k in range(3) if k != drop]
+    verts = np.vstack(rings)
+    ends = np.cumsum([len(r) for r in rings]).astype(np.uint32)
+    tris = earcut.triangulate_float64(verts[:, keep], ends)
+    if len(tris) == 0:
+        return None
+    tris = tris.reshape(-1, 3)
+    a, b, c = verts[tris[:, 0]], verts[tris[:, 1]], verts[tris[:, 2]]
+    flip = (np.cross(b - a, c - a) @ nrm) < 0
+    tris[flip] = tris[flip][:, [0, 2, 1]]
+    return verts, tris
+
+
+def chunk_of(e, n):
+    i = int((e - E0) // CHUNK)
+    j = int((n - N0) // CHUNK)
+    if 0 <= i < NCX and 0 <= j < NCY:
+        return i, j
+    return None
+
+
+class MeshAcc:
+    """Accumulates triangle soup (UTM xyz + palette index) per chunk."""
+
+    def __init__(self):
+        self.pos = defaultdict(list)
+        self.col = defaultdict(list)
+
+    def add(self, ch, tri_verts, pal_idx):
+        self.pos[ch].append(tri_verts)
+        self.col[ch].append(np.full(len(tri_verts), pal_idx, dtype=np.int32))
+
+    def export(self, ch):
+        if ch not in self.pos:
+            return None
+        p = np.vstack(self.pos[ch])
+        c = np.concatenate(self.col[ch])
+        lp = np.column_stack([p[:, 0] - OX, p[:, 2] - BASE_H, -(p[:, 1] - OY)])
+        q = np.round(lp * 10).astype(np.int64)
+        key = np.column_stack([q, c])
+        _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+        faces = inv.reshape(-1, 3)
+        faces = faces[(faces[:, 0] != faces[:, 1]) & (faces[:, 1] != faces[:, 2]) & (faces[:, 0] != faces[:, 2])]
+        return {"p": q[first].ravel().tolist(), "c": c[first].tolist(), "i": faces.ravel().tolist()}, len(faces)
+
+
+# --------------------------------------------------------------------------- buildings
+def osm_building_colours():
+    nodes, ways, rels, utm = load_osm()
+    polys, cols = [], []
+    for refs, tags in ways.values():
+        if "building" not in tags or refs[0] != refs[-1]:
+            continue
+        wall = osm_colour(tags.get("building:colour"))
+        roof = osm_colour(tags.get("roof:colour"))
+        if not wall and not roof:
+            continue
+        c = way_coords(utm, refs)
+        if c is None or len(c) < 4:
+            continue
+        p = Polygon(c)
+        if p.is_valid and p.area > 5:
+            polys.append(p)
+            cols.append((wall, roof))
+    log(f"  {len(polys)} OSM buildings carry colour tags")
+    return STRtree(polys), polys, cols
+
+
+def has_windows(function, height):
+    if height < 4.5:
+        return False
+    if function.startswith("31001_1") or function.startswith("31001_3"):
+        return True
+    if function.startswith("31001_2"):
+        return function not in ("31001_2463", "31001_2523", "31001_2513")
+    return False
+
+
+def load_buildings(poly):
+    tree, opolys, ocols = osm_building_colours()
+    lod0, lod1 = MeshAcc(), MeshAcc()
+    seen = set()
+    count = 0
+    lm = landmarks.Landmarks()
+    shapely.prepare(poly)
+    for path in sorted(glob.glob(os.path.join(RAW, "lod2", "*.gml"))):
+        t = time.time()
+        n_before = count
+        for _, bel in etree.iterparse(path, tag="{%s}Building" % NS["bldg"], huge_tree=True):
+            bid = bel.get("{%s}id" % NS["gml"]) or ""
+            surfaces = []
+            for kind in ("RoofSurface", "WallSurface"):
+                for s in bel.iter("{%s}%s" % (NS["bldg"], kind)):
+                    for pg in s.iter("{%s}Polygon" % NS["gml"]):
+                        ext = pg.find("gml:exterior", NS)
+                        if ext is not None:
+                            surfaces.append((kind, [parse_ring(ext)] + [parse_ring(r) for r in pg.findall("gml:interior", NS)]))
+            ground = [parse_ring(g) for gs in bel.iter("{%s}GroundSurface" % NS["bldg"])
+                      for g in gs.iter("{%s}LinearRing" % NS["gml"])]
+            rtype = bel.findtext("bldg:roofType", default="", namespaces=NS)
+            function = bel.findtext("bldg:function", default="", namespaces=NS)
+            bel.clear()
+            while bel.getprevious() is not None:
+                del bel.getparent()[0]
+            if not surfaces or bid in seen:
+                continue
+            pts = np.vstack(ground) if ground else np.vstack([r[0] for _, r in surfaces])
+            cx, cy = pts[:, 0].mean(), pts[:, 1].mean()
+            if not shapely.contains_xy(poly, cx, cy):
+                continue
+            ch = chunk_of(cx, cy)
+            if ch is None:
+                continue
+            seen.add(bid)
+            zmin = min(r[0][:, 2].min() for _, r in surfaces)
+            roof_z = [r[0][:, 2] for k, r in surfaces if k == "RoofSurface"]
+            zroof_max = max(z.max() for z in roof_z) if roof_z else zmin + 3
+            zroof_mean = float(np.mean(np.concatenate(roof_z))) if roof_z else zmin + 3
+            height = zroof_max - zmin
+
+            # colours: landmark override > OSM tags > deterministic palette
+            if height < 3.2 or function.startswith("51009"):
+                wall_c, roof_c = pick(SHEDS, bid, "w"), pick(ROOFS_FLAT, bid, "r")
+            else:
+                wall_c = pick(WALLS, bid, "w")
+                roof_c = pick(ROOFS_FLAT if rtype == "1000" else ROOFS_PITCHED, bid, "r")
+            hit = tree.query(shapely.points(cx, cy), predicate="within")
+            if len(hit):
+                w, r = ocols[hit[0]]
+                wall_c = w or wall_c
+                roof_c = r or roof_c
+            override = lm.match(cx, cy)
+            if override:
+                wall_c = override["wall"] or wall_c
+                roof_c = override["roof"] or roof_c
+            win = 1 if (has_windows(function, height) and not (override and override.get("no_windows"))) else 0
+            wall_i = PAL(wall_c, win)
+            roof_i = PAL(roof_c, 0)
+
+            for kind, rings in surfaces:
+                if kind == "WallSurface":
+                    rings = [r.copy() for r in rings]
+                    for r in rings:
+                        r[r[:, 2] <= zmin + 0.05, 2] -= SKIRT
+                res = triangulate(rings)
+                if res is None:
+                    continue
+                verts, tris = res
+                idx = wall_i
+                if kind == "RoofSurface":
+                    idx = roof_i
+                    hi = override.get("roof_high") if override else None
+                    if hi and rings[0][:, 2].min() > zmin + hi[0]:
+                        idx = PAL(landmarks.hexrgb(hi[1]), 0)
+                lod0.add(ch, verts[tris.ravel()], idx)
+            if override:
+                lm.collect(override, surfaces, ch)
+
+            # LOD1: simplified footprint prism at mean roof height
+            if ground:
+                g2 = max(ground, key=lambda r: Polygon(r[:, :2]).area if len(r) >= 3 else 0)
+                if len(g2) >= 3:
+                    fp = Polygon(g2[:, :2]).buffer(0)
+                    if fp.geom_type == "Polygon" and fp.area >= 30:
+                        add_prism(lod1, ch, fp.simplify(1.2), zmin - SKIRT, zroof_mean, wall_i, roof_i)
+            count += 1
+        log(f"  {os.path.basename(path)}: {count - n_before} buildings ({time.time() - t:.0f}s)")
+    log(f"  {count} buildings inside the city")
+    extra = lm.details(PAL)
+    for ch, tri_verts, pal_i in extra:
+        lod0.add(ch, tri_verts, pal_i)
+        lod1.add(ch, tri_verts, pal_i)
+    return lod0, lod1, count
+
+
+def add_prism(acc, ch, fp, z0, z1, wall_i, roof_i):
+    if fp.is_empty or fp.geom_type != "Polygon":
+        return
+    ring = np.array(fp.exterior.coords)[:-1]
+    if len(ring) < 3:
+        return
+    if Polygon(ring).exterior.is_ccw is False:
+        ring = ring[::-1]
+    tris = earcut.triangulate_float64(ring, np.array([len(ring)], dtype=np.uint32)).reshape(-1, 3)
+    top = np.column_stack([ring, np.full(len(ring), z1)])
+    # earcut keeps input orientation: CCW ring -> upward normal for (a, b, c)
+    acc.add(ch, top[tris.ravel()], roof_i)
+    a = np.column_stack([ring, np.full(len(ring), z0)])
+    b = np.column_stack([np.roll(ring, -1, axis=0), np.full(len(ring), z0)])
+    c = np.column_stack([np.roll(ring, -1, axis=0), np.full(len(ring), z1)])
+    d = np.column_stack([ring, np.full(len(ring), z1)])
+    quads = np.stack([a, b, c, a, c, d], axis=1).reshape(-1, 3)
+    acc.add(ch, quads, wall_i)
+
+
+# --------------------------------------------------------------------------- ground (OSM)
+AREA_STYLES = [
+    (lambda t: t.get("landuse") in ("farmland", "farmyard"), "#cfc98a", 1),
+    (lambda t: t.get("landuse") in ("meadow", "grass", "village_green", "recreation_ground", "allotments", "orchard",
+                                    "plant_nursery")
+     or t.get("natural") in ("grassland", "scrub", "heath"), "#93bf63", 2),
+    (lambda t: t.get("landuse") in ("residential",), "#d8d4c4", 2),
+    (lambda t: t.get("landuse") in ("commercial", "retail", "industrial", "railway", "construction", "brownfield"),
+     "#cfc8bb", 2),
+    (lambda t: t.get("amenity") in ("school", "university", "hospital", "college", "kindergarten"), "#d9cfbd", 2),
+    (lambda t: t.get("landuse") == "cemetery" or t.get("amenity") == "grave_yard", "#86ad6a", 3),
+    (lambda t: t.get("leisure") in ("park", "garden", "playground", "golf_course"), "#89c160", 3),
+    (lambda t: t.get("leisure") in ("pitch", "stadium", "track"), "#7fb65a", 4),
+    (lambda t: t.get("landuse") == "forest" or t.get("natural") == "wood", "#4e8a3e", 4),
+    (lambda t: t.get("amenity") == "parking" and t.get("parking") not in ("underground", "multi-storey"), "#a9a8a6", 5),
+    (lambda t: t.get("highway") == "pedestrian" or t.get("place") == "square" or t.get("area:highway") == "pedestrian",
+     "#cdb594", 6),
+    (lambda t: t.get("natural") == "water" or t.get("waterway") == "riverbank" or t.get("landuse") in ("reservoir", "basin"),
+     "#4b93c9", 7),
+]
+ROAD_W = {"motorway": 14, "trunk": 12, "primary": 11, "secondary": 9, "tertiary": 8, "unclassified": 6,
+          "residential": 6, "living_street": 5, "service": 3.5, "pedestrian": 5, "track": 2.5,
+          "footway": 2, "path": 1.6, "cycleway": 2, "steps": 2, "primary_link": 7, "secondary_link": 6,
+          "tertiary_link": 6, "motorway_link": 8, "trunk_link": 8}
+ROAD_C = {"pedestrian": "#cdb594", "footway": "#d9c9a6", "path": "#c8b68d", "steps": "#c2b08c",
+          "track": "#b59d76", "cycleway": "#c9b9a1", "living_street": "#bdb3a2"}
+ASPHALT = "#6f7079"
+BASE = "#a9c47c"
+WATER = "#4b93c9"
+
+
+def ground_features():
+    """List of drawable features, each (bounds, draw_fn(draw, mask_draw, tf, scale))."""
+    nodes, ways, rels, utm = load_osm()
+    feats = []
+
+    def add(coords_list, fn):
+        allc = np.vstack(coords_list)
+        feats.append(((allc[:, 0].min(), allc[:, 1].min(), allc[:, 0].max(), allc[:, 1].max()), fn))
+
+    areas = []
+    for refs, tags in ways.values():
+        if refs[0] != refs[-1] or not tags:
+            continue
+        for pred, colr, layer in AREA_STYLES:
+            if pred(tags):
+                c = way_coords(utm, refs)
+                if c is not None and len(c) >= 3:
+                    areas.append((layer, colr, [c], [], tags))
+                break
+    for members, tags in rels.values():
+        if tags.get("type") != "multipolygon":
+            continue
+        for pred, colr, layer in AREA_STYLES:
+            if pred(tags):
+                outers = assemble_rings(utm, ways, [r for t, r, role in members if t == "way" and role != "inner"])
+                inners = assemble_rings(utm, ways, [r for t, r, role in members if t == "way" and role == "inner"])
+                if outers:
+                    areas.append((layer, colr, outers, inners, tags))
+                break
+    areas.sort(key=lambda a: a[0])
+    for layer, colr, outers, inners, tags in areas:
+        tv = 255 if (tags.get("landuse") == "forest" or tags.get("natural") == "wood") else \
+            (70 if (tags.get("leisure") in ("park", "garden") or tags.get("landuse") == "cemetery") else 0)
+
+        def fn(d, dm, tf, scale, outers=outers, inners=inners, colr=colr, tv=tv):
+            for r in outers:
+                d.polygon(tf(r), fill=colr)
+                if dm is not None and tv:
+                    dm.polygon(tf(r), fill=tv)
+            for r in inners:
+                d.polygon(tf(r), fill=BASE)
+                if dm is not None and tv:
+                    dm.polygon(tf(r), fill=0)
+        add(outers, fn)
+
+    for refs, tags in ways.values():
+        ww = tags.get("waterway")
+        if ww in ("river", "stream", "canal", "ditch", "drain"):
+            c = way_coords(utm, refs)
+            if c is not None:
+                w = {"river": 14, "canal": 8, "stream": 4}.get(ww, 2)
+
+                def fn(d, dm, tf, scale, c=c, w=w):
+                    d.line(tf(c), fill=WATER, width=max(1, round(w * scale)), joint="curve")
+                add([c], fn)
+    for refs, tags in ways.values():
+        if tags.get("railway") in ("rail", "light_rail") and tags.get("tunnel") != "yes":
+            c = way_coords(utm, refs)
+            if c is not None:
+                def fn(d, dm, tf, scale, c=c):
+                    d.line(tf(c), fill="#7b6d62", width=max(1, round(4 * scale)))
+                    if dm is not None:
+                        dm.line(tf(c), fill=0, width=max(1, round(8 * scale)))
+                add([c], fn)
+    roads = []
+    for refs, tags in ways.values():
+        hw = tags.get("highway")
+        if hw in ROAD_W and tags.get("tunnel") != "yes" and tags.get("area") != "yes":
+            roads.append((ROAD_W[hw], hw, refs))
+    roads.sort(key=lambda r: r[0])
+    for w, hw, refs in roads:
+        c = way_coords(utm, refs)
+        if c is None:
+            continue
+        colr = ROAD_C.get(hw, ASPHALT)
+
+        def fn(d, dm, tf, scale, c=c, w=w, colr=colr):
+            pw = w * scale
+            if pw < 0.6 and colr != ASPHALT:
+                return  # footpaths vanish at overview scale
+            px = tf(c)
+            d.line(px, fill=colr, width=max(1, round(pw)), joint="curve")
+            if dm is not None:
+                dm.line(px, fill=0, width=round(pw) + 2)
+            if pw >= 5:
+                r = pw / 2
+                for x, y in (px[0], px[-1]):
+                    d.ellipse([x - r, y - r, x + r, y + r], fill=colr)
+        add([c], fn)
+    # building footprints only for the tree mask
+    for refs, tags in ways.values():
+        if "building" in tags and refs[0] == refs[-1]:
+            c = way_coords(utm, refs)
+            if c is not None and len(c) >= 3:
+                def fn(d, dm, tf, scale, c=c):
+                    if dm is not None:
+                        dm.polygon(tf(c), fill=0)
+                add([c], fn)
+    log(f"  {len(feats)} ground features")
+    return feats
+
+
+def render_ground(feats, tree, e0, n0, size_m, px, with_mask):
+    img = Image.new("RGB", (px, px) if isinstance(px, int) else px, BASE)
+    w, h = img.size
+    sx, sy = w / size_m[0], h / size_m[1]
+    mask = Image.new("L", img.size, 0) if with_mask else None
+    d = ImageDraw.Draw(img)
+    dm = ImageDraw.Draw(mask) if mask is not None else None
+    n_top = n0 + size_m[1]
+
+    def tf(c):
+        return [((x - e0) * sx, (n_top - y) * sy) for x, y in c]
+
+    q = utm_box(e0 - 20, n0 - 20, e0 + size_m[0] + 20, n_top + 20)
+    for k in sorted(tree.query(q)):
+        feats[k][1](d, dm, tf, sx)
+    return img, mask
+
+
+# --------------------------------------------------------------------------- trees
+def scatter_trees(mask_img, e0, n0, cellmask_fn, rng):
+    """Jittered sampling of the forest/park mask (1 px = 1 m). Returns UTM (e, n, scale)."""
+    m = np.asarray(mask_img)
+    H, W = m.shape
+    step = 8
+    out = []
+    for r in range(0, H, step):
+        for c in range(0, W, step):
+            rr = min(H - 1, r + rng.randrange(step))
+            cc = min(W - 1, c + rng.randrange(step))
+            v = m[rr, cc]
+            if v == 0 or (v < 255 and rng.random() > v / 255):
+                continue
+            e, n = e0 + cc + 0.5, n0 + CHUNK - rr - 0.5
+            if cellmask_fn(e, n):
+                out.append((e, n, rng.uniform(0.75, 1.35)))
+    return out
+
+
+# --------------------------------------------------------------------------- terrain export
+def rle(bits):
+    out, cur, run = [], False, 0
+    for b in bits:
+        if bool(b) == cur:
+            run += 1
+        else:
+            out.append(run)
+            cur, run = bool(b), 1
+    out.append(run)
+    return out
+
+
+def skirt_edges(grid, mask):
+    """Boundary edges between inside and outside cells -> [x0, z0, y0, x1, z1, y1, ...] in dm."""
+    ny, nx = mask.shape
+    m = np.pad(mask, 1)
+    out = []
+
+    def vert(j, i):
+        e = E0 + i * STEP
+        n = N1 - j * STEP
+        return [e - OX, -(n - OY), grid[j, i] - BASE_H]
+
+    for j in range(ny):
+        for i in range(nx):
+            if not mask[j, i]:
+                continue
+            # neighbours in padded coords (j+1, i+1)
+            if not m[j, i + 1]:  # north
+                out.append(vert(j, i + 1) + vert(j, i))
+            if not m[j + 2, i + 1]:  # south
+                out.append(vert(j + 1, i) + vert(j + 1, i + 1))
+            if not m[j + 1, i]:  # west
+                out.append(vert(j, i) + vert(j + 1, i))
+            if not m[j + 1, i + 2]:  # east
+                out.append(vert(j + 1, i + 1) + vert(j, i + 1))
+    return np.round(np.array(out) * 10).astype(int).ravel().tolist()
+
+
+# --------------------------------------------------------------------------- labels
+def labels(poly):
+    nodes, ways, rels, utm = load_osm()
+    out = []
+    for lon, lat, tags in nodes.values():
+        if tags.get("place") in ("suburb", "quarter", "village", "hamlet", "neighbourhood", "isolated_dwelling") \
+                and tags.get("name"):
+            e, n = to_utm(lon, lat)
+            if shapely.contains_xy(poly, e, n) and tags["place"] not in ("isolated_dwelling",):
+                y = float(height_at(e, n)) - BASE_H
+                out.append({"name": tags["name"], "x": round(e - OX, 1), "y": round(y, 1), "z": round(-(n - OY), 1),
+                            "kind": "place"})
+    return out
+
+
+# --------------------------------------------------------------------------- main
+def main():
+    os.makedirs(os.path.join(OUT, "chunks"), exist_ok=True)
+    poly = boundary_polygon()
+    shapely.prepare(poly)
+    grid, mask = terrain()
+    chunks = [(i, j) for i in range(NCX) for j in range(NCY)
+              if poly.intersects(utm_box(E0 + i * CHUNK, N0 + j * CHUNK, E0 + (i + 1) * CHUNK, N0 + (j + 1) * CHUNK))]
+    log(f"{len(chunks)} chunks")
+
+    log("buildings…")
+    lod0, lod1, nbuild = load_buildings(poly)
+
+    log("ground…")
+    feats = ground_features()
+    ftree = STRtree([utm_box(*b) for b, _ in feats])
+    W, H = E1 - E0, N1 - N0
+    ov, _ = render_ground(feats, ftree, E0, N0, (W, H), (W // OVERVIEW_M_PER_PX, H // OVERVIEW_M_PER_PX), False)
+    ov.quantize(colors=96, method=Image.Quantize.MEDIANCUT).convert("RGB").save(os.path.join(OUT, "overview.png"), optimize=True)
+
+    per = CHUNK // STEP
+    rng = random.Random(42)
+    stats = {}
+
+    def inside_cell(e, n):
+        i = int((e - E0) // STEP)
+        j = int((N1 - n) // STEP)
+        return 0 <= j < mask.shape[0] and 0 <= i < mask.shape[1] and bool(mask[j, i])
+
+    for (i, j) in chunks:
+        t = time.time()
+        e0, n0 = E0 + i * CHUNK, N0 + j * CHUNK
+        col0 = i * per
+        row0 = (N1 - (n0 + CHUNK)) // STEP
+        h = grid[row0:row0 + per + 1, col0:col0 + per + 1]
+        cm = mask[row0:row0 + per, col0:col0 + per]
+        img, tmask = render_ground(feats, ftree, e0, n0, (CHUNK, CHUNK), CHUNK, True)
+        tex = img.resize((TEX_PX, TEX_PX), Image.Resampling.BOX).quantize(colors=64, method=Image.Quantize.MEDIANCUT)
+        tex.convert("RGB").save(os.path.join(OUT, "chunks", f"g_{i}_{j}.png"), optimize=True)
+        trees = scatter_trees(tmask, e0, n0, inside_cell, rng)
+        rng.shuffle(trees)
+        tarr = []
+        if trees:
+            te = np.array(trees)
+            ty = height_at(te[:, 0], te[:, 1]) - BASE_H
+            tarr = np.round(np.column_stack([(te[:, 0] - OX) * 10, ty * 10, -(te[:, 1] - OY) * 10, te[:, 2] * 100])
+                            ).astype(int).ravel().tolist()
+        c = {"h": np.clip(np.round((h - BASE_H) * 10), 0, None).astype(int).ravel().tolist(),
+             "m": rle(cm.ravel()), "t": tarr}
+        b1 = lod1.export((i, j))
+        if b1:
+            c["b"] = b1[0]
+        with open(os.path.join(OUT, "chunks", f"c_{i}_{j}.json"), "w") as f:
+            json.dump(c, f, separators=(",", ":"))
+        b0 = lod0.export((i, j))
+        if b0:
+            with open(os.path.join(OUT, "chunks", f"b_{i}_{j}.json"), "w") as f:
+                json.dump(b0[0], f, separators=(",", ":"))
+        stats[f"{i}_{j}"] = {"b0": b0[1] if b0 else 0, "b1": b1[1] if b1 else 0, "t": len(trees)}
+        log(f"  chunk {i},{j}: lod0 {stats[f'{i}_{j}']['b0']} lod1 {stats[f'{i}_{j}']['b1']} trees {len(trees)}"
+            f" ({time.time() - t:.0f}s)")
+
+    with open(os.path.join(OUT, "skirt.json"), "w") as f:
+        json.dump(skirt_edges(grid, mask), f, separators=(",", ":"))
+
+    lm_labels = landmarks.labels(height_at)
+    meta = {
+        "crs": "EPSG:25832",
+        "origin": [OX, OY, BASE_H],
+        "bounds": [E0, N0, E1, N1],
+        "chunk": CHUNK,
+        "nx": NCX,
+        "ny": NCY,
+        "step": STEP,
+        "chunks": stats,
+        "palette": PAL.items,
+        "skirtBottom": SKIRT_BOTTOM,
+        "labels": lm_labels + labels(poly),
+        "buildings": nbuild,
+        "attribution": "Geodaten: © Bayerische Vermessungsverwaltung (CC BY 4.0) · Karte: © OpenStreetMap-Mitwirkende (ODbL)"
+                       " · Fahrplan: gtfs.de / DELFI e.V. (CC BY 4.0)",
+    }
+    with open(os.path.join(OUT, "meta.json"), "w") as f:
+        json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
+    tot0 = sum(s["b0"] for s in stats.values())
+    tot1 = sum(s["b1"] for s in stats.values())
+    log(f"done: {nbuild} buildings, LOD0 {tot0} / LOD1 {tot1} triangles, "
+        f"{sum(s['t'] for s in stats.values())} trees, {len(meta['labels'])} labels, {len(PAL.items)} colours")
+
+
+if __name__ == "__main__":
+    main()

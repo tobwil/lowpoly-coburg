@@ -1,0 +1,82 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #9fc6dd; }
+body { font: 13px/1.35 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #2b2622; }
+
+#view {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; display: block;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+.panel {
+  position: fixed;
+  background: rgba(251, 246, 236, 0.92);
+  border: 2px solid #2b2622;
+  box-shadow: 3px 3px 0 #2b2622;
+  padding: 8px 12px;
+}
+
+#title { top: 14px; left: 14px; }
+#title h1 { margin: 0; font-size: 20px; letter-spacing: 0.02em; }
+#title h1 span { color: #b4513a; font-weight: normal; }
+#title p { margin: 2px 0 0; color: #6b6258; font-variant-numeric: tabular-nums; }
+
+#controls { top: 14px; right: 14px; display: grid; gap: 6px; }
+#controls .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#controls .lbl { width: 4.2em; color: #6b6258; }
+#controls select, #controls button { font: inherit; }
+#controls input[type=range] { width: 150px; accent-color: #b4513a; }
+#controls .check { display: flex; gap: 4px; align-items: center; }
+.seg { display: inline-flex; border: 2px solid #2b2622; }
+.seg button, #now {
+  border: 0; background: #fbf6ec; padding: 2px 8px; cursor: pointer; min-height: 26px;
+}
+.seg button + button { border-left: 2px solid #2b2622; }
+.seg button.on { background: #b4513a; color: #fbf6ec; }
+#now { border: 2px solid #2b2622; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #b4513a; outline-offset: 2px; }
+
+#help { bottom: 14px; left: 14px; color: #6b6258; max-width: calc(100vw - 28px); }
+#attribution { bottom: 14px; right: 14px; font-size: 11px; color: #6b6258; max-width: 48ch; }
+
+#labels { position: fixed; inset: 0; pointer-events: none; }
+.label {
+  position: absolute; left: 0; top: 0;
+  pointer-events: auto; cursor: pointer;
+  background: #fbf6ec; border: 2px solid #2b2622;
+  padding: 1px 6px; white-space: nowrap; font-size: 12px;
+  box-shadow: 2px 2px 0 #2b2622;
+}
+.label::after {
+  content: ""; position: absolute; left: 50%; top: 100%;
+  width: 2px; height: 14px; background: #2b2622; transform: translateX(-50%);
+}
+.label:hover { background: #b4513a; color: #fbf6ec; }
+.label.place {
+  background: none; border: 0; box-shadow: none; padding: 0;
+  font-size: 12px; font-style: italic; color: #2b2622;
+  text-shadow: 1px 0 #fbf6ec, -1px 0 #fbf6ec, 0 1px #fbf6ec, 0 -1px #fbf6ec;
+}
+.label.place::after { display: none; }
+.label.place:hover { background: none; color: #b4513a; }
+.label.hidden { display: none; }
+
+#tip {
+  position: fixed; pointer-events: none; z-index: 20;
+  background: #2b2622; color: #fbf6ec; padding: 4px 8px; font-size: 12px; white-space: nowrap;
+}
+#tip b { color: #ffd27a; font-weight: normal; }
+#tip.hidden { display: none; }
+
+#loading {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  background: #9fc6dd; font-size: 16px; transition: opacity 0.6s;
+}
+#loading.done { opacity: 0; pointer-events: none; }
+
+@media (max-width: 640px) {
+  #help { display: none; }
+  #controls { top: auto; bottom: 14px; left: 14px; right: 14px; }
+  #controls input[type=range] { width: 120px; }
+  #attribution { bottom: 136px; left: 14px; right: 14px; font-size: 10px; max-width: none; padding: 4px 8px; }
+}

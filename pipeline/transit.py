@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""Buses and trains for Coburg from the gtfs.de free feeds (DELFI e.V., CC BY 4.0).
+
+The free feeds have no shapes.txt, so the path between two consecutive stops is routed on the
+OSM network (rails for trains, drivable roads for buses). Vehicles are later animated by
+interpolating along these paths between the scheduled departure and arrival.
+
+Output: web/public/data/transit.json
+  routes  [{n: short name, t: "bus"|"rv"|"fv", a: agency}]
+  heads   destination names
+  paths   [{p: [x, z, y, ...] in dm (scene frame), v: [d0, d1, ...] visible distance ranges in m}]
+  days    {wd|sa|su: [[route, head, path, t0, t1, path, t0, t1, ...], ...]}   t in s after midnight
+"""
+import csv
+import io
+import json
+import os
+import sys
+import time
+import zipfile
+from collections import defaultdict
+
+import networkx as nx
+import numpy as np
+import shapely
+from scipy.spatial import cKDTree
+from shapely.geometry import LineString
+
+from geo import BASE_H, OUT, OX, OY, RAW, boundary_polygon, to_utm
+from osm import load_osm
+from terrain import height_at
+
+DAYS = {"wd": "20261216", "sa": "20261212", "su": "20261213"}  # Wed, Sat, Sun before the holidays
+FEEDS = {"fv_free": "fv", "rv_free": "rv", "nv_free": "bus"}
+SELECT_BUFFER = 5000  # m around the city: stops used for segments entering/leaving
+RAIL_TYPES = {2} | set(range(100, 118)) | {109, 400, 401, 402, 403}
+WEEKDAY = {"wd": "wednesday", "sa": "saturday", "su": "sunday"}
+
+
+def log(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+def rows(z, name):
+    return csv.DictReader(io.TextIOWrapper(z.open(name), "utf-8-sig"))
+
+
+def hms(s):
+    h, m, sec = s.split(":")
+    return int(h) * 3600 + int(m) * 60 + int(sec)
+
+
+def active_services(z):
+    """service_id -> set of day keys it runs on."""
+    out = defaultdict(set)
+    for r in rows(z, "calendar.txt"):
+        for key, date in DAYS.items():
+            if r["start_date"] <= date <= r["end_date"] and r[WEEKDAY[key]] == "1":
+                out[r["service_id"]].add(key)
+    for r in rows(z, "calendar_dates.txt"):
+        for key, date in DAYS.items():
+            if r["date"] == date:
+                if r["exception_type"] == "1":
+                    out[r["service_id"]].add(key)
+                else:
+                    out[r["service_id"]].discard(key)
+    return {k: v for k, v in out.items() if v}
+
+
+def load_feed(feed, kind, poly, big):
+    z = zipfile.ZipFile(os.path.join(RAW, "gtfs", feed + ".zip"))
+    sid, lon, lat, names = [], [], [], {}
+    for r in rows(z, "stops.txt"):
+        names[r["stop_id"]] = r["stop_name"]
+        sid.append(r["stop_id"])
+        lon.append(float(r["stop_lon"]))
+        lat.append(float(r["stop_lat"]))
+    e, n = to_utm(np.array(lon), np.array(lat))
+    near = shapely.contains_xy(big, e, n)
+    ins = shapely.contains_xy(poly, e, n)
+    stops = {s: (float(a), float(b), bool(c)) for s, a, b, c in zip(sid, e, n, ins)}
+    near_ids = {s for s, k in zip(sid, near) if k}
+    routes = {r["route_id"]: r for r in rows(z, "routes.txt")}
+    agencies = {r["agency_id"]: r["agency_name"] for r in rows(z, "agency.txt")}
+    services = active_services(z)
+    trips = {}
+    for r in rows(z, "trips.txt"):
+        if r["service_id"] in services:
+            trips[r["trip_id"]] = (r["route_id"], r["service_id"])
+    log(f"{feed}: {len(near_ids)} stops near Coburg, {len(trips)} active trips")
+    kept = {}
+    t = time.time()
+
+    def flush(tid, lst):
+        # keep stops near the city plus their direct neighbours (segments entering/leaving)
+        if not lst or not any(r[3] in near_ids for r in lst):
+            return
+        lst.sort()
+        keep = set()
+        for k, r in enumerate(lst):
+            if r[3] in near_ids:
+                keep.update((k - 1, k, k + 1))
+        sel = [lst[k] for k in sorted(keep) if 0 <= k < len(lst)]
+        kept[tid] = (sel, lst[-1][3])
+
+    with z.open("stop_times.txt") as fh:
+        reader = csv.reader(io.TextIOWrapper(fh, "utf-8-sig"))
+        hdr = next(reader)
+        ti, ai, di, si, qi = (hdr.index(c) for c in ("trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence"))
+        hi = hdr.index("stop_headsign") if "stop_headsign" in hdr else None
+        cur, buf = None, []
+        for row in reader:
+            tid = row[ti]
+            if tid != cur:
+                flush(cur, buf)
+                cur, buf = tid, []
+            if tid not in trips:
+                continue
+            buf.append((int(row[qi]), hms(row[ai]), hms(row[di]), row[si], row[hi] if hi is not None else ""))
+        flush(cur, buf)
+    log(f"  stop_times scanned in {time.time() - t:.0f}s, {len(kept)} trips touch the area")
+    out = []
+    for tid, (lst, last_stop) in kept.items():
+        if len(lst) < 2 or not any(stops[s[3]][2] for s in lst):
+            continue
+        route = routes[trips[tid][0]]
+        rtype = int(route["route_type"])
+        mode = kind
+        if kind == "bus" and rtype in RAIL_TYPES:
+            mode = "rv"
+        name = (route["route_short_name"] or route["route_long_name"] or "").strip()
+        head = next((s[4] for s in lst if s[4]), "") or names.get(last_stop, "")
+        out.append({"mode": mode, "name": name, "agency": agencies.get(route["agency_id"], ""),
+                    "head": head, "days": services[trips[tid][1]], "stops": [(s[3], s[1], s[2]) for s in lst]})
+    return out, stops
+
+
+# ---------------------------------------------------------------- routing on OSM
+DRIVE = {"motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link", "secondary",
+         "secondary_link", "tertiary", "tertiary_link", "unclassified", "residential", "living_street",
+         "service", "busway", "road", "pedestrian"}
+
+
+def build_graph(kind):
+    nodes, ways, _, utm = load_osm()
+    g = nx.Graph()
+    for refs, tags in ways.values():
+        if kind == "rail":
+            ok = tags.get("railway") in ("rail", "light_rail") and tags.get("service") not in ("yard",)
+        else:
+            ok = tags.get("highway") in DRIVE and tags.get("access") not in ("private", "no") \
+                and tags.get("service") not in ("parking_aisle", "driveway")
+        if not ok:
+            continue
+        for a, b in zip(refs[:-1], refs[1:]):
+            if a in utm and b in utm:
+                pa, pb = utm[a], utm[b]
+                w = ((pa[0] - pb[0]) ** 2 + (pa[1] - pb[1]) ** 2) ** 0.5
+                if kind == "bus" and tags.get("highway") in ("service", "pedestrian"):
+                    w *= 1.6  # prefer real streets over service lanes
+                g.add_edge(a, b, weight=w)
+    ids = np.array(list(g.nodes))
+    xy = np.array([utm[i] for i in ids])
+    log(f"graph {kind}: {g.number_of_nodes()} nodes, {g.number_of_edges()} edges")
+    return g, ids, xy, cKDTree(xy), utm
+
+
+STATS = defaultdict(int)
+
+
+def route_path(G, a, b):
+    """Shortest path on the OSM graph. A stop far outside the covered network is reached via the
+    network exit that minimises (path length + straight distance to the stop)."""
+    g, ids, xy, tree, utm = G
+    da, ia = tree.query(a)
+    db, ib = tree.query(b)
+    straight = [tuple(a), tuple(b)]
+    if da > 250 and db > 250:
+        STATS["straight"] += 1
+        return straight
+    try:
+        if da <= 250 and db <= 250:
+            path = nx.bidirectional_dijkstra(g, ids[ia], ids[ib], weight="weight")[1]
+        else:
+            src, far = (ids[ia], b) if da <= 250 else (ids[ib], a)
+            dist, paths = nx.single_source_dijkstra(g, src, weight="weight")
+            best = min(dist, key=lambda nd: dist[nd] + ((utm[nd][0] - far[0]) ** 2 + (utm[nd][1] - far[1]) ** 2) ** 0.5)
+            path = paths[best] if da <= 250 else paths[best][::-1]
+            STATS["exit"] += 1
+    except nx.NetworkXNoPath:
+        STATS["straight"] += 1
+        return straight
+    pts = [tuple(a)] + [utm[n] for n in path] + [tuple(b)]
+    line = LineString(pts)
+    direct = ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
+    if direct > 50 and line.length > 3.2 * direct + 300:
+        STATS["straight"] += 1
+        return straight
+    STATS["routed"] += 1
+    return pts
+
+
+def finish_path(pts, poly, rail):
+    """Simplify, densify, attach heights, compute inside-city distance ranges."""
+    line = LineString(pts).simplify(1.5)
+    if line.length < 1:
+        line = LineString(pts)
+    n = max(2, int(line.length // 10) + 1)
+    d = np.linspace(0, line.length, n)
+    xy = np.array([line.interpolate(x).coords[0] for x in d])
+    y = height_at(xy[:, 0], xy[:, 1]) - BASE_H
+    if rail and len(y) > 5:  # rails run on embankments/bridges: smooth the profile
+        k = min(15, len(y) // 2 * 2 - 1)
+        pad = np.pad(y, k // 2, mode="edge")
+        y = np.convolve(pad, np.ones(k) / k, mode="valid")
+    inside = shapely.contains_xy(poly, xy[:, 0], xy[:, 1])
+    vis = []
+    k = 0
+    while k < len(inside):
+        if inside[k]:
+            s = k
+            while k + 1 < len(inside) and inside[k + 1]:
+                k += 1
+            vis += [round(float(d[s]), 1), round(float(d[k]), 1)]
+        k += 1
+    p = np.column_stack([xy[:, 0] - OX, -(xy[:, 1] - OY), y + (0.4 if rail else 0.2)])
+    return {"p": np.round(p * 10).astype(int).ravel().tolist(), "v": vis}
+
+
+def main():
+    poly = boundary_polygon()
+    big = poly.buffer(SELECT_BUFFER)
+    trips, stops = [], {}
+    for feed, kind in FEEDS.items():
+        t, s = load_feed(feed, kind, poly, big)
+        trips += t
+        stops.update({(feed, k): v for k, v in s.items()})
+        for tr in t:
+            tr["feed"] = feed
+    log(f"{len(trips)} trips in total")
+
+    graphs = {"rail": build_graph("rail"), "bus": build_graph("bus")}
+    path_index, paths = {}, []
+    route_index, routes = {}, []
+    head_index, heads = {}, []
+    days = {k: [] for k in DAYS}
+    t = time.time()
+    for tr in trips:
+        rail = tr["mode"] != "bus"
+        key_r = (tr["name"], tr["mode"], tr["agency"])
+        if key_r not in route_index:
+            route_index[key_r] = len(routes)
+            routes.append({"n": tr["name"], "t": tr["mode"], "a": tr["agency"]})
+        if tr["head"] not in head_index:
+            head_index[tr["head"]] = len(heads)
+            heads.append(tr["head"])
+        rec = [route_index[key_r], head_index[tr["head"]]]
+        st = tr["stops"]
+        for (sa, _, dep), (sb, arr, _) in zip(st[:-1], st[1:]):
+            a = stops[(tr["feed"], sa)]
+            b = stops[(tr["feed"], sb)]
+            if not (a[2] or b[2]):
+                # both ends outside: only keep if the straight line crosses the city
+                if not LineString([a[:2], b[:2]]).intersects(poly):
+                    continue
+            ka = (round(a[0]), round(a[1]))
+            kb = (round(b[0]), round(b[1]))
+            pk = ("rail" if rail else "bus", ka, kb)
+            if pk not in path_index:
+                pts = route_path(graphs[pk[0]], a[:2], b[:2])
+                fp = finish_path(pts, poly, rail)
+                if not fp["v"]:
+                    path_index[pk] = -1
+                else:
+                    path_index[pk] = len(paths)
+                    paths.append(fp)
+            pi = path_index[pk]
+            if pi >= 0 and arr >= dep:
+                rec += [pi, dep, arr]
+        if len(rec) > 2:
+            for d in tr["days"]:
+                days[d].append(rec)
+    log(f"routed {len(paths)} paths in {time.time() - t:.0f}s: {dict(STATS)}")
+    for d, lst in days.items():
+        log(f"  {d}: {len(lst)} trips", )
+    out = {"routes": routes, "heads": heads, "paths": paths, "days": days, "dates": DAYS,
+           "source": "Fahrplan: gtfs.de / DELFI e.V. (CC BY 4.0)"}
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, "transit.json"), "w") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    log("transit.json", os.path.getsize(os.path.join(OUT, "transit.json")) // 1024, "KB")
+
+
+if __name__ == "__main__":
+    main()
