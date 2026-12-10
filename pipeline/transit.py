@@ -177,36 +177,75 @@ def build_graph(kind):
                 g.add_edge(a, b, weight=w)
     ids = np.array(list(g.nodes))
     xy = np.array([utm[i] for i in ids])
+    edges = [(u, v, LineString([utm[u], utm[v]])) for u, v in g.edges]
+    etree = shapely.STRtree([e[2] for e in edges])
     log(f"graph {kind}: {g.number_of_nodes()} nodes, {g.number_of_edges()} edges")
-    return g, ids, xy, cKDTree(xy), utm
+    return g, ids, xy, cKDTree(xy), dict(utm), edges, etree
 
 
 STATS = defaultdict(int)
 
 
-def route_path(G, a, b):
-    """Shortest path on the OSM graph. A stop far outside the covered network is reached via the
-    network exit that minimises (path length + straight distance to the stop)."""
-    g, ids, xy, tree, utm = G
-    da, ia = tree.query(a)
-    db, ib = tree.query(b)
+def snap(G, p, max_d=250.0):
+    """Project a stop onto the nearest network edge and insert it there as a temporary node,
+    so paths start and end on the track/road instead of at the platform or kerb."""
+    g, ids, xy, tree, utm, edges, etree = G
+    pt = shapely.points(p[0], p[1])
+    k = int(etree.query_nearest(pt, max_distance=max_d)[0]) if len(etree.query_nearest(pt, max_distance=max_d)) else -1
+    if k < 0:
+        return None
+    u, v, line = edges[k]
+    d = line.project(pt)
+    q = line.interpolate(d)
+    key = ("snap", round(q.x, 1), round(q.y, 1))
+    if key not in g:
+        g.add_edge(key, u, weight=max(d, 0.01))
+        g.add_edge(key, v, weight=max(line.length - d, 0.01))
+        utm[key] = (q.x, q.y)
+    return key
+
+
+def route_path(G, a, b, poly=None):
+    """Shortest path on the OSM graph between the stops snapped onto it. A stop far outside the
+    covered network is reached via the network exit that minimises (path length + straight
+    distance to the stop)."""
+    g, ids, xy, tree, utm, edges, etree = G
     straight = [tuple(a), tuple(b)]
-    if da > 250 and db > 250:
+    sa, sb = snap(G, a), snap(G, b)
+    if sa is None and sb is None:
         STATS["straight"] += 1
         return straight
     try:
-        if da <= 250 and db <= 250:
-            path = nx.bidirectional_dijkstra(g, ids[ia], ids[ib], weight="weight")[1]
+        if sa is not None and sb is not None:
+            path = nx.bidirectional_dijkstra(g, sa, sb, weight="weight")[1]
+            pts = [utm[n] for n in path]
         else:
-            src, far = (ids[ia], b) if da <= 250 else (ids[ib], a)
+            src, far = (sa, b) if sa is not None else (sb, a)
             dist, paths = nx.single_source_dijkstra(g, src, weight="weight")
-            best = min(dist, key=lambda nd: dist[nd] + ((utm[nd][0] - far[0]) ** 2 + (utm[nd][1] - far[1]) ** 2) ** 0.5)
-            path = paths[best] if da <= 250 else paths[best][::-1]
+            # leave the network only outside the city, and never cut across it on the straight remainder
+            cost = sorted(dist, key=lambda nd: dist[nd] + ((utm[nd][0] - far[0]) ** 2 + (utm[nd][1] - far[1]) ** 2) ** 0.5)
+            best = None
+            for nd in cost[:400]:
+                x, y = utm[nd]
+                if poly is not None and shapely.contains_xy(poly, x, y):
+                    continue
+                if poly is not None and LineString([(x, y), tuple(far)]).intersection(poly).length > 40:
+                    continue
+                best = nd
+                break
+            if best is None:
+                STATS["no-exit"] += 1
+                return None
+            path = paths[best]
+            pts = [utm[n] for n in path] + [tuple(far)]  # far end is outside the city anyway
+            if sa is None:
+                pts = pts[::-1]
             STATS["exit"] += 1
     except nx.NetworkXNoPath:
         STATS["straight"] += 1
         return straight
-    pts = [tuple(a)] + [utm[n] for n in path] + [tuple(b)]
+    if len(pts) < 2:
+        pts = [pts[0], pts[0]]
     line = LineString(pts)
     direct = ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
     if direct > 50 and line.length > 3.2 * direct + 300:
@@ -216,7 +255,7 @@ def route_path(G, a, b):
     return pts
 
 
-def finish_path(pts, poly, rail):
+def finish_path(pts, poly, rail, etree=None):
     """Simplify, densify, attach heights, compute inside-city distance ranges."""
     line = LineString(pts).simplify(1.5)
     if line.length < 1:
@@ -230,6 +269,13 @@ def finish_path(pts, poly, rail):
         pad = np.pad(y, k // 2, mode="edge")
         y = np.convolve(pad, np.ones(k) / k, mode="valid")
     inside = shapely.contains_xy(poly, xy[:, 0], xy[:, 1])
+    if etree is not None:
+        # only show vehicles where they really are on a road / track
+        pts_ = shapely.points(xy[:, 0], xy[:, 1])
+        (qi, _), dd = etree.query_nearest(pts_, return_distance=True)
+        near = np.zeros(len(xy), bool)
+        near[qi] = dd < 15
+        inside &= near
     vis = []
     k = 0
     while k < len(inside):
@@ -284,8 +330,8 @@ def main():
             kb = (round(b[0]), round(b[1]))
             pk = ("rail" if rail else "bus", ka, kb)
             if pk not in path_index:
-                pts = route_path(graphs[pk[0]], a[:2], b[:2])
-                fp = finish_path(pts, poly, rail)
+                pts = route_path(graphs[pk[0]], a[:2], b[:2], poly)
+                fp = finish_path(pts, poly, rail, graphs[pk[0]][6]) if pts else {"v": []}
                 if not fp["v"]:
                     path_index[pk] = -1
                 else:

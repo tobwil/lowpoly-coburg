@@ -20,23 +20,35 @@ export function makeBuildingMaterial() {
       .replace('#include <common>', '#include <common>\nattribute vec3 aWin;\nvarying vec3 vWin;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvWin = aWin;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWin;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWin;\nuniform float uNight;')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
+        float winGlow = 0.0;
         if (vWin.z > 0.5) {
           vec2 cell = vWin.xy / vec2(3.0, 3.1);
           vec2 f = fract(cell);
           float w = step(0.3, f.x) * step(f.x, 0.7) * step(0.28, f.y) * step(f.y, 0.72);
           float fade = 1.0 - smoothstep(300.0, 850.0, length(vViewPosition));
           vec2 id = floor(cell);
-          float lit = step(0.82, fract(sin(id.x * 12.9898 + id.y * 78.233) * 43758.5453));
+          float rnd = fract(sin(id.x * 12.9898 + id.y * 78.233) * 43758.5453);
+          float lit = step(0.82, rnd);
           vec3 glass = mix(vec3(0.09, 0.11, 0.14), vec3(0.5, 0.42, 0.25), lit * 0.35);
           diffuseColor.rgb = mix(diffuseColor.rgb, glass, w * fade * 0.6);
+          // at night about half of the windows glow (also far away, where the grid fades out)
+          float on = step(0.74, rnd) * uNight;
+          winGlow = on * mix(0.08, w * 0.8, fade);
         }`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        totalEmissiveRadiance += vec3(1.0, 0.72, 0.38) * winGlow * 0.9;`,
       );
+    sh.uniforms.uNight = { value: 0 };
+    mat.userData.shader = sh;
   };
-  mat.customProgramCacheKey = () => 'building-win-v2';
+  mat.customProgramCacheKey = () => 'building-win-v3';
   return mat;
 }
 

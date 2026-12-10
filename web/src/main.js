@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { World, fetchJSON } from './world.js';
 import { Transit } from './transit.js';
+import { Weather } from './weather.js';
 
 const BASE = import.meta.env.BASE_URL + 'data/';
 const SKY = new THREE.Color('#9fc6dd');
@@ -111,18 +112,21 @@ document.getElementById('pixel').addEventListener('change', (e) => {
 });
 
 // ---------------------------------------------------------------- sun
-function setSun(t) {
-  // t: 0 = morning (east), 1 = evening (west)
-  const az = THREE.MathUtils.lerp(-100, 100, t) * (Math.PI / 180);
-  const el = THREE.MathUtils.degToRad(8 + 50 * Math.sin(Math.PI * t));
-  sun.userData.dir = new THREE.Vector3(-Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
-  const warm = 1 - Math.sin(Math.PI * t);
-  sun.color.set('#fff3dc').lerp(new THREE.Color('#ffb36b'), warm * 0.8);
-  sun.intensity = 1.6 + 1.0 * Math.sin(Math.PI * t);
-  hemi.intensity = 0.9 + 0.45 * Math.sin(Math.PI * t);
-}
-document.getElementById('sun').addEventListener('input', (e) => setSun(e.target.value / 100));
-setSun(0.3);
+// sun: real position for the shown time (default) or the manual slider
+const sunMode = { real: true, t: 0.3, ms: 0 };
+const sunReal = document.getElementById('sunReal');
+sun.userData.dir = new THREE.Vector3(0.4, 0.7, 0.6).normalize();
+document.getElementById('sun').addEventListener('input', (e) => {
+  sunMode.real = false;
+  sunMode.t = e.target.value / 100;
+  sunReal.setAttribute('aria-pressed', 'false');
+});
+sunReal.addEventListener('click', () => {
+  sunMode.real = !sunMode.real;
+  sunReal.setAttribute('aria-pressed', String(sunMode.real));
+});
+let weather = null;
+const wxEl = document.getElementById('wx');
 
 function updateShadowCamera() {
   const dist = camera.position.distanceTo(controls.target);
@@ -174,6 +178,11 @@ document.getElementById('now').addEventListener('click', () => {
   refreshOffset();
 });
 const clockEl = document.getElementById('clock');
+const statusEl = document.getElementById('status');
+const vbtns = document.getElementById('vbtns');
+const btnBus = document.getElementById('btnBus');
+const btnTrain = document.getElementById('btnTrain');
+const rtstateEl = document.getElementById('rtstate');
 
 // ---------------------------------------------------------------- realtime (only where /api/realtime exists, e.g. on Netlify)
 let rtState = 'off'; // off | live | error
@@ -321,8 +330,11 @@ function frame() {
   }
   controls.update();
   const camDist = camera.position.distanceTo(controls.target);
-  scene.fog.near = 1800 + camDist * 0.9;
-  scene.fog.far = 7000 + camDist * 2.2;
+  if (weather) {
+    sunMode.ms = simMs;
+    weather.apply(sunMode, camDist, scene.fog);
+    weather.update(dt, controls.target, camDist, dt * speed);
+  }
   streamTimer -= dt;
   if (world && streamTimer <= 0) {
     world.update(controls.target, camDist);
@@ -334,13 +346,22 @@ function frame() {
     clockTimer = 0.25;
     const hh = String(cs.local.getUTCHours()).padStart(2, '0');
     const mm = String(cs.local.getUTCMinutes()).padStart(2, '0');
-    const n = transit && transit.counts ? transit.counts.bus + ' Busse · ' + countTrains() + ' Züge' : '';
-    const live = rtState === 'live' && isLiveTime() ? ' · Echtzeit' : ' · Fahrplan';
-    clockEl.textContent = `${WEEKDAY[cs.dow]} ${hh}:${mm} · ${n}${transit ? live : ''}`;
-    clockEl.title = rtState === 'live' ? 'Verspätungen von gtfs.de (DELFI e.V.), Stand ' + new Date(rtAt).toLocaleTimeString('de-DE') : 'Soll-Fahrplan';
+    clockEl.textContent = `${WEEKDAY[cs.dow]} ${hh}:${mm}`;
+    if (transit && transit.counts) {
+      vbtns.hidden = false;
+      const nb = transit.counts.bus, nt = countTrains();
+      btnBus.textContent = nb === 1 ? '1 Bus' : `${nb} Busse`;
+      btnTrain.textContent = nt === 1 ? '1 Zug' : `${nt} Züge`;
+      rtstateEl.textContent = rtState === 'live' && isLiveTime() ? ' · Echtzeit' : ' · Fahrplan';
+    }
+    if (weather) wxEl.textContent = weather.summary ? ' · ' + weather.summary : '';
+    statusEl.title = rtState === 'live' ? 'Verspätungen von gtfs.de (DELFI e.V.), Stand ' + new Date(rtAt).toLocaleTimeString('de-DE') : 'Soll-Fahrplan';
+    listTimer -= 0.25;
+    if (listMode && listTimer <= 0) { renderList(); listTimer = 2; }
     if (Math.random() < 0.02) refreshOffset();
   }
   if (transit) transit.update(cs.today, cs.yesterday, cs.sec, rtState === 'live' && isLiveTime());
+  updateFollow(dt);
   updateShadowCamera();
   renderer.setRenderTarget(rt);
   renderer.render(scene, camera);
@@ -351,19 +372,132 @@ function frame() {
 }
 function countTrains() {
   // count trips, not cars
-  const seen = new Set();
-  for (const m of [transit.meshes.rv, transit.meshes.fv]) for (let k = 0; k < m.count; k++) seen.add(m.userData.info[k].trip);
-  return seen.size;
+  return transit.active.filter((a) => a.mode !== 'bus').length;
 }
 
-window.__app = { camera, controls, sun, hemi, renderer, get world() { return world; }, get transit() { return transit; } };
+// ---------------------------------------------------------------- vehicle list + follow
+const vehiclesEl = document.getElementById('vehicles');
+const vlist = document.getElementById('vlist');
+const vtitle = document.getElementById('vtitle');
+const followEl = document.getElementById('follow');
+let listMode = null; // 'bus' | 'train'
+let listTimer = 0;
+let follow = null; // { trip, lost }
+
+function statusText(d) {
+  if (!d.live) return 'Fahrplan';
+  if (d.delay > 0) return `+${d.delay} Min`;
+  if (d.delay < 0) return `${d.delay} Min`;
+  return 'pünktlich';
+}
+
+function openList(mode) {
+  listMode = listMode === mode ? null : mode;
+  btnBus.setAttribute('aria-expanded', String(listMode === 'bus'));
+  btnTrain.setAttribute('aria-expanded', String(listMode === 'train'));
+  vehiclesEl.classList.toggle('hidden', !listMode);
+  if (listMode) {
+    vlist.scrollTop = 0;
+    renderList();
+    listTimer = 2;
+  }
+}
+btnBus.addEventListener('click', () => openList('bus'));
+btnTrain.addEventListener('click', () => openList('train'));
+document.getElementById('vclose').addEventListener('click', () => openList(listMode));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && listMode) openList(listMode); });
+
+function renderList() {
+  if (!transit || !listMode) return;
+  const items = transit.active
+    .filter((a) => (listMode === 'bus' ? a.mode === 'bus' : a.mode !== 'bus'))
+    .map((a) => ({ a, d: transit.describe(a.mode, a.info) }))
+    .sort((x, y) => x.d.name.localeCompare(y.d.name, 'de', { numeric: true }) || x.d.head.localeCompare(y.d.head, 'de'));
+  vtitle.textContent = listMode === 'bus' ? `Busse unterwegs (${items.length})` : `Züge in Coburg (${items.length})`;
+  const keep = vlist.scrollTop;
+  vlist.replaceChildren();
+  if (!items.length) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = listMode === 'bus' ? 'Gerade sind keine Busse unterwegs.' : 'Gerade ist kein Zug in Coburg unterwegs.';
+    vlist.append(li);
+    return;
+  }
+  for (const { a, d } of items) {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    if (follow && follow.trip === a.trip) b.classList.add('on');
+    const ln = document.createElement('span'); ln.className = 'ln'; ln.textContent = d.name;
+    const hd = document.createElement('span'); hd.className = 'hd'; hd.textContent = '→ ' + d.head;
+    const st = document.createElement('span'); st.className = 'st' + (d.live && d.delay > 2 ? ' late' : ''); st.textContent = statusText(d);
+    b.append(ln, hd, st);
+    b.title = [d.agency, d.live ? 'Echtzeit' : 'nach Fahrplan'].filter(Boolean).join(' · ');
+    b.addEventListener('click', () => startFollow(a.trip));
+    li.append(b);
+    vlist.append(li);
+  }
+  vlist.scrollTop = keep;
+}
+
+function startFollow(trip) {
+  follow = { trip, lost: 0 };
+  const e = transit.active.find((x) => x.trip === trip);
+  if (e) flyTo(e.pos, 230);
+  renderList();
+}
+function stopFollow() {
+  if (!follow) return;
+  follow = null;
+  followEl.classList.add('hidden');
+  renderList();
+}
+
+function updateFollow(dt) {
+  if (!follow || !transit) return;
+  const e = transit.active.find((x) => x.trip === follow.trip);
+  if (!e) {
+    // ended its trip or left the city
+    follow.lost += dt;
+    if (follow.lost > 3) stopFollow();
+    return;
+  }
+  follow.lost = 0;
+  if (flight) {
+    // keep flying towards the moving vehicle
+    const off = flight.toP.clone().sub(flight.toT);
+    flight.toT.copy(e.pos);
+    flight.toP.copy(e.pos).add(off);
+  } else {
+    const delta = e.pos.clone().sub(controls.target);
+    controls.target.add(delta);
+    camera.position.add(delta);
+  }
+  const d = transit.describe(e.mode, e.info);
+  followEl.textContent = `${d.name} → ${d.head} · ${statusText(d)}`;
+  tmp.copy(e.pos).setY(e.pos.y + 9).project(camera);
+  const visible = tmp.z < 1 && Math.abs(tmp.x) < 1 && Math.abs(tmp.y) < 1;
+  followEl.classList.toggle('hidden', !visible);
+  if (visible) {
+    const x = Math.round((tmp.x * 0.5 + 0.5) * window.innerWidth);
+    const y = Math.round((-tmp.y * 0.5 + 0.5) * window.innerHeight);
+    followEl.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+  }
+}
+// panning (left drag / one finger) ends following; zoom and rotate keep it
+canvas.addEventListener('pointermove', (ev) => {
+  if (follow && downAt && (ev.buttons & 1) && Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 6) stopFollow();
+});
+
+window.__app = { camera, controls, sun, hemi, renderer, openList, startFollow, setSim: (ms) => { simMs = ms; refreshOffset(); }, get weather() { return weather; }, get follow() { return follow; }, get world() { return world; }, get transit() { return transit; } };
 
 async function main() {
   resize();
   const progress = document.getElementById('progress');
   const meta = await fetchJSON(BASE + 'meta.json');
-  document.getElementById('attribution').textContent = meta.attribution;
+  document.getElementById('attribution').textContent = meta.attribution + ' · Wetter: Open-Meteo (CC BY 4.0)';
   world = new World(scene, renderer, meta, BASE);
+  weather = new Weather(scene, sun, hemi, renderer, world.buildingMat);
+  weather.poll(location.href);
   frame();
   const transitP = fetchJSON(BASE + 'transit.json').then((d) => { transit = new Transit(scene, d); });
   await world.init((f) => { progress.textContent = Math.round(f * 100) + '%'; });

@@ -1,0 +1,253 @@
+// Sky, light and precipitation: real sun position for Coburg plus live weather from /api/weather (Open-Meteo).
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const LAT = 50.258, LON = 10.964;
+const RAD = Math.PI / 180;
+
+/** Approximate solar azimuth (from north, clockwise) and elevation in radians. */
+export function solarPosition(ms) {
+  const d = ms / 86400000 - 10957.5; // days since J2000.0
+  const g = ((357.529 + 0.98560028 * d) % 360) * RAD;
+  const q = (280.459 + 0.98564736 * d) % 360;
+  const L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD;
+  const e = (23.439 - 0.00000036 * d) * RAD;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
+  const dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const gmst = (((18.697374558 + 24.06570982441908 * d) % 24) + 24) % 24;
+  const H = (gmst * 15 + LON) * RAD - ra;
+  const lat = LAT * RAD;
+  const el = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(lat) - Math.sin(lat) * Math.cos(H));
+  return { az: (az + 2 * Math.PI) % (2 * Math.PI), el };
+}
+
+const WMO = {
+  0: 'klar', 1: 'heiter', 2: 'wolkig', 3: 'bedeckt', 45: 'Nebel', 48: 'Raureifnebel',
+  51: 'Niesel', 53: 'Niesel', 55: 'Niesel', 56: 'gefr. Niesel', 57: 'gefr. Niesel',
+  61: 'Regen', 63: 'Regen', 65: 'starker Regen', 66: 'Eisregen', 67: 'Eisregen',
+  71: 'Schnee', 73: 'Schnee', 75: 'starker Schnee', 77: 'Schneegriesel',
+  80: 'Schauer', 81: 'Schauer', 82: 'starke Schauer', 85: 'Schneeschauer', 86: 'Schneeschauer',
+  95: 'Gewitter', 96: 'Gewitter', 99: 'Gewitter',
+};
+
+const SKY_DAY = new THREE.Color('#9fc6dd');
+const SKY_GREY = new THREE.Color('#aeb6bc');
+const SKY_FOG = new THREE.Color('#c3c8cb');
+const SKY_DUSK = new THREE.Color('#e3a77f');
+const SKY_NIGHT = new THREE.Color('#121a29');
+const SUN_DAY = new THREE.Color('#fff3dc');
+const SUN_LOW = new THREE.Color('#ffb36b');
+const MOON = new THREE.Color('#9fb4d8');
+
+export class Weather {
+  constructor(scene, sun, hemi, renderer, buildingMat) {
+    this.scene = scene;
+    this.sun = sun;
+    this.hemi = hemi;
+    this.renderer = renderer;
+    this.buildingMat = buildingMat;
+    this.data = null; // last /api/weather answer
+    this.sky = new THREE.Color();
+    this.night = 0;
+    this._dir = new THREE.Vector3();
+    // precipitation: rain streaks (line segments) and snow flakes (points), kept around the view target
+    this.maxDrops = 7000;
+    const pos = new Float32Array(this.maxDrops * 6);
+    this.rainGeo = new THREE.BufferGeometry();
+    this.rainGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    this.rain = new THREE.LineSegments(this.rainGeo, new THREE.LineBasicMaterial({ color: '#c8d4e0', transparent: true, opacity: 0.55, fog: false }));
+    this.rain.frustumCulled = false;
+    this.snowGeo = new THREE.BufferGeometry();
+    this.snowGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.maxDrops * 3), 3));
+    this.snow = new THREE.Points(this.snowGeo, new THREE.PointsMaterial({ color: '#ffffff', size: 2, sizeAttenuation: false, fog: false }));
+    this.snow.frustumCulled = false;
+    this.rain.visible = this.snow.visible = false;
+    scene.add(this.rain, this.snow);
+    this.drops = new Float32Array(this.maxDrops * 4); // local x, y, z, phase
+    for (let k = 0; k < this.maxDrops; k++) {
+      this.drops[k * 4] = Math.random() - 0.5;
+      this.drops[k * 4 + 1] = Math.random();
+      this.drops[k * 4 + 2] = Math.random() - 0.5;
+      this.drops[k * 4 + 3] = Math.random() * Math.PI * 2;
+    }
+    // a few low-poly clouds for partly cloudy skies
+    this.clouds = this.makeClouds();
+    scene.add(this.clouds);
+  }
+
+  makeClouds() {
+    const parts = [];
+    const puff = (x, y, z, r) => {
+      const g = new THREE.IcosahedronGeometry(r, 0).scale(1, 0.55, 1).translate(x, y, z);
+      g.deleteAttribute('uv');
+      return g;
+    };
+    const geo = mergeGeometries([puff(0, 0, 0, 90), puff(80, -10, 20, 70), puff(-75, -12, -15, 65), puff(20, 18, -40, 60)]);
+    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: '#f4f5f6', flatShading: true, fog: true }), 60);
+    mesh.count = 0;
+    mesh.frustumCulled = false;
+    this.cloudSeeds = Array.from({ length: 60 }, () => [Math.random(), Math.random(), 0.6 + Math.random() * 0.9, Math.random()]);
+    return mesh;
+  }
+
+  async poll(base) {
+    try {
+      const res = await fetch(new URL('api/weather', base), { cache: 'no-store' });
+      if (!res.ok || !(res.headers.get('content-type') || '').includes('json')) throw new Error(String(res.status));
+      const d = await res.json();
+      if (d.error || d.code === undefined) throw new Error(d.error || 'no data');
+      this.data = d;
+      setTimeout(() => this.poll(base), 10 * 60000);
+    } catch {
+      setTimeout(() => this.poll(base), this.data ? 5 * 60000 : 30 * 60000);
+    }
+  }
+
+  get summary() {
+    const d = this.data;
+    if (!d) return '';
+    return `${Math.round(d.temp)} °C ${WMO[d.code] ?? ''}`.trim();
+  }
+
+  /** Conditions in 0..1: cloud cover, rain, snow, fog. */
+  conditions() {
+    const d = this.data;
+    if (!d) return { cloud: 0.15, rain: 0, snow: 0, fog: 0, wind: 8, windDir: 240 };
+    const code = d.code;
+    const snowy = d.snow > 0 || [71, 73, 75, 77, 85, 86].includes(code);
+    const wet = d.rain > 0 || (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
+    const intensity = Math.min(1, Math.max(d.precip || 0, wet || snowy ? 0.15 : 0) / 2.5);
+    return {
+      cloud: (d.cloud ?? 0) / 100,
+      rain: wet && !snowy ? Math.max(0.12, intensity) : 0,
+      snow: snowy ? Math.max(0.15, intensity) : 0,
+      fog: code === 45 || code === 48 ? 1 : 0,
+      wind: d.wind ?? 0,
+      windDir: d.windDir ?? 240,
+    };
+  }
+
+  /**
+   * Update light and sky. sunMode: {real: true, ms} uses the real sun position at ms,
+   * otherwise {t} is the manual slider (0 = morning … 1 = evening).
+   */
+  apply(sunMode, camDist, fog) {
+    const c = this.conditions();
+    let az, el;
+    if (sunMode.real) ({ az, el } = solarPosition(sunMode.ms));
+    else {
+      az = (90 + 180 * sunMode.t) * RAD; // east → south → west
+      el = (8 + 50 * Math.sin(Math.PI * sunMode.t)) * RAD;
+    }
+    const sinEl = Math.sin(el);
+    const day = THREE.MathUtils.smoothstep(sinEl, -0.12, 0.08); // 0 night … 1 day (with twilight)
+    const low = 1 - THREE.MathUtils.smoothstep(sinEl, 0.05, 0.35); // warm light near the horizon
+    this.night = 1 - day;
+    const overcast = Math.max(c.cloud * 0.85, c.fog, c.rain > 0 || c.snow > 0 ? 0.9 : 0);
+
+    // light direction: the sun by day, a high "moon" by night so shadows still read
+    if (sinEl > -0.05) {
+      this._dir.set(Math.sin(az) * Math.cos(el), Math.max(sinEl, 0.06), -Math.cos(az) * Math.cos(el)).normalize();
+    } else {
+      this._dir.set(0.35, 0.8, 0.45).normalize();
+    }
+    this.sun.userData.dir = this._dir;
+    const sunCol = this.sun.color.copy(SUN_DAY).lerp(SUN_LOW, low * 0.85);
+    if (day < 0.5) sunCol.lerp(MOON, 1 - day * 2);
+    this.sun.intensity = THREE.MathUtils.lerp(0.18, (1.4 + 1.2 * Math.max(sinEl, 0)) * (1 - 0.82 * overcast), day);
+    this.sun.shadow.intensity = THREE.MathUtils.lerp(0.5, 1, day) * (1 - 0.75 * overcast);
+    this.hemi.intensity = THREE.MathUtils.lerp(0.32, 1.35 - 0.15 * overcast, day);
+    this.hemi.color.set('#e4f0fb').lerp(new THREE.Color('#5d6f94'), 1 - day);
+    this.hemi.groundColor.set('#b9aa8c').lerp(new THREE.Color('#2c2a33'), 1 - day);
+
+    // sky colour (also used for fog and the clear colour)
+    this.sky.copy(SKY_DAY).lerp(SKY_GREY, overcast).lerp(SKY_FOG, c.fog * 0.8);
+    this.sky.lerp(SKY_DUSK, low * day * (1 - overcast) * 0.55);
+    this.sky.lerp(SKY_NIGHT, 1 - day);
+    this.scene.background = this.sky;
+    fog.color.copy(this.sky);
+    const thick = Math.max(c.fog, overcast * 0.35, c.rain * 0.5, c.snow * 0.7);
+    fog.near = THREE.MathUtils.lerp(1800 + camDist * 0.9, 150 + camDist * 0.2, thick);
+    fog.far = THREE.MathUtils.lerp(7000 + camDist * 2.2, 1400 + camDist * 1.2, thick);
+    this.renderer.setClearColor(this.sky);
+    document.body.style.background = '#' + this.sky.getHexString();
+
+    // lit windows at night
+    if (this.buildingMat.userData.shader) this.buildingMat.userData.shader.uniforms.uNight.value = this.night;
+    this.cond = c;
+  }
+
+  update(dt, target, camDist, simDt) {
+    const c = this.cond || this.conditions();
+    // wind: meteorological direction = where it comes FROM; scene x = east, -z = north
+    const w = (c.wind / 3.6) * 0.6;
+    const wx = -Math.sin(c.windDir * RAD) * w, wz = Math.cos(c.windDir * RAD) * w;
+    this.updateClouds(c, wx, wz, simDt);
+
+    const show = camDist < 2600;
+    const rainN = show ? Math.round(this.maxDrops * c.rain) : 0;
+    const snowN = show ? Math.round(this.maxDrops * c.snow) : 0;
+    this.rain.visible = rainN > 0;
+    this.snow.visible = snowN > 0;
+    if (!rainN && !snowN) return;
+    const size = THREE.MathUtils.clamp(camDist * 1.3, 160, 1100);
+    const height = size * 0.7;
+    const d = this.drops;
+    if (rainN) {
+      const fall = 9 * dt / height;
+      const p = this.rainGeo.attributes.position.array;
+      const len = 3.2;
+      for (let k = 0; k < rainN; k++) {
+        d[k * 4 + 1] -= fall;
+        if (d[k * 4 + 1] < 0) d[k * 4 + 1] += 1;
+        const x = target.x + d[k * 4] * size + wx * (d[k * 4 + 1] * height / 9);
+        const y = target.y - 30 + d[k * 4 + 1] * height;
+        const z = target.z + d[k * 4 + 2] * size + wz * (d[k * 4 + 1] * height / 9);
+        p.set([x, y, z, x - wx * len / 9, y + len, z - wz * len / 9], k * 6);
+      }
+      this.rainGeo.setDrawRange(0, rainN * 2);
+      this.rainGeo.attributes.position.needsUpdate = true;
+    }
+    if (snowN) {
+      const fall = 1.2 * dt / height;
+      const p = this.snowGeo.attributes.position.array;
+      const t = performance.now() / 1000;
+      for (let k = 0; k < snowN; k++) {
+        d[k * 4 + 1] -= fall;
+        if (d[k * 4 + 1] < 0) d[k * 4 + 1] += 1;
+        const sway = Math.sin(t * 0.8 + d[k * 4 + 3]) * 1.5;
+        p[k * 3] = target.x + d[k * 4] * size + sway + wx * (d[k * 4 + 1] * height / 1.2) * 0.15;
+        p[k * 3 + 1] = target.y - 30 + d[k * 4 + 1] * height;
+        p[k * 3 + 2] = target.z + d[k * 4 + 2] * size + wz * (d[k * 4 + 1] * height / 1.2) * 0.15;
+      }
+      this.snowGeo.setDrawRange(0, snowN);
+      this.snowGeo.attributes.position.needsUpdate = true;
+    }
+  }
+
+  updateClouds(c, wx, wz, simDt) {
+    // individual clouds only for partly cloudy skies; overcast is shown by the grey sky
+    const amount = c.fog ? 0 : c.cloud < 0.15 ? 0 : c.cloud > 0.92 ? 0.25 : c.cloud;
+    const n = Math.round(60 * amount);
+    const m = this.clouds;
+    m.count = n;
+    if (!n) return;
+    this.cloudT = (this.cloudT || 0) + simDt;
+    const span = 16000;
+    const mat = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const s = new THREE.Vector3();
+    const p = new THREE.Vector3();
+    for (let k = 0; k < n; k++) {
+      const [a, b, sc, h] = this.cloudSeeds[k];
+      const x = ((((a * span + wx * 4 * this.cloudT) % span) + span) % span) - span / 2;
+      const z = ((((b * span + wz * 4 * this.cloudT) % span) + span) % span) - span / 2;
+      p.set(x, 650 + h * 250, z);
+      s.set(sc, sc, sc);
+      m.setMatrixAt(k, mat.compose(p, q, s));
+    }
+    m.instanceMatrix.needsUpdate = true;
+    m.material.color.set('#f4f5f6').lerp(new THREE.Color('#b9bec4'), Math.min(1, c.cloud * 0.8)).lerp(SKY_NIGHT, this.night * 0.8);
+  }
+}

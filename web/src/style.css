@@ -20,6 +20,43 @@ body { font: 13px/1.35 ui-monospace, "SF Mono", Menlo, Consolas, monospace; colo
 #title h1 { margin: 0; font-size: 20px; letter-spacing: 0.02em; }
 #title h1 span { color: #b4513a; font-weight: normal; }
 #title p { margin: 2px 0 0; color: #6b6258; font-variant-numeric: tabular-nums; }
+button.link {
+  font: inherit; color: #2b2622; background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline dotted; text-underline-offset: 3px;
+}
+button.link:hover, button.link[aria-expanded="true"] { color: #b4513a; }
+
+#vehicles {
+  top: 86px; left: 14px; width: min(380px, calc(100vw - 28px)); max-height: min(60vh, 520px);
+  display: flex; flex-direction: column; padding: 0; z-index: 30;
+}
+#vehicles.hidden { display: none; }
+#vehicles .vhead {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 10px; border-bottom: 2px solid #2b2622; font-weight: bold;
+}
+#vehicles .vhead button { font: inherit; font-size: 18px; line-height: 1; background: none; border: 0; cursor: pointer; padding: 2px 6px; }
+#vlist { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+#vlist li + li { border-top: 1px solid #d9cfbf; }
+#vlist button {
+  width: 100%; text-align: left; font: inherit; background: none; border: 0; cursor: pointer;
+  padding: 7px 10px; display: grid; grid-template-columns: 5.5em minmax(0, 1fr) auto; gap: 8px; align-items: baseline;
+}
+#vlist button:hover, #vlist button:focus-visible { background: #f1e6d3; }
+#vlist button.on { background: #b4513a; color: #fbf6ec; }
+#vlist .ln { font-weight: bold; white-space: nowrap; }
+#vlist .hd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#vlist .st { white-space: nowrap; color: #6b6258; font-size: 12px; }
+#vlist button.on .st { color: #fbf6ec; }
+#vlist .late { color: #b4513a; }
+#vlist .empty { padding: 10px; color: #6b6258; }
+
+#follow {
+  position: fixed; left: 0; top: 0; pointer-events: none; z-index: 15;
+  background: #b4513a; color: #fbf6ec; padding: 1px 6px; font-size: 12px; white-space: nowrap;
+  border: 2px solid #2b2622; box-shadow: 2px 2px 0 #2b2622;
+}
+#follow.hidden { display: none; }
 
 #controls { top: 14px; right: 14px; display: grid; gap: 6px; }
 #controls .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -33,7 +70,9 @@ body { font: 13px/1.35 ui-monospace, "SF Mono", Menlo, Consolas, monospace; colo
 }
 .seg button + button { border-left: 2px solid #2b2622; }
 .seg button.on { background: #b4513a; color: #fbf6ec; }
-#now { border: 2px solid #2b2622; }
+#now, #sunReal { border: 2px solid #2b2622; }
+#sunReal { font: inherit; background: #fbf6ec; padding: 2px 8px; cursor: pointer; min-height: 26px; }
+#sunReal[aria-pressed="true"] { background: #b4513a; color: #fbf6ec; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #b4513a; outline-offset: 2px; }
 
 #help { bottom: 14px; left: 14px; color: #6b6258; max-width: calc(100vw - 28px); }

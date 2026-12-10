@@ -93,8 +93,11 @@ def fetch_osm():
         name = os.path.join(d, f"c_{int(e0)}_{int(n0)}_{int(e1 - e0)}.osm")
         if os.path.exists(name):
             continue
-        lon0, lat0 = to_wgs(e0, n0)
-        lon1, lat1 = to_wgs(e1, n1)
+        # the UTM square is slightly rotated against lon/lat: take all four corners plus a margin,
+        # otherwise thin wedges between neighbouring cells are never downloaded
+        corners = [to_wgs(x, y) for x in (e0 - 30, e1 + 30) for y in (n0 - 30, n1 + 30)]
+        lon0, lat0 = min(c[0] for c in corners), min(c[1] for c in corners)
+        lon1, lat1 = max(c[0] for c in corners), max(c[1] for c in corners)
         url = f"https://api.openstreetmap.org/api/0.6/map?bbox={lon0:.6f},{lat0:.6f},{lon1:.6f},{lat1:.6f}"
         for attempt in range(4):
             try:

@@ -102,6 +102,7 @@ export class Transit {
     this._e = new THREE.Euler();
     this.visible = true;
     this.live = false;
+    this.active = [];
   }
 
   setVisible(v) {
@@ -202,6 +203,8 @@ export class Transit {
     this.live = live;
     const counts = { bus: 0, rv: 0, fv: 0 };
     let liveCount = 0;
+    // one entry per visible vehicle (trip), for the vehicle list and for following
+    const active = [];
     for (const m of Object.values(this.meshes)) m.userData.info.length = 0;
     const consider = [[today, this.dateIndex(today), sec], [yesterday, this.dateIndex(yesterday), sec + 86400]];
     for (const [ymd, di, t] of consider) {
@@ -230,7 +233,9 @@ export class Transit {
           this._m.compose(this._p, this._q, this._s);
           const idx = counts[mode]++;
           mesh.setMatrixAt(idx, this._m);
-          mesh.userData.info[idx] = { trip, s, loc, t };
+          const info = { trip, s, loc, t };
+          mesh.userData.info[idx] = info;
+          if (!placed) active.push({ trip, mode, info, pos: this._p.clone() });
           placed = true;
         }
         if (placed && s.live) liveCount++;
@@ -242,6 +247,7 @@ export class Transit {
     }
     this.counts = counts;
     this.liveCount = liveCount;
+    this.active = active;
   }
 
   describe(mode, info) {

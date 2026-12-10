@@ -87,9 +87,9 @@ def osm_colour(v):
         c = ImageColor.getrgb(v.strip().replace(" ", ""))
     except ValueError:
         return None
-    # soften: tags like "red" or "white" are pure colours, pull them towards the base palette
-    base = np.array([200, 185, 165])
-    return [int(x) for x in (np.array(c[:3]) * 0.75 + base * 0.25)]
+    # soften: tags like "blue" or "yellow" are pure colours, pull them well towards the base palette
+    base = np.array([214, 200, 178])
+    return [int(x) for x in (np.array(c[:3]) * 0.45 + base * 0.55)]
 
 
 # --------------------------------------------------------------------------- geometry helpers
@@ -609,6 +609,12 @@ def main():
         json.dump(skirt_edges(grid, mask), f, separators=(",", ":"))
 
     lm_labels = landmarks.labels(height_at)
+    wiki_path = os.path.join(os.path.dirname(OUT), "..", "..", "data", "work", "wiki.json")
+    wiki = json.load(open(wiki_path)) if os.path.exists(wiki_path) else {}
+    for lab in lm_labels:
+        w = wiki.get(lab["name"])
+        if w and w.get("text"):
+            lab["info"] = {"t": w["title"], "x": w["text"], "u": w["url"]}
     meta = {
         "crs": "EPSG:25832",
         "origin": [OX, OY, BASE_H],
