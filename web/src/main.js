@@ -215,11 +215,55 @@ function addLabels(list) {
     el.className = 'label' + (lm.kind === 'place' ? ' place' : '');
     el.textContent = lm.name;
     const pos = new THREE.Vector3(lm.x, lm.y + (lm.kind === 'place' ? 12 : 40), lm.z);
-    el.addEventListener('click', () => flyTo(new THREE.Vector3(lm.x, lm.y, lm.z), lm.kind === 'place' ? 700 : 380));
+    el.addEventListener('click', () => {
+      flyTo(new THREE.Vector3(lm.x, lm.y, lm.z), lm.kind === 'place' ? 700 : 380);
+      if (lm.kind !== 'place') showInfo(lm);
+    });
     labelsEl.appendChild(el);
     labels.push({ el, pos, kind: lm.kind });
   }
 }
+// ---------------------------------------------------------------- landmark info card (Wikipedia intro)
+const infoEl = document.getElementById('info');
+const infoTitle = document.getElementById('infoTitle');
+const infoText = document.getElementById('infoText');
+const infoSrc = document.getElementById('infoSrc');
+const wikiCache = new Map();
+let infoFor = null;
+function fillInfo(lm, w) {
+  infoText.textContent = w && w.x ? w.x : lm.wiki ? 'Keine Beschreibung erreichbar.' : 'Zu diesem Ort ist noch keine Beschreibung hinterlegt.';
+  infoSrc.replaceChildren();
+  if (w && w.u) {
+    const a = document.createElement('a');
+    a.href = w.u;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = 'Weiterlesen auf Wikipedia';
+    infoSrc.append(a, ' · Text: Wikipedia, CC BY-SA 4.0');
+  }
+}
+async function showInfo(lm) {
+  infoFor = lm;
+  infoTitle.textContent = lm.name;
+  infoEl.classList.remove('hidden');
+  if (lm.info) return fillInfo(lm, lm.info);
+  if (!lm.wiki) return fillInfo(lm, null);
+  if (wikiCache.has(lm.wiki)) return fillInfo(lm, wikiCache.get(lm.wiki));
+  infoText.textContent = 'Lade Beschreibung…';
+  infoSrc.replaceChildren();
+  let w = null;
+  try {
+    const res = await fetch(new URL('api/wiki?t=' + encodeURIComponent(lm.wiki), location.href));
+    if (res.ok && (res.headers.get('content-type') || '').includes('json')) w = await res.json();
+  } catch {
+    // static hosting without the function
+  }
+  if (w && w.x) wikiCache.set(lm.wiki, w);
+  if (infoFor === lm) fillInfo(lm, w);
+}
+document.getElementById('infoClose').addEventListener('click', () => { infoEl.classList.add('hidden'); infoFor = null; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && infoFor) { infoEl.classList.add('hidden'); infoFor = null; } });
+
 document.getElementById('showLabels').addEventListener('change', (e) => {
   labelsEl.style.display = e.target.checked ? '' : 'none';
 });

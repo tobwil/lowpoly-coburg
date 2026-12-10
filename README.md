@@ -17,7 +17,10 @@ Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gel
   - Die drei Stadttore bekommen welsche Hauben mit Laterne, Callenberg eine Zwiebelhaube.
 - **Busse und Züge**: Stadtbus, Regionalbusse, RB/RE und ICE aus den gtfs.de-Feeds, für die nächsten 8 Tage mit den echten Fahrt-IDs. Die Wege zwischen den Halten werden über das OSM-Straßen- bzw. Gleisnetz geroutet. Die Uhr läuft in Echtzeit (Europe/Berlin) oder im Zeitraffer. Ein Klick auf ein Fahrzeug zeigt Linie, Ziel und Verspätung.
 - **Echtzeit**: Die Netlify-Funktion `/api/realtime` (`web/netlify/functions/realtime.mts`) liest den bundesweiten GTFS-Realtime-Feed von gtfs.de, filtert ihn auf die Coburger Fahrten (`data/rt-ids.json`) und liefert die Verspätungen. Das CDN hält die Antwort eine Minute, daher wird der Feed höchstens etwa einmal pro Minute geladen. Die App verschiebt die Fahrzeuge um die gemeldeten Verspätungen und blendet ausgefallene Fahrten aus. Ohne die Funktion (z. B. als reine statische Seite) läuft sie nach Soll-Fahrplan.
-- **Optik**: Pixel-Look mit niedriger Renderauflösung und Kantenlinien, Schatten und einstellbarem Sonnenstand.
+- **Fahrzeugliste**: Ein Klick auf „Busse“ oder „Züge“ zeigt alle Fahrzeuge, die gerade unterwegs sind. Ein Eintrag fliegt zum Fahrzeug und folgt ihm, bis man die Karte verschiebt.
+- **Wetter und Tageszeit**: Das aktuelle Wetter kommt von Open-Meteo (`/api/weather`, 10 Minuten im Cache): Regen, Schnee, Wolken, Nebel, Wind. Die Sonne steht wie in Coburg zur angezeigten Uhrzeit. Nachts wird es dunkel und Fenster leuchten. Der Knopf „echt“ schaltet auf manuellen Sonnenstand um.
+- **Wahrzeichen-Infos**: Ein Klick auf eine Beschriftung zeigt die Einleitung des Wikipedia-Artikels mit Link (CC BY-SA 4.0). Die Texte kommen aus dem Build (`pipeline/landmark_info.py`) oder live über `/api/wiki`, die nur Artikel aus der Karte ausliefert.
+- **Optik**: Pixel-Look mit niedriger Renderauflösung und Kantenlinien, Schatten.
 
 ## Daten und Lizenzen
 
@@ -26,6 +29,8 @@ Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gel
 | LoD2-Gebäude (CityGML), DGM1-Gelände | Bayerische Vermessungsverwaltung, geodaten.bayern.de/opengeodata | CC BY 4.0 |
 | Straßen, Flächen, Gewässer, Namen, Stadtgrenze | © OpenStreetMap-Mitwirkende | ODbL |
 | Fahrplan (fv_free, rv_free, nv_free) | gtfs.de / DELFI e.V. | CC BY 4.0 |
+| Wetter | Open-Meteo | CC BY 4.0 |
+| Texte zu Wahrzeichen | Wikipedia | CC BY-SA 4.0 |
 
 Die Rohdaten (etwa 1,4 GB) und die erzeugten Kacheln sind nicht im Repository. Beides lässt sich jederzeit neu erzeugen.
 

@@ -30,8 +30,9 @@ from PIL import Image, ImageColor, ImageDraw
 from shapely.geometry import Polygon
 from shapely.strtree import STRtree
 
+import landmark_info
 import landmarks
-from geo import (BASE_H, CHUNK, E0, E1, N0, N1, NCX, NCY, OUT, OX, OY, RAW, TERRAIN_STEP as STEP,
+from geo import (BASE_H, CHUNK, E0, E1, N0, N1, NCX, NCY, OUT, OX, OY, RAW, WORK, TERRAIN_STEP as STEP,
                  boundary_polygon, to_utm, utm_box)
 from osm import assemble_rings, load_osm, way_coords
 from terrain import height_at, terrain
@@ -609,9 +610,12 @@ def main():
         json.dump(skirt_edges(grid, mask), f, separators=(",", ":"))
 
     lm_labels = landmarks.labels(height_at)
-    wiki_path = os.path.join(os.path.dirname(OUT), "..", "..", "data", "work", "wiki.json")
+    wiki_path = os.path.join(WORK, "wiki.json")
     wiki = json.load(open(wiki_path)) if os.path.exists(wiki_path) else {}
+    titles = {**landmark_info.WIKI, **landmark_info.osm_titles()}
     for lab in lm_labels:
+        if lab["name"] in titles:
+            lab["wiki"] = titles[lab["name"]]  # fetched at runtime via /api/wiki if no text is baked in
         w = wiki.get(lab["name"])
         if w and w.get("text"):
             lab["info"] = {"t": w["title"], "x": w["text"], "u": w["url"]}

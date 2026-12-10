@@ -51,6 +51,18 @@ button.link:hover, button.link[aria-expanded="true"] { color: #b4513a; }
 #vlist .late { color: #b4513a; }
 #vlist .empty { padding: 10px; color: #6b6258; }
 
+#info {
+  top: 136px; right: 14px; width: min(400px, calc(100vw - 28px)); max-height: min(58vh, 560px);
+  display: flex; flex-direction: column; padding: 0; z-index: 30;
+}
+#info.hidden { display: none; }
+#info .vhead { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-bottom: 2px solid #2b2622; }
+#info h2 { margin: 0; font-size: 15px; }
+#info .vhead button { font: inherit; font-size: 18px; line-height: 1; background: none; border: 0; cursor: pointer; padding: 2px 6px; }
+#infoText { margin: 0; padding: 10px 12px; overflow-y: auto; font-family: Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1.5; }
+#infoSrc { margin: 0; padding: 6px 12px 8px; border-top: 1px solid #d9cfbf; font-size: 11px; color: #6b6258; }
+#infoSrc a { color: #b4513a; }
+
 #follow {
   position: fixed; left: 0; top: 0; pointer-events: none; z-index: 15;
   background: #b4513a; color: #fbf6ec; padding: 1px 6px; font-size: 12px; white-space: nowrap;
@@ -117,5 +129,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   #help { display: none; }
   #controls { top: auto; bottom: 14px; left: 14px; right: 14px; }
   #controls input[type=range] { width: 120px; }
+  #info { top: auto; bottom: 136px; right: 14px; left: 14px; width: auto; max-height: 45vh; }
   #attribution { bottom: 136px; left: 14px; right: 14px; font-size: 10px; max-width: none; padding: 4px 8px; }
 }
