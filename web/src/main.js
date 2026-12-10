@@ -369,6 +369,10 @@ canvas.addEventListener('pointerup', (ev) => {
   if (!downAt || Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 6) return;
   showTip(ev, pick(ev));
 });
+document.getElementById('showWeather').addEventListener('change', (e) => {
+  if (weather) weather.enabled = e.target.checked;
+  try { localStorage.setItem('coburg-weather', e.target.checked ? '1' : '0'); } catch { /* storage unavailable */ }
+});
 document.getElementById('showTraffic').addEventListener('change', (e) => {
   if (transit) transit.setVisible(e.target.checked);
   if (!e.target.checked) tip.classList.add('hidden');
@@ -395,7 +399,7 @@ function frame() {
   if (weather) {
     sunMode.ms = simMs;
     weather.apply(sunMode, camDist, scene.fog);
-    weather.update(dt, controls.target, camDist, dt * speed);
+    weather.update(dt, camera.position, dt * speed);
   }
   streamTimer -= dt;
   if (world && streamTimer <= 0) {
@@ -416,7 +420,7 @@ function frame() {
       btnTrain.textContent = nt === 1 ? '1 Zug' : `${nt} Züge`;
       rtstateEl.textContent = rtState === 'live' && isLiveTime() ? ' · Echtzeit' : ' · Fahrplan';
     }
-    if (weather) wxEl.textContent = weather.summary ? ' · ' + weather.summary : '';
+    if (weather) wxEl.textContent = weather.summary && weather.enabled ? ' · ' + weather.summary : '';
     statusEl.title = rtState === 'live' ? 'Verspätungen von gtfs.de (DELFI e.V.), Stand ' + new Date(rtAt).toLocaleTimeString('de-DE') : 'Soll-Fahrplan';
     listTimer -= 0.25;
     if (listMode && listTimer <= 0) { renderList(); listTimer = 2; }
@@ -559,6 +563,12 @@ async function main() {
   document.getElementById('attribution').textContent = meta.attribution + ' · Wetter: Open-Meteo (CC BY 4.0)';
   world = new World(scene, renderer, meta, BASE);
   weather = new Weather(scene, sun, hemi, renderer, world.buildingMat);
+  try {
+    if (localStorage.getItem('coburg-weather') === '0') {
+      weather.enabled = false;
+      document.getElementById('showWeather').checked = false;
+    }
+  } catch { /* storage unavailable */ }
   weather.poll(location.href);
   frame();
   const transitP = fetchJSON(BASE + 'transit.json').then((d) => { transit = new Transit(scene, d); });
