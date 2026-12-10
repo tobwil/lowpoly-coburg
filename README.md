@@ -1,1 +1,86 @@
 # lowpoly-coburg
+
+**Live:** https://coburg-lowpoly.netlify.app (mit Echtzeit-Verspätungen)
+
+Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gelände und Boden kommen aus offenen Daten. Busse und Züge fahren nach Fahrplan durch die Stadt. Die Idee stammt von der Low-Poly-Karte von Helsinki (helsinki.catjam.fi).
+
+## Was drin ist
+
+- **Stadtgebiet**: alle 48 km² innerhalb der Stadtgrenze (OSM-Relation 62717), entlang der Grenze ausgeschnitten wie ein Modell auf einer Platte.
+- **Gebäude**: rund 27.600 LoD2-Gebäude mit echten Dachformen. Fassaden- und Dachfarben stammen aus OSM-Tags, wo welche eingetragen sind. Sonst wählt die Pipeline sie aus einer Palette. Fenster zeichnet ein Shader (nur auf Wohn-, Gewerbe- und öffentlichen Gebäuden).
+- **Zwei Detailstufen**: In der Nähe werden die LoD2-Dächer geladen, weiter weg vereinfachte Klötze. Beim Gelände ist es nah ein 10-m-Raster mit 1-m-Bodentextur, fern ein 20-m-Raster mit einer Übersichtstextur. Fern werden nur 25 % der Bäume gezeichnet.
+- **Wahrzeichen**:
+  - Ehrenburg, St. Moriz, Rathaus, Stadthaus, Veste, Spitaltor, Judentor, Ketschentor und Schloss Callenberg bekommen Farben nach Referenzfotos.
+  - Ehrenburg bekommt dazu Ziertürmchen.
+  - Das Rathaus bekommt den Coburger Erker und eine Kupferhaube auf dem Dachreiter.
+  - Das Stadthaus bekommt seine beiden Eckerker.
+  - Die drei Stadttore bekommen welsche Hauben mit Laterne, Callenberg eine Zwiebelhaube.
+- **Busse und Züge**: Stadtbus, Regionalbusse, RB/RE und ICE aus den gtfs.de-Feeds, für die nächsten 8 Tage mit den echten Fahrt-IDs. Die Wege zwischen den Halten werden über das OSM-Straßen- bzw. Gleisnetz geroutet. Die Uhr läuft in Echtzeit (Europe/Berlin) oder im Zeitraffer. Ein Klick auf ein Fahrzeug zeigt Linie, Ziel und Verspätung.
+- **Echtzeit**: Die Netlify-Funktion `/api/realtime` (`web/netlify/functions/realtime.mts`) liest den bundesweiten GTFS-Realtime-Feed von gtfs.de, filtert ihn auf die Coburger Fahrten (`data/rt-ids.json`) und liefert die Verspätungen. Das CDN hält die Antwort eine Minute, daher wird der Feed höchstens etwa einmal pro Minute geladen. Die App verschiebt die Fahrzeuge um die gemeldeten Verspätungen und blendet ausgefallene Fahrten aus. Ohne die Funktion (z. B. als reine statische Seite) läuft sie nach Soll-Fahrplan.
+- **Fahrzeugliste**: Ein Klick auf „Busse“ oder „Züge“ zeigt alle Fahrzeuge, die gerade unterwegs sind. Ein Eintrag fliegt zum Fahrzeug und folgt ihm, bis man die Karte verschiebt.
+- **Wetter und Tageszeit**: Das aktuelle Wetter kommt von Open-Meteo (`/api/weather`, 10 Minuten im Cache): Regen, Schnee, Wolken, Nebel, Wind. Die Sonne steht wie in Coburg zur angezeigten Uhrzeit. Nachts wird es dunkel und Fenster leuchten. Der Knopf „echt“ schaltet auf manuellen Sonnenstand um.
+- **Wahrzeichen-Infos**: Ein Klick auf eine Beschriftung zeigt die Einleitung des Wikipedia-Artikels mit Link (CC BY-SA 4.0). Die Texte kommen aus dem Build (`pipeline/landmark_info.py`) oder live über `/api/wiki`, die nur Artikel aus der Karte ausliefert.
+- **Optik**: Pixel-Look mit niedriger Renderauflösung und Kantenlinien, Schatten.
+
+## Daten und Lizenzen
+
+| Daten | Quelle | Lizenz |
+|---|---|---|
+| LoD2-Gebäude (CityGML), DGM1-Gelände | Bayerische Vermessungsverwaltung, geodaten.bayern.de/opengeodata | CC BY 4.0 |
+| Straßen, Flächen, Gewässer, Namen, Stadtgrenze | © OpenStreetMap-Mitwirkende | ODbL |
+| Fahrplan (fv_free, rv_free, nv_free) | gtfs.de / DELFI e.V. | CC BY 4.0 |
+| Wetter | Open-Meteo | CC BY 4.0 |
+| Texte zu Wahrzeichen | Wikipedia | CC BY-SA 4.0 |
+
+Die Rohdaten (etwa 1,4 GB) und die erzeugten Kacheln sind nicht im Repository. Beides lässt sich jederzeit neu erzeugen.
+
+## Bauen
+
+```bash
+pip install numpy lxml pyproj shapely mapbox-earcut tifffile imagecodecs pillow scipy networkx
+```
+
+```bash
+cd pipeline
+python3 fetch_data.py   # lädt Stadtgrenze, LoD2, DGM1, OSM (über die OSM-API, kachelweise) und GTFS nach data/raw
+python3 terrain.py      # Geländeraster + Stadtmaske (data/work/terrain.npz)
+python3 transit.py      # Busse und Züge -> web/public/data/transit.json (~1 min)
+python3 build.py        # Kacheln, Texturen, Bäume, Wahrzeichen -> web/public/data (~1,5 min)
+```
+
+```bash
+cd web
+npm install
+npx vite build          # statische Seite in web/dist
+npx vite preview        # lokal ansehen
+```
+
+## Aufbau
+
+- `pipeline/geo.py`: Gebiet, Kachelraster, Koordinaten (EPSG:25832, Szenen-Ursprung in der Altstadt)
+- `pipeline/terrain.py`: DGM1-Kacheln → 10-m-Raster und Zellmaske innerhalb der Stadtgrenze
+- `pipeline/build.py`: LoD2 → Gebäude in zwei Detailstufen, OSM → Bodentexturen und Bäume, Diorama-Rand
+- `pipeline/landmarks.py`: Farben, Zusatzgeometrie und Beschriftung der Wahrzeichen
+- `pipeline/transit.py`: GTFS-Fahrten im Stadtgebiet, Routing auf dem OSM-Netz, Sichtbarkeit innerhalb der Stadt
+- `web/src/world.js`: Streaming der 1-km-Kacheln und Detailstufen, Fenster-Shader
+- `web/src/transit.js`: Fahrzeuge nach Fahrplan, Wagenzüge folgen dem Weg
+- `web/src/main.js`: Szene, Pixel-Nachbearbeitung, Uhr, Beschriftungen, Bedienung
+
+## Tägliche Aktualisierung (GitHub Action → Netlify)
+
+gtfs.de vergibt bei jedem neuen Fahrplanstand neue `trip_id`s. Deshalb baut `.github/workflows/refresh.yml` die Daten jeden Morgen neu und veröffentlicht die Seite auf Netlify. Die Geodaten bleiben eine Woche im Actions-Cache.
+
+Damit die Action veröffentlichen kann, braucht das Repository zwei Secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Wert |
+|---|---|
+| `NETLIFY_AUTH_TOKEN` | Personal Access Token aus Netlify (User settings → Applications) |
+| `NETLIFY_SITE_ID` | `f9239552-7c62-4c1c-ae99-82f3d519d918` (Projekt `coburg-lowpoly`) |
+
+Ohne die Secrets baut die Action trotzdem und überspringt nur das Veröffentlichen.
+
+## Grenzen
+
+- Echtzeit gibt es nur, solange die Fahrt-IDs zum aktuellen gtfs.de-Stand passen. Ohne die tägliche Action passen sie nach etwa einer Woche nicht mehr, und die Karte fällt auf den Soll-Fahrplan zurück.
+- Der Echtzeit-Feed enthält nur Fahrten, für die gerade Meldungen vorliegen. Die übrigen fahren nach Plan.
+- Die Gebäudefarben sind meist geschätzt. LoD2 enthält nur Formen, keine Farben.

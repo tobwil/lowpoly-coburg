@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coburg · Low Poly</title>
+  <meta name="claude:search" content="Interaktive 3D-Low-Poly-Karte der ganzen Stadt Coburg als Diorama: Altstadt, Veste, Schloss Ehrenburg und alle Stadtteile aus offenen Gebäude- und Geländedaten, dazu Busse und Züge, die nach Fahrplan durch die Stadt fahren. Man verschiebt, dreht und zoomt, sieht das aktuelle Wetter mit Regen, Schnee und Wolken, Tag und Nacht nach echtem Sonnenstand, stellt Zeitraffer ein und klickt Wahrzeichen oder Fahrzeuge an. Optik wie ein pixeliges Stadtmodell oder eine Modelleisenbahn-Platte." />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="labels"></div>
+  <div id="tip" class="hidden"></div>
+
+  <header class="panel" id="title">
+    <h1>Coburg <span>low poly</span></h1>
+    <p id="status"><span id="clock">--:--</span><span id="vbtns" hidden> · <button class="link" id="btnBus" aria-expanded="false" aria-controls="vehicles">Busse</button> · <button class="link" id="btnTrain" aria-expanded="false" aria-controls="vehicles">Züge</button></span><span id="rtstate"></span><span id="wx"></span></p>
+  </header>
+
+  <div class="panel hidden" id="vehicles" role="dialog" aria-labelledby="vtitle">
+    <div class="vhead"><span id="vtitle">Busse</span><button id="vclose" aria-label="Liste schließen">×</button></div>
+    <ul id="vlist"></ul>
+  </div>
+  <div id="follow" class="hidden"></div>
+
+  <article class="panel hidden" id="info" aria-live="polite">
+    <div class="vhead"><h2 id="infoTitle"></h2><button id="infoClose" aria-label="Info schließen">×</button></div>
+    <p id="infoText"></p>
+    <p id="infoSrc"></p>
+  </article>
+
+  <div class="panel" id="controls">
+    <div class="row">
+      <span class="lbl">Zeit</span>
+      <div class="seg" id="speed">
+        <button data-s="1" class="on">1×</button>
+        <button data-s="20">20×</button>
+        <button data-s="120">120×</button>
+      </div>
+      <button id="now" title="Zurück zur aktuellen Uhrzeit">jetzt</button>
+    </div>
+    <div class="row">
+      <label class="lbl" for="sun">Sonne</label>
+      <input id="sun" type="range" min="0" max="100" value="30" />
+      <button id="sunReal" aria-pressed="true" title="Sonnenstand und Tageszeit passend zur angezeigten Uhrzeit">echt</button>
+    </div>
+    <div class="row">
+      <label class="lbl" for="pixel">Pixel</label>
+      <select id="pixel">
+        <option value="1">aus</option>
+        <option value="2" selected>2×</option>
+        <option value="3">3×</option>
+        <option value="4">4×</option>
+      </select>
+      <label class="check"><input id="showLabels" type="checkbox" checked /> Namen</label>
+      <label class="check"><input id="showTraffic" type="checkbox" checked /> Verkehr</label>
+    </div>
+  </div>
+
+  <div class="panel" id="help">Ziehen: verschieben · Rechtsklick/2 Finger: drehen · Scrollen: zoomen · Namen, Fahrzeuge oder „Busse“/„Züge“ anklicken</div>
+  <div class="panel" id="attribution"></div>
+  <div id="loading"><div>Lade Coburg… <span id="progress">0%</span></div></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

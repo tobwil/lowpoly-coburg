@@ -1,0 +1,10 @@
+numpy
+lxml
+pyproj
+shapely>=2
+mapbox-earcut
+tifffile
+imagecodecs
+pillow
+scipy
+networkx

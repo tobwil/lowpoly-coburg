@@ -1,0 +1,100 @@
+/**
+ * GET /api/realtime – live delays for the Coburg buses and trains.
+ *
+ * Reads the nationwide GTFS-Realtime feed of gtfs.de (DELFI e.V., CC BY 4.0), keeps only the
+ * trips listed in /data/rt-ids.json (written by pipeline/transit.py) and answers with
+ *   { t: feed timestamp, n: trips matched, trips: { "<trip_id>|<YYYYMMDD>": { c?: 1, u: [[seq, arr, dep, skipped], ...] } } }
+ * where arr/dep are delays in seconds (null if unknown). The CDN keeps the answer for a minute,
+ * so the 20+ MB feed is fetched at most about once a minute no matter how many people watch.
+ */
+import type { Config } from '@netlify/functions';
+import GtfsRealtimeBindings from 'gtfs-realtime-bindings';
+
+const FEED_URL = 'https://realtime.gtfs.de/realtime-free.pb';
+const { transit_realtime: rt } = GtfsRealtimeBindings;
+const TRIP_CANCELED = 3;
+const STOP_SKIPPED = 1;
+
+let idCache: { ids: Set<string>; at: number } | null = null;
+
+async function tripIds(origin: string): Promise<Set<string>> {
+  if (idCache && Date.now() - idCache.at < 30 * 60 * 1000) return idCache.ids;
+  const res = await fetch(new URL('/data/rt-ids.json', origin));
+  if (!res.ok) throw new Error(`rt-ids.json: HTTP ${res.status}`);
+  idCache = { ids: new Set(await res.json()), at: Date.now() };
+  return idCache.ids;
+}
+
+/** Walk the top-level fields of the FeedMessage by hand and decode one entity at a time. */
+function* entities(buf: Uint8Array): Generator<[number, Uint8Array]> {
+  let pos = 0;
+  const varint = () => {
+    let shift = 0, val = 0, b;
+    do {
+      b = buf[pos++];
+      val += (b & 0x7f) * 2 ** shift;
+      shift += 7;
+    } while (b & 0x80);
+    return val;
+  };
+  while (pos < buf.length) {
+    const key = varint();
+    const field = Math.floor(key / 8), wire = key & 7;
+    if (wire === 2) {
+      const len = varint();
+      yield [field, buf.subarray(pos, pos + len)];
+      pos += len;
+    } else if (wire === 0) varint();
+    else if (wire === 1) pos += 8;
+    else if (wire === 5) pos += 4;
+    else throw new Error('unexpected wire type ' + wire);
+  }
+}
+
+export default async (req: Request) => {
+  const origin = new URL(req.url).origin;
+  try {
+    const [ids, feed] = await Promise.all([
+      tripIds(origin),
+      fetch(FEED_URL, { headers: { 'User-Agent': 'lowpoly-coburg (https://github.com/tobwil/lowpoly-coburg)' } }),
+    ]);
+    if (!feed.ok) throw new Error(`GTFS-RT: HTTP ${feed.status}`);
+    const buf = new Uint8Array(await feed.arrayBuffer());
+    let t = 0;
+    const trips: Record<string, { c?: 1; u: (number | null)[][] }> = {};
+    for (const [field, bytes] of entities(buf)) {
+      if (field === 1) {
+        t = Number(rt.FeedHeader.decode(bytes).timestamp ?? 0);
+        continue;
+      }
+      if (field !== 2) continue;
+      const e = rt.FeedEntity.decode(bytes);
+      const tu = e.tripUpdate;
+      const id = tu?.trip?.tripId;
+      if (!tu || !id || !ids.has(id)) continue;
+      const u: (number | null)[][] = [];
+      for (const s of tu.stopTimeUpdate ?? []) {
+        if (s.stopSequence === null || s.stopSequence === undefined) continue;
+        const a = s.arrival?.delay ?? null;
+        const d = s.departure?.delay ?? null;
+        const skipped = s.scheduleRelationship === STOP_SKIPPED ? 1 : 0;
+        if (a === null && d === null && !skipped) continue;
+        u.push([s.stopSequence, a, d, skipped]);
+      }
+      const rec: { c?: 1; u: (number | null)[][] } = { u };
+      if (tu.trip.scheduleRelationship === TRIP_CANCELED) rec.c = 1;
+      trips[`${id}|${tu.trip.startDate || ''}`] = rec;
+    }
+    return Response.json(
+      { t, n: Object.keys(trips).length, trips },
+      { headers: { 'Cache-Control': 'public, max-age=30', 'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=60, stale-while-revalidate=120' } },
+    );
+  } catch (err) {
+    return Response.json(
+      { error: String((err as Error).message || err) },
+      { status: 502, headers: { 'Netlify-CDN-Cache-Control': 'public, s-maxage=30' } },
+    );
+  }
+};
+
+export const config: Config = { path: '/api/realtime' };
