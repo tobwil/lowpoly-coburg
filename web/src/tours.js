@@ -3,6 +3,7 @@ import { t, pick, lang } from './i18n.js';
 import { h } from './sheet.js';
 import { lmName } from './places.js';
 
+const AUDIO_BASE = import.meta.env.BASE_URL;
 const speech = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
 
 function voiceFor(l) {
@@ -43,6 +44,9 @@ export class TourPlayer {
     this.auto = false;
     this.speaking = false;
     this.timer = 0;
+    this.audio = new Audio();
+    this.audio.preload = 'none';
+    this.audioFor = null; // "tour/stop/lang" of the loaded file, to resume after pause
     this.onSite = true; // walking the tour: read a stop aloud when you arrive
     this.arrived = -1;
   }
@@ -103,13 +107,13 @@ export class TourPlayer {
       last ? h('p', { class: 'muted', style: 'margin:10px 0 0', text: t('tourDone') }) : null));
     const nav = h('div', { class: 'tournav' },
       h('button', { class: 'btn', disabled: this.i === 0, on: { click: () => this.go(this.i - 1) } }, '‹ ' + t('prev')),
-      speech ? h('button', { class: 'btn', 'aria-pressed': String(this.speaking), on: { click: () => this.toggleSpeech() } }, this.speaking ? '❚❚ ' + t('pause') : '🔊 ' + t('listen')) : h('span'),
+      this.canSpeak(stop) ? h('button', { class: 'btn', 'aria-pressed': String(this.speaking), on: { click: () => this.toggleSpeech() } }, this.speaking ? '❚❚ ' + t('pause') : '🔊 ' + t('listen') + this.durLabel(stop)) : h('span'),
       last
         ? h('button', { class: 'btn primary', on: { click: () => this.app.sheet.close() } }, t('finish'))
         : h('button', { class: 'btn primary', on: { click: () => this.go(this.i + 1) } }, t('next') + ' ›'));
     const loc = this.app.loc;
     const opts = h('div', { class: 'actions', style: 'margin-top:10px;align-items:center' },
-      loc && loc.hasFix && speech ? h('label', { class: 'check', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' },
+      loc && loc.hasFix && this.canSpeak(stop) ? h('label', { class: 'check', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' },
         h('input', { type: 'checkbox', checked: this.onSite, on: { change: (e) => { this.onSite = e.target.checked; } } }),
         t('onSite')) : null,
       h('label', { class: 'check', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' },
@@ -117,6 +121,7 @@ export class TourPlayer {
         t('autoplay')),
       lm ? h('button', { class: 'btn', style: 'margin-left:auto', on: { click: () => this.app.showLandmark(lm, { push: true, keepCamera: true }) }, text: t('moreAbout') }) : null);
     body.append(h('div', { class: 'sec' }, nav, opts));
+    if (this.recording(stop)) body.append(h('div', { class: 'sec small muted', text: t('voiceCredit') }));
   }
 
   /** distance and direction from your position to the stop */
@@ -148,12 +153,21 @@ export class TourPlayer {
     if (best === this.arrived) return;
     this.arrived = best;
     if (best !== this.i) this.go(best);
-    if (this.onSite && speech && !this.speaking) this.speak();
+    if (this.onSite && this.canSpeak(this.tour.stops[best]) && !this.speaking) this.speak();
+  }
+
+  recording(stop) { return stop.audio && stop.audio[lang]; }
+  canSpeak(stop) { return !!(this.recording(stop) || speech); }
+  durLabel(stop) {
+    const r = this.recording(stop);
+    if (!r) return '';
+    const s = Math.round(r.d);
+    return ` ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }
 
   speakOrWait() {
     clearTimeout(this.timer);
-    if (speech) this.speak();
+    if (this.canSpeak(this.tour.stops[this.i])) this.speak();
     else this.timer = setTimeout(() => this.advance(), Math.max(9000, pick(this.tour.stops[this.i]).length * 70));
   }
 
@@ -163,9 +177,31 @@ export class TourPlayer {
   }
 
   speak() {
-    if (!speech || !this.tour) return;
-    speech.cancel();
+    if (!this.tour) return;
     const stop = this.tour.stops[this.i];
+    const rec = this.recording(stop);
+    if (rec) {
+      // recorded narration (HeyGen); resume where it was paused
+      const id = `${this.tour.id}/${this.i}/${lang}`;
+      const idx = this.i;
+      if (this.audioFor !== id) {
+        this.audio.src = AUDIO_BASE + rec.f;
+        this.audioFor = id;
+      }
+      this.audio.onended = () => {
+        if (this.i !== idx) return;
+        this.speaking = false;
+        this.audioFor = null;
+        this.app.sheet.render();
+        if (this.auto) this.timer = setTimeout(() => this.advance(), 1800);
+      };
+      this.speaking = true;
+      this.audio.play().catch(() => { this.speaking = false; this.app.sheet.render(); });
+      this.app.sheet.render();
+      return;
+    }
+    if (!speech) return;
+    speech.cancel();
     const lm = this.app.lmByName.get(stop.lm);
     const u = new SpeechSynthesisUtterance(`${lm ? lmName(lm).replace(/[()]/g, ',') : stop.lm}. ${pick(stop)}`);
     u.lang = lang === 'en' ? 'en-GB' : 'de-DE';
@@ -186,11 +222,19 @@ export class TourPlayer {
   }
 
   toggleSpeech() {
-    if (this.speaking) { this.stopSpeech(); this.app.sheet.render(); } else this.speak();
+    if (this.speaking) {
+      // pause keeps the position of a recording
+      this.speaking = false;
+      this.audio.pause();
+      if (speech) speech.cancel();
+      this.app.sheet.render();
+    } else this.speak();
   }
 
   stopSpeech() {
     this.speaking = false;
+    this.audio.pause();
+    this.audioFor = null;
     if (speech) speech.cancel();
   }
 

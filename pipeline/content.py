@@ -50,6 +50,19 @@ def main():
         for stop in tour["stops"]:
             if stop["lm"] not in names:
                 raise SystemExit(f"tour {tour['id']}: unknown landmark {stop['lm']}")
+    # recorded narration (tts.py): attach files that exist and match the current text
+    man_path = os.path.join(HERE, "audio_manifest.json")
+    manifest = json.load(open(man_path)) if os.path.exists(man_path) else {}
+    audio_dir = os.path.join(OUT, "..", "audio", "tours")
+    n_audio = 0
+    for tour in tours:
+        for i, stop in enumerate(tour["stops"]):
+            for lang in ("de", "en"):
+                m = manifest.get(f"{tour['id']}-{i:02d}-{lang}")
+                if m and os.path.exists(os.path.join(audio_dir, m["file"])):
+                    stop.setdefault("audio", {})[lang] = {"f": "audio/tours/" + m["file"], "d": m["duration"]}
+                    n_audio += 1
+    print("tour audio files:", n_audio)
     with open(os.path.join(OUT, "tours.json"), "w", encoding="utf-8") as f:
         json.dump(tours, f, ensure_ascii=False, separators=(",", ":"))
     print("tours:", ", ".join(f"{t['id']} ({len(t['stops'])})" for t in tours))
