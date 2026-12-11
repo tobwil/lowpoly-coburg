@@ -3,8 +3,8 @@ import { t, pick, lang } from './i18n.js';
 import { h, paragraphs, extLink } from './sheet.js';
 import { isOpen, formatOh } from './oh.js';
 
-export const ICON = { museum: '🏛', food: '🍴', hotel: '🛏', parking: 'P', toilets: 'WC', info: 'i' };
-const COLOR = { museum: '#8a5a9e', food: '#c9772f', hotel: '#3f6f9f', parking: '#2f5f9f', toilets: '#4f7a43', info: '#b4513a' };
+export const ICON = { museum: '🏛', parking: 'P', toilets: 'WC', info: 'i' };
+const COLOR = { museum: '#8a5a9e', parking: '#2f5f9f', toilets: '#4f7a43', info: '#b4513a' };
 
 export function lmName(lm) {
   return (lang === 'en' && lm.info && lm.info.en && lm.info.en.n) || lm.name;
@@ -43,9 +43,9 @@ export function poiView(app, p) {
     share: () => ({ kind: 'poi', id: p.id, name: p.n }),
     render(body) {
       const now = app.berlinNow();
-      const kind = p.k ? t('k_' + p.k) : t('one_' + p.c);
+      const kind = t('one_' + p.c);
       const head = h('div', { class: 'sec' },
-        h('div', { class: 'muted' }, [ICON[p.c], kind, p.cu && p.cu.replace(/_/g, ' ').replace(/;/g, ', '), p.st && '★'.repeat(Math.min(5, +p.st || 0))].filter(Boolean).join(' · ')));
+        h('div', { class: 'muted' }, [ICON[p.c], kind].filter(Boolean).join(' · ')));
       if (p.a) head.append(h('div', { text: p.a }));
       body.append(head);
       const hb = hoursBlock(p, now);
@@ -145,7 +145,7 @@ export function placesView(app) {
       const ul = h('ul', { class: 'list' });
       for (const { p, d } of items.slice(0, 200)) {
         const open = p.oh ? isOpen(p.oh, now) : null;
-        const sub = [p.k ? t('k_' + p.k) : t('one_' + p.c), p.a, open === null ? null : t(open ? 'openNow' : 'closedNow')].filter(Boolean).join(' · ');
+        const sub = [t('one_' + p.c), p.a, open === null ? null : t(open ? 'openNow' : 'closedNow')].filter(Boolean).join(' · ');
         ul.append(h('li', null, h('button', { on: { click: () => app.showPoi(p, { push: true }) } },
           h('span', { class: 'nm' }, ICON[p.c] + ' ' + p.n),
           h('span', { class: 'rt', text: d < 1000 ? `${Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1)} km` }),
