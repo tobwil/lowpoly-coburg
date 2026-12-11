@@ -7,12 +7,17 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #9fc6dd; }
+/* in the browser: a double tap must not zoom the page (pinching a panel still can, for reading) */
+html, body { touch-action: manipulation; }
+#map { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 body { font: 13px/1.35 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink); }
 button { font: inherit; color: var(--ink); }
 svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 #view {
-  position: fixed; inset: 0; width: 100vw; height: 100vh; display: block;
+  /* exactly the visible area: 100vh is taller than the screen on phones while the browser bar shows,
+     which stretched the picture and left the map signs above their buildings */
+  position: fixed; inset: 0; width: 100%; height: 100%; display: block;
   image-rendering: pixelated;
   touch-action: none;
 }
@@ -109,6 +114,7 @@ button.link:hover, button.link[aria-expanded="true"] { color: var(--accent); }
 #sheet {
   top: 70px; right: var(--gap); width: 400px;
   max-height: calc(100vh - 70px - var(--dock-h) - 2 * var(--gap) - 12px);
+  max-height: calc(100dvh - 70px - var(--dock-h) - 2 * var(--gap) - 12px);
   display: flex; flex-direction: column; padding: 0; z-index: 30;
 }
 #sheetGrip { display: none; }
@@ -271,7 +277,7 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
 #labels { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
 .label {
   position: absolute; left: 0; top: 0;
-  pointer-events: auto; cursor: pointer;
+  pointer-events: auto; cursor: pointer; touch-action: none; /* a drag on a sign moves the map */
   background: var(--paper); border: 2px solid var(--ink);
   padding: 1px 6px; white-space: nowrap; font-size: 12px;
   box-shadow: 2px 2px 0 var(--ink);
@@ -315,6 +321,7 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
     top: auto; right: max(8px, calc(50% - 300px)); left: max(8px, calc(50% - 300px)); width: auto;
     bottom: calc(var(--dock-h) + var(--gap) + 8px + var(--safe-b));
     max-height: min(56vh, calc(100vh - 170px));
+    max-height: min(56dvh, calc(100dvh - 170px));
     transition: max-height 0.25s ease-out;
   }
   /* half high for a place on the map; the grip (or a drag on the header) pulls it up */
