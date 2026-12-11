@@ -1588,6 +1588,10 @@ def _label(name, geom, height_at, kind, tops=None, detail_top=None):
     e, n = c.x, c.y
     ground = float(height_at(e, n))
     lab = {"name": name, "x": round(e - OX, 1), "y": round(ground - BASE_H, 1), "z": round(-(n - OY), 1), "kind": kind}
+    if geom.geom_type == "Polygon":
+        # smallest circle around the footprint (scene x, z, radius): the map frames the whole landmark with it
+        fc = shapely.minimum_bounding_circle(geom).centroid
+        lab["fit"] = [round(fc.x - OX, 1), round(-(fc.y - OY), 1), round(float(shapely.minimum_bounding_radius(geom)), 1)]
     if tops is not None:
         top = roof_top(geom, tops, detail_top)
         lab["t"] = round(max(top - ground, 2.0), 1) if top is not None else OPEN_T
