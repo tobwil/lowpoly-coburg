@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { addFloodlight } from './floodlight.js';
+import { loadChunk } from './loader.js';
 
 const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 
@@ -160,9 +161,22 @@ function makeTreeGeometries() {
 }
 const TREE_COLS = ['#4f7f3a', '#5e8f3f', '#3f6e36', '#6d9a45', '#557f2f', '#7ea54e'].map((h) => new THREE.Color(h));
 
+// once a buffer is on the graphics card, the copy in JS memory is not needed any more
+// (nothing reads the city's geometry back; after a lost WebGL context the page reloads, see main.js)
+function dropAfterUpload() { this.array = null; }
+function releaseArrays(g) {
+  for (const a of Object.values(g.attributes)) a.onUpload(dropAfterUpload);
+  if (g.index) g.index.onUpload(dropAfterUpload);
+}
+
 // ---------------------------------------------------------------- world
 export class World {
-  constructor(scene, renderer, meta, base) {
+  /**
+   * opts.handheld: phone or tablet. Ground pictures of the near detail then load at half size while
+   * the camera is far out (they cover only a few hundred pixels then) and at full size once it comes
+   * close, and fewer detailed chunks are kept around.
+   */
+  constructor(scene, renderer, meta, base, opts = {}) {
     this.scene = scene;
     this.renderer = renderer;
     this.meta = meta;
@@ -170,6 +184,9 @@ export class World {
     this.chunks = new Map();
     this.queue = [];
     this.active = 0;
+    this.handheld = !!opts.handheld;
+    this.q = { near: 1, farTrees: 1 }; // from the quality level (quality.js)
+    this.camDist = 1000;
     this.buildingMat = addFloodlight(makeBuildingMaterial());
     this.buildingDepthMat = makeBuildingDepthMaterial();
     this.treeMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
@@ -178,6 +195,8 @@ export class World {
     // palette -> linear colours + window flag
     // (old-town styles 2-5 also carry the building's ground height, see pipeline/altstadt.py)
     this.pal = meta.palette.map(([r, g, b, w, base]) => [srgbToLinear(r / 255), srgbToLinear(g / 255), srgbToLinear(b / 255), w, base || 0]);
+    // the same colours as 16-bit numbers: the colour buffer of the buildings takes half the memory
+    this.pal16 = this.pal.map((c) => [Math.round(c[0] * 65535), Math.round(c[1] * 65535), Math.round(c[2] * 65535)]);
     const [E0, N0, E1, N1] = meta.bounds;
     this.size = [E1 - E0, N1 - N0];
     this.maxAniso = renderer.capabilities.getMaxAnisotropy();
@@ -221,7 +240,7 @@ export class World {
     };
     const load = async (key) => {
       const [i, j] = key.split('_').map(Number);
-      const data = await fetchJSON(base + `chunks/c_${key}.json`);
+      const data = await loadChunk('c', base + `chunks/c_${key}.json`);
       this.addChunk(key, i, j, data);
       if (near.has(key)) {
         onProgress(0.2 + 0.8 * (near.size - --nearLeft) / near.size);
@@ -273,7 +292,8 @@ export class World {
   }
 
   addChunk(key, i, j, data) {
-    const ch = { key, i, j, data, center: this.chunkCenter(i, j), near: false, lod0: null, lod0State: 'none', tex: null, texState: 'none' };
+    // only the heights stay with the chunk (ground lookups, near terrain); the rest becomes meshes
+    const ch = { key, i, j, data: { h: data.h }, center: this.chunkCenter(i, j), near: false, lod0: null, lod0State: 'none', tex: null, texState: 'none', texSize: 0, gen: 0, farFor: 0 };
     ch.cells = decodeRLE(data.m, (this.meta.chunk / this.meta.step) ** 2);
     const h = data.h;
     let ymax = 0;
@@ -314,7 +334,7 @@ export class World {
       const e = e0 + c * meta.step;
       const nn = nTop - r * meta.step;
       pos.push(e - OX, h[r * nv + c] * 0.1 - drop, -(nn - OY));
-      uv.push(c / n, 1 - r / n);
+      uv.push(c / n, r / n); // ground pictures are uploaded top row first (flipY off, see loadTexture)
       uv1.push((e - RE0) / RW, (nn - RN0) / RH);
       vmap.set(k, id);
       return id;
@@ -353,6 +373,7 @@ export class World {
     g.setAttribute('uv1', new THREE.Float32BufferAttribute(uv1, 2));
     g.setIndex(idx);
     g.computeBoundingSphere();
+    releaseArrays(g);
     return g;
   }
 
@@ -432,8 +453,8 @@ export class World {
     const idx = d.i;
     const nt = idx.length / 3;
     const pos = new Float32Array(nt * 9);
-    const nrm = new Float32Array(nt * 9);
-    const col = new Float32Array(nt * 9);
+    const nrm = new Int8Array(nt * 9); // normalised: -127..127 stands for -1..1
+    const col = new Uint16Array(nt * 9); // normalised: 0..65535 stands for 0..1 (linear colour)
     const win = new Float32Array(nt * 12);
     const eave = new Float32Array(nt * 3);
     const year = new Float32Array(nt * 3);
@@ -509,12 +530,15 @@ export class World {
       let nz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
       const ln = Math.hypot(nx, ny, nz) || 1;
       nx /= ln; ny /= ln; nz /= ln;
-      const pc = this.pal[d.c[a]];
+      const pc = this.pal[d.c[a]], p16 = this.pal16[d.c[a]];
       const o = t * 9;
       pos.set([ax, ay, az, bx, by, bz, cx, cy, cz], o);
       if (Y) year.fill(Y[a], t * 3, t * 3 + 3);
-      nrm.set([nx, ny, nz, nx, ny, nz, nx, ny, nz], o);
-      for (let k = 0; k < 3; k++) { col[o + k * 3] = pc[0]; col[o + k * 3 + 1] = pc[1]; col[o + k * 3 + 2] = pc[2]; }
+      const qx = Math.round(nx * 127), qy = Math.round(ny * 127), qz = Math.round(nz * 127);
+      for (let k = 0; k < 3; k++) {
+        nrm[o + k * 3] = qx; nrm[o + k * 3 + 1] = qy; nrm[o + k * 3 + 2] = qz;
+        col[o + k * 3] = p16[0]; col[o + k * 3 + 1] = p16[1]; col[o + k * 3 + 2] = p16[2];
+      }
       if (isWall[t]) {
         // u along the wall from its start, v above the building's ground (palette), style, wall length
         const w = wall.get(find(t));
@@ -529,12 +553,13 @@ export class World {
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3, true));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3, true));
     g.setAttribute('aWin', new THREE.BufferAttribute(win, 4));
     g.setAttribute('aEave', new THREE.BufferAttribute(eave, 1));
     g.setAttribute('aYear', new THREE.BufferAttribute(year, 1));
     g.computeBoundingSphere();
+    releaseArrays(g);
     const mesh = new THREE.Mesh(g, this.buildingMat);
     mesh.customDepthMaterial = this.buildingDepthMat;
     mesh.castShadow = true;
@@ -579,58 +604,154 @@ export class World {
   }
 
   // ---------------------------------------------------------------- streaming
-  update(target, camDist) {
-    const near = THREE.MathUtils.clamp(camDist * 1.05, 950, 2000);
+  // Near the view target each chunk gets its detail: buildings with roofs and windows (b_) and the ground
+  // picture at full resolution (g_). Detail that has been far away for a while is given back, so a long
+  // flight across the city does not pile up hundreds of megabytes on the graphics card (this is what made
+  // phones drop the page when switching apps). It comes back from the browser's data cache when needed.
+  update(target, camDist, dt = 0.3) {
+    this.camDist = camDist;
+    const near = THREE.MathUtils.clamp(camDist * 1.05, 950, 2000) * this.q.near;
+    const keep = near * 1.4 + 400; // beyond this, detail is given back after a while
+    const texSize = this.texSizeFor(camDist);
     const want = [];
+    let nearCount = 0;
+    const holding = [];
     for (const ch of this.chunks.values()) {
       const d = Math.hypot(ch.center.x - target.x, ch.center.z - target.z);
+      ch.dist = d;
       const isNear = d < near;
+      if (isNear) nearCount++;
       if (isNear !== ch.near) {
         ch.near = isNear;
         this.applyLOD(ch);
       }
       if (isNear && ch.lod0State === 'none' && this.meta.chunks[ch.key].b0) want.push([d, ch, 'lod0']);
-      if (isNear && ch.texState === 'none') want.push([d, ch, 'tex']);
+      // the ground picture: missing, or (phones, after zooming in) only there at half size
+      if (isNear && (ch.texState === 'none' || (ch.texState === 'ready' && ch.texSize && (!texSize || texSize > ch.texSize)))) want.push([d, ch, 'tex']);
+      if (!isNear && this.hasDetail(ch)) {
+        holding.push(ch);
+        ch.farFor = d > keep ? ch.farFor + dt : 0;
+        if (ch.farFor > 20) this.dropDetail(ch);
+      }
     }
-    want.sort((a, b) => a[0] - b[0]);
+    // a budget for detail outside the near circle: the farthest goes first
+    const budget = nearCount + (this.handheld ? 2 : 8);
+    let held = nearCount + holding.length;
+    if (held > budget) {
+      holding.sort((x, y) => y.dist - x.dist);
+      for (const ch of holding) { if (held <= budget) break; if (this.hasDetail(ch)) { this.dropDetail(ch); held--; } }
+    }
+    want.sort((x, y) => x[0] - y[0]);
     this.queue = want;
     this.pump();
+  }
+
+  /** edge length for ground pictures (0 = as delivered, 2000 px): phones far out use half */
+  texSizeFor(camDist) {
+    return this.handheld && camDist > 900 ? 1024 : 0;
+  }
+
+  hasDetail(ch) {
+    return !!(ch.lod0 || ch.terrainNear || ch.lod0State === 'loading' || ch.texState === 'loading');
+  }
+
+  /** give the chunk's detail back (buildings b_, near terrain and its picture); the simple version stays */
+  dropDetail(ch) {
+    ch.gen++; // answers still on the way for this chunk are thrown away
+    if (ch.lod0) { this.scene.remove(ch.lod0); ch.lod0.geometry.dispose(); ch.lod0 = null; }
+    if (ch.terrainNear) {
+      this.scene.remove(ch.terrainNear);
+      ch.terrainNear.geometry.dispose();
+      ch.nearMat.dispose();
+      ch.tex.dispose();
+      ch.terrainNear = ch.nearMat = ch.tex = null;
+    }
+    ch.lod0State = 'none';
+    ch.texState = 'none';
+    ch.texSize = 0;
+    ch.farFor = 0;
+    this.applyLOD(ch);
+  }
+
+  /** the page went to the background: keep only the detail around the view (less memory, so the
+   *  phone is less likely to drop the page while another app is open) */
+  trim() {
+    for (const ch of this.chunks.values()) if (!ch.near && this.hasDetail(ch)) this.dropDetail(ch);
+  }
+
+  setQuality(q) {
+    this.q = q;
+    for (const ch of this.chunks.values()) this.applyLOD(ch);
+  }
+
+  /** a ground picture as a texture: decoded (and on phones scaled) in the loader worker */
+  async loadTexture(url, size) {
+    let img;
+    try {
+      img = await loadChunk('img', url, size ? { size } : {});
+    } catch (e) {
+      // no createImageBitmap: the classic way (decoded on the main thread when uploaded)
+      const tex = await this.texLoader.loadAsync(url);
+      tex.flipY = false;
+      return tex;
+    }
+    const tex = new THREE.Texture(img);
+    tex.flipY = false; // an ImageBitmap is uploaded as it is; the near terrain's uv counts from the top
+    tex.needsUpdate = true;
+    // the decoded picture lives on the graphics card now: free the copy in memory
+    tex.onUpdate = () => { if (img.close) img.close(); };
+    return tex;
   }
 
   pump() {
     if (this.hold) return; // the city chunks around the start come first
     while (this.active < 4 && this.queue.length) {
       const [, ch, what] = this.queue.shift();
+      const gen = ch.gen;
       if (what === 'lod0') {
         if (ch.lod0State !== 'none') continue;
         ch.lod0State = 'loading';
         this.active++;
-        fetchJSON(this.base + `chunks/b_${ch.key}.json`)
+        loadChunk('b', this.base + `chunks/b_${ch.key}.json`)
           .then((d) => {
+            if (ch.gen !== gen) return;
             ch.lod0 = this.buildingMesh(d);
             ch.lod0State = 'ready';
             this.scene.add(ch.lod0);
             this.applyLOD(ch);
           })
-          .catch((e) => { console.warn(e); ch.lod0State = 'none'; })
+          .catch((e) => { console.warn(e); if (ch.gen === gen) ch.lod0State = 'none'; })
           .finally(() => { this.active--; this.pump(); });
       } else {
-        if (ch.texState !== 'none') continue;
+        if (ch.texState === 'loading') continue;
+        const size = this.texSizeFor(this.camDist);
+        if (ch.texState === 'ready' && !(ch.texSize && (!size || size > ch.texSize))) continue;
+        const had = ch.texState;
         ch.texState = 'loading';
         this.active++;
-        this.texLoader.loadAsync(this.base + `chunks/g_${ch.key}.png`)
+        this.loadTexture(this.base + `chunks/g_${ch.key}.png`, size)
           .then((tex) => {
+            if (ch.gen !== gen) { tex.dispose(); return; }
             tex.colorSpace = THREE.SRGBColorSpace;
             tex.anisotropy = this.maxAniso;
+            if (ch.terrainNear) {
+              // a sharper picture for a chunk that already has one: swap it in place
+              const old = ch.tex;
+              ch.nearMat.map = tex;
+              ch.nearMat.needsUpdate = true;
+              old.dispose();
+            } else {
+              ch.nearMat = addFloodlight(new THREE.MeshLambertMaterial({ map: tex, flatShading: true }), true);
+              ch.terrainNear = new THREE.Mesh(this.terrainGeometry(ch, 1), ch.nearMat);
+              ch.terrainNear.receiveShadow = true;
+              this.scene.add(ch.terrainNear);
+            }
             ch.tex = tex;
+            ch.texSize = size;
             ch.texState = 'ready';
-            ch.nearMat = addFloodlight(new THREE.MeshLambertMaterial({ map: tex, flatShading: true }), true);
-            ch.terrainNear = new THREE.Mesh(this.terrainGeometry(ch, 1), ch.nearMat);
-            ch.terrainNear.receiveShadow = true;
-            this.scene.add(ch.terrainNear);
             this.applyLOD(ch);
           })
-          .catch((e) => { console.warn(e); ch.texState = 'none'; })
+          .catch((e) => { console.warn(e); if (ch.gen === gen) ch.texState = had === 'ready' && ch.tex ? 'ready' : 'none'; })
           .finally(() => { this.active--; this.pump(); });
       }
     }
@@ -644,7 +765,7 @@ export class World {
     const hasLod0 = near && ch.lod0;
     if (ch.lod1) ch.lod1.visible = !hasLod0;
     if (ch.lod0) ch.lod0.visible = !!hasLod0;
-    this.setTreeDensity(ch, near ? 1 : 0.25);
+    this.setTreeDensity(ch, near ? 1 : 0.25 * this.q.farTrees);
   }
 
   get busy() {

@@ -1007,6 +1007,8 @@ def main():
         "buildings": nbuild,
         "attribution": "Geodaten: © Bayerische Vermessungsverwaltung (CC BY 4.0) · Karte: © OpenStreetMap-Mitwirkende (ODbL)"
                        " · Fahrplan: gtfs.de / DELFI e.V. (CC BY 4.0)",
+        # a new build gets a new version: browsers keep the chunks in their data cache per version (web/src/datacache.js)
+        "version": time.strftime("%Y%m%d-%H%M%S"),
     }
     with open(os.path.join(OUT, "meta.json"), "w") as f:
         json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))

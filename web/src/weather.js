@@ -73,6 +73,7 @@ export class Weather {
     this._dir = new THREE.Vector3();
     // precipitation: rain streaks (line segments) and snow flakes (points), kept around the view target
     this.maxDrops = 7000;
+    this.dropScale = 1;
     const pos = new Float32Array(this.maxDrops * 6);
     this.rainGeo = new THREE.BufferGeometry();
     this.rainGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -228,8 +229,9 @@ export class Weather {
     const wx = -Math.sin(c.windDir * RAD) * w, wz = Math.cos(c.windDir * RAD) * w;
     this.updateClouds(c, wx, wz, simDt);
 
-    const rainN = c.rain ? Math.round(this.maxDrops * Math.min(1, 0.25 + c.rain)) : 0;
-    const snowN = c.snow ? Math.round(this.maxDrops * Math.min(1, 0.25 + c.snow)) : 0;
+    // dropScale: fewer drops on devices that struggle (quality.js)
+    const rainN = c.rain ? Math.round(this.maxDrops * this.dropScale * Math.min(1, 0.25 + c.rain)) : 0;
+    const snowN = c.snow ? Math.round(this.maxDrops * this.dropScale * Math.min(1, 0.25 + c.snow)) : 0;
     this.rain.visible = rainN > 0;
     this.snow.visible = snowN > 0;
     if (!rainN && !snowN) return;

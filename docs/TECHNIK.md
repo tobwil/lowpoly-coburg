@@ -56,7 +56,9 @@ Diese Seite beschreibt ausführlich, wie MiniCoburg gebaut ist und was jede Funk
 - `pipeline/ages.py`, `pipeline/denkmal_years.py`: geschätztes Baujahr je Gebäude für die Zeitreise
 - `web/src/timetravel.js`: Zeitreise-Panel, Epochentexte, Ebene mit Mauer und Toren
 - `pipeline/transit.py`: GTFS-Fahrten im Stadtgebiet, Routing auf dem OSM-Netz, Sichtbarkeit innerhalb der Stadt
-- `web/src/world.js`: Streaming der 1-km-Kacheln und Detailstufen, Fenster-Shader
+- `web/src/world.js`: Streaming der 1-km-Kacheln und Detailstufen (ferne Details werden wieder freigegeben), Fenster-Shader
+- `web/src/loader.js`, `loader.worker.js`, `decode.js`, `datacache.js`: Kacheln im Hintergrund-Worker laden und entpacken, im Browser-Cache pro Datenversion (`version` in meta.json) aufheben
+- `web/src/quality.js`: Bildqualität passt sich dem Gerät an (Stufen mit Hysterese, Schalter „Leichter Modus“)
 - `web/src/transit.js`: Fahrzeuge nach Fahrplan, Wagenzüge folgen dem Weg
 - `web/src/main.js`: Szene, Pixel-Nachbearbeitung, Uhr, Beschriftungen, Kameraflüge, Verknüpfung der Ansichten
 - `web/src/i18n.js`: Oberflächentexte DE/EN
