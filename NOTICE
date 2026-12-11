@@ -9,7 +9,8 @@ as required by section 4(d) of the Apache License, Version 2.0.
 
 The texts, tour and children's texts, worksheets and preview images of
 Mini-Coburg are licensed separately under CC BY 4.0, see LICENSE-CONTENT.md.
-The narration voice and the audio recordings in web/public/audio/ are not
-licensed for reuse. Third-party data (Bayerische Vermessungsverwaltung,
+The narration voice is Tobias Wilhelm's own voice, recreated with AI. The voice
+and the audio recordings in web/public/audio/ are not licensed for reuse and
+must not be used to train or clone a voice. Third-party data (Bayerische Vermessungsverwaltung,
 OpenStreetMap contributors, gtfs.de / DELFI e.V., Open-Meteo) remains under
 its own licences, listed in README.md.
