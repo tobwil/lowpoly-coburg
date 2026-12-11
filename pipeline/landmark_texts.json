@@ -48,17 +48,21 @@
  },
  "Rathaus": {
   "lead": "Das Rathaus an der Südseite des Marktplatzes ist mit seiner barocken Fassade, dem Mansarddach und der offenen Laterne mit Kuppel eines der Wahrzeichen der Stadt.",
-  "history": "Ein Rathaus am Markt wird 1414 erstmals im Stadtbuch erwähnt; es diente zugleich als Kaufhaus für Handwerker und Händler. 1577–1580 baute Hans Schlachter einen Renaissance-Ostflügel bis zur Ketschengasse an, mit großem Saal und einem typischen Coburger Erker, an dem sein Bildnis zu sehen ist. 1750–1752 erhielt das Gebäude bei einem großen Umbau sein heutiges barockes Erscheinungsbild.",
+  "history": "Ein Rathaus am Markt wird 1414 erstmals im Stadtbuch erwähnt; es diente zugleich als Kaufhaus für Handwerker und Händler. 1577–1580 baute Hans Schlachter einen Renaissance-Ostflügel bis zur Ketschengasse an, mit großem Saal und einem typischen Coburger Erker, an dem sein Bildnis zu sehen ist. 1750–1752 erhielt das Gebäude bei einem großen Umbau sein heutiges barockes Erscheinungsbild. Seit dem 1. Juli 1920 ist es ein bayerisches Rathaus: Nach dem Ende des Herzogtums hatten die Coburger am 30. November 1919 in einer Volksabstimmung mit rund 88 Prozent den Beitritt zu Thüringen abgelehnt und sich damit für Bayern entschieden.",
   "sources": [
    [
     "Wikipedia: Rathaus (Coburg)",
     "https://de.wikipedia.org/wiki/Rathaus_(Coburg)"
+   ],
+   [
+    "Wikipedia: Freistaat Coburg",
+    "https://de.wikipedia.org/wiki/Freistaat_Coburg"
    ]
   ],
   "en": {
    "name": "Town Hall",
    "lead": "With its Baroque façade, mansard roof and open lantern topped by a dome, the Town Hall on the south side of the Market Square is one of the town’s landmarks.",
-   "history": "A town hall on the market is first mentioned in the town book in 1414; it also served as a trading hall for craftsmen and merchants. In 1577–1580 Hans Schlachter added a Renaissance east wing reaching to Ketschengasse, with a great hall and a typical Coburg oriel window bearing his portrait. In 1750–1752 a major remodelling gave the building its present Baroque appearance."
+   "history": "A town hall on the market is first mentioned in the town book in 1414; it also served as a trading hall for craftsmen and merchants. In 1577–1580 Hans Schlachter added a Renaissance east wing reaching to Ketschengasse, with a great hall and a typical Coburg oriel window bearing his portrait. In 1750–1752 a major remodelling gave the building its present Baroque appearance. Since 1 July 1920 it has been a Bavarian town hall: after the end of the duchy, around 88 per cent of Coburg's voters rejected joining Thuringia in a referendum on 30 November 1919, and so chose Bavaria."
   }
  },
  "Stadthaus": {

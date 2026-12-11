@@ -360,15 +360,15 @@
   "voice": "tobias_pitch"
  },
  "herzoge-08-de": {
-  "duration": 34.2,
-  "file": "herzoge-08-de-cfaeaee0ea.mp3",
-  "hash": "cfaeaee0ea",
+  "duration": 42.3,
+  "file": "herzoge-08-de-0d1f76598d.mp3",
+  "hash": "0d1f76598d",
   "voice": "tobias_pitch"
  },
  "herzoge-08-en": {
-  "duration": 30.3,
-  "file": "herzoge-08-en-4fbccea19d.mp3",
-  "hash": "4fbccea19d",
+  "duration": 37.3,
+  "file": "herzoge-08-en-2a428b6f74.mp3",
+  "hash": "2a428b6f74",
   "voice": "tobias_pitch"
  },
  "herzoge-k00-de": {
@@ -468,15 +468,15 @@
   "voice": "tobias_pitch"
  },
  "herzoge-k08-de": {
-  "duration": 34.8,
-  "file": "herzoge-k08-de-523a7747da.mp3",
-  "hash": "523a7747da",
+  "duration": 37.5,
+  "file": "herzoge-k08-de-06d79bc7d3.mp3",
+  "hash": "06d79bc7d3",
   "voice": "tobias_pitch"
  },
  "herzoge-k08-en": {
-  "duration": 35.4,
-  "file": "herzoge-k08-en-574ae1ff65.mp3",
-  "hash": "574ae1ff65",
+  "duration": 40.2,
+  "file": "herzoge-k08-en-07f6ab6299.mp3",
+  "hash": "07f6ab6299",
   "voice": "tobias_pitch"
  },
  "lm-aeusseres-judentor-de": {
@@ -756,15 +756,15 @@
   "voice": "tobias_pitch"
  },
  "lm-rathaus-de": {
-  "duration": 36.6,
-  "file": "lm-rathaus-de-c297f04fa1.mp3",
-  "hash": "c297f04fa1",
+  "duration": 53.1,
+  "file": "lm-rathaus-de-4bcce53502.mp3",
+  "hash": "4bcce53502",
   "voice": "tobias_pitch"
  },
  "lm-rathaus-en": {
-  "duration": 32.7,
-  "file": "lm-rathaus-en-358b7b3f7b.mp3",
-  "hash": "358b7b3f7b",
+  "duration": 47.6,
+  "file": "lm-rathaus-en-93f34bb675.mp3",
+  "hash": "93f34bb675",
   "voice": "tobias_pitch"
  },
  "lm-reithalle-de": {

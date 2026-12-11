@@ -15,6 +15,7 @@ const SRC = {
   coburg: ['Wikipedia: Coburg', 'https://de.wikipedia.org/wiki/Coburg'],
   veste: ['Wikipedia: Veste Coburg', 'https://de.wikipedia.org/wiki/Veste_Coburg'],
   hofgarten: ['Wikipedia: Hofgarten (Coburg)', 'https://de.wikipedia.org/wiki/Hofgarten_(Coburg)'],
+  freistaat: ['Wikipedia: Freistaat Coburg (Volksabstimmung 1919, Vereinigung mit Bayern 1920)', 'https://de.wikipedia.org/wiki/Freistaat_Coburg'],
   liste: ['Wikipedia: Liste der Baudenkmäler in Coburg (Baujahre)', 'https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Coburg'],
 };
 
