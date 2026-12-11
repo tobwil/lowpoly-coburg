@@ -46,6 +46,8 @@ export function linkFor(target) {
 const NUM = '(-?\\d+(?:\\.\\d+)?)';
 const VIEW_RE = new RegExp(`^@${Array(6).fill(NUM).join(',')}(?:,(\\d{4}))?$`);
 
+const ARRIVAL = new Set(['anreise', 'arrival', 'getting-here', 'gettinghere', 'anreise-parken', 'parken', 'parking']);
+
 /** Resolve a location hash to { kind, item }; accepts short forms such as #ehrenburg or #veste */
 export function resolveHash(app, raw) {
   const s = decodeURIComponent(raw.replace(/^#/, '')).toLowerCase().trim();
@@ -55,6 +57,8 @@ export function resolveHash(app, raw) {
     const [x, y, z, d, hd, p] = view.slice(1, 7).map(Number);
     return { kind: 'view', item: { x, y, z, d, h: hd, p, year: view[7] ? Number(view[7]) : TODAY } };
   }
+  // getting here & parking (a dock button of its own until December 2026, now a section of the places view)
+  if (ARRIVAL.has(s)) return { kind: 'arrival', item: null };
   const era = s.match(/^(?:zeit|time)-(\d{4})$/);
   if (era) return { kind: 'time', item: Number(era[1]) };
   if (s.startsWith('tour-')) {

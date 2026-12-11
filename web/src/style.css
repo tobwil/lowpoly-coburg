@@ -130,6 +130,21 @@ button.icon:hover { color: var(--accent); }
 .btn[aria-pressed="true"] { background: var(--accent); color: var(--paper); }
 .btn:disabled { opacity: 0.45; cursor: default; }
 
+/* getting here & parking: collapsible section at the top of the places view */
+.arr { border-bottom: 2px solid var(--ink); }
+.arr > summary {
+  list-style: none; cursor: pointer; padding: 10px 12px 10px 30px; position: relative;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.arr > summary::-webkit-details-marker { display: none; }
+.arr > summary::before { content: '▸'; position: absolute; left: 12px; top: 10px; color: var(--accent); transition: transform 0.2s; }
+.arr[open] > summary::before { transform: rotate(90deg); }
+.arr > summary:hover, .arr > summary:focus-visible { background: var(--paper2); }
+.arr .ttl { font-weight: bold; color: var(--accent); }
+.arr .sub { color: var(--muted); font-size: 12px; }
+.arr[open] > summary { border-bottom: 1px solid var(--line); }
+.arr > .sec + .list, .arr > .list + .sec { border-top: 1px solid var(--line); }
+
 /* lists inside the sheet (vehicles, places, tours, garages) */
 .list { list-style: none; margin: 0; padding: 0; }
 .list li + li { border-top: 1px solid var(--line); }

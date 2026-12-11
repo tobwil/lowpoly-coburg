@@ -1,4 +1,4 @@
-// Visitor views: landmark cards, points of interest with filters, getting here (parking, train, bus).
+// Visitor views: landmark cards, points of interest with filters and a getting-here section (parking, train, bus).
 import { t, pick, lang } from './i18n.js';
 import { h, paragraphs, extLink } from './sheet.js';
 import { isOpen, formatOh } from './oh.js';
@@ -127,6 +127,7 @@ export function placesView(app) {
     key: 'places',
     title: () => t('places'),
     render(body) {
+      body.append(arrivalSection(app));
       const counts = {};
       for (const p of app.pois) counts[p.c] = (counts[p.c] || 0) + 1;
       const chips = h('div', { class: 'chips' });
@@ -158,41 +159,45 @@ export function placesView(app) {
   };
 }
 
-/** Getting here: car parks (with live free spaces once a feed exists), train, bus, tourist info */
-export function arrivalView(app) {
-  return {
-    key: 'arrival',
-    title: () => t('arrival'),
-    render(body) {
-      const garages = app.pois.filter((p) => p.c === 'parking');
-      const car = h('div', { class: 'sec' }, h('h3', { text: t('arrivalCar') }));
-      const stamp = app.parking.stamp();
-      car.append(h('p', { class: 'small muted', style: 'margin:0 0 6px', text: stamp ? t('parkingLive', { t: stamp }) : t('parkingNoLive') }));
-      body.append(car);
-      const ul = h('ul', { class: 'list' });
-      for (const p of garages.sort((a, b) => (+b.cap || 0) - (+a.cap || 0) || a.n.localeCompare(b.n))) {
-        const live = app.parking.get(p);
-        ul.append(h('li', null, h('button', { on: { click: () => app.showPoi(p, { push: true }) } },
-          h('span', { class: 'nm', text: 'P ' + p.n }),
-          h('span', { class: 'rt' + (live ? '' : ''), text: live ? t('free', { n: live.free }) : p.cap ? t('capacity', { n: p.cap }) : '' }))));
-      }
-      body.append(ul);
-      const hbf = app.lmByName.get('Bahnhof Coburg');
-      body.append(h('div', { class: 'sec' },
-        h('h3', { text: t('arrivalTrain') }),
-        h('p', { style: 'margin:0 0 8px', text: t('trainText') }),
-        h('p', { style: 'margin:0 0 8px', text: t('busText') }),
-        h('div', { class: 'actions' },
-          hbf && h('button', { class: 'btn', on: { click: () => app.showLandmark(hbf, { push: true }) }, text: t('station') }),
-          h('button', { class: 'btn', on: { click: () => app.openVehicles('train', true) }, text: t('trainsNow') }),
-          h('button', { class: 'btn', on: { click: () => app.openVehicles('bus', true) }, text: t('busesNow') }))));
-      const ti = app.pois.find((p) => p.id === 'tourist-information-coburg');
-      if (ti) {
-        body.append(h('div', { class: 'sec' }, h('h3', { text: t('arrivalInfo') }),
-          h('div', { class: 'actions' }, h('button', { class: 'btn', on: { click: () => app.showPoi(ti, { push: true }) }, text: 'i ' + ti.n }))));
-      }
-    },
-  };
+/**
+ * Getting here & parking, a collapsible section at the top of the places view:
+ * car parks (with live free spaces once a feed exists), train, bus, tourist info.
+ * Whether it is open lives in app.arrivalOpen, so redraws (filters, language, live data) keep it.
+ */
+function arrivalSection(app) {
+  const sec = h('details', { class: 'arr', id: 'arrival', open: !!app.arrivalOpen });
+  sec.addEventListener('toggle', () => { app.arrivalOpen = sec.open; });
+  sec.append(h('summary', null,
+    h('span', { class: 'ttl', text: t('arrivalSec') }),
+    h('span', { class: 'sub', text: t('arrivalSub') })));
+  const garages = app.pois.filter((p) => p.c === 'parking');
+  const car = h('div', { class: 'sec' }, h('h3', { text: t('arrivalCar') }));
+  const stamp = app.parking.stamp();
+  car.append(h('p', { class: 'small muted', style: 'margin:0', text: stamp ? t('parkingLive', { t: stamp }) : t('parkingNoLive') }));
+  sec.append(car);
+  const ul = h('ul', { class: 'list' });
+  for (const p of garages.sort((a, b) => (+b.cap || 0) - (+a.cap || 0) || a.n.localeCompare(b.n))) {
+    const live = app.parking.get(p);
+    ul.append(h('li', null, h('button', { on: { click: () => app.showPoi(p, { push: true }) } },
+      h('span', { class: 'nm', text: 'P ' + p.n }),
+      h('span', { class: 'rt', text: live ? t('free', { n: live.free }) : p.cap ? t('capacity', { n: p.cap }) : '' }))));
+  }
+  sec.append(ul);
+  const hbf = app.lmByName.get('Bahnhof Coburg');
+  sec.append(h('div', { class: 'sec' },
+    h('h3', { text: t('arrivalTrain') }),
+    h('p', { style: 'margin:0 0 8px', text: t('trainText') }),
+    h('p', { style: 'margin:0 0 8px', text: t('busText') }),
+    h('div', { class: 'actions' },
+      hbf && h('button', { class: 'btn', on: { click: () => app.showLandmark(hbf, { push: true }) }, text: t('station') }),
+      h('button', { class: 'btn', on: { click: () => app.openVehicles('train', true) }, text: t('trainsNow') }),
+      h('button', { class: 'btn', on: { click: () => app.openVehicles('bus', true) }, text: t('busesNow') }))));
+  const ti = app.pois.find((p) => p.id === 'tourist-information-coburg');
+  if (ti) {
+    sec.append(h('div', { class: 'sec' }, h('h3', { text: t('arrivalInfo') }),
+      h('div', { class: 'actions' }, h('button', { class: 'btn', on: { click: () => app.showPoi(ti, { push: true }) }, text: 'i ' + ti.n }))));
+  }
+  return sec;
 }
 
 export function poiColor(c) { return COLOR[c]; }
