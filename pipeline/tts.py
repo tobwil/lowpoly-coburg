@@ -26,6 +26,9 @@ PRONOUNCE = {
     "de": {"Veste": "Feste"},  # Veste Coburg: like "Feste", not "Weste"
     "en": {"Veste": "Fes-teh"},
 }
+# Speaking rate per recording kind ("adult"/"kids") and language; HeyGen allows 0.75 to 1.25.
+# English came out about 10 % faster than German (syllables per second), so it is slowed down a little.
+SPEED = {("kids", "en"): 0.9}
 FORMAT = {"encoding": "mp3", "sample_rate_hertz": 44100, "bitrate_bps": 64000}
 
 
@@ -65,16 +68,16 @@ def kids_text(ks, lang):
 
 
 def items(tours, kids):
-    """(tour id, manifest key, language, text) for every recording"""
+    """(tour id, manifest key, language, text, kind) for every recording"""
     for tour in tours:
         for i, stop in enumerate(tour["stops"]):
             for lang in ["de", "en"]:
-                yield tour["id"], f"{tour['id']}-{i:02d}-{lang}", lang, stop[lang]
+                yield tour["id"], f"{tour['id']}-{i:02d}-{lang}", lang, stop[lang], "adult"
         k = kids.get(tour["id"])
         if k:
             for i, ks in enumerate(k["stops"]):
                 for lang in ["de", "en"]:
-                    yield tour["id"], f"{tour['id']}-k{i:02d}-{lang}", lang, kids_text(ks, lang)
+                    yield tour["id"], f"{tour['id']}-k{i:02d}-{lang}", lang, kids_text(ks, lang), "kids"
 
 
 def main():
@@ -88,9 +91,11 @@ def main():
     manifest = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
     os.makedirs(AUDIO, exist_ok=True)
     wanted = set()
-    for tour_id, key, lang, text in items(tours, kids):
+    for tour_id, key, lang, text, kind in items(tours, kids):
         text = spoken(text, lang)
-        h = hashlib.sha1(json.dumps([VOICE["id"], lang, text, FORMAT]).encode()).hexdigest()[:10]
+        speed = SPEED.get((kind, lang), 1.0)
+        # the speed only enters the hash when it is set, so older recordings keep their names
+        h = hashlib.sha1(json.dumps([VOICE["id"], lang, text, FORMAT] + ([speed] if speed != 1.0 else [])).encode()).hexdigest()[:10]
         fname = f"{key}-{h}.mp3"
         wanted.add(fname)
         have = manifest.get(key)
@@ -101,7 +106,10 @@ def main():
                 wanted.add(have["file"])  # keep the old recording until it is redone
             continue
         t0 = time.time()
-        data = post({"voice_id": VOICE["id"], "text": text, "language": lang, "output_format": FORMAT})
+        body = {"voice_id": VOICE["id"], "text": text, "language": lang, "output_format": FORMAT}
+        if speed != 1.0:
+            body["speed"] = speed
+        data = post(body)
         with urllib.request.urlopen(data["audio_url"], timeout=120) as r, open(os.path.join(AUDIO, fname), "wb") as f:
             f.write(r.read())
         manifest[key] = {"hash": h, "file": fname, "duration": round(data["duration"], 1), "voice": VOICE["name"]}
