@@ -656,7 +656,8 @@ export class World {
     const groups = { conifer: [], leafy: [] };
     for (let k = 0; k < n; k++) {
       const h = Math.sin(k * 12.9898 + raw[k * 4] * 0.078233) * 43758.5453;
-      (h - Math.floor(h) < 0.35 ? groups.conifer : groups.leafy).push(k);
+      // a negative scale marks the street trees on the Marktplatz: always leafy
+      (raw[k * 4 + 3] > 0 && h - Math.floor(h) < 0.35 ? groups.conifer : groups.leafy).push(k);
     }
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
     const up = new THREE.Vector3(0, 1, 0);
@@ -665,7 +666,7 @@ export class World {
       if (!list.length) continue;
       const im = new THREE.InstancedMesh(this.treeGeo[kind], this.treeMat, list.length);
       list.forEach((k, idx) => {
-        const sc = raw[k * 4 + 3] * 0.01;
+        const sc = Math.abs(raw[k * 4 + 3]) * 0.01;
         p.set(raw[k * 4] * 0.1, raw[k * 4 + 1] * 0.1 - 0.6, raw[k * 4 + 2] * 0.1);
         q.setFromAxisAngle(up, (k * 2.399) % (Math.PI * 2));
         s.set(sc, sc * (0.9 + ((k * 7) % 5) * 0.06), sc);

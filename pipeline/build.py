@@ -687,6 +687,9 @@ BASE = "#a9c47c"
 WATER = "#4b93c9"
 
 
+MARKT_TREES = []  # OSM trees on the Marktplatz (UTM), filled by ground_features()
+
+
 def ground_features():
     """List of drawable features, each (bounds, draw_fn(draw, mask_draw, tf, scale))."""
     nodes, ways, rels, utm = load_osm()
@@ -717,9 +720,12 @@ def ground_features():
                     areas.append((layer, colr, outers, inners, tags))
                 break
     areas.sort(key=lambda a: a[0])
+    markt = None
     for layer, colr, outers, inners, tags in areas:
         if layer == 6 and altstadt.cobbled_area(outers[0]):
             colr = altstadt.COBBLE  # squares in the old town: cobbles
+            if tags.get("place") == "square" and tags.get("name") == "Markt":
+                markt = outers  # drawn again on top of the paths, see below
         tv = 255 if (tags.get("landuse") == "forest" or tags.get("natural") == "wood") else \
             (70 if (tags.get("leisure") in ("park", "garden") or tags.get("landuse") == "cemetery") else 0)
 
@@ -820,6 +826,15 @@ def ground_features():
                 for x, y in (px[0], px[-1]):
                     d.ellipse([x - r, y - r, x + r, y + r], fill=colr)
         add([c], fn)
+    # Marktplatz: its own paving pattern (altstadt.markt_paving), over the paths OSM draws across it
+    if markt:
+        def fn(d, dm, tf, scale, outers=markt):
+            for r in outers:
+                d.polygon(tf(r), fill=altstadt.MARKT)
+        add(markt, fn)
+        mp = shapely.Polygon(markt[0])
+        MARKT_TREES[:] = [utm[nid] for nid, (lon, lat, tags) in nodes.items()
+                          if tags.get("natural") == "tree" and nid in utm and mp.contains(shapely.Point(utm[nid]))]
     # building footprints: flat shapes on the ground (seen in the surroundings, where there are
     # no 3D buildings) and holes in the tree mask
     for refs, tags in ways.values():
@@ -992,10 +1007,13 @@ def main():
             a = np.asarray(tex).copy()
             a[cov] = key
             tex = altstadt.paving(Image.fromarray(a))
+            tex = altstadt.markt_paving(tex, big, e0, n0, CHUNK)
         tex = tex.quantize(colors=96, method=Image.Quantize.MEDIANCUT)
         tex.save(os.path.join(OUT, "chunks", f"g_{i}_{j}.png"), optimize=True)  # palette PNG: a third of the size
         trees = scatter_trees(tmask, e0, n0, inside_cell, rng)
         rng.shuffle(trees)
+        # the small leafy trees on the Marktplatz (OSM); a negative scale tells the app: always leafy
+        trees = [(e, n, -0.5) for e, n in MARKT_TREES if e0 <= e < e0 + CHUNK and n0 <= n < n0 + CHUNK] + trees
         tarr = []
         if trees:
             te = np.array(trees)
