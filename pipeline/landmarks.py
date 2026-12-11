@@ -27,13 +27,18 @@ LANDMARKS = [
     {"key": "stadthaus", "label": "Stadthaus", "osm": ("way", 39224062),
      "wall": "#f1ede6", "roof": "#43464d"},
     {"key": "veste", "label": "Veste Coburg", "osm": ("way", 28077969), "wall": "#dcd0b6", "roof": None},
-    # city gate towers with a "welsche Haube" (bell-shaped dome) and lantern
-    {"key": "spitaltor", "label": "Spitaltor", "osm": ("way", 23262611), "wall": "#cbb491", "roof": "#4c4f57",
-     "cap": "bell"},
-    {"key": "judentor", "label": "Judentor", "osm": ("way", 23397411), "wall": "#d3bf9b", "roof": "#4c4f57",
-     "cap": "bell"},
-    {"key": "ketschentor", "label": "Ketschentor", "osm": ("way", 23707203), "wall": "#c5ad89", "roof": "#4c4f57",
-     "cap": "bell"},
+    # city gate towers: square shaft with a pointed-arch passage, (chamfered) octagonal clock storey,
+    # slate "welsche Haube", open lantern, small cap and gilded ball. The LoD2 shell above the shaft is
+    # replaced by a cleaner low-poly version measured from that shell (see details_gate).
+    {"key": "spitaltor", "label": "Spitaltor", "osm": ("way", 23262611), "wall": "#b9a891", "roof": "#4c4f57",
+     "gate": {"arch_w": 3.6, "arch_h": 5.4, "pointed": True, "clock": "drum", "windows": 4, "slits": 0,
+              "split": (0.28, 0.74, 0.91), "haube": "welsch"}},
+    {"key": "judentor", "label": "Judentor", "osm": ("way", 23397411), "wall": "#cdbb9c", "roof": "#4c4f57",
+     "gate": {"arch_w": 3.1, "arch_h": 4.3, "pointed": True, "clock": "dormer", "windows": 0, "slits": 0,
+              "storey_windows": 2, "split": (0.0, 0.5, 0.78), "haube": "judentor", "lantern": "open"}},
+    {"key": "ketschentor", "label": "Ketschentor", "osm": ("way", 23707203), "wall": "#b3a18b", "roof": "#4c4f57",
+     "gate": {"arch_w": 3.4, "arch_h": 4.8, "pointed": False, "clock": "drum", "windows": 0, "slits": 2,
+              "split": (0.41, 0.71, 0.88), "haube": "dome"}},
     # neo-gothic castle: light walls, slate roofs, tower with an onion dome
     {"key": "callenberg", "label": "Schloss Callenberg", "osm": ("node", 5362979095), "wall": "#ece7dc",
      "roof": "#50545c", "cap": "onion"},
@@ -147,6 +152,7 @@ class Shell:
     """What the LoD2 shell tells us about a landmark: ground, eaves, ridge, wall vertices."""
 
     def __init__(self, surfaces):
+        self.surfaces = surfaces
         walls = [r[0] for k, r in surfaces if k == "WallSurface"]
         roofs = [r[0] for k, r in surfaces if k == "RoofSurface"]
         self.wall_pts = np.vstack(walls) if walls else np.zeros((0, 3))
@@ -331,14 +337,316 @@ def details_tower_cap(fp, sh, parts, style):
     lathe(gold, cx, cy, [(0.12, zt), (0.45, zt + 0.45), (0.12, zt + 0.9), (0.0, zt + 2.2)], 6)
 
 
+
+# --------------------------------------------------------------------------- city gates
+def shaft_top(surfaces):
+    """Height of the flat platform on top of a gate's square shaft (the largest horizontal roof
+    polygon with something built above it), or None. Everything above is rebuilt by details_gate."""
+    best = None
+    for kind, rings in surfaces:
+        r = rings[0]
+        if kind != "RoofSurface" or len(r) < 3 or np.ptp(r[:, 2]) > 0.15:
+            continue
+        a = Polygon(r[:, :2]).area
+        if a > 20 and (best is None or a > best[0]):
+            best = (a, float(r[:, 2].mean()))
+    if best is None:
+        return None
+    zmax = max(float(r[0][:, 2].max()) for _, r in surfaces)
+    return best[1] if zmax > best[1] + 3 else None
+
+
+def lathe_ring(out, ring, c, profile):
+    """Like lathe, but every level is the (CCW) ring scaled about c: keeps chamfered-square plans."""
+    ring = np.asarray(ring, dtype=np.float64)
+    c = np.asarray(c, dtype=np.float64)
+    n = len(ring)
+    for (s0, z0), (s1, z1) in zip(profile[:-1], profile[1:]):
+        a = c + (ring - c) * max(s0, 1e-3)
+        b = c + (ring - c) * max(s1, 1e-3)
+        for k in range(n):
+            p0, p1 = a[k], a[(k + 1) % n]
+            q0, q1 = b[k], b[(k + 1) % n]
+            _tri(out, (*p0, z0), (*p1, z0), (*q1, z1))
+            if s1 > 1e-3:
+                _tri(out, (*p0, z0), (*q1, z1), (*q0, z1))
+
+
+def _ccw(ring):
+    ring = np.asarray(ring, dtype=np.float64)
+    return ring if Polygon(ring).exterior.is_ccw else ring[::-1]
+
+
+def _hull(pts):
+    h = shapely.MultiPoint(pts[:, :2]).convex_hull
+    return h if h.geom_type == "Polygon" else None
+
+
+def passage_axis(fp):
+    """Unit vector of the street that runs through the gate (OSM highway crossing the footprint)."""
+    from shapely.geometry import LineString
+    nodes, ways, rels, utm = load_osm()
+    best = None
+    for nds, tags in ways.values():
+        if "highway" not in tags:
+            continue
+        c = way_coords(utm, nds)
+        if c is None or len(c) < 2:
+            continue
+        line = LineString(c)
+        if not line.intersects(fp):
+            continue
+        seg = line.intersection(fp.buffer(3.0))
+        L = seg.length
+        if L > 0 and (best is None or L > best[0]):
+            g = np.array(seg.coords if seg.geom_type == "LineString" else max(seg.geoms, key=lambda q: q.length).coords)
+            best = (L, g[-1] - g[0])
+    if best is None:
+        rect = np.array(fp.minimum_rotated_rectangle.exterior.coords)[:-1]
+        d = rect[1] - rect[0]
+    else:
+        d = best[1]
+    return d / np.linalg.norm(d)
+
+
+def _face_quad(out, c, u, half_w, z0, z1, off_n, nrm):
+    """Flat quad in the facade plane: centred at c (on the wall), width along u, raised off_n along nrm."""
+    o = np.asarray(c) + nrm * off_n
+    a, b = o - u * half_w, o + u * half_w
+    _tri(out, (*a, z0), (*b, z0), (*b, z1))
+    _tri(out, (*a, z0), (*b, z1), (*a, z1))
+
+
+def _arch(out, c, u, nrm, w, h, z0, off, pointed=True, k=4):
+    """Filled (pointed) arch outline in a facade plane: straight jambs, then arcs to the apex."""
+    o = np.asarray(c) + nrm * off
+    spring = z0 + h - (w * 0.62 if pointed else w * 0.5)
+    pts = [(-w / 2, z0), (w / 2, z0), (w / 2, spring)]
+    R = w * 0.75 if pointed else w / 2
+    for j in range(1, k + 1):  # right arc: centre at (-(R - w/2), spring) for a pointed arch
+        t = j / k
+        if pointed:
+            ang = math.acos((w / 2 + (R - w / 2)) / R) * (1 - t) + math.acos((R - w / 2) / R) * t
+            x, z = -(R - w / 2) + R * math.cos(ang), spring + R * math.sin(ang)
+        else:
+            ang = math.pi / 2 * t
+            x, z = (w / 2) * math.cos(ang), spring + (w / 2) * math.sin(ang)
+        pts.append((x, min(z, z0 + h)))
+    left = [(-x, z) for x, z in reversed(pts[2:-1])]
+    pts = pts + left + [(-w / 2, spring)]
+    cx_, cz_ = 0.0, (z0 + spring) / 2
+    n = len(pts)
+    for j in range(n):
+        (x0, z0_), (x1, z1_) = pts[j], pts[(j + 1) % n]
+        p0, p1 = o + u * x0, o + u * x1
+        _tri(out, (*(o + u * cx_), cz_), (*p0, z0_), (*p1, z1_))
+
+
+def details_gate(fp, sh, parts, key):
+    cfg = next(lm for lm in LANDMARKS if lm["key"] == key)["gate"]
+    _, wall = parts("wall")
+    _, stone = parts("#d8ccb4")          # cornices, arch surround (lighter dressed sandstone)
+    _, slate = parts("#4f535b")
+    _, dark = parts("#26272b")
+    _, white = parts("#f4f1ea")
+    _, gold = parts("#d4ad4c")
+    zs = shaft_top(sh.surfaces)
+    if zs is None:
+        return
+    wp = sh.wall_pts
+    # --- measure the LoD2 shell: shaft, clock storey ("drum"), lantern, top
+    # shaft corners: tops of the walls that end at the platform (attached wings are lower)
+    sw_ = [r[0] for k, r in sh.surfaces if k == "WallSurface" and abs(r[0][:, 2].max() - zs) < 0.4
+           and r[0][:, 2].min() < zs - 3]
+    shaft = _hull(np.vstack(sw_)) if sw_ else None
+    upper = [r[0] for k, r in sh.surfaces if k == "WallSurface" and r[0][:, 2].min() > zs - 0.3]
+    if shaft is None or not upper:
+        return
+    drum_w = [r for r in upper if r[:, 2].min() < zs + 0.5]
+    lant_w = [r for r in upper if r[:, 2].min() >= zs + 0.5]
+    c = np.array(shaft.centroid.coords[0])
+    top = sh.top
+    if drum_w:
+        dpts = np.vstack(drum_w)
+        drum = _hull(dpts)
+        zd1 = float(dpts[:, 2].max())
+    else:
+        drum, zd1 = None, zs
+    if lant_w:
+        lpts = np.vstack(lant_w)
+        zl0, zl1 = float(lpts[:, 2].min()), float(lpts[:, 2].max())
+        lr = max(0.9, min(2.2, math.sqrt(_hull(lpts).area / 2.83) if _hull(lpts) is not None else 1.4))
+        lc = lpts[:, :2].mean(axis=0)
+    else:
+        zl0 = zd1 + 3.0
+        zl1, lr, lc = zl0 + 3.0, 1.4, c
+    if drum is None or drum.area < 4:
+        drum = shaft.buffer(-0.6, join_style=2)
+    drum_ring = _ccw(np.array(drum.simplify(0.3).exterior.coords)[:-1])
+    # The LoD2 shell gets the overall height right but splits the top oddly (its "lantern" walls
+    # include the neck of the Haube). Heights above the platform follow the reference photos instead
+    # ("split": tops of clock storey, Haube and lantern as fractions of platform-to-cap), e.g.
+    # Ketschentor (south side): clock storey 41 %, Haube 30 %, lantern 17 %, cap 12 %.
+    span = top - zs
+    f1, f2, f3 = cfg["split"]
+    zd1, zl0, zl1 = zs + span * f1, zs + span * f2, zs + span * f3
+    haube_z0 = zd1
+    c_d = np.array(Polygon(drum_ring).centroid.coords[0])
+    lc = c_d
+    lr = max(0.9, math.sqrt(Polygon(drum_ring).area) / 2 * 0.43)
+
+    # --- shaft: cornice at the platform, arch passage on both street faces, windows / slits
+    srect = np.array(shaft.minimum_rotated_rectangle.exterior.coords)[:-1]
+    d = passage_axis(fp)
+    faces = []
+    for k in range(4):
+        a, b = srect[k], srect[(k + 1) % 4]
+        u = (b - a) / np.linalg.norm(b - a)
+        nrm = np.array([u[1], -u[0]])
+        mid = (a + b) / 2
+        if np.dot(mid - c, nrm) < 0:
+            nrm = -nrm
+        near = wp[np.hypot(wp[:, 0] - mid[0], wp[:, 1] - mid[1]) < 3.0]
+        g = float(near[:, 2].min()) if len(near) else sh.ground
+        faces.append((mid, u, nrm, float(np.linalg.norm(b - a)), g))
+    lathe_ring(stone, _ccw(srect), c, [(1.0, zs - 0.9), (1.07, zs - 0.5), (1.07, zs), (1.0, zs)])
+    for mid, u, nrm, L, g in faces:
+        street = abs(np.dot(nrm, d)) > 0.7
+        if street:
+            _arch(stone, mid, u, nrm, cfg["arch_w"] + 0.9, cfg["arch_h"] + 0.5, g, 0.04, cfg["pointed"])
+            _arch(dark, mid, u, nrm, cfg["arch_w"], cfg["arch_h"], g, 0.08, cfg["pointed"])
+            for j in range(cfg["slits"]):
+                z = g + cfg["arch_h"] + 3.5 + j * 4.0
+                _face_quad(dark, mid, u, 0.16, z, z + 1.3, 0.06, nrm)
+            n_win = cfg["windows"] if np.dot(nrm, np.array([0.0, -1.0])) > 0.5 else min(cfg["windows"], 3)
+            z_lo = g + cfg["arch_h"] + 2.0
+            for j in range(n_win):
+                z = z_lo + (zs - 2.0 - z_lo) * (j + 0.5) / n_win - 0.7
+                _face_quad(dark, mid, u, 0.45, z, z + 1.4, 0.06, nrm)
+        if cfg.get("storey_windows"):  # Judentor: two windows per side in the top storey
+            for x in (-L * 0.22, L * 0.22):
+                _face_quad(dark, mid + u * x, u, 0.45, zs - 3.4, zs - 2.0, 0.06, nrm)
+            if street and np.dot(nrm, -d) > 0.7:  # pointed window above the passage (town side)
+                _arch(dark, mid, u, nrm, 0.9, 2.2, g + cfg["arch_h"] + 2.6, 0.06, True, k=2)
+
+    # --- clock storey (Spitaltor, Ketschentor): drum walls with a cornice and clocks to the street
+    if cfg["clock"] == "drum":
+        prism(wall, drum_ring, zs, zd1, cap=False)
+        lathe_ring(stone, drum_ring, c, [(1.0, zd1 - 0.5), (1.08, zd1 - 0.2), (1.08, zd1 + 0.15), (1.0, zd1 + 0.15)])
+        zc = zs + (zd1 - zs) * 0.55
+        rclk = min(1.1, (zd1 - zs) * 0.28)
+        for sgn in (1, -1):
+            # the drum face whose outward normal is closest to the street axis
+            best = None
+            n = len(drum_ring)
+            for k in range(n):
+                a, b = drum_ring[k], drum_ring[(k + 1) % n]
+                u = (b - a) / np.linalg.norm(b - a)
+                nrm = np.array([u[1], -u[0]])
+                score = np.dot(nrm, d * sgn)
+                if best is None or score > best[0]:
+                    best = (score, (a + b) / 2, u, nrm)
+            _, mid, u, nrm = best
+            pts3 = [(*(mid + nrm * 0.07 + u * rclk * math.cos(2 * math.pi * j / 8 + math.pi / 8)),
+                     zc + rclk * math.sin(2 * math.pi * j / 8 + math.pi / 8)) for j in range(8)]
+            ctr = (*(mid + nrm * 0.07), zc)
+            for j in range(8):
+                _tri(white, ctr, pts3[j], pts3[(j + 1) % 8])
+            hand = mid + nrm * 0.1
+            _face_quad(dark, hand, u, 0.08, zc, zc + rclk * 0.8, 0.0, nrm)
+            _face_quad(dark, hand + u * rclk * 0.3, u, rclk * 0.3, zc - 0.06, zc + 0.06, 0.0, nrm)
+        # side windows of the clock storey
+        for sgn in (1, -1):
+            perp = np.array([-d[1], d[0]]) * sgn
+            best = max(((np.dot(np.array([(drum_ring[(k + 1) % len(drum_ring)] - drum_ring[k])[1],
+                                         -(drum_ring[(k + 1) % len(drum_ring)] - drum_ring[k])[0]]) /
+                                np.linalg.norm(drum_ring[(k + 1) % len(drum_ring)] - drum_ring[k]), perp), k)
+                         for k in range(len(drum_ring))))
+            k = best[1]
+            a, b = drum_ring[k], drum_ring[(k + 1) % len(drum_ring)]
+            u = (b - a) / np.linalg.norm(b - a)
+            _face_quad(dark, (a + b) / 2, u, 0.4, zc - 0.9, zc + 0.9, 0.06, np.array([u[1], -u[0]]))
+
+    # --- welsche Haube: flared foot, convex belly, concave waist up to the lantern
+    hz = zl0 - haube_z0
+    lr_s = lr / max(math.sqrt(Polygon(drum_ring).area) / 2, 0.5)  # lantern radius as ring scale
+    lo = max(lr_s, 0.28)
+    if cfg["haube"] == "welsch":  # flared foot over the cornice, belly, pinched neck, small flare
+        prof = [(1.14, haube_z0 + 0.1), (1.04, haube_z0 + hz * 0.1), (1.06, haube_z0 + hz * 0.3),
+                (0.92, haube_z0 + hz * 0.5), (0.62, haube_z0 + hz * 0.68), (lo * 1.05, haube_z0 + hz * 0.82),
+                (lo * 1.3, haube_z0 + hz * 0.9), (lo * 1.1, zl0)]
+    elif cfg["haube"] == "judentor":  # broad belly flush with the shaft, long neck to the lantern
+        s0 = max(math.sqrt(Polygon(_ccw(srect)).area) / max(math.sqrt(Polygon(drum_ring).area), 0.5), 1.0)
+        prof = [(s0 * 0.97, haube_z0 + 0.1), (s0 * 1.0, haube_z0 + hz * 0.2), (s0 * 0.98, haube_z0 + hz * 0.4),
+                (s0 * 0.8, haube_z0 + hz * 0.62), (lo * 1.4, haube_z0 + hz * 0.82), (lo * 1.05, zl0)]
+    else:  # Ketschentor: steep sides rounding over into a dome
+        prof = [(1.03, haube_z0 + 0.15), (1.03, haube_z0 + hz * 0.25), (0.96, haube_z0 + hz * 0.55),
+                (0.74, haube_z0 + hz * 0.8), (lo * 1.25, haube_z0 + hz * 0.93), (lo, zl0)]
+    lathe_ring(slate, drum_ring, c_d, prof)
+    if cfg["clock"] == "dormer":  # Judentor: curved clock gable (Uhrengaube) on both street sides
+        _, red = parts("#b8432f")
+        half = math.sqrt(Polygon(_ccw(srect)).area) / 2
+        for side in (d, -d):
+            nrm = side
+            u = np.array([-nrm[1], nrm[0]])
+            base = c_d + nrm * (half + 0.3)
+            w = half * 0.52
+            ztop = haube_z0 + hz * 0.62
+            obox(wall, base, u, nrm, w, -1.8, 0.0, haube_z0 + 0.1, ztop, top=False)
+            # pointed, slightly swept gable roof over the clock
+            a0, b0_ = base - u * (w / 2 + 0.15), base + u * (w / 2 + 0.15)
+            apex = base + nrm * 0.05
+            for p0, p1 in ((a0, apex), (apex, b0_)):
+                _tri(slate, (*(p0 + nrm * 0.12), ztop), (*(p1 + nrm * 0.12), ztop + (1.5 if p1 is apex else 0)),
+                     (*(p1 - nrm * 1.3), ztop + (1.5 if p1 is apex else 0)))
+                _tri(slate, (*(p0 + nrm * 0.12), ztop + (1.5 if p0 is apex else 0)), (*(p1 + nrm * 0.12), ztop + (1.5 if p1 is apex else 0)),
+                     (*(p0 - nrm * 1.3), ztop + (1.5 if p0 is apex else 0)))
+            zc = haube_z0 + hz * 0.36
+            rclk = min(w * 0.42, 0.85)
+            for col, rr, off in ((white, rclk, 0.04), (red, rclk * 0.6, 0.07)):
+                pts3 = [(*(base + nrm * off + u * rr * math.cos(2 * math.pi * q / 8)), zc + rr * math.sin(2 * math.pi * q / 8))
+                        for q in range(8)]
+                for q in range(8):
+                    _tri(col, (*(base + nrm * off), zc), pts3[q], pts3[(q + 1) % 8])
+            _face_quad(dark, base + nrm * 0.1, u, 0.06, zc, zc + rclk * 0.75, 0.0, nrm)
+
+    # --- lantern: dark core, light posts, cornice; then a small curved cap and the gilded ball
+    n = 8
+    rot = math.pi / 8
+    # slate-clad lantern with tall arched openings
+    lring = ngon(lc[0], lc[1], lr, n, rot)
+    if cfg.get("lantern") == "open":  # Judentor: open belfry, light posts around a dark core
+        _, post = parts("#9fb0a8")
+        prism(dark, ngon(lc[0], lc[1], lr * 0.8, n, rot), zl0, zl1, cap=False)
+        for k in range(n):
+            a = rot + 2 * math.pi * k / n
+            prism(post, ngon(lc[0] + lr * math.cos(a), lc[1] + lr * math.sin(a), 0.2, 4, math.pi / 4), zl0, zl1, cap=False)
+        lring = []
+    else:
+        prism(slate, lring, zl0, zl1, cap=False)
+    for k in range(len(lring)):
+        a, b = np.array(lring[k]), np.array(lring[(k + 1) % n])
+        u = (b - a) / np.linalg.norm(b - a)
+        nrm = np.array([u[1], -u[0]])
+        h = zl1 - zl0
+        _arch(dark, (a + b) / 2, u, nrm, np.linalg.norm(b - a) * 0.55, h * 0.72, zl0 + h * 0.12, 0.05, pointed=False, k=2)
+    lathe(slate, lc[0], lc[1], [(lr * 1.12, zl1), (lr * 1.12, zl1 + 0.25)], n, rot)  # lantern eave
+    z0 = zl1 + 0.25
+    capz = max(top - z0, 1.0)
+    lathe(slate, lc[0], lc[1], [(lr * 1.12, z0), (lr * 0.95, z0 + capz * 0.35), (lr * 0.55, z0 + capz * 0.7),
+                                (0.15, z0 + capz)], n, rot)
+    zt = z0 + capz
+    lathe(gold, lc[0], lc[1], [(0.1, zt), (0.1, zt + 0.5), (0.48, zt + 0.85), (0.48, zt + 1.15), (0.1, zt + 1.5),
+                               (0.06, zt + 1.5), (0.0, zt + 3.0)], 6)
+
 def details_callenberg(fp, sh, parts):
     details_tower_cap(fp, sh, parts, "onion")
 
 
 DETAILS = {"ehrenburg": details_ehrenburg, "rathaus": details_rathaus, "stadthaus": details_stadthaus,
-           "spitaltor": lambda fp, sh, parts: details_tower_cap(fp, sh, parts, "bell"),
-           "judentor": lambda fp, sh, parts: details_tower_cap(fp, sh, parts, "bell"),
-           "ketschentor": lambda fp, sh, parts: details_tower_cap(fp, sh, parts, "bell"),
+           "spitaltor": lambda fp, sh, parts: details_gate(fp, sh, parts, "spitaltor"),
+           "judentor": lambda fp, sh, parts: details_gate(fp, sh, parts, "judentor"),
+           "ketschentor": lambda fp, sh, parts: details_gate(fp, sh, parts, "ketschentor"),
            "callenberg": details_callenberg}
 
 

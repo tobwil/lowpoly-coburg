@@ -262,7 +262,11 @@ def load_buildings(poly):
             wall_i = PAL(wall_c, win)
             roof_i = PAL(roof_c, 0)
 
+            # city gates: the shell above the shaft is rebuilt as low-poly detail (landmarks.details_gate)
+            cut = landmarks.shaft_top(surfaces) if override and override.get("gate") else None
             for kind, rings in surfaces:
+                if cut is not None and rings[0][:, 2].min() > cut + (0.1 if kind == "RoofSurface" else -0.3):
+                    continue
                 if kind == "WallSurface":
                     rings = [r.copy() for r in rings]
                     for r in rings:
