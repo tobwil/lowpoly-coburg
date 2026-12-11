@@ -66,6 +66,14 @@ button.link:hover, button.link[aria-expanded="true"] { color: var(--accent); }
 #dock #btnLocate[data-state="follow"] { background: #2f6fd0; color: var(--paper); }
 @keyframes blink { 50% { opacity: 0.25; } }
 
+/* time slider: which era is shown, one tap back to today */
+#era {
+  top: calc(var(--gap) + 66px); left: var(--gap); padding: 5px 10px; background: #f3e6c8; white-space: nowrap;
+}
+#era .eraOpen { font-weight: bold; }
+.seg.era { display: flex; }
+.seg.era button { flex: 1; min-height: 36px; font-size: 14px; }
+
 #toast {
   position: fixed; z-index: 40; left: 50%; top: 84px; transform: translateX(-50%);
   max-width: min(440px, calc(100vw - 24px)); padding: 8px 12px;
@@ -245,6 +253,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
   #dock button { flex: 1; justify-content: center; padding: 0 4px; font-size: 12px; flex-direction: column; gap: 2px; min-width: 0; }
   #dock button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   #toast { top: 76px; }
+  #era { top: calc(var(--gap) + 52px); font-size: 12px; }
   #dock svg { width: 17px; height: 17px; }
   #sheet { max-height: 52vh; }
   .prose { font-size: 14px; }

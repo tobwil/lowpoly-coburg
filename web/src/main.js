@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
-import { World, fetchJSON } from './world.js';
+import { World, fetchJSON, timeUniform } from './world.js';
 import { Transit } from './transit.js';
 import { Weather } from './weather.js';
 import { t, lang, setLang, onLang, applyStatic } from './i18n.js';
@@ -10,6 +10,7 @@ import { TourPlayer, toursListView } from './tours.js';
 import { shareView, hashFor, resolveHash } from './share.js';
 import { Locator } from './locate.js';
 import { TourRoute } from './route.js';
+import { History, TODAY, EPOCHS, existsIn, timeView, tt } from './timetravel.js';
 
 applyStatic();
 document.title = t('title');
@@ -70,6 +71,7 @@ const post = new THREE.ShaderMaterial({
     far: { value: camera.far },
     edge: { value: 1 },
     sky: { value: new THREE.Color() },
+    sepia: { value: 0 },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -77,7 +79,7 @@ const post = new THREE.ShaderMaterial({
   fragmentShader: /* glsl */ `
     uniform sampler2D tColor, tDepth;
     uniform vec2 texel;
-    uniform float near, far, edge;
+    uniform float near, far, edge, sepia;
     uniform vec3 sky;
     varying vec2 vUv;
     float lin(vec2 uv) {
@@ -97,6 +99,9 @@ const post = new THREE.ShaderMaterial({
       // no outline where the ground has already faded into the sky (edge of the surroundings)
       e *= smoothstep(0.02, 0.08, distance(c, sky));
       c *= 1.0 - edge * e * 0.42;
+      // time slider: earlier centuries in a light engraving tone (linear colour space)
+      float lum = dot(c, vec3(0.299, 0.587, 0.114));
+      c = mix(c, vec3(lum * 1.08, lum * 0.96, lum * 0.78), sepia);
       gl_FragColor = vec4(c, 1.0);
       #include <colorspace_fragment>
     }`,
@@ -277,6 +282,8 @@ function updateLabels() {
   const cands = [];
   for (const l of labels) {
     if (l.kind === 'poi' ? !activeCats.has(l.cat) : !names) { l.el.classList.add('hidden'); continue; }
+    if (l.lm && !existsIn(l.lm, app.year)) { l.el.classList.add('hidden'); continue; }
+    if (l.kind === 'poi' && app.year !== TODAY) { l.el.classList.add('hidden'); continue; }
     tmp.copy(l.pos).project(camera);
     const dist = camera.position.distanceTo(l.pos);
     const range = l.kind === 'place' ? (camDist > 700 && dist < 9000) : l.kind === 'poi' ? (dist < 2600 || l.item === selected) : dist < 4200;
@@ -417,13 +424,18 @@ document.getElementById('showWeather').addEventListener('change', (e) => {
   enableWeather(e.target.checked);
   try { localStorage.setItem('coburg-weather', e.target.checked ? '1' : '0'); } catch { /* storage unavailable */ }
 });
-document.getElementById('showTraffic').addEventListener('change', (e) => {
-  if (transit) transit.setVisible(e.target.checked);
-  if (!e.target.checked) tip.classList.add('hidden');
-});
+// buses and trains run only in the present (the timetable is today's)
+function applyTraffic() {
+  const on = document.getElementById('showTraffic').checked && app.year === TODAY;
+  if (transit) transit.setVisible(on);
+  if (!on) tip.classList.add('hidden');
+  if (!on && follow) stopFollow();
+}
+document.getElementById('showTraffic').addEventListener('change', applyTraffic);
 
 // ---------------------------------------------------------------- main loop
 let world = null;
+let historyLayer = null; // walls and lost gates for the time slider
 let streamTimer = 0;
 let clockTimer = 0;
 const timer = new THREE.Timer();
@@ -452,8 +464,9 @@ function frame() {
     const hh = String(cs.local.getUTCHours()).padStart(2, '0');
     const mm = String(cs.local.getUTCMinutes()).padStart(2, '0');
     clockEl.textContent = `${t('weekdays')[cs.dow]} ${hh}:${mm}`;
-    if (transit && transit.counts) {
-      vbtns.hidden = false;
+    vbtns.hidden = !(transit && transit.counts) || app.year !== TODAY;
+    rtstateEl.hidden = app.year !== TODAY;
+    if (transit && transit.counts && app.year === TODAY) {
       const nb = transit.counts.bus, nt = countTrains();
       btnBus.textContent = nb === 1 ? t('bus1') : t('busN', { n: nb });
       btnTrain.textContent = nt === 1 ? t('train1') : t('trainN', { n: nt });
@@ -480,6 +493,8 @@ function frame() {
   }
   updateShadowCamera();
   post.uniforms.sky.value.copy(scene.background);
+  // ease the engraving tone in and out when the era changes
+  post.uniforms.sepia.value += ((app.year === TODAY ? 0 : 0.55) - post.uniforms.sepia.value) * Math.min(1, dt * 4);
   renderer.setRenderTarget(rt);
   renderer.render(scene, camera);
   renderer.setRenderTarget(null);
@@ -608,7 +623,27 @@ const app = {
   berlinNow: () => { const n = Date.now(); return new Date(n + berlinOffsetAt(n)); },
   toggleCat(c) { if (activeCats.has(c)) activeCats.delete(c); else activeCats.add(c); },
   openVehicles,
+  year: TODAY,
+  setYear(y) {
+    if (y === app.year) return;
+    app.year = y;
+    timeUniform.value = y;
+    if (historyLayer) historyLayer.setYear(y);
+    applyTraffic();
+    const badge = document.getElementById('era');
+    badge.hidden = y === TODAY;
+    document.getElementById('eraText').textContent = tt('ttBadge', { y });
+    if (sheet.current && sheet.current.key === 'time') sheet.render();
+    setHash(sheet.current && sheet.current.share && sheet.current.key !== 'share' ? hashFor(sheet.current.share()) : '');
+  },
+  showTime(y) {
+    // links may name any year: snap to the nearest era of the slider
+    if (y != null) app.setYear(EPOCHS.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a)));
+    sheet.show(timeView(app), { root: true });
+  },
   showLandmark(lm, opts = {}) {
+    // a lost gate opens the latest era it stood in; a newer building brings you back to today
+    if (!existsIn(lm, app.year)) app.setYear([...EPOCHS].reverse().find((y) => existsIn(lm, y)) ?? TODAY);
     if (!opts.keepCamera) flyTo(lm, 380);
     select(lm);
     sheet.show(landmarkView(app, lm), { root: !opts.push });
@@ -674,13 +709,15 @@ document.getElementById('btnShare').addEventListener('click', () => {
   sheet.show(shareView(app, cur && cur.share ? cur.share() : null), { root: !cur || !cur.share });
 });
 sheet.onShare = (target) => sheet.show(shareView(app, target));
-const dockViews = { places: () => placesView(app), tours: () => toursListView(app), arrival: () => arrivalView(app) };
+const dockViews = { places: () => placesView(app), tours: () => toursListView(app), arrival: () => arrivalView(app), time: () => timeView(app) };
 for (const b of document.querySelectorAll('#dock button[data-view]')) {
   b.addEventListener('click', () => {
     if (b.dataset.view === 'places' && !activeCats.size) { activeCats.add('museum'); activeCats.add('info'); }
     sheet.toggle(dockViews[b.dataset.view]());
   });
 }
+document.getElementById('eraBack').addEventListener('click', () => app.setYear(TODAY));
+document.getElementById('era').querySelector('.eraOpen').addEventListener('click', () => sheet.toggle(timeView(app)));
 document.getElementById('btnLang').addEventListener('click', () => setLang(lang === 'de' ? 'en' : 'de'));
 
 // keep buttons, selection and the address bar in step with what the sheet shows
@@ -706,7 +743,8 @@ sheet.onChange(() => {
 function openHash() {
   const r = resolveHash(app, location.hash);
   if (!r) return;
-  if (r.kind === 'lm') app.showLandmark(r.item);
+  if (r.kind === 'time') app.showTime(r.item);
+  else if (r.kind === 'lm') app.showLandmark(r.item);
   else if (r.kind === 'poi') app.showPoi(r.item);
   else if (r.kind === 'tour') app.startTour(r.item);
 }
@@ -716,6 +754,7 @@ onLang(() => {
   tours.stopSpeech(); // the recording is in the old language
   document.title = t('title');
   for (const lm of app.landmarks) if (lm.label) { lm.label.el.textContent = lmLabel(lm); lm.label.w = 0; }
+  document.getElementById('eraText').textContent = tt('ttBadge', { y: app.year });
   clockTimer = 0;
   sheet.render();
 });
@@ -812,6 +851,8 @@ async function main() {
   meta = await fetchJSON(BASE + 'meta.json');
   world = new World(scene, renderer, meta, BASE);
   route = new TourRoute(scene, world);
+  historyLayer = new History(scene);
+  const historyP = historyLayer.load(BASE + 'history.json').catch((e) => console.warn('history', e));
   resize();
   weather = new Weather(scene, sun, hemi, renderer, world.buildingMat);
   // live weather is opt-in; fetched only once someone switches it on
@@ -838,6 +879,8 @@ async function main() {
   addPoiMarkers(app.pois);
   setupLocator();
   await transitP;
+  applyTraffic();
+  await historyP;
   pollRealtime();
   parking.poll();
   document.getElementById('loading').classList.add('done');
