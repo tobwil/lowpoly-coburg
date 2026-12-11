@@ -1442,94 +1442,233 @@ def _on_street(node_id, street):
     return (best[1].x, best[1].y) if best else None
 
 
+def _limb(out, p0, p1, r0, r1, n=6):
+    """Frustum between two 3D points (arms, legs, handles), closed at both ends."""
+    p0, p1 = np.asarray(p0, dtype=np.float64), np.asarray(p1, dtype=np.float64)
+    a = p1 - p0
+    L = np.linalg.norm(a)
+    if L < 1e-6:
+        return
+    a /= L
+    t = np.array([1.0, 0.0, 0.0]) if abs(a[0]) < 0.9 else np.array([0.0, 1.0, 0.0])
+    u = np.cross(a, t)
+    u /= np.linalg.norm(u)
+    v = np.cross(a, u)
+    ang = [2 * math.pi * k / n for k in range(n)]
+    r0_ = [p0 + (u * math.cos(q) + v * math.sin(q)) * r0 for q in ang]
+    r1_ = [p1 + (u * math.cos(q) + v * math.sin(q)) * r1 for q in ang]
+    for k in range(n):
+        k2 = (k + 1) % n
+        _tri(out, r0_[k], r0_[k2], r1_[k2])
+        _tri(out, r0_[k], r1_[k2], r1_[k])
+        _tri(out, p0, r0_[k2], r0_[k])
+        _tri(out, p1, r1_[k], r1_[k2])
+
+
+def _blob(out, c, rx, ry, rz, n=8, m=4):
+    """Low-poly ellipsoid (heads, bellies, boots), axis-aligned in the frame of c's caller."""
+    c = np.asarray(c, dtype=np.float64)
+    rings = []
+    for i in range(1, m):
+        ph = math.pi * i / m
+        rings.append([c + np.array([rx * math.sin(ph) * math.cos(2 * math.pi * k / n),
+                                    ry * math.sin(ph) * math.sin(2 * math.pi * k / n), rz * math.cos(ph)])
+                      for k in range(n)])
+    top, bot = c + [0, 0, rz], c - [0, 0, rz]
+    for k in range(n):
+        k2 = (k + 1) % n
+        _tri(out, top, rings[0][k], rings[0][k2])
+        _tri(out, bot, rings[-1][k2], rings[-1][k])
+        for i in range(len(rings) - 1):
+            a, b = rings[i], rings[i + 1]
+            _tri(out, a[k], b[k], b[k2])
+            _tri(out, a[k], b[k2], a[k2])
+
+
+class _Frame:
+    """Figure-local coordinates: (side, forward, up) in metres, scaled, around a base point."""
+
+    def __init__(self, x, y, z, f, s=1.0):
+        self.o = np.array([x, y, z], dtype=np.float64)
+        f = np.asarray(f, dtype=np.float64)
+        f = f / np.linalg.norm(f)
+        self.f = np.array([f[0], f[1], 0.0])
+        self.l = np.array([-f[1], f[0], 0.0])  # the figure's left
+        self.s = s
+
+    def __call__(self, a, b, c):
+        return self.o + (self.l * a + self.f * b) * self.s + np.array([0, 0, c * self.s])
+
+    def blob(self, out, c, rx, ry, rz, n=8, m=4):
+        """Ellipsoid in the local frame: rx along the figure's side, ry forward, rz up."""
+        tmp = []
+        _blob(tmp, (0, 0, 0), rx * self.s, ry * self.s, rz * self.s, n, m)
+        cc = self(*c)
+        R = np.stack([self.l, self.f, [0, 0, 1.0]], axis=1)
+        for t in tmp:
+            _tri(out, *(cc + R @ np.asarray(v, dtype=np.float64) for v in t))
+
+    def limb(self, out, a, b, r0, r1, n=6):
+        _limb(out, self(*a), self(*b), r0 * self.s, r1 * self.s, n)
+
+
+def _gurken_alex(bronze, dark, fr):
+    """Bronze of the gherkin seller Alexander Otto, about 1.15 m: big bald head with round glasses,
+    open jacket over a waistcoat, trousers, heavy boots; the right hand carries the gherkin bucket,
+    the left is raised high and offers a gherkin."""
+    for sd in (-1, 1):
+        fr.blob(bronze, (sd * 0.09, 0.05, 0.05), 0.065, 0.12, 0.05)  # boots
+        fr.limb(bronze, (sd * 0.085, 0.0, 0.06), (sd * 0.09, 0.0, 0.46), 0.065, 0.08)  # trouser legs
+    fr.limb(bronze, (0, 0, 0.36), (0, 0, 0.86), 0.2, 0.16, 8)  # jacket, wide at the hem
+    fr.blob(bronze, (0, 0.06, 0.6), 0.16, 0.16, 0.19)  # belly under the waistcoat
+    for sd in (-1, 1):  # open lapels
+        fr.limb(bronze, (sd * 0.08, 0.17, 0.4), (sd * 0.09, 0.12, 0.84), 0.03, 0.03, 4)
+    fr.blob(bronze, (0, 0, 0.84), 0.2, 0.11, 0.06)  # shoulders
+    fr.limb(bronze, (0, 0, 0.86), (0, 0.01, 0.93), 0.05, 0.05)  # neck
+    fr.blob(bronze, (0, 0.01, 1.03), 0.1, 0.11, 0.125, 10, 5)  # large bald head
+    fr.blob(bronze, (0, 0.115, 1.01), 0.022, 0.03, 0.03, 6, 3)  # nose
+    for sd in (-1, 1):
+        fr.blob(bronze, (sd * 0.1, 0.0, 1.03), 0.02, 0.03, 0.04, 6, 3)  # ears
+        fr.limb(dark, (sd * 0.045, 0.1, 1.04), (sd * 0.045, 0.125, 1.04), 0.03, 0.03, 8)  # round glasses
+    fr.limb(dark, (-0.015, 0.12, 1.045), (0.015, 0.12, 1.045), 0.006, 0.006, 4)
+    # right arm hanging, bucket with handle
+    fr.limb(bronze, (-0.19, 0, 0.82), (-0.23, 0.02, 0.62), 0.05, 0.045)
+    fr.limb(bronze, (-0.23, 0.02, 0.62), (-0.24, 0.05, 0.46), 0.045, 0.04)
+    fr.blob(bronze, (-0.24, 0.05, 0.44), 0.03, 0.035, 0.035, 6, 3)
+    fr.limb(bronze, (-0.26, 0.06, 0.18), (-0.26, 0.06, 0.36), 0.1, 0.125, 10)  # bucket
+    fr.limb(dark, (-0.26, 0.06, 0.355), (-0.26, 0.06, 0.365), 0.115, 0.115, 10)  # contents
+    fr.limb(bronze, (-0.38, 0.06, 0.36), (-0.24, 0.05, 0.45), 0.008, 0.008, 4)  # handle
+    fr.limb(bronze, (-0.14, 0.06, 0.36), (-0.24, 0.05, 0.45), 0.008, 0.008, 4)
+    # left arm raised forward and up, hand holding the gherkin
+    fr.limb(bronze, (0.19, 0, 0.82), (0.29, 0.12, 0.84), 0.05, 0.045)
+    fr.limb(bronze, (0.29, 0.12, 0.84), (0.35, 0.2, 1.0), 0.045, 0.04)
+    fr.blob(bronze, (0.36, 0.21, 1.03), 0.035, 0.03, 0.04, 6, 3)
+    fr.limb(bronze, (0.36, 0.21, 1.04), (0.38, 0.25, 1.17), 0.028, 0.02)  # the gherkin
+
+
 def _fountain_gurken(parts, m, x, y, g, yr):
-    """Tapering granite stock (about 1.9 m) with three round bowls at different heights, bronze figure
-    of about 1.1 m on top: stocky man in a jacket, bucket in the left hand, gherkin raised in the right."""
-    _, gran = parts("#9b968d", year=yr)
-    _, gran_d = parts("#85817a", year=yr)
+    """Gurken-Alex-Brunnen (Gurken-Alex-Brunnen_Coburg_23072025.jpg): tapering square granite stock
+    with a round cover slab, one larger bowl in front and two smaller ones either side at other
+    heights, the bronze figure (about as tall as the stock) on top."""
+    _, gran = parts("#aaa59b", year=yr)
+    _, gran_d = parts("#8f8a81", year=yr)
     _, water = parts("#5f7f8f", year=yr)
-    _, bronze = parts("#5d625c", year=yr)
-    f = np.array(m["face"], dtype=np.float64)
-    f /= np.linalg.norm(f)
-    side = np.array([-f[1], f[0]])
-    rot = math.atan2(f[1], f[0]) + math.pi / 4
-    prism(gran_d, ngon(x, y, 0.75, 4, rot), g - 0.8, g + 0.1, cap=True)
-    lathe(gran, x, y, [(0.62, g + 0.1), (0.5, g + 1.2), (0.42, g + 1.75)], 4, rot)
-    prism(gran, ngon(x, y, 0.62, 4, rot), g + 1.75, g + 1.9, cap=True)
-    for off, z, r in ((f * 0.55 + side * 0.1, g + 0.75, 0.5), (-side * 0.62 + f * 0.1, g + 1.05, 0.38),
-                      (side * 0.62 - f * 0.05, g + 1.2, 0.36)):
-        c = np.array([x, y]) + off
-        lathe(gran, c[0], c[1], [(r * 0.45, z - 0.35), (r, z - 0.05), (r, z + 0.1), (r * 0.85, z + 0.1)], 10)
-        prism(water, ngon(c[0], c[1], r * 0.85, 10), z - 0.02, z + 0.05, cap=True)
-    z = g + 1.9
+    _, bronze = parts("#646b68", year=yr)
+    _, dark = parts("#2f3433", year=yr)
+    S = 1.35  # a little larger than life so it reads on the map
+    fr = _Frame(x, y, g, m["face"], S)
     c = np.array([x, y])
-    for s_ in (-1, 1):  # short legs
-        q = c + side * s_ * 0.1
-        prism(bronze, ngon(q[0], q[1], 0.07, 6), z, z + 0.45, cap=False)
-    lathe(bronze, x, y, [(0.2, z + 0.4), (0.24, z + 0.6), (0.22, z + 0.85), (0.12, z + 0.92)], 8)  # jacket
-    lathe(bronze, x, y, [(0.07, z + 0.92), (0.11, z + 0.98), (0.11, z + 1.08), (0.0, z + 1.14)], 6)  # head
-    b = c - side * 0.32  # bucket hanging from the left hand
-    lathe(bronze, b[0], b[1], [(0.1, z + 0.25), (0.14, z + 0.45), (0.0, z + 0.45)], 8)
-    obox(bronze, c + side * 0.18, side, f, 0.07, 0.0, 0.38, z + 0.75, z + 0.82)  # arm raised forward
-    q = c + side * 0.18 + f * 0.4
-    prism(bronze, ngon(q[0], q[1], 0.04, 4), z + 0.8, z + 0.95, cap=True)  # the gherkin
+    rot = math.atan2(fr.f[1], fr.f[0]) + math.pi / 4
+    lathe(gran_d, x, y, [(1.0 * S, g - 0.8), (1.0 * S, g + 0.03), (0.0, g + 0.03)], 12)  # round paving ring
+    lathe(gran, x, y, [(0.36 * S, g), (0.3 * S, g + 1.15 * S), (0.0, g + 1.15 * S)], 4, rot)  # stock
+    zt = g + 1.15 * S
+    lathe(gran, x, y, [(0.45 * S, zt), (0.47 * S, zt + 0.05 * S), (0.47 * S, zt + 0.12 * S), (0.0, zt + 0.12 * S)], 12)
+    for (a, b, z, r) in ((0.0, 0.42, 0.55, 0.3), (-0.42, 0.05, 0.85, 0.22), (0.42, -0.02, 0.72, 0.22)):
+        q = fr(a, b, z)
+        lathe(gran, q[0], q[1], [(r * 0.5 * S, q[2] - 0.22 * S), (r * S, q[2] - 0.02 * S), (r * S, q[2] + 0.06 * S),
+                                 (r * 0.85 * S, q[2] + 0.06 * S), (0.0, q[2] - 0.02 * S)], 10)
+        prism(water, ngon(q[0], q[1], r * 0.84 * S, 10), q[2], q[2] + 0.045 * S, cap=True)
+        if b > 0.3:  # spout from the stock
+            fr.limb(gran_d, (a, 0.28, 0.95), (a, 0.36, 0.92), 0.03, 0.025, 4)
+    _gurken_alex(bronze, dark, _Frame(x, y, zt + 0.12 * S, m["face"], S))
+
+
+def _saint(bronze, fr):
+    """Standing armoured saint (St. Mauritius) with a sword in the right hand and the lion shield on
+    the left arm, about 1.7 m."""
+    for sd in (-1, 1):
+        fr.blob(bronze, (sd * 0.1, 0.04, 0.04), 0.07, 0.12, 0.05)
+        fr.limb(bronze, (sd * 0.1, 0, 0.05), (sd * 0.09, 0, 0.8), 0.07, 0.09)
+    fr.limb(bronze, (0, 0, 0.65), (0, 0, 0.95), 0.22, 0.17, 8)  # skirt of the armour
+    fr.limb(bronze, (0, 0, 0.95), (0, 0, 1.38), 0.17, 0.2, 8)  # breastplate
+    fr.blob(bronze, (0, 0, 1.38), 0.25, 0.13, 0.07)
+    fr.blob(bronze, (0, 0.01, 1.53), 0.1, 0.11, 0.12, 8, 4)  # head
+    fr.limb(bronze, (0, 0, 1.6), (0, 0, 1.68), 0.11, 0.06)  # helmet
+    fr.limb(bronze, (-0.24, 0, 1.36), (-0.3, 0.12, 1.08), 0.055, 0.05)  # right arm with sword
+    q = (-0.3, 0.16, 1.05)
+    fr.limb(bronze, (-0.3, 0.16, 0.3), q, 0.02, 0.02, 4)
+    fr.limb(bronze, (-0.4, 0.16, 1.05), (-0.2, 0.16, 1.05), 0.02, 0.02, 4)  # cross-guard
+    fr.limb(bronze, (0.24, 0, 1.36), (0.28, 0.14, 1.12), 0.055, 0.05)  # left arm
+    fr.limb(bronze, (0.3, 0.2, 0.75), (0.3, 0.24, 1.25), 0.2, 0.17, 8)  # shield (flat disc on edge)
+
+
+def _lion(stone, fr, shield=None):
+    """Seated heraldic lion holding a shield in front of it (fountain columns)."""
+    fr.blob(stone, (0, -0.08, 0.22), 0.18, 0.24, 0.2)  # haunches
+    fr.limb(stone, (0, -0.02, 0.25), (0, 0.06, 0.62), 0.15, 0.13, 8)  # upright body
+    fr.blob(stone, (0, 0.08, 0.7), 0.17, 0.15, 0.15, 8, 4)  # mane
+    fr.blob(stone, (0, 0.18, 0.72), 0.08, 0.08, 0.07, 6, 3)  # muzzle
+    for sd in (-1, 1):
+        fr.limb(stone, (sd * 0.09, 0.08, 0.5), (sd * 0.08, 0.22, 0.05), 0.045, 0.04)  # front legs
+    fr.limb(stone, (0.1, -0.25, 0.1), (0.2, -0.3, 0.45), 0.03, 0.02, 4)  # tail
+    if shield is not None:
+        fr.limb(shield, (0, 0.2, 0.42), (0, 0.27, 0.42), 0.17, 0.17, 6)  # shield, upright disc
 
 
 def _fountain_saeule(parts, m, x, y, g, yr):
-    """Large round sandstone basin with pilasters, central column with capital and a standing figure."""
+    """Rückertbrunnen (Coburg-Rueckertstr-Brunnen.jpg): low round sandstone basin with pilasters and
+    a moulded rim, central baluster column with carved block and capital, St. Mauritius on top."""
     _, sand = parts("#b3aa98", year=yr)
     _, sand_d = parts("#9d9584", year=yr)
     _, water = parts("#5f7f8f", year=yr)
     _, fig = parts(m.get("figure", "#6e6a62"), year=yr)
-    R = m.get("basin", 3.0)
-    n = 16
+    R = m.get("basin", 2.5)
+    n = 20
     lathe(sand_d, x, y, [(R + 0.15, g - 1.0), (R + 0.15, g + 0.1), (R + 0.2, g + 0.1)], n)
-    prism(sand, ngon(x, y, R, n), g + 0.1, g + 0.85, cap=False)
-    lathe(sand, x, y, [(R, g + 0.85), (R + 0.12, g + 0.85), (R + 0.12, g + 1.0), (R - 0.25, g + 1.0)], n)
-    prism(water, ngon(x, y, R - 0.25, n), g + 0.1, g + 0.8, cap=True)
-    for k in range(8):  # pilasters
-        a = 2 * math.pi * k / 8
-        q = (x + math.cos(a) * (R + 0.05), y + math.sin(a) * (R + 0.05))
-        prism(sand_d, ngon(q[0], q[1], 0.16, 4, a + math.pi / 4), g + 0.1, g + 0.85, cap=False)
-    prism(sand_d, ngon(x, y, 0.5, 4, math.pi / 4), g + 0.8, g + 1.6, cap=True)
-    lathe(sand, x, y, [(0.34, g + 1.6), (0.3, g + 3.6), (0.42, g + 3.75), (0.42, g + 3.9)], 8)
-    _standing(fig, x, y, np.array([0.0, -1.0]), g + 3.9, 1.7)
+    lathe(sand, x, y, [(R + 0.05, g + 0.1), (R, g + 0.75), (R + 0.14, g + 0.85), (R + 0.14, g + 1.0),
+                       (R - 0.22, g + 1.0)], n)
+    prism(water, ngon(x, y, R - 0.22, n), g + 0.1, g + 0.85, cap=True)
+    for k in range(10):  # pilasters
+        a = 2 * math.pi * (k + 0.5) / 10
+        q = (x + math.cos(a) * (R + 0.04), y + math.sin(a) * (R + 0.04))
+        prism(sand_d, ngon(q[0], q[1], 0.17, 4, a + math.pi / 4), g + 0.1, g + 0.8, cap=False)
+    prism(sand_d, ngon(x, y, 0.55, 4, math.pi / 4), g + 0.8, g + 1.5, cap=True)  # foot block
+    lathe(sand, x, y, [(0.4, g + 1.5), (0.32, g + 1.8), (0.3, g + 2.4)], 8, math.pi / 8)
+    prism(sand_d, ngon(x, y, 0.45, 4, math.pi / 4), g + 2.4, g + 3.1, cap=True)  # carved block
+    lathe(sand, x, y, [(0.3, g + 3.1), (0.26, g + 3.6), (0.4, g + 3.8), (0.46, g + 3.95), (0.0, g + 3.95)], 8)
+    _saint(fig, _Frame(x, y, g + 3.95, (0.0, -1.0), 1.0))
 
 
 def _fountain_sturms(parts, m, x, y, g, yr):
-    """Square stock with volutes and lion masks, small round bowl in front, lion with arms on a column."""
+    """Sturmsbrunnen (Coburg-Ketschengasse13-Brunnen.jpg): square stock flanked by dolphin volutes with
+    lion masks, round bowl in front, slim column with a lion holding the town arms on top."""
     _, sand = parts("#a39d90", year=yr)
     _, sand_d = parts("#8d877b", year=yr)
     _, water = parts("#5f7f8f", year=yr)
-    f = np.array(m["face"], dtype=np.float64)
-    f /= np.linalg.norm(f)
-    side = np.array([-f[1], f[0]])
-    c = np.array([x, y])
-    obox(sand_d, c, side, f, 1.6, -0.6, 0.6, g - 0.8, g + 0.15)
-    obox(sand, c, side, f, 0.85, -0.45, 0.45, g + 0.15, g + 2.0)
-    for s_ in (-1, 1):  # volutes either side
-        obox(sand, c + side * s_ * 0.55, side, f, 0.3, -0.35, 0.35, g + 0.15, g + 0.9)
-    obox(sand, c, side, f, 1.05, -0.55, 0.55, g + 2.0, g + 2.2)
-    b = c + f * 0.95
-    lathe(sand, b[0], b[1], [(0.3, g + 0.15), (0.6, g + 0.55), (0.6, g + 0.7), (0.5, g + 0.7)], 12)
-    prism(water, ngon(b[0], b[1], 0.5, 12), g + 0.55, g + 0.62, cap=True)
-    lathe(sand, x, y, [(0.22, g + 2.2), (0.18, g + 2.9), (0.28, g + 3.05)], 8)
-    obox(sand_d, c, side, f, 0.35, -0.3, 0.3, g + 3.05, g + 3.6)  # seated lion
-    lathe(sand_d, x, y, [(0.2, g + 3.6), (0.16, g + 3.85), (0.0, g + 3.95)], 6)
-    obox(sand, c + f * 0.3, side, f, 0.4, 0.0, 0.06, g + 3.1, g + 3.65)  # shield with the arms
+    _, arms = parts("#b8ae96", year=yr)
+    fr = _Frame(x, y, g, m["face"], 1.0)
+    rot = math.atan2(fr.f[1], fr.f[0]) + math.pi / 4
+    prism(sand_d, ngon(x, y, 0.95 * math.sqrt(2), 4, rot), g - 0.8, g + 0.12, cap=True)
+    prism(sand, ngon(x, y, 0.45 * math.sqrt(2), 4, rot), g + 0.12, g + 1.9, cap=True)
+    lathe(sand, x, y, [(0.62, g + 1.9), (0.62, g + 2.05), (0.5, g + 2.1)], 4, rot)
+    for sd in (-1, 1):  # dolphin volutes
+        fr.blob(sand_d, (sd * 0.55, 0.05, 0.35), 0.16, 0.3, 0.22)
+        fr.limb(sand_d, (sd * 0.55, 0.2, 0.45), (sd * 0.5, 0.05, 0.9), 0.12, 0.06)
+    fr.blob(sand_d, (0, 0.46, 1.25), 0.17, 0.05, 0.17)  # lion mask with the spout
+    fr.limb(sand_d, (0, 0.48, 1.12), (0, 0.75, 0.95), 0.025, 0.02, 4)
+    q = fr(0, 0.95, 0)
+    lathe(sand, q[0], q[1], [(0.15, g + 0.12), (0.18, g + 0.35), (0.55, g + 0.65), (0.6, g + 0.8),
+                             (0.5, g + 0.8), (0.0, g + 0.7)], 12)
+    prism(water, ngon(q[0], q[1], 0.5, 12), g + 0.7, g + 0.76, cap=True)
+    lathe(sand, x, y, [(0.3, g + 2.1), (0.2, g + 2.25), (0.18, g + 2.9), (0.3, g + 3.0), (0.3, g + 3.1)], 8)
+    _lion(sand, _Frame(x, y, g + 3.1, m["face"], 1.0), arms)
 
 
 def _fountain_obelisk(parts, m, x, y, g, yr):
-    """Octagonal sandstone basin with a classicist obelisk on a moulded plinth in the middle."""
+    """Ketschentorbrunnen (Coburg-Saeumarktbrunnen.jpg): large octagonal sandstone basin with a
+    moulded rim, classicist obelisk on a square plinth with a lion-mask spout."""
     _, sand = parts("#a9a291", year=yr)
     _, sand_d = parts("#948d7d", year=yr)
     _, water = parts("#5f7f8f", year=yr)
     lathe(sand_d, x, y, [(2.3, g - 1.0), (2.3, g + 0.1), (2.4, g + 0.1)], 8, math.pi / 8)
-    prism(sand, ngon(x, y, 2.2, 8, math.pi / 8), g + 0.1, g + 1.0, cap=False)
-    lathe(sand, x, y, [(2.2, g + 1.0), (2.3, g + 1.0), (2.3, g + 1.12), (1.95, g + 1.12)], 8, math.pi / 8)
-    prism(water, ngon(x, y, 1.95, 8, math.pi / 8), g + 0.1, g + 0.9, cap=True)
-    prism(sand_d, ngon(x, y, 0.75, 4, math.pi / 4), g + 0.85, g + 1.9, cap=True)
-    lathe(sand, x, y, [(0.6, g + 1.9), (0.5, g + 2.1), (0.42, g + 5.2), (0.0, g + 5.7)], 4, math.pi / 4)
+    lathe(sand, x, y, [(2.22, g + 0.1), (2.2, g + 0.85), (2.32, g + 0.95), (2.32, g + 1.1), (1.98, g + 1.1)], 8, math.pi / 8)
+    prism(water, ngon(x, y, 1.98, 8, math.pi / 8), g + 0.1, g + 0.9, cap=True)
+    prism(sand_d, ngon(x, y, 0.75, 4, math.pi / 4), g + 0.85, g + 1.5, cap=True)
+    lathe(sand, x, y, [(0.62, g + 1.5), (0.68, g + 1.6), (0.55, g + 1.75), (0.5, g + 2.0)], 4, math.pi / 4)
+    lathe(sand, x, y, [(0.42, g + 2.0), (0.3, g + 5.3), (0.0, g + 5.8)], 4, math.pi / 4)
+    fr = _Frame(x, y, g, (0.0, -1.0), 1.0)
+    fr.blob(sand_d, (0, 0.4, 2.4), 0.16, 0.06, 0.16)  # lion mask
+    fr.limb(sand_d, (0, 0.44, 2.3), (0, 0.9, 1.0), 0.025, 0.02, 4)  # water jet
 
 
 FOUNTAINS = {"gurken": _fountain_gurken, "saeule": _fountain_saeule, "sturms": _fountain_sturms,
