@@ -1,4 +1,5 @@
-"""Points of interest for the visitor layer: museums, food, hotels, parking garages, toilets, tourist info.
+"""Points of interest for the visitor layer: museums, parking garages, toilets, tourist info.
+Restaurants, cafés and hotels are left out on purpose: the map is about sights and getting around.
 
 Source is OpenStreetMap (ODbL); a few entries get curated visitor details from poi_extra.json
 (opening hours and ticket links of Veste and Ehrenburg, checked against the official sites).
@@ -16,18 +17,13 @@ from osm import load_osm, way_coords
 from terrain import height_at
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CATS = ["museum", "food", "hotel", "parking", "toilets", "info"]
-FOOD = {"restaurant", "cafe", "pub", "bar", "biergarten", "fast_food", "ice_cream"}
+CATS = ["museum", "parking", "toilets", "info"]
 PRIVATE = {"private", "no", "permit", "customers", "employees", "residents"}
 
 
 def category(t):
     if t.get("tourism") in ("museum", "gallery"):
         return "museum"
-    if t.get("amenity") in FOOD:
-        return "food"
-    if t.get("tourism") in ("hotel", "guest_house", "hostel", "motel", "apartment"):
-        return "hotel"
     if t.get("amenity") == "parking" and t.get("parking") in ("multi-storey", "underground"):
         return "parking"
     if t.get("amenity") == "toilets":
@@ -110,7 +106,7 @@ def build():
         it = {"c": c, "n": name, "x": round(x, 1), "y": round(y, 1), "z": round(z, 1),
               "ll": [round(float(lat), 6), round(float(lon), 6)]}
         for key, tags in (("oh", ("opening_hours",)), ("w", ("website", "contact:website", "url")),
-                          ("ph", ("phone", "contact:phone")), ("cu", ("cuisine",)), ("cap", ("capacity",)),
+                          ("ph", ("phone", "contact:phone")), ("cap", ("capacity",)),
                           ("fee", ("fee",)), ("wc", ("wheelchair",)), ("op", ("operator",)),
                           ("ohu", ("opening_hours:url",)), ("ch", ("charge",))):
             for k in tags:
@@ -122,12 +118,6 @@ def build():
         a = address(t)
         if a:
             it["a"] = a
-        if c == "food":
-            it["k"] = t.get("amenity")
-        if c == "hotel":
-            it["k"] = t.get("tourism")
-            if t.get("stars"):
-                it["st"] = t["stars"]
         ex = extra.get(name)
         if ex:
             it.update(ex)
