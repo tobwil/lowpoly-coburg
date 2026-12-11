@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { addFloodlight } from './floodlight.js';
+import { loadChunk } from './loader.js';
 
 const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 
@@ -38,61 +39,87 @@ export function makeBuildingMaterial() {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uYear = timeUniform;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 aWin;\nvarying vec3 vWin;\nattribute float aYear;\nuniform float uYear;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvWin = aWin;' + HIDE_LATER);
+      .replace('#include <common>', '#include <common>\nattribute vec4 aWin;\nattribute float aEave;\nvarying vec4 vWin;\nvarying float vEave;\nattribute float aYear;\nuniform float uYear;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWin = aWin;\nvEave = aEave;' + HIDE_LATER);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWin;\nuniform float uNight;')
+      .replace('#include <common>', '#include <common>\nvarying vec4 vWin;\nvarying float vEave;\nuniform float uNight;')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
         float winGlow = 0.0;
-        if (vWin.z > 1.5) {
-          // old town (pipeline/altstadt.py): 3.6 m ground floor with plinth, 3 m upper floors, narrow tall windows;
-          // style 3/5 shop windows below, 4/5 visible half-timbering above
+        if (vWin.z > 0.5) {
+          // windows by building type (pipeline/fenster.py): x along the wall from its start, y above the
+          // building's ground, z style, w wall length; vEave = eaves line of this wall above the ground.
+          // Axes are spread evenly over each wall with solid corners, rows stop under the eaves, a gable gets
+          // at most one attic window in the middle.
+          // 1 houses, 2-5 old town (3/5 shop windows below, 4/5 visible half-timbering), 6 large buildings, 7 towers
           float st = floor(vWin.z + 0.5);
-          float shop = mod(st, 2.0);
-          float fw = step(3.5, st);
+          float L = vWin.w, u = vWin.x, v = vWin.y;
+          float old = step(1.5, st) * step(st, 5.5);
+          float big = step(5.5, st) * step(st, 6.5);
+          float tower = step(6.5, st);
+          float shop = old * mod(st, 2.0);
+          float fw = old * step(3.5, st);
           float fade = 1.0 - smoothstep(300.0, 850.0, length(vViewPosition));
-          float v = vWin.y;
-          float fu = fract(vWin.x / 2.6);
-          float gf = 1.0 - step(3.6, v);
-          float fv = mod(v - 3.6, 3.0);
-          float upper = step(0.31, fu) * step(fu, 0.69) * step(0.8, fv) * step(fv, 2.35);
-          float lower = mix(step(0.31, fu) * step(fu, 0.69) * step(1.2, v) * step(v, 2.7),
-                            step(0.07, fu) * step(fu, 0.93) * step(0.35, v) * step(v, 2.9), shop);
-          float w = mix(upper, lower, gf);
-          // plinth, and the band above shop windows
-          diffuseColor.rgb *= 1.0 - 0.18 * (1.0 - step(0.55, v)) * fade;
+          float S = mix(mix(3.0, 2.8, old), 3.4, big);   // axis spacing
+          float M = mix(mix(1.2, 1.0, old), 1.6, big);   // solid corner
+          float W = mix(mix(1.15, 0.95, old), 1.4, big); // window width
+          float avail = max(L - 2.0 * M, 0.0);
+          float n = avail < 0.6 * S ? 1.0 : floor(avail / S + 0.5) + 1.0;
+          float k, c, P;
+          if (tower > 0.5) {
+            W = 0.6;
+            n = L < 7.0 ? 1.0 : 2.0;
+            k = clamp(floor(u / L * n), 0.0, n - 1.0);
+            c = L * (k + 0.5) / n;
+            P = L / n;
+          } else if (n > 1.5) {
+            P = avail / (n - 1.0);
+            k = clamp(floor((u - M) / P + 0.5), 0.0, n - 1.0);
+            c = M + k * P;
+          } else {
+            k = 0.0; c = L * 0.5; P = min(L, S);
+          }
+          float du = u - c;
+          float axis = step(abs(du), W * 0.5) * step(W + 0.6, L);
+          // storeys: old town 3.6 m ground floor + 3 m, houses 2.9 m, large buildings 3.7 m, towers every 7 m
+          float gf = old * (1.0 - step(3.6, v));
+          float F = mix(mix(2.9, 3.0, old), 3.7, big);
+          float v0 = old * 3.6;
+          float fv = mod(v - v0, F);
+          float s0 = mix(mix(0.9, 0.8, old), 1.0, big), s1 = mix(mix(2.25, 2.35, old), 2.9, big);
+          if (tower > 0.5) { F = 7.0; v0 = 3.5; fv = mod(v - v0, F); s0 = 0.0; s1 = 1.2; }
+          float row = floor((v - v0) / F);
+          float underEave = step(v - fv + s1, vEave - 0.3) * step(0.0, v - v0);
+          float upper = axis * step(s0, fv) * step(fv, s1) * underEave;
+          // attic window in a gable: middle axis only, one row above the eaves line
+          float attic = (1.0 - big) * (1.0 - tower) * step(5.0, L) * step(abs(c - L * 0.5), L * 0.2 + 0.01)
+                      * step(vEave + 0.8, v) * step(v, vEave + 1.8) * step(abs(du), min(W, 0.9) * 0.5);
+          float lower = mix(axis * step(1.2, v) * step(v, 2.7),
+                            step(abs(du), P * 0.43) * step(0.35, v) * step(v, 2.9) * step(2.0, L), shop);
+          lower *= step(3.3, vEave);
+          float w = max(mix(upper, lower, gf), attic);
+          // plinth, and the band above shop windows (old town)
+          diffuseColor.rgb *= 1.0 - 0.18 * old * (1.0 - step(0.55, v)) * fade;
           diffuseColor.rgb *= 1.0 - 0.25 * shop * step(3.0, v) * (1.0 - step(3.4, v)) * fade;
           if (fw > 0.5 && gf < 0.5) {
-            float a = (fu - 0.31) / 0.38, b = (fv - 0.15) / 0.6;
+            float fu = du / P + 0.5;
+            float a = (du + W * 0.5) / W, b = (fv - 0.15) / 0.6;
             float inBr = step(0.0, a) * step(a, 1.0) * step(0.0, b) * step(b, 1.0);
             float timber = max(max(step(fv, 0.12), step(abs(fv - 0.78), 0.04)),
-                               max(step(abs(fu - 0.29), 0.018) + step(abs(fu - 0.71), 0.018), step(fu, 0.02) + step(0.98, fu)));
+                               max(step(abs(abs(du) - W * 0.5 - 0.05), 0.05), step(abs(abs(du) - P * 0.5), 0.05)));
             timber = max(timber, inBr * max(step(abs(a - b), 0.09), step(abs(a + b - 1.0), 0.09)));
             timber *= 1.0 - w;
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.085, 0.045), clamp(timber, 0.0, 1.0) * fade);
           }
-          vec2 id = vec2(floor(vWin.x / 2.6), floor((v - 3.6) / 3.0));
+          vec2 id = vec2(k + floor(L * 7.31), row + floor(vEave * 3.7));
           float rnd = fract(sin(id.x * 12.9898 + id.y * 78.233) * 43758.5453);
           float lit = step(0.82, rnd);
           vec3 glass = mix(vec3(0.09, 0.11, 0.14), vec3(0.5, 0.42, 0.25), lit * 0.35 + shop * gf * 0.25);
           diffuseColor.rgb = mix(diffuseColor.rgb, glass, w * fade * 0.7);
-          float on = max(step(0.74, rnd), shop * gf) * uNight;
-          winGlow = on * mix(0.08, w * 0.8, fade);
-        } else if (vWin.z > 0.5) {
-          vec2 cell = vWin.xy / vec2(3.0, 3.1);
-          vec2 f = fract(cell);
-          float w = step(0.3, f.x) * step(f.x, 0.7) * step(0.28, f.y) * step(f.y, 0.72);
-          float fade = 1.0 - smoothstep(300.0, 850.0, length(vViewPosition));
-          vec2 id = floor(cell);
-          float rnd = fract(sin(id.x * 12.9898 + id.y * 78.233) * 43758.5453);
-          float lit = step(0.82, rnd);
-          vec3 glass = mix(vec3(0.09, 0.11, 0.14), vec3(0.5, 0.42, 0.25), lit * 0.35);
-          diffuseColor.rgb = mix(diffuseColor.rgb, glass, w * fade * 0.6);
-          // at night about half of the windows glow (also far away, where the grid fades out)
-          float on = step(0.74, rnd) * uNight;
-          winGlow = on * mix(0.08, w * 0.8, fade);
+          // at night about a quarter of the windows glow (also far away, where the window pattern fades out)
+          float on = max(step(0.74, rnd), shop * gf) * uNight * (1.0 - tower * 0.7);
+          winGlow = on * mix(0.08 * (1.0 - tower), w * 0.8, fade);
         }`,
       )
       .replace(
@@ -103,7 +130,7 @@ export function makeBuildingMaterial() {
     sh.uniforms.uNight = { value: 0 };
     mat.userData.shader = sh;
   };
-  mat.customProgramCacheKey = () => 'building-win-v4';
+  mat.customProgramCacheKey = () => 'building-win-v5';
   return mat;
 }
 
@@ -134,9 +161,22 @@ function makeTreeGeometries() {
 }
 const TREE_COLS = ['#4f7f3a', '#5e8f3f', '#3f6e36', '#6d9a45', '#557f2f', '#7ea54e'].map((h) => new THREE.Color(h));
 
+// once a buffer is on the graphics card, the copy in JS memory is not needed any more
+// (nothing reads the city's geometry back; after a lost WebGL context the page reloads, see main.js)
+function dropAfterUpload() { this.array = null; }
+function releaseArrays(g) {
+  for (const a of Object.values(g.attributes)) a.onUpload(dropAfterUpload);
+  if (g.index) g.index.onUpload(dropAfterUpload);
+}
+
 // ---------------------------------------------------------------- world
 export class World {
-  constructor(scene, renderer, meta, base) {
+  /**
+   * opts.handheld: phone or tablet. Ground pictures of the near detail then load at half size while
+   * the camera is far out (they cover only a few hundred pixels then) and at full size once it comes
+   * close, and fewer detailed chunks are kept around.
+   */
+  constructor(scene, renderer, meta, base, opts = {}) {
     this.scene = scene;
     this.renderer = renderer;
     this.meta = meta;
@@ -144,6 +184,9 @@ export class World {
     this.chunks = new Map();
     this.queue = [];
     this.active = 0;
+    this.handheld = !!opts.handheld;
+    this.q = { near: 1, farTrees: 1 }; // from the quality level (quality.js)
+    this.camDist = 1000;
     this.buildingMat = addFloodlight(makeBuildingMaterial());
     this.buildingDepthMat = makeBuildingDepthMaterial();
     this.treeMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
@@ -152,6 +195,8 @@ export class World {
     // palette -> linear colours + window flag
     // (old-town styles 2-5 also carry the building's ground height, see pipeline/altstadt.py)
     this.pal = meta.palette.map(([r, g, b, w, base]) => [srgbToLinear(r / 255), srgbToLinear(g / 255), srgbToLinear(b / 255), w, base || 0]);
+    // the same colours as 16-bit numbers: the colour buffer of the buildings takes half the memory
+    this.pal16 = this.pal.map((c) => [Math.round(c[0] * 65535), Math.round(c[1] * 65535), Math.round(c[2] * 65535)]);
     const [E0, N0, E1, N1] = meta.bounds;
     this.size = [E1 - E0, N1 - N0];
     this.maxAniso = renderer.capabilities.getMaxAnisotropy();
@@ -195,7 +240,7 @@ export class World {
     };
     const load = async (key) => {
       const [i, j] = key.split('_').map(Number);
-      const data = await fetchJSON(base + `chunks/c_${key}.json`);
+      const data = await loadChunk('c', base + `chunks/c_${key}.json`);
       this.addChunk(key, i, j, data);
       if (near.has(key)) {
         onProgress(0.2 + 0.8 * (near.size - --nearLeft) / near.size);
@@ -247,7 +292,8 @@ export class World {
   }
 
   addChunk(key, i, j, data) {
-    const ch = { key, i, j, data, center: this.chunkCenter(i, j), near: false, lod0: null, lod0State: 'none', tex: null, texState: 'none' };
+    // only the heights stay with the chunk (ground lookups, near terrain); the rest becomes meshes
+    const ch = { key, i, j, data: { h: data.h }, center: this.chunkCenter(i, j), near: false, lod0: null, lod0State: 'none', tex: null, texState: 'none', texSize: 0, gen: 0, farFor: 0 };
     ch.cells = decodeRLE(data.m, (this.meta.chunk / this.meta.step) ** 2);
     const h = data.h;
     let ymax = 0;
@@ -288,7 +334,7 @@ export class World {
       const e = e0 + c * meta.step;
       const nn = nTop - r * meta.step;
       pos.push(e - OX, h[r * nv + c] * 0.1 - drop, -(nn - OY));
-      uv.push(c / n, 1 - r / n);
+      uv.push(c / n, r / n); // ground pictures are uploaded top row first (flipY off, see loadTexture)
       uv1.push((e - RE0) / RW, (nn - RN0) / RH);
       vmap.set(k, id);
       return id;
@@ -327,6 +373,7 @@ export class World {
     g.setAttribute('uv1', new THREE.Float32BufferAttribute(uv1, 2));
     g.setIndex(idx);
     g.computeBoundingSphere();
+    releaseArrays(g);
     return g;
   }
 
@@ -406,12 +453,73 @@ export class World {
     const idx = d.i;
     const nt = idx.length / 3;
     const pos = new Float32Array(nt * 9);
-    const nrm = new Float32Array(nt * 9);
-    const col = new Float32Array(nt * 9);
-    const win = new Float32Array(nt * 9);
+    const nrm = new Int8Array(nt * 9); // normalised: -127..127 stands for -1..1
+    const col = new Uint16Array(nt * 9); // normalised: 0..65535 stands for 0..1 (linear colour)
+    const win = new Float32Array(nt * 12);
+    const eave = new Float32Array(nt * 3);
     const year = new Float32Array(nt * 3);
     const Y = d.y;
     const P = d.p;
+    const nv = P.length / 3;
+    // walls with windows: triangles that share a vertex and face the same way belong to one wall (the
+    // tiles share vertices within a building); per wall the shader needs its length and eaves line
+    const tn = new Float32Array(nt * 2); // horizontal unit normal per wall triangle
+    const isWall = new Uint8Array(nt);
+    const parent = new Int32Array(nt);
+    const find = (t) => { while (parent[t] !== t) { parent[t] = parent[parent[t]]; t = parent[t]; } return t; };
+    const own1 = new Int32Array(nv).fill(-1), own2 = new Int32Array(nv).fill(-1);
+    for (let t = 0; t < nt; t++) {
+      parent[t] = t;
+      const a = idx[t * 3], b = idx[t * 3 + 1], c = idx[t * 3 + 2];
+      const pc = this.pal[d.c[a]];
+      if (!pc[3]) continue;
+      const ex = P[b * 3] - P[a * 3], ey = P[b * 3 + 1] - P[a * 3 + 1], ez = P[b * 3 + 2] - P[a * 3 + 2];
+      const fx = P[c * 3] - P[a * 3], fy = P[c * 3 + 1] - P[a * 3 + 1], fz = P[c * 3 + 2] - P[a * 3 + 2];
+      const nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx;
+      const ln = Math.hypot(nx, ny, nz) || 1;
+      if (Math.abs(ny / ln) >= 0.3) continue;
+      const hl = Math.hypot(nx, nz) || 1;
+      tn[t * 2] = nx / hl; tn[t * 2 + 1] = nz / hl;
+      isWall[t] = 1;
+      for (const vi of [a, b, c]) {
+        for (const own of [own1, own2]) {
+          const o = own[vi];
+          if (o < 0) { own[vi] = t; break; }
+          if (tn[o * 2] * tn[t * 2] + tn[o * 2 + 1] * tn[t * 2 + 1] > 0.995) {
+            const ra = find(o), rb = find(t);
+            if (ra !== rb) parent[rb] = ra;
+            break;
+          }
+        }
+      }
+    }
+    // per wall: along-axis extent, then the top at both ends (the lower one is the eaves line)
+    const wall = new Map(); // root -> [tx, tz, umin, umax, top at the start, top at the end, top]
+    const uOf = (w, vi) => (P[vi * 3] * w[0] + P[vi * 3 + 2] * w[1]) * 0.1;
+    for (let t = 0; t < nt; t++) {
+      if (!isWall[t]) continue;
+      const r = find(t);
+      let w = wall.get(r);
+      if (!w) { w = [-tn[r * 2 + 1], tn[r * 2], Infinity, -Infinity, -Infinity, -Infinity, -Infinity]; wall.set(r, w); }
+      for (let k = 0; k < 3; k++) {
+        const vi = idx[t * 3 + k];
+        const u = uOf(w, vi);
+        if (u < w[2]) w[2] = u;
+        if (u > w[3]) w[3] = u;
+        if (P[vi * 3 + 1] * 0.1 > w[6]) w[6] = P[vi * 3 + 1] * 0.1;
+      }
+    }
+    for (let t = 0; t < nt; t++) {
+      if (!isWall[t]) continue;
+      const w = wall.get(find(t));
+      const tol = 0.3 + 0.05 * (w[3] - w[2]);
+      for (let k = 0; k < 3; k++) {
+        const vi = idx[t * 3 + k];
+        const u = uOf(w, vi), y = P[vi * 3 + 1] * 0.1;
+        if (u <= w[2] + tol && y > w[4]) w[4] = y;
+        if (u >= w[3] - tol && y > w[5]) w[5] = y;
+      }
+    }
     for (let t = 0; t < nt; t++) {
       const a = idx[t * 3], b = idx[t * 3 + 1], c = idx[t * 3 + 2];
       const ax = P[a * 3] * 0.1, ay = P[a * 3 + 1] * 0.1, az = P[a * 3 + 2] * 0.1;
@@ -422,39 +530,36 @@ export class World {
       let nz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
       const ln = Math.hypot(nx, ny, nz) || 1;
       nx /= ln; ny /= ln; nz /= ln;
-      const pc = this.pal[d.c[a]];
+      const pc = this.pal[d.c[a]], p16 = this.pal16[d.c[a]];
       const o = t * 9;
       pos.set([ax, ay, az, bx, by, bz, cx, cy, cz], o);
       if (Y) year.fill(Y[a], t * 3, t * 3 + 3);
-      nrm.set([nx, ny, nz, nx, ny, nz, nx, ny, nz], o);
-      for (let k = 0; k < 3; k++) { col[o + k * 3] = pc[0]; col[o + k * 3 + 1] = pc[1]; col[o + k * 3 + 2] = pc[2]; }
-      if (pc[3] && Math.abs(ny) < 0.3) {
-        // horizontal axis along the wall; coordinates relative to the first corner, phase kept modulo the window grid
-        let tx = -nz, tz = nx;
-        const tl = Math.hypot(tx, tz) || 1;
-        tx /= tl; tz /= tl;
-        const ua = ax * tx + az * tz;
-        if (pc[3] >= 2) {
-          // old town: 2.6 m window axes, height measured from the building's ground
-          const u0 = ((ua % 2.6) + 2.6) % 2.6;
-          const U = (x, z) => x * tx + z * tz - ua + u0;
-          const st = pc[3];
-          win.set([u0, ay - pc[4], st, U(bx, bz), by - pc[4], st, U(cx, cz), cy - pc[4], st], o);
-        } else {
-          const u0 = ((ua % 3.0) + 3.0) % 3.0;
-          const v0 = (((ay - 0.9) % 3.1) + 3.1) % 3.1;
-          const U = (x, z) => x * tx + z * tz - ua + u0;
-          win.set([u0, v0, 1, U(bx, bz), by - ay + v0, 1, U(cx, cz), cy - ay + v0, 1], o);
-        }
+      const qx = Math.round(nx * 127), qy = Math.round(ny * 127), qz = Math.round(nz * 127);
+      for (let k = 0; k < 3; k++) {
+        nrm[o + k * 3] = qx; nrm[o + k * 3 + 1] = qy; nrm[o + k * 3 + 2] = qz;
+        col[o + k * 3] = p16[0]; col[o + k * 3 + 1] = p16[1]; col[o + k * 3 + 2] = p16[2];
+      }
+      if (isWall[t]) {
+        // u along the wall from its start, v above the building's ground (palette), style, wall length
+        const w = wall.get(find(t));
+        const L = w[3] - w[2], base = pc[4], st = pc[3];
+        // gable (both ends lower than the top): the eaves line is the lower end; a stepped or sloping
+        // top that reaches its highest point at one end counts as a full-height wall
+        const ev = (Math.max(w[4], w[5]) > w[6] - 0.3 ? w[6] : Math.min(w[4], w[5])) - base;
+        const q = t * 12;
+        win.set([uOf(w, a) - w[2], ay - base, st, L, uOf(w, b) - w[2], by - base, st, L, uOf(w, c) - w[2], cy - base, st, L], q);
+        eave.fill(ev, t * 3, t * 3 + 3);
       }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.setAttribute('aWin', new THREE.BufferAttribute(win, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3, true));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3, true));
+    g.setAttribute('aWin', new THREE.BufferAttribute(win, 4));
+    g.setAttribute('aEave', new THREE.BufferAttribute(eave, 1));
     g.setAttribute('aYear', new THREE.BufferAttribute(year, 1));
     g.computeBoundingSphere();
+    releaseArrays(g);
     const mesh = new THREE.Mesh(g, this.buildingMat);
     mesh.customDepthMaterial = this.buildingDepthMat;
     mesh.castShadow = true;
@@ -499,58 +604,154 @@ export class World {
   }
 
   // ---------------------------------------------------------------- streaming
-  update(target, camDist) {
-    const near = THREE.MathUtils.clamp(camDist * 1.05, 950, 2000);
+  // Near the view target each chunk gets its detail: buildings with roofs and windows (b_) and the ground
+  // picture at full resolution (g_). Detail that has been far away for a while is given back, so a long
+  // flight across the city does not pile up hundreds of megabytes on the graphics card (this is what made
+  // phones drop the page when switching apps). It comes back from the browser's data cache when needed.
+  update(target, camDist, dt = 0.3) {
+    this.camDist = camDist;
+    const near = THREE.MathUtils.clamp(camDist * 1.05, 950, 2000) * this.q.near;
+    const keep = near * 1.4 + 400; // beyond this, detail is given back after a while
+    const texSize = this.texSizeFor(camDist);
     const want = [];
+    let nearCount = 0;
+    const holding = [];
     for (const ch of this.chunks.values()) {
       const d = Math.hypot(ch.center.x - target.x, ch.center.z - target.z);
+      ch.dist = d;
       const isNear = d < near;
+      if (isNear) nearCount++;
       if (isNear !== ch.near) {
         ch.near = isNear;
         this.applyLOD(ch);
       }
       if (isNear && ch.lod0State === 'none' && this.meta.chunks[ch.key].b0) want.push([d, ch, 'lod0']);
-      if (isNear && ch.texState === 'none') want.push([d, ch, 'tex']);
+      // the ground picture: missing, or (phones, after zooming in) only there at half size
+      if (isNear && (ch.texState === 'none' || (ch.texState === 'ready' && ch.texSize && (!texSize || texSize > ch.texSize)))) want.push([d, ch, 'tex']);
+      if (!isNear && this.hasDetail(ch)) {
+        holding.push(ch);
+        ch.farFor = d > keep ? ch.farFor + dt : 0;
+        if (ch.farFor > 20) this.dropDetail(ch);
+      }
     }
-    want.sort((a, b) => a[0] - b[0]);
+    // a budget for detail outside the near circle: the farthest goes first
+    const budget = nearCount + (this.handheld ? 2 : 8);
+    let held = nearCount + holding.length;
+    if (held > budget) {
+      holding.sort((x, y) => y.dist - x.dist);
+      for (const ch of holding) { if (held <= budget) break; if (this.hasDetail(ch)) { this.dropDetail(ch); held--; } }
+    }
+    want.sort((x, y) => x[0] - y[0]);
     this.queue = want;
     this.pump();
+  }
+
+  /** edge length for ground pictures (0 = as delivered, 2000 px): phones far out use half */
+  texSizeFor(camDist) {
+    return this.handheld && camDist > 900 ? 1024 : 0;
+  }
+
+  hasDetail(ch) {
+    return !!(ch.lod0 || ch.terrainNear || ch.lod0State === 'loading' || ch.texState === 'loading');
+  }
+
+  /** give the chunk's detail back (buildings b_, near terrain and its picture); the simple version stays */
+  dropDetail(ch) {
+    ch.gen++; // answers still on the way for this chunk are thrown away
+    if (ch.lod0) { this.scene.remove(ch.lod0); ch.lod0.geometry.dispose(); ch.lod0 = null; }
+    if (ch.terrainNear) {
+      this.scene.remove(ch.terrainNear);
+      ch.terrainNear.geometry.dispose();
+      ch.nearMat.dispose();
+      ch.tex.dispose();
+      ch.terrainNear = ch.nearMat = ch.tex = null;
+    }
+    ch.lod0State = 'none';
+    ch.texState = 'none';
+    ch.texSize = 0;
+    ch.farFor = 0;
+    this.applyLOD(ch);
+  }
+
+  /** the page went to the background: keep only the detail around the view (less memory, so the
+   *  phone is less likely to drop the page while another app is open) */
+  trim() {
+    for (const ch of this.chunks.values()) if (!ch.near && this.hasDetail(ch)) this.dropDetail(ch);
+  }
+
+  setQuality(q) {
+    this.q = q;
+    for (const ch of this.chunks.values()) this.applyLOD(ch);
+  }
+
+  /** a ground picture as a texture: decoded (and on phones scaled) in the loader worker */
+  async loadTexture(url, size) {
+    let img;
+    try {
+      img = await loadChunk('img', url, size ? { size } : {});
+    } catch (e) {
+      // no createImageBitmap: the classic way (decoded on the main thread when uploaded)
+      const tex = await this.texLoader.loadAsync(url);
+      tex.flipY = false;
+      return tex;
+    }
+    const tex = new THREE.Texture(img);
+    tex.flipY = false; // an ImageBitmap is uploaded as it is; the near terrain's uv counts from the top
+    tex.needsUpdate = true;
+    // the decoded picture lives on the graphics card now: free the copy in memory
+    tex.onUpdate = () => { if (img.close) img.close(); };
+    return tex;
   }
 
   pump() {
     if (this.hold) return; // the city chunks around the start come first
     while (this.active < 4 && this.queue.length) {
       const [, ch, what] = this.queue.shift();
+      const gen = ch.gen;
       if (what === 'lod0') {
         if (ch.lod0State !== 'none') continue;
         ch.lod0State = 'loading';
         this.active++;
-        fetchJSON(this.base + `chunks/b_${ch.key}.json`)
+        loadChunk('b', this.base + `chunks/b_${ch.key}.json`)
           .then((d) => {
+            if (ch.gen !== gen) return;
             ch.lod0 = this.buildingMesh(d);
             ch.lod0State = 'ready';
             this.scene.add(ch.lod0);
             this.applyLOD(ch);
           })
-          .catch((e) => { console.warn(e); ch.lod0State = 'none'; })
+          .catch((e) => { console.warn(e); if (ch.gen === gen) ch.lod0State = 'none'; })
           .finally(() => { this.active--; this.pump(); });
       } else {
-        if (ch.texState !== 'none') continue;
+        if (ch.texState === 'loading') continue;
+        const size = this.texSizeFor(this.camDist);
+        if (ch.texState === 'ready' && !(ch.texSize && (!size || size > ch.texSize))) continue;
+        const had = ch.texState;
         ch.texState = 'loading';
         this.active++;
-        this.texLoader.loadAsync(this.base + `chunks/g_${ch.key}.png`)
+        this.loadTexture(this.base + `chunks/g_${ch.key}.png`, size)
           .then((tex) => {
+            if (ch.gen !== gen) { tex.dispose(); return; }
             tex.colorSpace = THREE.SRGBColorSpace;
             tex.anisotropy = this.maxAniso;
+            if (ch.terrainNear) {
+              // a sharper picture for a chunk that already has one: swap it in place
+              const old = ch.tex;
+              ch.nearMat.map = tex;
+              ch.nearMat.needsUpdate = true;
+              old.dispose();
+            } else {
+              ch.nearMat = addFloodlight(new THREE.MeshLambertMaterial({ map: tex, flatShading: true }), true);
+              ch.terrainNear = new THREE.Mesh(this.terrainGeometry(ch, 1), ch.nearMat);
+              ch.terrainNear.receiveShadow = true;
+              this.scene.add(ch.terrainNear);
+            }
             ch.tex = tex;
+            ch.texSize = size;
             ch.texState = 'ready';
-            ch.nearMat = addFloodlight(new THREE.MeshLambertMaterial({ map: tex, flatShading: true }), true);
-            ch.terrainNear = new THREE.Mesh(this.terrainGeometry(ch, 1), ch.nearMat);
-            ch.terrainNear.receiveShadow = true;
-            this.scene.add(ch.terrainNear);
             this.applyLOD(ch);
           })
-          .catch((e) => { console.warn(e); ch.texState = 'none'; })
+          .catch((e) => { console.warn(e); if (ch.gen === gen) ch.texState = had === 'ready' && ch.tex ? 'ready' : 'none'; })
           .finally(() => { this.active--; this.pump(); });
       }
     }
@@ -564,7 +765,7 @@ export class World {
     const hasLod0 = near && ch.lod0;
     if (ch.lod1) ch.lod1.visible = !hasLod0;
     if (ch.lod0) ch.lod0.visible = !!hasLod0;
-    this.setTreeDensity(ch, near ? 1 : 0.25);
+    this.setTreeDensity(ch, near ? 1 : 0.25 * this.q.farTrees);
   }
 
   get busy() {

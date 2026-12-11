@@ -16,6 +16,9 @@ import { Hints } from './hints.js';
 import { Welcome } from './welcome.js';
 import { setKidsOn } from './kids.js';
 import { track } from './analytics.js';
+import { Quality } from './quality.js';
+import { setDataVersion } from './loader.js';
+import { fingerprint } from './datacache.js';
 
 applyStatic();
 document.title = t('title');
@@ -27,6 +30,8 @@ const SKY = SKY_DAY.clone();
 // ---------------------------------------------------------------- renderer & scene
 const canvas = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+// picture quality adapts to the device: see quality.js (and the "Leichter Modus" switch in the settings)
+const quality = new Quality();
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.setClearColor(SKY);
@@ -52,7 +57,7 @@ const hemi = new THREE.HemisphereLight('#e4f0fb', '#b9aa8c', 1.35);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff3dc', 2.4);
 sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.mapSize.set(quality.q.shadow, quality.q.shadow);
 sun.shadow.bias = -0.0002;
 sun.shadow.normalBias = 0.6;
 scene.add(sun, sun.target);
@@ -134,7 +139,7 @@ postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
 function resize() {
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const ratio = pixelSize === 1 ? Math.min(window.devicePixelRatio, 2) : 1 / pixelSize;
+  const ratio = pixelSize === 1 ? Math.min(window.devicePixelRatio, quality.q.dpr) : 1 / pixelSize;
   renderer.setPixelRatio(ratio);
   renderer.setSize(w, h, false);
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
@@ -649,6 +654,103 @@ function applyTraffic() {
 }
 document.getElementById('showTraffic').addEventListener('change', applyTraffic);
 
+// ---------------------------------------------------------------- quality level, memory, coming back
+// One level of quality.js at a time; the parts it sets: resolution, shadow map size and how often it
+// is redrawn, rain drops, the near-detail radius, far trees and the view distance.
+let shadowEvery = 1;
+let frameNo = 0;
+function applyQuality(q) {
+  if (sun.shadow.mapSize.x !== q.shadow) {
+    sun.shadow.mapSize.set(q.shadow, q.shadow);
+    if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } // made again at the new size
+  }
+  shadowEvery = q.shadowEvery;
+  // redrawing the shadows only every n-th frame: they follow a moving view a moment later
+  renderer.shadowMap.autoUpdate = shadowEvery === 1;
+  renderer.shadowMap.needsUpdate = true;
+  if (weather) weather.dropScale = q.rain;
+  if (world) world.setQuality({ near: q.near, farTrees: q.farTrees });
+  resize();
+}
+quality.onChange((q) => applyQuality(q));
+const liteEl = document.getElementById('liteMode');
+liteEl.checked = quality.lite;
+liteEl.addEventListener('change', () => {
+  quality.setLite(liteEl.checked);
+});
+
+// Where the visitor was: camera, era, open panel and tour stop. Saved when the page goes to the
+// background; if the phone drops the page from memory meanwhile (or the graphics context is lost),
+// the reload puts everything back as it was instead of starting over.
+const VIEW_KEY = 'coburg-view';
+function saveView() {
+  if (!mapReady) return;
+  const root = sheet.root, cur = sheet.current;
+  const v = {
+    t: Date.now(),
+    p: camera.position.toArray().map((x) => Math.round(x * 10) / 10),
+    g: controls.target.toArray().map((x) => Math.round(x * 10) / 10),
+    year: app.year,
+    root: root ? root.key : null,
+    hash: cur && cur.share && cur.key !== 'share' ? hashFor(cur.share()) : '',
+    tour: tours.tour ? [tours.tour.id, tours.i] : null,
+  };
+  try { sessionStorage.setItem(VIEW_KEY, JSON.stringify(v)); } catch { /* storage unavailable */ }
+}
+function takeSavedView() {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(VIEW_KEY) || 'null');
+    sessionStorage.removeItem(VIEW_KEY);
+    // only a fresh one, and only if the address still points where the visitor was (not a new link)
+    if (!v || Date.now() - v.t > 30 * 60e3) return null;
+    if (location.hash && location.hash !== '#' + v.hash) return null;
+    return v;
+  } catch { return null; }
+}
+const resumed = takeSavedView();
+if (resumed) {
+  camera.position.fromArray(resumed.p);
+  controls.target.fromArray(resumed.g);
+}
+/** after the map is up: open what was open (without flying, the camera is already there) */
+function restoreView(v) {
+  if (v.year && v.year !== app.year) { app.setYear(v.year); clearTimeout(eraCountTimer); } // not counted again
+  const tour = v.tour && app.tours.find((x) => x.id === v.tour[0]);
+  if (tour) { tours.start(tour, v.tour[1], { resume: true }); return; }
+  const r = v.hash ? resolveHash(app, '#' + v.hash) : null;
+  if (r && r.kind === 'lm') { app.showLandmark(r.item, { keepCamera: true, resume: true }); return; }
+  if (r && r.kind === 'poi') { select(r.item); sheet.show(poiView(app, r.item), { root: true }); return; }
+  const views = { ...dockViews, settings: () => settingsView, about: () => aboutView };
+  if (v.root && views[v.root]) sheet.show(views[v.root](), { root: true });
+}
+
+let lostTimer = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    saveView();
+    // less memory while another app is in front: the phone is less likely to drop the page.
+    // The shadow map and the near detail further out come back by themselves.
+    if (world) world.trim();
+    if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+    rt.setSize(1, 1);
+  } else {
+    resize();
+    renderer.shadowMap.needsUpdate = true;
+    if (contextLost) lostTimer = setTimeout(() => location.reload(), 2500);
+  }
+});
+window.addEventListener('pagehide', saveView);
+// the graphics context can be taken away (memory pressure, GPU reset): the city's buffers are no
+// longer in JS memory (world.js), so instead of rebuilding them here the page reloads where it was
+let contextLost = false;
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  contextLost = true;
+  saveView();
+  if (document.visibilityState === 'visible') lostTimer = setTimeout(() => location.reload(), 2500);
+});
+canvas.addEventListener('webglcontextrestored', () => { clearTimeout(lostTimer); saveView(); location.reload(); });
+
 // ---------------------------------------------------------------- main loop
 let world = null;
 let historyLayer = null; // walls and lost gates for the time slider
@@ -659,7 +761,11 @@ const timer = new THREE.Timer();
 let lastWelcomeDraw = 0;
 function frame() {
   timer.update();
-  const dt = Math.min(timer.getDelta(), 0.1);
+  const rawDt = timer.getDelta();
+  const dt = Math.min(rawDt, 0.1);
+  if (contextLost) { requestAnimationFrame(frame); return; }
+  // frame rate counts only while the map is drawn every frame (not behind the start page)
+  quality.frame(rawDt, mapReady && !welcome.isOpen && document.visibilityState === 'visible');
   simMs = Date.now() + simShift;
   if (flight) stepFlight(dt);
   else if (gestures.update(dt) && follow) stopFollow();
@@ -672,6 +778,9 @@ function frame() {
   if (weather) {
     sunMode.ms = simMs;
     weather.apply(sunMode, camDist, scene.fog);
+    // the lowest quality levels see a little less far
+    scene.fog.near *= quality.q.view;
+    scene.fog.far *= quality.q.view;
     weather.update(dt, camera.position, dt);
     floods.update(dt, controls.target, weather.night, app.year === TODAY, (lm) => existsIn(lm, app.year));
   }
@@ -725,6 +834,7 @@ function frame() {
   const nowMs = performance.now();
   if (!welcome.isOpen || nowMs - lastWelcomeDraw > 500) {
     lastWelcomeDraw = nowMs;
+    if (shadowEvery > 1 && frameNo++ % shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
     renderer.setRenderTarget(rt);
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
@@ -915,7 +1025,7 @@ const app = {
     // a lost gate opens the latest era it stood in; a newer building brings you back to today
     if (!existsIn(lm, app.year)) app.setYear([...EPOCHS].reverse().find((y) => existsIn(lm, y)) ?? TODAY);
     select(lm);
-    track('Wahrzeichen', { id: lm.id });
+    if (!opts.resume) track('Wahrzeichen', { id: lm.id });
     // open the panel first: the camera frames the landmark in the space the panel leaves free
     sheet.show(landmarkView(app, lm), { root: !opts.push });
     if (!opts.keepCamera) frameLandmark(lm);
@@ -949,6 +1059,7 @@ const app = {
   // a picture of the 3D view as it is on screen (map labels are HTML and not part of it)
   snapshot() {
     try {
+      renderer.shadowMap.needsUpdate = true;
       renderer.setRenderTarget(rt);
       renderer.render(scene, camera);
       renderer.setRenderTarget(null);
@@ -981,7 +1092,7 @@ function applyRoute() {
   route.show(tour, i, stopY);
 }
 // handle for debugging and automated tests
-window.__app = { camera, controls, sun, renderer, app, tours, gestures, get loc() { return loc; }, get world() { return world; }, get transit() { return transit; }, get weather() { return weather; }, setSim: (ms) => { simShift = ms - Date.now(); simMs = ms; refreshOffset(); } };
+window.__app = { camera, controls, sun, renderer, app, tours, gestures, frameLandmark, quality, get loc() { return loc; }, get world() { return world; }, get transit() { return transit; }, get weather() { return weather; }, setSim: (ms) => { simShift = ms - Date.now(); simMs = ms; refreshOffset(); } };
 // Europe/Berlin offset for an arbitrary instant (opening hours use real time, not the simulated clock)
 function berlinOffsetAt(ms) {
   const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms));
@@ -1028,7 +1139,7 @@ document.getElementById('btnSettings').addEventListener('click', () => sheet.tog
 document.getElementById('btnAbout').addEventListener('click', () => sheet.toggle(aboutView));
 document.getElementById('creditBtn').addEventListener('click', () => sheet.show(aboutView, { root: true }));
 document.getElementById('btnShare').addEventListener('click', () => {
-  if (sheet.root && sheet.root.key === 'share') return sheet.close();
+  if (sheet.section && sheet.section.key === 'share') return sheet.dismiss();
   const cur = sheet.current;
   const target = cur && cur.share ? cur.share() : null;
   loadShareSheet().then(() => sheet.show(lazy.shareView(app, target), { root: !cur || !cur.share })).catch((e) => console.warn('share', e));
@@ -1074,7 +1185,7 @@ sheet.onPeek(() => {
 });
 sheet.onChange(() => {
   measureShift();
-  const root = sheet.root, cur = sheet.current;
+  const root = sheet.section, cur = sheet.current; // above a running tour: what was opened on top of it
   for (const b of document.querySelectorAll('#dock button[data-view]')) b.setAttribute('aria-expanded', String(!!root && root.key === b.dataset.view));
   document.getElementById('btnSettings').setAttribute('aria-expanded', String(!!root && root.key === 'settings'));
   document.getElementById('btnAbout').setAttribute('aria-expanded', String(!!root && root.key === 'about'));
@@ -1223,7 +1334,7 @@ const welcome = new Welcome((go) => {
   if (mapReady) mapShown();
   else loadingEl.focus({ preventScroll: true }); // the loading screen is what is left: let it be read
 });
-if (Welcome.wanted()) welcome.open();
+if (!resumed && Welcome.wanted()) welcome.open();
 // the map is visible: the choice from the start page, then the one-time hints
 function mapShown() {
   const go = startGo;
@@ -1247,11 +1358,17 @@ function mapShown() {
 
 async function main() {
   resize();
-  meta = await fetchJSON(BASE + 'meta.json');
-  world = new World(scene, renderer, meta, BASE);
+  const metaRes = await fetch(BASE + 'meta.json');
+  if (!metaRes.ok) throw new Error('meta.json ' + metaRes.status);
+  const metaText = await metaRes.text();
+  meta = JSON.parse(metaText);
+  // the chunks are kept in the browser per data version (a new build has a new meta.json)
+  setDataVersion(meta.version || fingerprint(metaText));
+  world = new World(scene, renderer, meta, BASE, { handheld: quality.handheld });
   historyLayer = new History(scene);
   resize();
   weather = new Weather(scene, sun, hemi, renderer, world.buildingMat);
+  applyQuality(quality.q);
   // live weather is opt-in; fetched only once someone switches it on
   weather.enabled = false;
   try {
@@ -1283,7 +1400,8 @@ async function main() {
   mapReady = true;
   welcome.setProgress(1, true);
   loadingEl.classList.add('done');
-  openHash(true);
+  if (resumed) restoreView(resumed);
+  else openHash(true);
   if (!welcome.isOpen) mapShown();
   parking.poll();
   const historyP = historyLayer.load(BASE + 'history.json').catch((e) => console.warn('history', e));

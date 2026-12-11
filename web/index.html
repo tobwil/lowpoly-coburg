@@ -79,7 +79,9 @@
       <button id="sheetShare" class="icon" hidden data-t-aria="share" data-t-title="share"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9M4.5 4.5 8 1l3.5 3.5M2.5 8v6h11V8" /></svg></button>
       <button id="sheetClose" class="icon" data-t-aria="close">×</button>
     </div>
+    <button id="sheetResume" class="resume" hidden></button>
     <div id="sheetBody"></div>
+    <div id="sheetFoot" hidden></div>
     <div id="sheetLive" class="sr-only" aria-live="polite"></div>
   </section>
 
@@ -104,6 +106,10 @@
         <label class="check"><input id="showLabels" type="checkbox" checked /> <span data-t="names">Namen</span></label>
         <label class="check"><input id="showTraffic" type="checkbox" checked /> <span data-t="traffic">Busse &amp; Züge</span></label>
         <label class="check"><input id="showWeather" type="checkbox" /> <span data-t="liveWeather">Live-Wetter</span></label>
+      </div>
+      <div class="row lite">
+        <label class="check"><input id="liteMode" type="checkbox" aria-describedby="liteHint" /> <span data-t="liteMode">Leichter Modus</span></label>
+        <span id="liteHint" class="muted small" data-t="liteHint">Für ältere Handys: läuft flüssiger, etwas weniger scharf</span>
       </div>
     </div>
   </div>

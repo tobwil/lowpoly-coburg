@@ -1,6 +1,11 @@
 // One panel for everything that opens: side panel on wide screens, bottom sheet on small ones (see style.css).
 // Views form a stack so that e.g. place list → place details → back works.
-// A view: { key, title(): string, render(body), share?(): target, leave?(), onClose?() }
+// A view: { key, title(): string, render(body), foot?(el), share?(): target, leave?(), onClose?() }
+// foot(el): buttons that must always stay in reach (tour: back / read aloud / next) go into a bar below the
+// scrolling text instead of its end, so a long text or a riddle can never push them out of the panel.
+// A view with keep: true (a running tour) stays in the stack while you look around: whatever opens from the
+// map, the dock or the top bar goes on top of it, closing that brings you back, and a bar under the header
+// (resume(): its label) leads back at any time. Only its own close, back or "end tour" ends it.
 import { t } from './i18n.js';
 
 // phones (bottom sheet): views marked "peek" open half high so the map stays in view; the grip, a drag on
@@ -18,6 +23,9 @@ export class Sheet {
     this.body = document.getElementById('sheetBody');
     this.backBtn = document.getElementById('sheetBack');
     this.shareBtn = document.getElementById('sheetShare');
+    this.foot = document.getElementById('sheetFoot');
+    this.resumeBtn = document.getElementById('sheetResume');
+    this.resumeBtn.addEventListener('click', () => this.popTo(this.anchor));
     this.stack = [];
     this.shown = null;
     this.listeners = [];
@@ -32,7 +40,7 @@ export class Sheet {
     BOTTOM.addEventListener('change', () => { if (!BOTTOM.matches) this.setPeek(false); });
     this.opener = null; // element that had focus before the panel opened; gets it back on close
     this.live = document.getElementById('sheetLive');
-    document.getElementById('sheetClose').addEventListener('click', () => this.close());
+    document.getElementById('sheetClose').addEventListener('click', () => this.dismiss());
     this.backBtn.addEventListener('click', () => this.back());
     this.shareBtn.addEventListener('click', () => {
       const v = this.current;
@@ -48,6 +56,16 @@ export class Sheet {
 
   get current() { return this.stack[this.stack.length - 1] || null; }
   get root() { return this.stack[0] || null; }
+  /** index of the view that stays open while you look around (a running tour), -1 if none */
+  get anchor() {
+    for (let i = this.stack.length - 1; i >= 0; i--) if (this.stack[i].keep) return i;
+    return -1;
+  }
+  /** what a dock button opened: the first view above the kept one, else the root */
+  get section() {
+    const a = this.anchor;
+    return a >= 0 && a < this.stack.length - 1 ? this.stack[a + 1] : this.root;
+  }
   get open() { return this.stack.length > 0; }
 
   onChange(fn) { this.listeners.push(fn); }
@@ -95,7 +113,7 @@ export class Sheet {
       if (!this.dragged) return;
       if (dy < -DRAG) this.setPeek(false);
       else if (dy > DRAG && !this.peek) this.setPeek(true);
-      else if (dy > DRAG * 2) { this.el.style.maxHeight = ''; this.close(); }
+      else if (dy > DRAG * 2) { this.el.style.maxHeight = ''; this.dismiss(); }
       else this.el.style.maxHeight = '';
       setTimeout(() => { this.dragged = false; }, 0); // the click after a drag is not a tap
     };
@@ -109,10 +127,12 @@ export class Sheet {
     const active = document.activeElement;
     if (!this.open || !this.el.contains(active)) this.opener = active && active !== document.body ? active : null;
     // remember where focus was in the view below, for "back"
-    if (!root && this.current && this.current.key !== view.key) this.current.focusAt = this.focusSnapshot();
+    if (this.current && this.current.key !== view.key && (!root || this.current.keep)) this.current.focusAt = this.focusSnapshot();
     if (root) {
-      for (const v of this.stack) if (v !== view && v.onClose) v.onClose();
-      this.stack = [view];
+      // a running tour stays below (unless a tour replaces it): the new view goes on top of it
+      const a = view.keep ? -1 : this.anchor;
+      for (const v of this.stack.slice(a + 1)) if (v !== view && v.onClose) v.onClose();
+      this.stack = [...this.stack.slice(0, a + 1), view];
     } else {
       const cur = this.current;
       if (cur && cur.key === view.key) this.stack[this.stack.length - 1] = view;
@@ -123,15 +143,33 @@ export class Sheet {
 
   /** dock buttons: open the view, or close it when it is already the open root */
   toggle(view) {
-    if (this.root && this.root.key === view.key) this.close();
+    const s = this.section;
+    if (s && s.key === view.key) this.dismiss();
     else this.show(view, { root: true });
   }
 
   back() {
     if (this.stack.length < 2) return this.close();
-    const v = this.stack.pop();
-    if (v.onClose) v.onClose();
-    this.render(true, this.current.focusAt || 'title');
+    this.popTo(this.stack.length - 2);
+  }
+
+  /** close the views above index i and show that one again */
+  popTo(i) {
+    if (i < 0 || i >= this.stack.length - 1) return;
+    while (this.stack.length > i + 1) {
+      const v = this.stack.pop();
+      if (v.onClose) v.onClose();
+    }
+    const cur = this.current;
+    this.render(true, cur.focusAt || 'title');
+    if (cur.onResume) cur.onResume();
+  }
+
+  /** the panel's close button: back to a running tour when you were looking around, else close */
+  dismiss() {
+    const a = this.anchor;
+    if (a >= 0 && a < this.stack.length - 1) this.popTo(a);
+    else this.close();
   }
 
   close() {
@@ -168,6 +206,12 @@ export class Sheet {
     this.shareBtn.hidden = !v.share;
     this.body.replaceChildren();
     v.render(this.body);
+    this.foot.replaceChildren();
+    if (v.foot) v.foot(this.foot);
+    this.foot.hidden = !this.foot.hasChildNodes();
+    const a = this.anchor, kept = a >= 0 && a < this.stack.length - 1 ? this.stack[a] : null;
+    this.resumeBtn.hidden = !kept;
+    if (kept) this.resumeBtn.replaceChildren(ico('‹'), ' ' + (kept.resume ? kept.resume() : kept.title()));
     this.el.classList.remove('hidden');
     this.body.scrollTop = keep;
     this.backBtn.title = t('back');

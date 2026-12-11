@@ -127,6 +127,15 @@ button.link:hover, button.link[aria-expanded="true"] { color: var(--accent); }
 button.icon { background: none; border: 0; cursor: pointer; font-size: 20px; line-height: 1; min-width: 36px; min-height: 36px; display: grid; place-items: center; }
 button.icon:hover { color: var(--accent); }
 #sheetBody { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+/* buttons that must stay in reach (tour: back / read aloud / next): below the scrolling text, never cut off */
+#sheetFoot { flex: none; padding: 8px 12px; border-top: 2px solid var(--ink); background: var(--paper); }
+/* a tour keeps running while you look at another place: the way back, right under the header */
+button.resume {
+  flex: none; display: flex; align-items: center; gap: 6px; width: 100%; min-height: 36px; padding: 6px 12px;
+  border: 0; border-bottom: 1px solid var(--line); background: #fff4d6; color: var(--accent); font-weight: bold;
+  text-align: left; cursor: pointer;
+}
+button.resume:hover { background: var(--accent); color: var(--paper); }
 
 .sec { padding: 10px 12px; }
 .sec + .sec { border-top: 1px solid var(--line); }
@@ -200,7 +209,8 @@ button.icon:hover { color: var(--accent); }
 .progress { height: 4px; background: var(--line); margin: 6px 0 10px; }
 .progress div { height: 100%; background: var(--accent); transition: width 0.4s; }
 .tournav { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; }
-.tournav .btn { justify-content: center; }
+.tournav .btn { justify-content: center; white-space: nowrap; }
+@media (max-width: 420px) { .tournav { gap: 6px; } .tournav .btn { padding: 4px 6px; } }
 
 /* kids mode (Türmer Hannes): riddle, badges, badge book */
 .kidsswitch { background: #fff4d6; }

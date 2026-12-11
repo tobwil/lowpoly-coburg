@@ -34,6 +34,7 @@ from shapely.strtree import STRtree
 
 import ages
 import altstadt
+import fenster
 import history
 import landmarks
 import ring
@@ -60,8 +61,9 @@ def log(*a):
 class Palette:
     """Global colour table. Entry = (r, g, b, windows[, base]) with sRGB 0-255 colours.
 
-    windows: 0 none, 1 generic grid, 2-5 old-town styles (see altstadt.py); those carry the building's
-    ground height (scene y) as 5th value so the shader can place ground floor, plinth and shop windows."""
+    windows: 0 none, else the window style from fenster.py (1 houses, 2-5 old town, 6 large buildings,
+    7 towers); those carry the building's ground height (scene y) as 5th value so the shader can place
+    storeys, ground floor, plinth and shop windows."""
 
     def __init__(self):
         self.idx = {}
@@ -69,8 +71,9 @@ class Palette:
 
     def __call__(self, rgb, win=0, base=None):
         key = (int(rgb[0]), int(rgb[1]), int(rgb[2]), int(win))
-        if base is not None and win >= 2:
-            key = key + (round(float(base), 1),)
+        if base is not None and win >= 1:
+            # old town: to 0.1 m (ground floor, plinth, shops); elsewhere 1 m is enough for the storeys
+            key = key + ((round(float(base), 1) if 2 <= win <= 5 else float(round(float(base)))),)
         if key not in self.idx:
             self.idx[key] = len(self.items)
             self.items.append(list(key))
@@ -276,6 +279,9 @@ def load_buildings(poly):
     age = ages.Ages()  # year built per building, for the time slider
     old = altstadt.Altstadt(load_osm()[0])
     glass_i, chimney_i = PAL(altstadt.hexrgb(altstadt.GLASS)), PAL(altstadt.hexrgb(altstadt.CHIMNEY))
+    log("  footprints for party walls ...")
+    nb = fenster.Neighbours(glob.glob(os.path.join(RAW, "lod2", "*.gml")), NS)
+    styles = defaultdict(int)
     tops = []  # per building: centre x, y, highest roof point z and where it is (x, y), for the signs
     walls = []  # (footprint xy, highest roof point) per building: what stands between a camera and a landmark
     keepout = defaultdict(list)  # chunk -> polygons (UTM xy) where no tree may stand
@@ -352,10 +358,20 @@ def load_buildings(poly):
             else:
                 fp0 = Polygon(pts[:, :2]).convex_hull if len(pts) >= 3 else None
                 year = age.year(cx, cy, fp0)
-            win = 1 if (has_windows(function, height) and not (override and override.get("no_windows"))) else 0
-            if old_town and has_windows(function, height):
-                win = a_style
+            # windows by building type (fenster.py): none on churches (modelled below) and on landmarks with
+            # their own windows, few on towers, wider rows on large buildings; none on party walls
+            fp_w = None
+            if ground:
+                try:
+                    fp_w = Polygon(max(ground, key=len)[:, :2]).buffer(0)
+                except Exception:
+                    fp_w = None
+            win = 0
+            if has_windows(function, height):
+                win = fenster.style(function, height, fp_w, override, a_style if old_town else None)
+            styles[win] += 1
             wall_i = PAL(wall_c, win, zmin - BASE_H)
+            blank_i = PAL(wall_c, 0)
             roof_i = PAL(roof_c, 0)
 
             # city gates and church towers: the shell above the shaft is rebuilt as low-poly detail
@@ -371,9 +387,25 @@ def load_buildings(poly):
                                     PAL(hexrgb(BRIDGE_TOP), 0)))
             if is_bridge:
                 surfaces = []
-            for kind, rings in surfaces:
-                if cut and landmarks.is_cut(kind, rings[0], cut):
-                    continue
+            kept = [(kind, rings) for kind, rings in surfaces if not (cut and landmarks.is_cut(kind, rings[0], cut))]
+            party = [False] * len(kept)
+            if win:
+                info = [fenster.wall_info(r[0]) if k == "WallSurface" else None for k, r in kept]
+                party = nb.party_walls(bid, info)
+                styles["party walls"] += sum(party)
+            church_shape = None
+            if has_windows(function, height):
+                if override:
+                    church_shape = fenster.CHURCH_LANDMARKS.get(override["key"])
+                elif fenster.is_church(function):
+                    church_shape = "pointed"
+            if church_shape:
+                for tv, pi in fenster.church(kept, wall_c, PAL, church_shape, [z for _, z, _ in cut]):
+                    lod0.add(ch, tv, pi, year)
+                    if override:
+                        lod1.add(ch, tv, pi, year)
+                styles["churches"] += 1
+            for (kind, rings), is_party in zip(kept, party):
                 if kind == "WallSurface":
                     rings = [r.copy() for r in rings]
                     for r in rings:
@@ -382,7 +414,7 @@ def load_buildings(poly):
                 if res is None:
                     continue
                 verts, tris = res
-                idx = wall_i
+                idx = blank_i if is_party else wall_i
                 if kind == "RoofSurface":
                     idx = roof_i
                 lod0.add(ch, verts[tris.ravel()], idx, year)
@@ -408,6 +440,7 @@ def load_buildings(poly):
         log(f"  {os.path.basename(path)}: {count - n_before} buildings ({time.time() - t:.0f}s)")
     log(f"  {count} buildings inside the city; building years: {age.stats}")
     log(f"  old town: {old.count}")
+    log(f"  windows: {dict(styles)}")
     extra = lm.details(PAL, height_at)
     for ch, tri_verts, pal_i, year in extra:
         lod0.add(ch, tri_verts, pal_i, year)
@@ -1000,6 +1033,8 @@ def main():
         "buildings": nbuild,
         "attribution": "Geodaten: © Bayerische Vermessungsverwaltung (CC BY 4.0) · Karte: © OpenStreetMap-Mitwirkende (ODbL)"
                        " · Fahrplan: gtfs.de / DELFI e.V. (CC BY 4.0)",
+        # a new build gets a new version: browsers keep the chunks in their data cache per version (web/src/datacache.js)
+        "version": time.strftime("%Y%m%d-%H%M%S"),
     }
     with open(os.path.join(OUT, "meta.json"), "w") as f:
         json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))

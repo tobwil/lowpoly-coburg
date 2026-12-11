@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright'); // the pre-installed one is fine
 import { OG_MARK_CSS, OG_MARK_HTML } from './og-mark.mjs';
 
-const OUT = path.resolve('public/og');
+const OUT = path.resolve(process.env.OG_OUT || 'public/og'); // OG_OUT: try out somewhere else
 const W = 1200, H = 630;
 // eras: the old town from the south-west, where wall, moat and gates show best
 const OLD_TOWN = { x: -560, y: 47, z: 210, d: 750, h: 40, p: 36 };
@@ -57,26 +57,31 @@ const targets = await page.evaluate(() => ({
 }));
 const all = ['start', ...targets.lms, ...targets.tours, 'zeit-1530', 'zeit-1700', 'zeit-1900'];
 const only = process.argv.slice(2);
-// one way of looking for all pictures: from the south-west, the Veste on the hill behind
-const VIEW = { h: 40, p: 30 };
-const DIST = { 'veste-coburg': 560, 'landestheater': 420, 'hofgarten': 650 };
-const HEADING = { 'schloss-eichhof': 200 }; // at the edge of the model: look inwards
+// landmarks: the same view as after a tap on them (frameLandmark in main.js: towards the main front,
+// close enough that the whole building fills the picture; small ones from low down and near)
 for (const id of only.length ? all.filter((x) => only.includes(x)) : all) {
-  await page.evaluate(([id, oldTown, view, dist, heading]) => {
-    const { app, tours } = window.__app;
+  await page.evaluate(([id, oldTown]) => {
+    const { app, tours, frameLandmark } = window.__app;
     tours.stop();
     app.sheet.close();
     app.setYear(9999);
-    const lmView = (lm, d, hd) => app.showView({ x: lm.x, y: lm.y, z: lm.z, d, ...view, ...(hd ? { h: hd } : {}) });
+    const lmById = (x) => app.landmarks.find((l) => l.id === x);
     if (id === 'start') app.showView({ x: -150, y: 70, z: -60, d: 1706, h: 47, p: 17 }); // the map's start view
     else if (id.startsWith('zeit-')) app.showView({ ...oldTown, year: Number(id.slice(5)) });
     else if (id.startsWith('tour-')) {
       // the tour with its route, seen from above its first stop
       const tour = app.tours.find((t) => 'tour-' + t.id === id);
       app.startTour(tour);
-      lmView(app.lmByName.get(tour.stops[0].lm), 650);
-    } else lmView(app.landmarks.find((l) => l.id === id), dist[id] || 380, heading[id]);
-  }, [id, OLD_TOWN, VIEW, DIST, HEADING]);
+      const lm = app.lmByName.get(tour.stops[0].lm);
+      app.showView({ x: lm.x, y: lm.y, z: lm.z, d: 520, h: 40, p: 30 });
+    } else {
+      const lm = lmById(id);
+      // a lost gate: in the latest era it stood in (as the app does)
+      if (lm.to) app.setYear([1900, 1700, 1530].find((y) => y < lm.to && !(lm.from > y)));
+      // no known front (lost gates, parks): from the south-west, like the map's start view
+      frameLandmark(lm.view != null ? lm : { ...lm, view: -0.7 });
+    }
+  }, [id, OLD_TOWN]);
   await page.waitForTimeout(800);
   await page.evaluate(() => { const { app } = window.__app; app.orbit(false); });
   await settle();
