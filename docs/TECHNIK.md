@@ -67,6 +67,8 @@ Diese Seite beschreibt ausführlich, wie MiniCoburg gebaut ist und was jede Funk
 - `web/src/tours.js`: Tour-Player mit Aufnahmen bzw. Sprachausgabe, Auslösung bei Ankunft
 - `web/src/locate.js`: GPS, Kompass, Positionsmarker, Drohnenkamera
 - `web/src/share.js`: Links, Hash-Auflösung, QR-Codes
+- `web/scripts/content-model.mjs`, `web/scripts/seo-pages.mjs`: nach `vite build` aus `dist/data` die Textseiten für Suchmaschinen und KI-Assistenten (`/entdecken/`, `/wahrzeichen/<id>/`, `/touren/<id>/`, `/orte/<id>/`, `/zeitreise/<jahr>/`, `/ki/`, englisch unter `/en/…`) mit schema.org-Daten, dazu `sitemap.xml`, `robots.txt` (KI-Crawler erlaubt, `/audio/` gesperrt), `llms.txt`, `llms-full.txt`, `data/content.json` und `.well-known/ai-catalog.json`
+- `web/netlify/functions/mcp.mts`: MCP-Server unter `/mcp` (nur lesend, ohne Anmeldung, Protokoll 2026-07-28 und ältere Versionen mit `initialize`), Server-Card unter `/mcp/server-card`; liest `data/content.json`
 
 ## Tägliche Aktualisierung (GitHub Action → Netlify)
 

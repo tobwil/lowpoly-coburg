@@ -60,7 +60,7 @@ const STR = {
     legendTitle: 'Symbole auf der Karte', legendFoot: 'Tippe auf ein Symbol für Öffnungszeiten und Preise. Welche Symbole erscheinen, wählst du unter „Orte“.',
     searchPh: 'Suche: Veste, Museum, Tour…', searchLabel: 'Wahrzeichen, Orte und Touren durchsuchen', searchNone: 'Nichts gefunden. Versuch es mit einem anderen Namen.', searchCount: '{n} Treffer',
     allLandmarks: 'Alle', one_landmark: 'Wahrzeichen', one_tour: 'Tour', one_district: 'Stadtteil',
-    skipList: 'Wahrzeichen als Liste (statt 3D-Karte)', lmListBtn: 'Alle Wahrzeichen als Liste',
+    skipList: 'Wahrzeichen als Liste (statt 3D-Karte)', skipText: 'Alle Inhalte als Textseiten', textHref: '/entdecken/', textPages: 'Alle Inhalte als Text', aiPages: 'Für KI-Assistenten (MCP)', aiHref: '/ki/', lmListBtn: 'Alle Wahrzeichen als Liste',
     lmListIntro: 'Alle Wahrzeichen der 3D-Karte als Liste. Ein Klick öffnet Beschreibung und Geschichte, die Karte fliegt mit.',
     badgeSlot: '{i}. {name}: {badge}',
     dataTitle: 'Daten & Lizenzen', disclaimer: 'Öffnungszeiten und Preise ohne Gewähr – bitte vor dem Besuch auf den verlinkten Seiten prüfen.',
@@ -151,7 +151,7 @@ const STR = {
     legendTitle: 'Symbols on the map', legendFoot: 'Tap a symbol for opening hours and prices. Choose which symbols appear under “Places”.',
     searchPh: 'Search: Veste, museum, tour…', searchLabel: 'Search landmarks, places and tours', searchNone: 'Nothing found. Try another name.', searchCount: '{n} results',
     allLandmarks: 'All', one_landmark: 'Landmark', one_tour: 'Tour', one_district: 'District',
-    skipList: 'Landmarks as a list (instead of the 3D map)', lmListBtn: 'All landmarks as a list',
+    skipList: 'Landmarks as a list (instead of the 3D map)', skipText: 'All content as text pages', textHref: '/en/explore/', textPages: 'All content as text', aiPages: 'For AI assistants (MCP)', aiHref: '/en/ai/', lmListBtn: 'All landmarks as a list',
     lmListIntro: 'All landmarks of the 3D map as a list. Selecting one opens its description and history, and the map flies along.',
     badgeSlot: '{i}. {name}: {badge}',
     dataTitle: 'Data & licences', disclaimer: 'Opening hours and prices may change – please check the linked pages before your visit.',
@@ -209,6 +209,7 @@ export function applyStatic(root = document) {
   for (const el of root.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
   for (const el of root.querySelectorAll('[data-t-title]')) el.title = t(el.dataset.tTitle);
   for (const el of root.querySelectorAll('[data-t-aria]')) el.setAttribute('aria-label', t(el.dataset.tAria));
+  for (const el of root.querySelectorAll('[data-t-href]')) el.setAttribute('href', t(el.dataset.tHref));
   // the language switch speaks the other language (screen readers pick the matching voice)
   for (const el of root.querySelectorAll('[data-t-other]')) el.lang = lang === 'de' ? 'en' : 'de';
 }

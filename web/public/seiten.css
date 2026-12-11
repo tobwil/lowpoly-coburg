@@ -1,0 +1,62 @@
+/* Text pages (/entdecken/, /wahrzeichen/…, /en/…), written by scripts/seo-pages.mjs. Same look as the map's panels. */
+* { box-sizing: border-box; }
+:root { color-scheme: light; --ink: #2b2622; --paper: #fbf6ec; --line: #d9cfbf; --muted: #6b6258; --accent: #b4513a; --red: #c0392b; }
+html { background: #9fc6dd; }
+body { margin: 0; padding: 0 12px 40px; font: 17px/1.6 Georgia, "Times New Roman", serif; color: var(--ink); }
+a { color: var(--accent); }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.top { max-width: 760px; margin: 0 auto; padding: 14px 0 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+.brand { font: 700 22px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink); text-decoration: none; }
+.brand .wm1 { color: var(--red); }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 14px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.top nav a { color: var(--ink); }
+.top nav .lang { font-weight: 700; }
+main { max-width: 760px; margin: 0 auto; background: var(--paper); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 18px 24px 28px; }
+.crumbs { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; margin-bottom: 14px; color: var(--muted); }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 20px; margin: 28px 0 6px; color: var(--accent); }
+h2 a { color: inherit; }
+h3 { font-size: 17px; margin: 18px 0 4px; }
+p, ul, ol, dl { margin: 0 0 12px; }
+ul, ol { padding-left: 22px; }
+.kicker { font: 13px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--muted); margin: 0 0 12px; text-transform: uppercase; letter-spacing: .04em; }
+.lead { font-size: 19px; }
+.label { font-weight: 700; }
+p.label { margin-bottom: 2px; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.go { margin: 16px 0 18px; }
+.btn { display: inline-block; background: var(--ink); color: var(--paper); text-decoration: none; padding: 10px 16px; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--accent); font: 700 15px/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.btn:hover { background: var(--accent); border-color: var(--accent); box-shadow: 3px 3px 0 var(--ink); }
+figure { margin: 0 0 16px; }
+figure img { display: block; width: 100%; height: auto; border: 2px solid var(--ink); }
+audio { width: 100%; max-width: 480px; }
+.facts { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 18px; }
+dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; }
+dl.facts dt { font-weight: 700; }
+dl.facts dd { margin: 0; overflow-wrap: anywhere; }
+.stops > li { margin-bottom: 18px; }
+.stops h2, .stops h3 { margin-top: 8px; }
+.opts { list-style: disc; }
+details { margin: 0 0 12px; }
+summary { cursor: pointer; color: var(--accent); }
+.kids { border-top: 2px dashed var(--line); margin-top: 28px; }
+.cards { list-style: none; padding: 0; }
+.cards li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cards .muted { font-size: 15px; }
+.inline { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+pre { background: #f1e9d9; border: 1px solid var(--line); padding: 10px 12px; overflow-x: auto; font-size: 15px; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+footer { max-width: 760px; margin: 18px auto 0; font-size: 13px; line-height: 1.5; color: var(--ink); }
+footer a { color: var(--ink); }
+@media (max-width: 520px) {
+  body { padding: 0 8px 32px; font-size: 16px; }
+  main { padding: 14px 14px 22px; }
+  h1 { font-size: 25px; }
+  .lead { font-size: 17px; }
+}
+@media print {
+  html, body { background: none; }
+  main { border: 0; box-shadow: none; }
+  .top nav, .go, audio, footer { display: none; }
+}
