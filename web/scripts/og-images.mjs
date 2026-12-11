@@ -9,6 +9,7 @@ import { preview } from 'vite';
 import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)('playwright'); // the pre-installed one is fine
+import { OG_MARK_CSS, OG_MARK_HTML } from './og-mark.mjs';
 
 const OUT = path.resolve('public/og');
 const W = 1200, H = 630;
@@ -21,20 +22,17 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
 page.on('pageerror', (e) => console.warn('page error:', e.message));
 
-await page.goto(base + '?lang=de', { waitUntil: 'load' });
+await page.goto(base + '?lang=de&map', { waitUntil: 'load' }); // ?map: no start page
 await page.waitForFunction(() => document.getElementById('loading').classList.contains('done'), null, { timeout: 240000 });
-// only the 3D view, and a small mark of the site in the corner
-await page.addStyleTag({ content: `
-  body > *:not(#view):not(#ogmark) { display: none !important; }
-  #ogmark { position: fixed; left: 18px; bottom: 16px; padding: 6px 12px; background: #fbf6ec; color: #2b2622;
-    border: 3px solid #2b2622; font: bold 22px/1.2 ui-monospace, Menlo, Consolas, monospace; box-shadow: 4px 4px 0 #2b2622; }
-  #ogmark span { font-weight: normal; color: #b4513a; }` });
-await page.evaluate(() => {
+// only the 3D view, and the mark of the site in the corner: the Veste and "MiniCoburg" (src/logo.js)
+await page.addStyleTag({ content: OG_MARK_CSS + `
+  body > *:not(#map):not(#ogmark), #map > *:not(#view) { display: none !important; }` });
+await page.evaluate((html) => {
   const m = document.createElement('div');
   m.id = 'ogmark';
-  m.innerHTML = 'Mini-Coburg <span>3D</span>';
+  m.innerHTML = html;
   document.body.append(m);
-});
+}, OG_MARK_HTML);
 
 async function settle() {
   // wait until the camera flight has ended (slow in a software renderer) and the map tiles are loaded

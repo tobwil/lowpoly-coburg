@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ERA_TEXT, EPOCHS, TODAY } from '../src/eras.js';
 
-export const SITE = (process.env.SITE_URL || 'https://coburg-lowpoly.netlify.app').replace(/\/$/, '');
+export const SITE = (process.env.SITE_URL || 'https://minicoburg.de').replace(/\/$/, '');
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // previews show about two lines: cut at a word, not inside one
@@ -23,7 +23,7 @@ function page({ id, lang, title, desc, image, alt }) {
   const up = en ? '../../../' : '../../';
   const target = up + (en ? '?lang=en' : '') + '#' + id;
   const self = `${SITE}/s/${id}/${en ? 'en/' : ''}`;
-  const site = 'Mini-Coburg';
+  const site = 'MiniCoburg';
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -96,7 +96,7 @@ export function writeSharePages(dist) {
     for (const lang of ['de', 'en']) {
       const dir = path.join(dist, 's', it.id, lang === 'en' ? 'en' : '');
       fs.mkdirSync(dir, { recursive: true });
-      const alt = it.image === 'start' ? (lang === 'en' ? 'Mini-Coburg: the town of Coburg as a 3D model' : 'Mini-Coburg: die Stadt Coburg als 3D-Modell') : T[lang].view.replace('{n}', it[lang].title);
+      const alt = it.image === 'start' ? (lang === 'en' ? 'MiniCoburg: the town of Coburg as a 3D model' : 'MiniCoburg: die Stadt Coburg als 3D-Modell') : T[lang].view.replace('{n}', it[lang].title);
       fs.writeFileSync(path.join(dir, 'index.html'), page({ id: it.id, lang, ...it[lang], image: it.image, alt }));
       n++;
     }

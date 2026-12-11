@@ -1,10 +1,10 @@
-# Mini-Coburg
+# MiniCoburg
 
 **Die Stadt in 3D entdecken.** (Repository: `lowpoly-coburg`)
 
-**Live:** https://coburg-lowpoly.netlify.app (mit Echtzeit-Verspätungen)
+**Live:** https://minicoburg.de (mit Echtzeit-Verspätungen)
 
-Mini-Coburg ist eine Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gelände und Boden kommen aus offenen Daten. Busse und Züge fahren nach Fahrplan durch die Stadt. Die Idee stammt von der Low-Poly-Karte von Helsinki (helsinki.catjam.fi).
+MiniCoburg ist eine Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gelände und Boden kommen aus offenen Daten. Busse und Züge fahren nach Fahrplan durch die Stadt. Die Idee stammt von der Low-Poly-Karte von Helsinki (helsinki.catjam.fi).
 
 ## Was drin ist
 
@@ -59,8 +59,8 @@ Die Rohdaten (etwa 1,4 GB) und die erzeugten Kacheln sind nicht im Repository. B
 
 ## Lizenz, Impressum, Datenschutz
 
-- **Quellcode**: [Apache License 2.0](LICENSE). Wer den Code weitergibt oder darauf aufbaut, muss die [NOTICE](NOTICE)-Datei mitliefern und „Tobias Wilhelm, Mini-Coburg“ mit Link zum Projekt nennen.
-- **Inhalte** (Texte zu Wahrzeichen und Orten, Tour- und Kindertexte, Arbeitsblätter, Vorschaubilder): [CC BY 4.0](LICENSE-CONTENT.md), Namensnennung „Tobias Wilhelm, Mini-Coburg“.
+- **Quellcode**: [Apache License 2.0](LICENSE). Wer den Code weitergibt oder darauf aufbaut, muss die [NOTICE](NOTICE)-Datei mitliefern und „Tobias Wilhelm, MiniCoburg“ mit Link zum Projekt nennen.
+- **Inhalte** (Texte zu Wahrzeichen und Orten, Tour- und Kindertexte, Arbeitsblätter, Vorschaubilder): [CC BY 4.0](LICENSE-CONTENT.md), Namensnennung „Tobias Wilhelm, MiniCoburg“.
 - **Sprecherstimme und Audios** (`web/public/audio/`): Die Stimme ist Tobias Wilhelms eigene, als KI-Stimme nachgebildet. Ausgenommen, alle Rechte vorbehalten; keine Weiterverwendung, kein Training oder Klonen.
 - **Daten Dritter** (Geodaten, OSM, Fahrplan, Wetter): eigene Lizenzen, siehe Tabelle oben.
 

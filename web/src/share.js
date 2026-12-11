@@ -17,7 +17,7 @@ export function hashFor(target) {
   return target.id; // landmarks, tours ("tour-luther") and eras ("zeit-1530")
 }
 
-/** the app's own address (without page, hash and query), e.g. https://coburg-lowpoly.netlify.app/ */
+/** the app's own address (without page, hash and query), e.g. https://minicoburg.de/ */
 export function root() {
   const u = new URL('./', location.href);
   u.hash = ''; u.search = '';
@@ -115,7 +115,7 @@ export function sendImage(img, { title, text, url } = {}) {
   else img.ready.then((x) => x && download(x));
 }
 
-/** label under a picture: "Mini-Coburg", the item, and the address of the map */
+/** label under a picture: "MiniCoburg", the item, and the address of the map */
 export function captionBar(src, label) {
   const W = src.width;
   const bar = Math.round(Math.max(44, W * 0.045));
@@ -130,7 +130,7 @@ export function captionBar(src, label) {
   const y = src.height + bar * 0.53;
   g.font = `bold ${Math.round(bar * 0.42)}px ui-monospace, Menlo, Consolas, monospace`;
   g.textAlign = 'left';
-  g.fillText(label ? 'Mini-Coburg · ' + label : 'Mini-Coburg', bar * 0.4, y, W * 0.6);
+  g.fillText(label ? 'MiniCoburg · ' + label : 'MiniCoburg', bar * 0.4, y, W * 0.6);
   g.font = `${Math.round(bar * 0.34)}px ui-monospace, Menlo, Consolas, monospace`;
   g.fillStyle = '#6b6258'; g.textAlign = 'right';
   g.fillText(root().host, W - bar * 0.4, y, W * 0.35);
