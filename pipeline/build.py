@@ -251,7 +251,7 @@ def load_buildings(poly):
     age = ages.Ages()  # year built per building, for the time slider
     old = altstadt.Altstadt(load_osm()[0])
     glass_i, chimney_i = PAL(altstadt.hexrgb(altstadt.GLASS)), PAL(altstadt.hexrgb(altstadt.CHIMNEY))
-    tops = []  # (x, y, highest roof point) per building, so labels can sit just above the roof
+    tops = []  # (x, y, z) of the highest roof point per building, so a sign can stand right on top of it
     walls = []  # (footprint xy, highest roof point) per building: what stands between a camera and a landmark
     keepout = defaultdict(list)  # chunk -> polygons (UTM xy) where no tree may stand
 
@@ -296,7 +296,10 @@ def load_buildings(poly):
             zroof_max = max(z.max() for z in roof_z) if roof_z else zmin + 3
             zroof_mean = float(np.mean(np.concatenate(roof_z))) if roof_z else zmin + 3
             height = zroof_max - zmin
-            tops.append((cx, cy, float(zroof_max)))
+            # where the roof is highest (a tower on a church, not the middle of the nave): the sign stands there
+            roof_pts = np.vstack([r[0] for k, r in surfaces if k == "RoofSurface"]) if roof_z else None
+            tx, ty = roof_pts[roof_pts[:, 2].argmax(), :2] if roof_pts is not None else (cx, cy)
+            tops.append((float(tx), float(ty), float(zroof_max)))
             walls.append((max(ground, key=len)[:, :2] if ground else pts[:, :2], float(zroof_max)))
 
             # colours: landmark override > OSM tags > deterministic palette
