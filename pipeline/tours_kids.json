@@ -309,6 +309,636 @@
      }
     }
    ]
+  },
+  "luther": {
+   "de": {
+    "title": "Mit Hannes auf Luthers Spuren",
+    "intro": "Türmer Hannes erzählt dir, wie Martin Luther einen ganzen Sommer in Coburg verbrachte. Fünf Stationen, fünf Rätsel, fünf Abzeichen."
+   },
+   "en": {
+    "title": "On Luther's Trail with Hannes",
+    "intro": "Hannes the watchman tells you how Martin Luther spent a whole summer in Coburg. Five stops, five riddles, five badges."
+   },
+   "stops": [
+    {
+     "lm": "Marktplatz",
+     "icon": "🐎",
+     "ok": 0,
+     "de": {
+      "text": "Hallo, ich bin Hannes, der Türmer vom Spitaltor! Heute reisen wir fast 500 Jahre zurück, ins Jahr 1530. Ein großer Zug kommt in die Stadt: der Kurfürst von Sachsen mit vielen Leuten und Pferden. Er will nach Augsburg, zu einer großen Versammlung beim Kaiser. Mit dabei ist ein berühmter Mann: Martin Luther. Aber Luther hat ein Problem. Der Kaiser hat ihn geächtet. Jeder dürfte ihn gefangen nehmen. Darum darf er nicht mit nach Augsburg. Er muss in Coburg bleiben.",
+      "q": "Warum durfte Luther nicht mit nach Augsburg?",
+      "a": [
+       "Jeder hätte ihn gefangen nehmen dürfen",
+       "Er war zu krank für die Reise",
+       "Er hatte kein eigenes Pferd"
+      ],
+      "hint": "Denk daran, was der Kaiser mit Luther gemacht hatte.",
+      "badge": "Reisebegleiter"
+     },
+     "en": {
+      "text": "Hello, I'm Hannes, the watchman of the Spitaltor! Today we travel almost 500 years back in time, to the year 1530. A long procession comes into town: the Elector of Saxony with many people and horses. He is on his way to Augsburg, to a big meeting with the Emperor. With him is a famous man: Martin Luther. But Luther has a problem. The Emperor has declared him an outlaw. Anyone would be allowed to capture him. So he cannot go to Augsburg. He has to stay in Coburg.",
+      "q": "Why was Luther not allowed to go to Augsburg?",
+      "a": [
+       "Anyone would have been allowed to capture him",
+       "He was too ill to travel",
+       "He did not have a horse"
+      ],
+      "hint": "Think of what the Emperor had done to Luther.",
+      "badge": "Travel Companion"
+     }
+    },
+    {
+     "lm": "St. Moriz",
+     "icon": "🔔",
+     "ok": 1,
+     "de": {
+      "text": "Zuerst wohnt Luther unten in der Stadt. Es ist gerade Ostern. Hier in der Kirche St. Moriz predigt er mehrmals. Der Kurfürst hört zu, sein Hof und viele Coburger. Stell dir vor: Die Kirche wird gerade umgebaut. Und vorne auf der Kanzel steht der Mann, der die ganze Kirche durcheinandergebracht hat. Wenige Tage später reist der Kurfürst weiter nach Augsburg. Und Luther? Der muss hinauf auf den Berg.",
+      "q": "Wohin musste Luther, als der Kurfürst weiterreiste?",
+      "a": [
+       "Nach Augsburg",
+       "Hinauf auf die Veste",
+       "Auf ein Schiff"
+      ],
+      "hint": "Ich habe gesagt, er muss hinauf auf den Berg. Was steht dort oben?",
+      "badge": "Kirchenglocke"
+     },
+     "en": {
+      "text": "At first Luther lives down in the town. It is Easter time. Here in St. Moriz church he preaches several times. The Elector listens, and his court, and many people of Coburg. Imagine: the church is being rebuilt just then. And up in the pulpit stands the man who turned the whole Church upside down. A few days later the Elector travels on to Augsburg. And Luther? He has to go up the hill.",
+      "q": "Where did Luther have to go when the Elector travelled on?",
+      "a": [
+       "To Augsburg",
+       "Up to the fortress",
+       "Onto a ship"
+      ],
+      "hint": "I said he had to go up the hill. What stands up there?",
+      "badge": "Church Bell"
+     }
+    },
+    {
+     "lm": "Veste Coburg",
+     "icon": "🪶",
+     "ok": 2,
+     "de": {
+      "text": "Ein halbes Jahr lang wohnt Luther hier oben auf der Burg, von April bis Oktober. Er ist gut bewacht, aber er darf nicht weg. Langweilig wird ihm trotzdem nicht. Er schreibt viele Briefe, und Boten bringen sie nach Augsburg. Er übersetzt Teile der Bibel ins Deutsche. Dabei sagt er: Man muss den Leuten aufs Maul schauen. Das heißt: so schreiben, wie die Menschen wirklich reden. Und vor seinem Fenster krächzen Vögel. Luther schreibt im Spaß, die halten dort ihre eigene Versammlung ab.",
+      "q": "Welche Vögel sah Luther vor seinem Fenster?",
+      "a": [
+       "Papageien",
+       "Pinguine",
+       "Dohlen"
+      ],
+      "hint": "Es sind schwarze Vögel, die gerne an Burgen und Türmen wohnen.",
+      "badge": "Schreibfeder"
+     },
+     "en": {
+      "text": "For half a year Luther lives up here in the castle, from April to October. He is well guarded, but he is not allowed to leave. Still, he is never bored. He writes lots of letters, and messengers carry them to Augsburg. He translates parts of the Bible into German. He says you have to listen to how ordinary people talk, and write like that. And outside his window, birds are cawing. Luther jokes that they are holding their own meeting out there.",
+      "q": "Which birds did Luther see outside his window?",
+      "a": [
+       "Parrots",
+       "Penguins",
+       "Jackdaws"
+      ],
+      "hint": "They are black birds that like to live on castles and towers.",
+      "badge": "Quill Pen"
+     }
+    },
+    {
+     "lm": "Schloss Ehrenburg",
+     "icon": "⛪",
+     "ok": 0,
+     "de": {
+      "text": "Weißt du, was hier früher stand, wo heute das Schloss ist? Ein Kloster! Darin lebten Mönche, die Franziskaner. Durch Luthers Ideen änderte sich viel. Die Klöster wurden aufgelöst, und das Land bekam der Herzog. Herzog Johann Ernst baute hier dann sein neues Schloss. Wo früher Mönche gebetet haben, wohnte nun der Herzog mit seinem Hof. So hat Luther sogar verändert, wie die Stadt aussieht.",
+      "q": "Was stand hier, bevor das Schloss gebaut wurde?",
+      "a": [
+       "Ein Kloster",
+       "Ein Bauernhof",
+       "Ein Leuchtturm"
+      ],
+      "hint": "Früher lebten hier Mönche.",
+      "badge": "Klosterkirche"
+     },
+     "en": {
+      "text": "Do you know what used to stand here, where the palace is today? A monastery! Monks lived in it, the Franciscans. Luther's ideas changed a lot. The monasteries were closed, and the land went to the duke. Duke Johann Ernst then built his new palace here. Where monks used to pray, the duke now lived with his court. So Luther even changed what the town looks like.",
+      "q": "What stood here before the palace was built?",
+      "a": [
+       "A monastery",
+       "A farm",
+       "A lighthouse"
+      ],
+      "hint": "Monks used to live here.",
+      "badge": "Monastery Church"
+     }
+    },
+    {
+     "lm": "Gymnasium Casimirianum",
+     "icon": "📖",
+     "ok": 1,
+     "de": {
+      "text": "Luther fand: Jeder soll die Bibel selbst lesen können. Dafür muss man aber lesen lernen! Darum wurden Schulen sehr wichtig. Etwa 75 Jahre nach Luthers Besuch gründete Herzog Johann Casimir diese Schule. Auch kluge Kinder aus armen Familien durften hier kostenlos lernen. So hat Luthers Sommer in Coburg noch lange nachgewirkt. Das war unser Weg auf Luthers Spuren. Danke, dass du mitgekommen bist!",
+      "q": "Was sollte nach Luthers Idee jeder selbst können?",
+      "a": [
+       "Reiten",
+       "Die Bibel lesen",
+       "Eine Burg bauen"
+      ],
+      "hint": "Dafür braucht man Buchstaben und eine Schule.",
+      "badge": "Lesebuch"
+     },
+     "en": {
+      "text": "Luther believed everyone should be able to read the Bible for themselves. But for that you have to learn to read! So schools became very important. About 75 years after Luther's visit, Duke Johann Casimir founded this school. Clever children from poor families could learn here for free too. So Luther's summer in Coburg made a difference for a long time. That was our walk on Luther's trail. Thank you for coming along!",
+      "q": "What did Luther think everyone should be able to do?",
+      "a": [
+       "Ride a horse",
+       "Read the Bible",
+       "Build a castle"
+      ],
+      "hint": "For that you need letters and a school.",
+      "badge": "Reading Book"
+     }
+    }
+   ]
+  },
+  "herzoge": {
+   "de": {
+    "title": "Hannes und die Herzöge",
+    "intro": "Türmer Hannes erzählt dir von den Herzögen, die Coburg mehr als 550 Jahre regiert haben. Neun Stationen, neun Rätsel, neun Abzeichen."
+   },
+   "en": {
+    "title": "Hannes and the Dukes",
+    "intro": "Hannes the watchman tells you about the dukes who ruled Coburg for more than 550 years. Nine stops, nine riddles, nine badges."
+   },
+   "stops": [
+    {
+     "lm": "Veste Coburg",
+     "icon": "⚔️",
+     "ok": 0,
+     "de": {
+      "text": "Hallo, ich bin Hannes, der Türmer vom Spitaltor! Heute erzähle ich dir von den Herzögen. Sie haben Coburg mehr als 550 Jahre lang regiert. Ihre Familie heißt die Wettiner. Unsere Geschichte beginnt hier oben auf der Burg. Vor fast 700 Jahren bekamen die Wettiner die Veste. Später beschützten sie Martin Luther. Doch dann verloren sie einen Krieg gegen den Kaiser. Zur Strafe wurden aus Kurfürsten Herzöge. Das ist eine Stufe weniger.",
+      "q": "Wie heißt die Familie der Coburger Herzöge?",
+      "a": [
+       "Die Wettiner",
+       "Die Wikinger",
+       "Die Römer"
+      ],
+      "hint": "Der Name steht ganz am Anfang meiner Geschichte. Er klingt ein bisschen wie Wetter.",
+      "badge": "Burgschwert"
+     },
+     "en": {
+      "text": "Hello, I'm Hannes, the watchman of the Spitaltor! Today I'll tell you about the dukes. They ruled Coburg for more than 550 years. Their family is called the Wettins. Our story begins up here at the castle. Almost 700 years ago the Wettins got the fortress. Later they protected Martin Luther. But then they lost a war against the Emperor. As a punishment, the Electors became dukes. That is one step lower.",
+      "q": "What is the name of the family of the Coburg dukes?",
+      "a": [
+       "The Wettins",
+       "The Vikings",
+       "The Romans"
+      ],
+      "hint": "The name comes right at the start of my story. It sounds a bit like wet.",
+      "badge": "Castle Sword"
+     }
+    },
+    {
+     "lm": "Schloss Ehrenburg",
+     "icon": "🪟",
+     "ok": 1,
+     "de": {
+      "text": "Herzog Johann Ernst zog mit seinem Hof von der Burg hinunter in die Stadt. Hier ließ er die Ehrenburg bauen. Ab jetzt wurde in der Stadt regiert. Später gab es einen Brand, und das Schloss wurde neu gebaut. Vor ungefähr 200 Jahren bekam es dann seine helle Fassade mit den vielen Türmchen. Bis vor gut 100 Jahren wohnten hier die Herzöge.",
+      "q": "Was passierte, bevor das Schloss neu gebaut wurde?",
+      "a": [
+       "Es wurde verschenkt",
+       "Es brannte",
+       "Es versank im Fluss"
+      ],
+      "hint": "Es hat mit Feuer zu tun.",
+      "badge": "Schlossfenster"
+     },
+     "en": {
+      "text": "Duke Johann Ernst moved with his court down from the castle into the town. Here he had the Ehrenburg built. From now on the land was ruled from the town. Later there was a fire, and the palace was rebuilt. About 200 years ago it got its bright front with all the little towers. The dukes lived here until just over 100 years ago.",
+      "q": "What happened before the palace was rebuilt?",
+      "a": [
+       "It was given away",
+       "It burned",
+       "It sank into the river"
+      ],
+      "hint": "It has to do with fire.",
+      "badge": "Palace Window"
+     }
+    },
+    {
+     "lm": "Stadthaus",
+     "icon": "🔏",
+     "ok": 2,
+     "de": {
+      "text": "Ein Herzog hat Coburg besonders geprägt: Johann Casimir. Er regierte fast 50 Jahre lang. Aus dem kleinen Städtchen machte er eine Residenzstadt. Das ist eine Stadt, in der ein Fürst wohnt und regiert. Hier am Markt ließ er dieses große Haus bauen. Darin arbeiteten seine Beamten und kümmerten sich um das ganze Land. Heute heißt es Stadthaus.",
+      "q": "Wofür ließ Johann Casimir dieses Haus bauen?",
+      "a": [
+       "Als Pferdestall",
+       "Als Bäckerei",
+       "Für seine Beamten"
+      ],
+      "hint": "Hier wurde nicht gebacken und nicht geritten, sondern gearbeitet und geschrieben.",
+      "badge": "Herzogssiegel"
+     },
+     "en": {
+      "text": "One duke left a special mark on Coburg: Johann Casimir. He ruled for almost 50 years. He turned the little town into a residence town. That is a town where a prince lives and rules. Here on the square he had this big building built. His officials worked in it and looked after the whole land. Today it is called the Stadthaus.",
+      "q": "What did Johann Casimir have this building built for?",
+      "a": [
+       "As a stable for horses",
+       "As a bakery",
+       "For his officials"
+      ],
+      "hint": "Nobody baked or rode horses here. People worked and wrote here.",
+      "badge": "Duke's Seal"
+     }
+    },
+    {
+     "lm": "Gymnasium Casimirianum",
+     "icon": "🛎️",
+     "ok": 0,
+     "de": {
+      "text": "Auch diese Schule hat Johann Casimir gegründet, vor über 400 Jahren. Sie trägt bis heute seinen Namen. Bauen, Schulen gründen, gut verwalten: Das war für ihn die Aufgabe eines Fürsten. Er sammelte auch Kunst. Viele seiner Schätze kannst du heute auf der Veste sehen. Johann Casimir hatte keine Kinder. Nach seinem Tod hatte Coburg darum viele Jahre lang keinen eigenen Herzog mehr.",
+      "q": "Warum hatte Coburg nach Johann Casimir eine Zeit lang keinen eigenen Herzog?",
+      "a": [
+       "Er hatte keine Kinder",
+       "Die Coburger wollten keinen",
+       "Der neue Herzog war verreist"
+      ],
+      "hint": "Wer erbt normalerweise das Land eines Herzogs?",
+      "badge": "Schulglocke"
+     },
+     "en": {
+      "text": "Johann Casimir founded this school too, more than 400 years ago. It still carries his name today. Building, founding schools, running the land well: that is what he thought a prince should do. He also collected art. You can see many of his treasures at the fortress today. Johann Casimir had no children. So after his death, Coburg had no duke of its own for many years.",
+      "q": "Why did Coburg have no duke of its own for a while after Johann Casimir?",
+      "a": [
+       "He had no children",
+       "The people did not want one",
+       "The new duke was away travelling"
+      ],
+      "hint": "Who usually inherits a duke's land?",
+      "badge": "School Bell"
+     }
+    },
+    {
+     "lm": "Hofgarten",
+     "icon": "🌷",
+     "ok": 1,
+     "de": {
+      "text": "Mit Herzog Albrecht bekam Coburg wieder einen eigenen Herzog. Und einen schönen Garten! Albrecht ließ am Berg einen Garten mit Stufen anlegen, mit geraden Wegen und einer hohen Mauer. Er brachte auch das Theater in die Stadt. Später machten seine Nachfolger aus dem strengen Garten einen Park mit geschwungenen Wegen. Der reicht heute bis hinauf zur Burg.",
+      "q": "Was brachte Herzog Albrecht außer dem Garten nach Coburg?",
+      "a": [
+       "Den Zoo",
+       "Das Theater",
+       "Die Eisenbahn"
+      ],
+      "hint": "Dort wird gespielt, gesungen und getanzt.",
+      "badge": "Gartenblume"
+     },
+     "en": {
+      "text": "With Duke Albrecht, Coburg had a duke of its own again. And a beautiful garden! Albrecht had a garden with terraces laid out on the hill, with straight paths and a high wall. He also brought the theatre into town. Later his successors turned the strict garden into a park with curving paths. Today it reaches all the way up to the castle.",
+      "q": "What else did Duke Albrecht bring to Coburg, besides the garden?",
+      "a": [
+       "The zoo",
+       "The theatre",
+       "The railway"
+      ],
+      "hint": "People act, sing and dance there.",
+      "badge": "Garden Flower"
+     }
+    },
+    {
+     "lm": "Bürglaß-Schlösschen",
+     "icon": "🎖️",
+     "ok": 2,
+     "de": {
+      "text": "Nicht jeder Prinz wurde Herzog. Prinz Friedrich Josias wurde stattdessen Feldmarschall, ein hoher Anführer im Heer des Kaisers. Als er alt war, kaufte er hier zwei Häuser. In nur zehn Monaten ließ er daraus ein kleines Schloss machen. Über 100 Jahre später zog hier ein Zar ein: Ferdinand von Bulgarien, der auch aus der Coburger Familie stammte. Heute heiraten hier Paare, denn im Schlösschen ist das Standesamt.",
+      "q": "Wer heiratet heute im Bürglaß-Schlösschen?",
+      "a": [
+       "Nur Prinzessinnen",
+       "Niemand",
+       "Brautpaare"
+      ],
+      "hint": "Im Schlösschen ist heute das Standesamt.",
+      "badge": "Feldmarschall-Orden"
+     },
+     "en": {
+      "text": "Not every prince became a duke. Prince Friedrich Josias became a field marshal instead, a top commander in the Emperor's army. When he was old, he bought two houses here. In only ten months he had them turned into a little palace. More than 100 years later a tsar moved in: Ferdinand of Bulgaria, who also came from the Coburg family. Today couples get married here, because the little palace is the registry office.",
+      "q": "Who gets married in the Bürglaß-Schlösschen today?",
+      "a": [
+       "Only princesses",
+       "Nobody",
+       "Couples"
+      ],
+      "hint": "Today the little palace is the registry office.",
+      "badge": "Field Marshal's Medal"
+     }
+    },
+    {
+     "lm": "Landestheater",
+     "icon": "🎟️",
+     "ok": 0,
+     "de": {
+      "text": "Herzog Ernst der Erste lebte in einer unruhigen Zeit. Als er Herzog wurde, hatte Napoleon sein Land besetzt. Später wurde Ernst mächtiger, und sein Land hieß ab jetzt Sachsen-Coburg und Gotha. Ernst baute den Schlossplatz schön um: mit dem Theater, den Arkaden und der neuen Fassade der Ehrenburg. Seine Söhne hießen Ernst und Albert. Von Albert erzähle ich dir in der Royals-Tour noch viel mehr.",
+      "q": "Wie hieß das Herzogtum von Ernst dem Ersten später?",
+      "a": [
+       "Sachsen-Coburg und Gotha",
+       "Bayern-Coburg",
+       "Groß-Coburg"
+      ],
+      "hint": "Der Name hat drei Teile, und einer davon ist Gotha.",
+      "badge": "Theaterkarte"
+     },
+     "en": {
+      "text": "Duke Ernst the First lived in troubled times. When he became duke, Napoleon had occupied his land. Later Ernst grew more powerful, and his land was now called Saxe-Coburg and Gotha. Ernst rebuilt the Palace Square beautifully: with the theatre, the arcades and the new front of the Ehrenburg. His sons were called Ernst and Albert. I'll tell you much more about Albert in the Royals tour.",
+      "q": "What was Duke Ernst the First's duchy called later?",
+      "a": [
+       "Saxe-Coburg and Gotha",
+       "Bavaria-Coburg",
+       "Greater Coburg"
+      ],
+      "hint": "The name has three parts, and one of them is Gotha.",
+      "badge": "Theatre Ticket"
+     }
+    },
+    {
+     "lm": "Reithalle",
+     "icon": "🤸",
+     "ok": 1,
+     "de": {
+      "text": "Herzog Ernst der Zweite war der Sohn von Ernst dem Ersten. Er wünschte sich, dass die vielen kleinen deutschen Länder zusammenwachsen, zu einem Deutschland. Damals war das eine neue Idee. Hier in der Reithalle trafen sich deshalb viele Menschen. Turner kamen zu einem großen Fest, und Sänger gründeten einen Verein für ganz Deutschland. Und Ernst konnte noch mehr: Er schrieb Opern und sammelte Kunst und Naturschätze.",
+      "q": "Wer kam hier zu einem großen Fest zusammen?",
+      "a": [
+       "Piraten",
+       "Turner",
+       "Astronauten"
+      ],
+      "hint": "Sie machen Purzelbäume, Handstand und Übungen am Reck.",
+      "badge": "Turner-Abzeichen"
+     },
+     "en": {
+      "text": "Duke Ernst the Second was the son of Ernst the First. He wanted the many small German states to grow together into one Germany. Back then that was a new idea. That is why many people met here in the riding hall. Gymnasts came for a big festival, and singers founded a club for the whole of Germany. And Ernst could do even more: he wrote operas and collected art and treasures of nature.",
+      "q": "Who came together here for a big festival?",
+      "a": [
+       "Pirates",
+       "Gymnasts",
+       "Astronauts"
+      ],
+      "hint": "They do somersaults, handstands and exercises on the bar.",
+      "badge": "Gymnast Badge"
+     }
+    },
+    {
+     "lm": "Schloss Callenberg",
+     "icon": "📯",
+     "ok": 2,
+     "de": {
+      "text": "Die letzte Station ist Schloss Callenberg, das Jagd- und Sommerschloss der Herzöge. Der letzte Herzog hieß Carl Eduard. Er war ein Enkel der englischen Königin Victoria. Vor gut 100 Jahren mussten alle deutschen Fürsten abdanken, auch er. Danach stimmten die Coburger ab. Sie wollten nicht zu Thüringen, und so kam Coburg 1920 zu Bayern. Später hat Carl Eduard die Nationalsozialisten unterstützt. Das ist ein dunkles Kapitel. Heute gehört das Schloss wieder der Familie. Danke, dass du mitgekommen bist!",
+      "q": "Zu welchem Land gehört Coburg seit 1920?",
+      "a": [
+       "Thüringen",
+       "Sachsen",
+       "Bayern"
+      ],
+      "hint": "Zu Thüringen wollten die Coburger nicht.",
+      "badge": "Herzogin/Herzog"
+     },
+     "en": {
+      "text": "Our last stop is Callenberg Castle, the dukes' hunting and summer palace. The last duke was called Carl Eduard. He was a grandson of Queen Victoria of England. Just over 100 years ago all German princes had to give up their thrones, and so did he. Then the people of Coburg voted. They did not want to join Thuringia, and so in 1920 Coburg became part of Bavaria. Later Carl Eduard supported the Nazis. That is a dark chapter. Today the castle belongs to the family again. Thank you for coming along!",
+      "q": "Which German state has Coburg belonged to since 1920?",
+      "a": [
+       "Thuringia",
+       "Saxony",
+       "Bavaria"
+      ],
+      "hint": "The people of Coburg did not want to join Thuringia.",
+      "badge": "Duchess or Duke"
+     }
+    }
+   ]
+  },
+  "royals": {
+   "de": {
+    "title": "Hannes und die Königsfamilie",
+    "intro": "Türmer Hannes erzählt dir, wie Coburg mit fast allen Königshäusern Europas verwandt wurde. Acht Stationen, acht Rätsel, acht Abzeichen."
+   },
+   "en": {
+    "title": "Hannes and the Royals",
+    "intro": "Hannes the watchman tells you how Coburg became related to almost all the royal families of Europe. Eight stops, eight riddles, eight badges."
+   },
+   "stops": [
+    {
+     "lm": "Bahnhof Coburg",
+     "icon": "🚂",
+     "ok": 0,
+     "de": {
+      "text": "Hallo, ich bin Hannes, der Türmer vom Spitaltor! Heute geht es um Könige und Königinnen. Stell dir vor, es ist vor ungefähr 150 Jahren. Am Bahnhof steigen Kaiser, Zaren und Könige aus dem Zug. Sie besuchen ihre Verwandten in Coburg. Denn die Coburger Familie war mit fast allen Königshäusern Europas verwandt. Wie kam das? Die Coburger Prinzen und Prinzessinnen heirateten in viele Königsfamilien ein.",
+      "q": "Warum kamen so viele Könige nach Coburg?",
+      "a": [
+       "Sie besuchten ihre Verwandten",
+       "Sie wollten Bratwurst essen",
+       "Sie suchten einen Schatz"
+      ],
+      "hint": "Die Coburger hatten in viele Königsfamilien eingeheiratet.",
+      "badge": "Fahrkarte"
+     },
+     "en": {
+      "text": "Hello, I'm Hannes, the watchman of the Spitaltor! Today it's all about kings and queens. Imagine it is about 150 years ago. At the station, emperors, tsars and kings step off the train. They are visiting their relatives in Coburg. You see, the Coburg family was related to almost all the royal houses of Europe. How did that happen? The princes and princesses of Coburg married into many royal families.",
+      "q": "Why did so many kings come to Coburg?",
+      "a": [
+       "To visit their relatives",
+       "To eat bratwurst",
+       "To look for treasure"
+      ],
+      "hint": "The Coburg family had married into many royal families.",
+      "badge": "Train Ticket"
+     }
+    },
+    {
+     "lm": "Marktplatz",
+     "icon": "🌍",
+     "ok": 1,
+     "de": {
+      "text": "Hier auf dem Marktplatz steht Prinz Albert auf seinem Sockel. Er wurde ganz in der Nähe von Coburg geboren, auf Schloss Rosenau. Er heiratete seine Cousine, die englische Königin Victoria. Albert half ihr beim Regieren. In London organisierte er die erste Weltausstellung. Dort zeigten viele Länder, was sie herstellen und erfinden. Albert starb schon mit 42 Jahren. Victoria war sehr traurig. Sie kam selbst nach Coburg und enthüllte dieses Denkmal.",
+      "q": "Was organisierte Albert in London?",
+      "a": [
+       "Das erste Fußballspiel",
+       "Die erste Weltausstellung",
+       "Den ersten Zoo"
+      ],
+      "hint": "Dort kamen Länder aus der ganzen Welt zusammen.",
+      "badge": "Weltausstellung"
+     },
+     "en": {
+      "text": "Here on the Market Square, Prince Albert stands on his pedestal. He was born very close to Coburg, at Rosenau Palace. He married his cousin, Queen Victoria of England. Albert helped her to rule. In London he organised the first World's Fair. Many countries showed there what they made and invented. Albert died when he was only 42. Victoria was very sad. She came to Coburg herself and unveiled this monument.",
+      "q": "What did Albert organise in London?",
+      "a": [
+       "The first football match",
+       "The first World's Fair",
+       "The first zoo"
+      ],
+      "hint": "Countries from all over the world came together there.",
+      "badge": "World's Fair"
+     }
+    },
+    {
+     "lm": "Schloss Ehrenburg",
+     "icon": "👶",
+     "ok": 2,
+     "de": {
+      "text": "In der Ehrenburg wohnte Alberts Vater, Herzog Ernst der Erste. Und jetzt wird es spannend: Auch die Mutter von Queen Victoria war eine Prinzessin aus Coburg. Albert und Victoria waren also Cousin und Cousine. Sie wurden im selben Jahr geboren. Und beiden half dieselbe Hebamme auf die Welt! Sie reiste dafür erst nach London und dann nach Coburg. Wenn Victoria später Coburg besuchte, wohnte sie hier im Schloss.",
+      "q": "Was hatten Albert und Victoria gemeinsam?",
+      "a": [
+       "Denselben Geburtstag",
+       "Dasselbe Pony",
+       "Dieselbe Hebamme"
+      ],
+      "hint": "Sie wurden im selben Jahr geboren, aber nicht am selben Tag. Wer hat ihnen auf die Welt geholfen?",
+      "badge": "Königskind"
+     },
+     "en": {
+      "text": "Albert's father, Duke Ernst the First, lived in the Ehrenburg. And now it gets exciting: Queen Victoria's mother was a princess from Coburg too. So Albert and Victoria were cousins. They were born in the same year. And the same midwife helped both of them into the world! She travelled first to London and then to Coburg. Whenever Victoria visited Coburg later, she stayed here in the palace.",
+      "q": "What did Albert and Victoria have in common?",
+      "a": [
+       "The same birthday",
+       "The same pony",
+       "The same midwife"
+      ],
+      "hint": "They were born in the same year, but not on the same day. Who helped them into the world?",
+      "badge": "Royal Baby"
+     }
+    },
+    {
+     "lm": "Palais Edinburgh",
+     "icon": "⚓",
+     "ok": 0,
+     "de": {
+      "text": "Gegenüber der Ehrenburg steht das Palais Edinburgh. Es gehörte Prinz Alfred, einem Sohn von Victoria und Albert. Er war Offizier bei der englischen Marine. Alberts Bruder, Herzog Ernst der Zweite, hatte keine Kinder. Darum sollte Alfred einmal Herzog in Coburg werden. Und so kam es: Ein Prinz aus England wurde Herzog von Coburg! Für viele Coburger war das damals ganz schön ungewohnt.",
+      "q": "Wo war Prinz Alfred Offizier?",
+      "a": [
+       "Bei der Marine",
+       "Bei der Feuerwehr",
+       "Bei den Rittern"
+      ],
+      "hint": "Er war viel auf Schiffen unterwegs.",
+      "badge": "Schiffsanker"
+     },
+     "en": {
+      "text": "Opposite the Ehrenburg stands the Edinburgh Palace. It belonged to Prince Alfred, a son of Victoria and Albert. He was an officer in the Royal Navy. Albert's brother, Duke Ernst the Second, had no children. So one day Alfred was to become duke in Coburg. And that is what happened: a prince from England became Duke of Coburg! For many people in Coburg that took some getting used to.",
+      "q": "Where was Prince Alfred an officer?",
+      "a": [
+       "In the navy",
+       "In the fire brigade",
+       "With the knights"
+      ],
+      "hint": "He spent a lot of time on ships.",
+      "badge": "Ship's Anchor"
+     }
+    },
+    {
+     "lm": "Bürglaß-Schlösschen",
+     "icon": "💎",
+     "ok": 1,
+     "de": {
+      "text": "Coburger auf Königsthronen, das gab es oft! Leopold, Alberts Onkel, wurde der erste König von Belgien. Ein Ferdinand aus Coburg heiratete die Königin von Portugal und wurde dort König. Und noch ein Ferdinand wurde Zar von Bulgarien. Als er nicht mehr Zar war, kam er zurück nach Coburg. Er wohnte hier im Bürglaß-Schlösschen. Die Coburger nannten das Haus deshalb lange das Bulgaren-Schlösschen.",
+      "q": "Wie nannten die Coburger dieses Haus?",
+      "a": [
+       "Zaren-Hütte",
+       "Bulgaren-Schlösschen",
+       "Königs-Villa"
+      ],
+      "hint": "Der Zar, der hier wohnte, kam aus Bulgarien.",
+      "badge": "Kronjuwel"
+     },
+     "en": {
+      "text": "People from Coburg on royal thrones: that happened a lot! Leopold, Albert's uncle, became the first King of the Belgians. A Ferdinand from Coburg married the Queen of Portugal and became king there. And another Ferdinand became Tsar of Bulgaria. When he was no longer tsar, he came back to Coburg. He lived here in the Bürglaß-Schlösschen. That is why people in Coburg called it the Bulgarian Palace for a long time.",
+      "q": "What did people in Coburg call this house?",
+      "a": [
+       "The Tsar's Hut",
+       "The Bulgarian Palace",
+       "The King's Villa"
+      ],
+      "hint": "The tsar who lived here came from Bulgaria.",
+      "badge": "Crown Jewel"
+     }
+    },
+    {
+     "lm": "Naturkundemuseum",
+     "icon": "🦋",
+     "ok": 2,
+     "de": {
+      "text": "Albert und sein Bruder Ernst sammelten schon als Kinder Steine, Pflanzen und Tiere. Ihre Sammlung wurde immer größer. Daraus entstand dieses Museum. Das Haus am Rand des Hofgartens ist über 100 Jahre alt. Drinnen kannst du heute noch viele Schätze aus der Natur sehen. Einer der Brüder wurde später Herzog in Coburg, der andere der Mann der englischen Königin. Sammelst du auch etwas?",
+      "q": "Was sammelten Albert und Ernst als Kinder?",
+      "a": [
+       "Briefmarken",
+       "Spielzeugautos",
+       "Steine, Pflanzen und Tiere"
+      ],
+      "hint": "Es sind Schätze aus der Natur.",
+      "badge": "Schmetterling"
+     },
+     "en": {
+      "text": "Even as children, Albert and his brother Ernst collected stones, plants and animals. Their collection grew bigger and bigger. It became the start of this museum. The building at the edge of the Hofgarten is more than 100 years old. Inside you can still see many treasures of nature today. One of the brothers later became Duke in Coburg, the other the husband of the Queen of England. Do you collect anything?",
+      "q": "What did Albert and Ernst collect as children?",
+      "a": [
+       "Stamps",
+       "Toy cars",
+       "Stones, plants and animals"
+      ],
+      "hint": "They are treasures of nature.",
+      "badge": "Butterfly"
+     }
+    },
+    {
+     "lm": "Schloss Callenberg",
+     "icon": "🏹",
+     "ok": 0,
+     "de": {
+      "text": "Nach Alfred wurde Carl Eduard Herzog von Coburg. Er war ein Enkel von Queen Victoria und wuchs in England auf. Mit sechzehn Jahren wurde er Herzog in Coburg. Im Ersten Weltkrieg kämpfte Deutschland gegen England. Carl Eduard stand auf der deutschen Seite, gegen das Land seiner Kindheit. Darum verlor er seine englischen Titel. Später hat er die Nationalsozialisten unterstützt. Das ist ein dunkles Kapitel. Schloss Callenberg gehört heute wieder seiner Familie.",
+      "q": "Wie alt war Carl Eduard, als er Herzog in Coburg wurde?",
+      "a": [
+       "Sechzehn",
+       "Sechs",
+       "Sechzig"
+      ],
+      "hint": "Er war noch ein Jugendlicher.",
+      "badge": "Jagdpfeil"
+     },
+     "en": {
+      "text": "After Alfred, Carl Eduard became Duke of Coburg. He was a grandson of Queen Victoria and grew up in England. He became duke in Coburg at sixteen. In the First World War, Germany fought against England. Carl Eduard was on the German side, against the country of his childhood. That is why he lost his British titles. Later he supported the Nazis. That is a dark chapter. Today Callenberg Castle belongs to his family again.",
+      "q": "How old was Carl Eduard when he became Duke in Coburg?",
+      "a": [
+       "Sixteen",
+       "Six",
+       "Sixty"
+      ],
+      "hint": "He was still a teenager.",
+      "badge": "Hunting Arrow"
+     }
+    },
+    {
+     "lm": "Veste Coburg",
+     "icon": "👑",
+     "ok": 1,
+     "de": {
+      "text": "Zum Schluss schauen wir von der Veste in die Ferne. Irgendwo dort hinten liegt Schloss Rosenau, wo Albert geboren wurde. Sein Sohn wurde König von England, König Edward der Siebte. Die englische Königsfamilie hieß nun wie Coburg: Sachsen-Coburg und Gotha! Erst im Krieg gegen Deutschland gab sich die Familie einen neuen Namen: Windsor. So heißt sie bis heute. Danke, dass du mit mir gereist bist!",
+      "q": "Welchen Namen gab sich die englische Königsfamilie im Krieg?",
+      "a": [
+       "Rosenau",
+       "Windsor",
+       "London"
+      ],
+      "hint": "So heißt die Königsfamilie bis heute.",
+      "badge": "Prinzessin/Prinz"
+     },
+     "en": {
+      "text": "To finish, we look far out from the fortress. Somewhere over there lies Rosenau Palace, where Albert was born. His son became King of England, King Edward the Seventh. Now the British royal family had Coburg's name: Saxe-Coburg and Gotha! Only during the war against Germany did the family take a new name: Windsor. That is still its name today. Thank you for travelling with me!",
+      "q": "What new name did the British royal family take during the war?",
+      "a": [
+       "Rosenau",
+       "Windsor",
+       "London"
+      ],
+      "hint": "It is still the royal family's name today.",
+      "badge": "Princess or Prince"
+     }
+    }
+   ]
   }
  }
 }
