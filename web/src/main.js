@@ -364,7 +364,9 @@ function measureShift() {
  *  "t" (height of the highest roof above the anchor) and "fit" (smallest circle around the footprint);
  *  together they make a cylinder, and the camera steps back until all of it fits the free area. */
 const FRAME_PITCH = [0.55, 1.0]; // radians: high enough to look over the roofs in front, not straight down
+let framedLm = null; // the landmark the camera has framed, until the visitor moves the map themselves
 function frameLandmark(lm) {
+  framedLm = lm;
   const h = lm.t != null ? lm.t : 20;
   const [cx, cz, fr] = lm.fit || [lm.x, lm.z, 20];
   const r = Math.min(fr, 300); // large parks: show the heart of them, not the whole district
@@ -415,8 +417,8 @@ function stepFlight(dt) {
   }
 }
 // any manual camera move stops the slow tour orbit
-canvas.addEventListener('pointerdown', () => orbit(false));
-canvas.addEventListener('wheel', () => orbit(false), { passive: true });
+canvas.addEventListener('pointerdown', () => { orbit(false); framedLm = null; });
+canvas.addEventListener('wheel', () => { orbit(false); framedLm = null; }, { passive: true });
 
 // keyboard on the focused map: arrows move, Shift + arrows rotate and tilt, + and - zoom
 const KEY_STEP = { pan: 0.18, turn: THREE.MathUtils.degToRad(20), tilt: THREE.MathUtils.degToRad(8), zoom: 1.35 };
@@ -429,6 +431,7 @@ canvas.addEventListener('keydown', (e) => {
   if (!arrows.includes(k) && !zoomIn && !zoomOut) return;
   e.preventDefault();
   orbit(false);
+  framedLm = null;
   // continue from where a running key move ends, so holding a key keeps going
   const fromT = controls.target.clone(), fromP = camera.position.clone();
   const toT = flight && flight.key ? flight.toT.clone() : fromT.clone();
@@ -891,6 +894,11 @@ function setHash(hash) {
   if (location.hash === want) return;
   try { history.replaceState(null, '', want || location.pathname + location.search); } catch { /* sandboxed */ }
 }
+// the sheet on phones was pulled up or let down: frame the landmark again in the space left
+sheet.onPeek(() => {
+  const cur = sheet.current;
+  if (framedLm && cur && cur.key === 'landmark' && cur.item === framedLm) frameLandmark(framedLm);
+});
 sheet.onChange(() => {
   measureShift();
   const root = sheet.root, cur = sheet.current;
