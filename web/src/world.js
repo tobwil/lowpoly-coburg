@@ -1,6 +1,7 @@
 // Streaming world: terrain, ground textures, buildings (2 LODs) and trees in 1 km chunks.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { addFloodlight } from './floodlight.js';
 
 const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 
@@ -143,7 +144,7 @@ export class World {
     this.chunks = new Map();
     this.queue = [];
     this.active = 0;
-    this.buildingMat = makeBuildingMaterial();
+    this.buildingMat = addFloodlight(makeBuildingMaterial());
     this.buildingDepthMat = makeBuildingDepthMaterial();
     this.treeMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
     this.treeGeo = makeTreeGeometries();
@@ -171,7 +172,7 @@ export class World {
     this.overview.colorSpace = THREE.SRGBColorSpace;
     this.overview.channel = 1;
     this.overview.anisotropy = this.maxAniso;
-    this.overviewMat = new THREE.MeshLambertMaterial({ map: this.overview, flatShading: true });
+    this.overviewMat = addFloodlight(new THREE.MeshLambertMaterial({ map: this.overview, flatShading: true }), true);
     const ring = await fetchJSON(base + 'ring.json');
     this.scene.add(this.makeRing(ring), this.makeBoundaryLine(ring.boundary));
 
@@ -540,7 +541,7 @@ export class World {
             tex.anisotropy = this.maxAniso;
             ch.tex = tex;
             ch.texState = 'ready';
-            ch.nearMat = new THREE.MeshLambertMaterial({ map: tex, flatShading: true });
+            ch.nearMat = addFloodlight(new THREE.MeshLambertMaterial({ map: tex, flatShading: true }), true);
             ch.terrainNear = new THREE.Mesh(this.terrainGeometry(ch, 1), ch.nearMat);
             ch.terrainNear.receiveShadow = true;
             this.scene.add(ch.terrainNear);

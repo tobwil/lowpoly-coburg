@@ -47,7 +47,9 @@ const SKY_DUSK = new THREE.Color('#e3a77f');
 const SKY_NIGHT = new THREE.Color('#121a29');
 const SUN_DAY = new THREE.Color('#fff3dc');
 const SUN_LOW = new THREE.Color('#ffb36b');
-const MOON = new THREE.Color('#9fb4d8');
+const MOON = new THREE.Color('#a9bde0');
+const NIGHT_SKYLIGHT = new THREE.Color('#7084ac');
+const NIGHT_GROUND = new THREE.Color('#3b3a46');
 
 export class Weather {
   constructor(scene, sun, hemi, renderer, buildingMat) {
@@ -120,6 +122,22 @@ export class Weather {
     return `${Math.round(d.temp)} °C ${(lang === 'en' ? WMO_EN : WMO)[d.code] ?? ''}`.trim();
   }
 
+  word(lang = 'de') { return this.data ? (lang === 'en' ? WMO_EN : WMO)[this.data.code] ?? '' : ''; }
+
+  /** a weather symbol for the one-line title on phones (moon instead of sun at night) */
+  icon(hour = 12) {
+    const c = this.data ? this.data.code : null;
+    if (c === null || c === undefined) return '';
+    const night = this.night > 0.5 || hour < 6 || hour >= 20;
+    if (c <= 1) return night ? '🌙' : '☀️';
+    if (c === 2) return night ? '☁️' : '⛅';
+    if (c === 3) return '☁️';
+    if (c === 45 || c === 48) return '🌫️';
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return '🌨️';
+    if (c >= 95) return '⛈️';
+    return '🌧️';
+  }
+
   /** Conditions in 0..1: cloud cover, rain, snow, fog. */
   conditions() {
     const d = this.data;
@@ -165,11 +183,13 @@ export class Weather {
     this.sun.userData.dir = this._dir;
     const sunCol = this.sun.color.copy(SUN_DAY).lerp(SUN_LOW, low * 0.85);
     if (day < 0.5) sunCol.lerp(MOON, 1 - day * 2);
-    this.sun.intensity = THREE.MathUtils.lerp(0.18, (1.4 + 1.2 * Math.max(sinEl, 0)) * (1 - 0.82 * overcast), day);
-    this.sun.shadow.intensity = THREE.MathUtils.lerp(0.5, 1, day) * (1 - 0.75 * overcast);
-    this.hemi.intensity = THREE.MathUtils.lerp(0.32, 1.35 - 0.15 * overcast, day);
-    this.hemi.color.set('#e4f0fb').lerp(new THREE.Color('#5d6f94'), 1 - day);
-    this.hemi.groundColor.set('#b9aa8c').lerp(new THREE.Color('#2c2a33'), 1 - day);
+    // night: a bright moon and a bluish sky light, so that walls, roofs and streets still read apart
+    // (clouds dim it less than the sun: the town's own glow lights the clouds from below)
+    this.sun.intensity = THREE.MathUtils.lerp(0.45 * (1 - 0.35 * overcast), (1.4 + 1.2 * Math.max(sinEl, 0)) * (1 - 0.82 * overcast), day);
+    this.sun.shadow.intensity = THREE.MathUtils.lerp(0.55, 1, day) * (1 - 0.75 * overcast);
+    this.hemi.intensity = THREE.MathUtils.lerp(0.6, 1.35 - 0.15 * overcast, day);
+    this.hemi.color.set('#e4f0fb').lerp(NIGHT_SKYLIGHT, 1 - day);
+    this.hemi.groundColor.set('#b9aa8c').lerp(NIGHT_GROUND, 1 - day);
 
     // sky colour (also used for fog and the clear colour)
     this.sky.copy(SKY_DAY).lerp(SKY_GREY, overcast).lerp(SKY_FOG, c.fog * 0.8);
