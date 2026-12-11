@@ -5,7 +5,7 @@
 import { t, lang, setLang, onLang } from './i18n.js';
 import { h } from './sheet.js';
 import { track } from './analytics.js';
-import { VESTE_SVG, WORDMARK } from './logo.js';
+import { LOGO_SVG, WORDMARK } from './logo.js';
 
 const SEEN = 'coburg-welcome';
 const BASE = import.meta.env.BASE_URL;
@@ -23,6 +23,7 @@ const GALLERY = [
   ['rathaus', 'Rathaus', 'Town Hall'],
   ['st-moriz', 'St. Moriz', 'St Moriz Church'],
   ['landestheater', 'Landestheater', 'Landestheater'],
+  ['globe-coburg', 'Globe Coburg', 'Globe Coburg'],
   ['spitaltor', 'Spitaltor', 'Spitaltor Gate'],
   ['arkaden', 'Arkaden', 'Arcades'],
   ['schloss-callenberg', 'Schloss Callenberg', 'Callenberg Castle'],
@@ -170,7 +171,7 @@ export class Welcome {
     this.el.replaceChildren(h('div', { class: 'wpage' },
       // ------------------------------------------------ opening picture with the title over the sky
       h('header', { class: 'wtop' },
-        h('div', { class: 'wbrand' }, html(VESTE_SVG), html(WORDMARK)),
+        h('div', { class: 'wbrand' }, html(LOGO_SVG), html(WORDMARK)),
         h('button', { class: 'wlang', lang: other, 'aria-label': t('langLabel'), title: t('langLabel'), on: { click: () => setLang(other) }, text: t('langShort') })),
       h('div', { class: 'whero' },
         h('picture', null,
@@ -184,14 +185,18 @@ export class Welcome {
 
       // ------------------------------------------------ 01 landmarks
       chapter(1, 'c1', t('c1K'), t('c1T'), t('c1X'),
-        h('ul', { class: 'wgal', 'aria-label': t('c1K') },
+        this.gal = h('ul', { class: 'wgal', 'aria-label': t('c1K'), on: { scroll: () => this.galNav() } },
           GALLERY.map(([id, de, enName]) => {
             const name = en ? enName : de;
             return h('li', null, h('button', { class: 'wcard', 'aria-label': t('c1Card', { name }), on: { click: () => this.go('lm:' + id) } },
               img(`g-${id}.webp`, '', { width: '600', height: '450' }),
               h('span', { class: 'wcname', 'aria-hidden': 'true', text: name })));
           })),
-        h('p', { class: 'wswipe', 'aria-hidden': 'true', text: t('c1Swipe') + ' →' })),
+        h('div', { class: 'wgnav' },
+          h('p', { class: 'wswipe', 'aria-hidden': 'true', text: t('c1Swipe') + ' →' }),
+          // on a screen with a mouse: buttons to page through the cards
+          this.galPrev = h('button', { class: 'btn wgbtn', type: 'button', 'aria-label': t('c1Prev'), text: '←', on: { click: () => this.galStep(-1) } }),
+          this.galNext = h('button', { class: 'btn wgbtn', type: 'button', 'aria-label': t('c1Next'), text: '→', on: { click: () => this.galStep(1) } }))),
 
       // ------------------------------------------------ 02 time travel
       chapter(2, 'c2 split', t('c2K'), t('c2T'), t('c2X'), h('div', { class: 'wmedia' }, cmp, h('div', { class: 'wacts' }, goBtn(t('c2Go'), 'time')))),
@@ -214,7 +219,7 @@ export class Welcome {
 
       // ------------------------------------------------ the end: open the map
       h('section', { class: 'wend', 'aria-labelledby': 'wEnd' },
-        html(VESTE_SVG),
+        html(LOGO_SVG),
         h('h2', { id: 'wEnd', text: t('wEnd') }),
         h('p', { class: 'wx', text: t('wMore') })),
       h('div', { class: 'wgo' },
@@ -225,5 +230,21 @@ export class Welcome {
         h('a', { href: 'impressum.html', text: t('imprint') }), ' · ',
         h('a', { href: 'datenschutz.html', text: t('privacyPolicy') }))));
     if (langFocused) this.el.querySelector('.wlang').focus({ preventScroll: true }); // after switching the language
+    requestAnimationFrame(() => this.galNav());
+  }
+
+  /** the gallery's buttons: one screenful of cards further, not past either end */
+  galStep(dir) {
+    const g = this.gal;
+    const card = g.querySelector('li');
+    const step = card ? card.getBoundingClientRect().width + 12 : 300;
+    const n = Math.max(1, Math.floor((g.clientWidth - 40) / step));
+    g.scrollBy({ left: dir * n * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  galNav() {
+    const g = this.gal;
+    if (!g || !this.galPrev) return;
+    this.galPrev.disabled = g.scrollLeft < 4;
+    this.galNext.disabled = g.scrollLeft + g.clientWidth > g.scrollWidth - 4;
   }
 }

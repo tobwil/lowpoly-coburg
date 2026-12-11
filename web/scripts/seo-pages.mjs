@@ -105,6 +105,8 @@ function frame({ lang, url, alt, title, desc, image, imageAlt, crumbs, body, ld,
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(imageAlt || (lang === 'en' ? 'MiniCoburg: the town of Coburg as a 3D model' : 'MiniCoburg: die Stadt Coburg als 3D-Modell'))}">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/seiten.css">
 ${lds.map((o) => `<script type="application/ld+json">${ldJson(o)}</script>`).join('\n')}
 <script defer src="https://cloud.umami.is/script.js" data-website-id="8648afa0-2a40-4889-b6a5-0cfa0d3dc2cc"
