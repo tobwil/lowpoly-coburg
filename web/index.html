@@ -17,6 +17,11 @@
   <meta property="og:image:alt" content="MiniCoburg: die Stadt Coburg als 3D-Modell" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="claude:search" content="MiniCoburg: interaktive 3D-Low-Poly-Karte der ganzen Stadt Coburg als Diorama für Besucher, auf Deutsch und Englisch: Altstadt, Veste, Schloss Ehrenburg und alle Stadtteile aus offenen Gebäude- und Geländedaten. Wahrzeichen mit Geschichte, Orte mit Filtern (Museen, Parkhäuser, Toiletten, Tourist-Info) und Öffnungszeiten, geführte Rundgänge als Kamerafahrt mit Vorlesefunktion (Altstadt, Luther, Herzöge, britisches Königshaus), Anreise mit Bahn, Bus und Auto, teilbare Links mit QR-Code. Busse und Züge fahren nach Fahrplan, optional Live-Wetter und Tag und Nacht." />
+  <link rel="canonical" href="https://minicoburg.de/" />
+  <!-- for search engines and AI assistants: the same content as plain text pages (/entdecken/, /en/explore/),
+       an overview for language models and an MCP server (see scripts/seo-pages.mjs, netlify/functions/mcp.mts) -->
+  <link rel="alternate" type="text/markdown" href="/llms.txt" title="llms.txt" />
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebSite", "@id": "https://minicoburg.de/#website", "name": "MiniCoburg", "alternateName": "Mini Coburg", "url": "https://minicoburg.de/", "inLanguage": ["de", "en"], "description": "Interaktive 3D-Karte von Coburg: Wahrzeichen, Museen, Parkhäuser, geführte Touren, Zeitreise, Busse und Züge.", "publisher": {"@type": "Person", "name": "Tobias Wilhelm"}}, {"@context": "https://schema.org", "@type": "WebApplication", "@id": "https://minicoburg.de/#app", "name": "MiniCoburg", "url": "https://minicoburg.de/", "description": "Coburg als begehbares 3D-Modell im Low-Poly-Stil: Veste, Schloss Ehrenburg und Altstadt, Wahrzeichen mit Geschichte, Museen mit Öffnungszeiten, Parkhäuser und Toiletten, vorgelesene Touren auch für Kinder, Zeitreise in die Jahre 1530, 1700 und 1900, Busse und Züge nach Fahrplan.", "applicationCategory": "TravelApplication", "operatingSystem": "Web", "browserRequirements": "WebGL", "inLanguage": ["de", "en"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "image": "https://minicoburg.de/og/start.jpg", "about": {"@type": "City", "name": "Coburg", "sameAs": ["https://www.wikidata.org/wiki/Q14821", "https://de.wikipedia.org/wiki/Coburg"]}, "author": {"@type": "Person", "name": "Tobias Wilhelm"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@id": "https://minicoburg.de/#website"}, "subjectOf": {"@type": "WebPage", "url": "https://minicoburg.de/entdecken/"}}]</script>
   <link rel="stylesheet" href="/src/style.css" />
   <!-- visitor statistics (Umami, cookieless; see datenschutz.html and src/analytics.js). Only on the public
        domains, not on previews or localhost; Do Not Track is honoured; #… and ?… are left out of page views. -->
@@ -30,6 +35,8 @@
 </head>
 <body>
   <button class="skip" id="skipList" data-t="skipList">Wahrzeichen als Liste (statt 3D-Karte)</button>
+  <a class="skip" href="/entdecken/" data-t="skipText" data-t-href="textHref">Alle Inhalte als Textseiten</a>
+  <noscript><p class="panel" style="position:fixed;inset:auto 12px 12px;padding:12px;z-index:70">Die 3D-Karte braucht JavaScript. Alle Inhalte gibt es auch als Text: <a href="/entdecken/">Coburg entdecken</a> · <a href="/en/explore/">Explore Coburg</a></p></noscript>
   <header class="panel" id="title">
     <h1><span class="wm1">Mini</span>Coburg</h1>
     <p id="status"><span id="clock"><span class="wd"></span><span class="hm">--:--</span></span><span id="wx"></span></p>

@@ -1,14 +1,19 @@
 import { defineConfig } from 'vite';
 import { writeSharePages } from './scripts/share-pages.mjs';
+import { writeSeoPages } from './scripts/seo-pages.mjs';
 
-// after the build: static share pages with link previews (/s/<id>/), see scripts/share-pages.mjs
+// after the build: static share pages with link previews (/s/<id>/, scripts/share-pages.mjs) and the text pages,
+// sitemap, robots.txt and llms.txt for search engines and AI assistants (scripts/seo-pages.mjs)
 const sharePages = () => {
   let outDir = 'dist';
   return {
     name: 'share-pages',
     apply: 'build',
     configResolved(c) { outDir = c.build.outDir; },
-    closeBundle() { console.log(`share pages: ${writeSharePages(outDir)}`); },
+    closeBundle() {
+      console.log(`share pages: ${writeSharePages(outDir)}`);
+      console.log(`seo pages: ${writeSeoPages(outDir)}`);
+    },
   };
 };
 

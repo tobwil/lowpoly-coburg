@@ -1130,6 +1130,8 @@ const aboutView = {
         h('p', { style: 'margin:0' },
           h('a', { href: 'https://github.com/tobwil/lowpoly-coburg', target: '_blank', rel: 'noopener', text: t('sourceCode') }), ' · ',
           h('a', { href: 'https://github.com/tobwil/lowpoly-coburg#lizenz-impressum-datenschutz', target: '_blank', rel: 'noopener', text: t('license') }), ' · ',
+          h('a', { href: t('textHref'), text: t('textPages') }), ' · ',
+          h('a', { href: t('aiHref'), text: t('aiPages') }), ' · ',
           h('a', { href: 'impressum.html', text: t('imprint') }), ' · ',
           h('a', { href: 'datenschutz.html', text: t('privacyPolicy') }))),
     );
