@@ -1,36 +1,161 @@
 {
- "_about": "Kuratierte Besucherdaten, die OSM nicht (aktuell) enthält. Schlüssel = OSM-Name. Geprüft am 11.12.2026 auf den offiziellen Seiten; Öffnungszeiten ändern sich saisonal, bitte regelmäßig prüfen.",
+ "_about": "Kuratierte Besucherdaten, die OSM nicht (aktuell) enthält. Schlüssel = OSM-Name. Geprüft am 11.12.2026 auf den offiziellen Seiten und bei Coburg Marketing (coburgmarketing.de/poi); Öffnungszeiten ändern sich saisonal, bitte regelmäßig prüfen.",
  "Kunstsammlungen der Veste Coburg": {
   "n": "Veste Coburg – Kunstsammlungen",
   "lm": "Veste Coburg",
   "hrs": {
-   "de": ["bis 19.3.2027: Di–Fr 13–16 Uhr, Sa/So 11–16 Uhr", "26.12.2026–10.1.2027: täglich 11–16 Uhr (24., 25. und 31.12. geschlossen)", "20.3.–7.11.2027: täglich 10–17 Uhr", "Burghöfe April–Oktober bis 18:30 Uhr"],
-   "en": ["until 19 Mar 2027: Tue–Fri 1–4 pm, Sat/Sun 11 am–4 pm", "26 Dec 2026–10 Jan 2027: daily 11 am–4 pm (closed 24, 25 and 31 Dec)", "20 Mar–7 Nov 2027: daily 10 am–5 pm", "courtyards open until 6.30 pm, April–October"]
+   "de": [
+    "bis 19.3.2027: Di–Fr 13–16 Uhr, Sa/So 11–16 Uhr",
+    "26.12.2026–10.1.2027: täglich 11–16 Uhr (24., 25. und 31.12. geschlossen)",
+    "20.3.–7.11.2027: täglich 10–17 Uhr",
+    "Burghöfe April–Oktober bis 18:30 Uhr"
+   ],
+   "en": [
+    "until 19 Mar 2027: Tue–Fri 1–4 pm, Sat/Sun 11 am–4 pm",
+    "26 Dec 2026–10 Jan 2027: daily 11 am–4 pm (closed 24, 25 and 31 Dec)",
+    "20 Mar–7 Nov 2027: daily 10 am–5 pm",
+    "courtyards open until 6.30 pm, April–October"
+   ]
   },
-  "price": {"de": "Erwachsene 11 €, ermäßigt 9 €, unter 18 Jahren, Schüler und Studierende frei", "en": "Adults €11, concessions €9, free for under-18s, pupils and students"},
-  "t": {"de": "https://veste.kunstsammlungen-coburg.de/besuch/eintrittspreise/", "en": "https://veste.kunstsammlungen-coburg.de/en/visit/eintrittspreise/"},
+  "price": {
+   "de": "Erwachsene 11 €, ermäßigt 9 €, unter 18 Jahren, Schüler und Studierende frei",
+   "en": "Adults €11, concessions €9, free for under-18s, pupils and students"
+  },
+  "t": {
+   "de": "https://veste.kunstsammlungen-coburg.de/besuch/eintrittspreise/",
+   "en": "https://veste.kunstsammlungen-coburg.de/en/visit/eintrittspreise/"
+  },
   "chk": "2026-12-11"
  },
  "Schloßmuseum": {
   "n": "Schloss Ehrenburg – Schlossmuseum",
   "lm": "Schloss Ehrenburg",
   "hrs": {
-   "de": ["26.3.–3.10.: 9–18 Uhr (letzte Führung 17 Uhr)", "4.10.–25.3.: 10–16 Uhr (letzte Führung 15 Uhr)", "montags geschlossen (außer 6.1., Oster- und Pfingstmontag)", "Besichtigung nur mit Führung"],
-   "en": ["26 Mar–3 Oct: 9 am–6 pm (last tour 5 pm)", "4 Oct–25 Mar: 10 am–4 pm (last tour 3 pm)", "closed on Mondays (except 6 Jan, Easter Monday, Whit Monday)", "guided tours only"]
+   "de": [
+    "26.3.–3.10.: 9–18 Uhr (letzte Führung 17 Uhr)",
+    "4.10.–25.3.: 10–16 Uhr (letzte Führung 15 Uhr)",
+    "montags geschlossen (außer 6.1., Oster- und Pfingstmontag)",
+    "Besichtigung nur mit Führung"
+   ],
+   "en": [
+    "26 Mar–3 Oct: 9 am–6 pm (last tour 5 pm)",
+    "4 Oct–25 Mar: 10 am–4 pm (last tour 3 pm)",
+    "closed on Mondays (except 6 Jan, Easter Monday, Whit Monday)",
+    "guided tours only"
+   ]
   },
-  "price": {"de": "Erwachsene 6 €, ermäßigt 5 €, unter 18 Jahren frei; Kombiticket mit Schloss Rosenau 10 €", "en": "Adults €6, concessions €5, free for under-18s; combined ticket with Rosenau Palace €10"},
-  "t": {"de": "https://schloesser-coburg.de/deutsch/tourist/oeffnung.htm", "en": "https://www.schloesser.bayern.de/englisch/palace/objects/co_ehren.htm"},
+  "price": {
+   "de": "Erwachsene 6 €, ermäßigt 5 €, unter 18 Jahren frei; Kombiticket mit Schloss Rosenau 10 €",
+   "en": "Adults €6, concessions €5, free for under-18s; combined ticket with Rosenau Palace €10"
+  },
+  "t": {
+   "de": "https://schloesser-coburg.de/deutsch/tourist/oeffnung.htm",
+   "en": "https://www.schloesser.bayern.de/englisch/palace/objects/co_ehren.htm"
+  },
   "chk": "2026-12-11"
  },
  "Tourist-Information": {
   "n": "Tourist-Information Coburg",
   "oh": "Mo-Fr 09:00-17:00; Mar-Oct,Dec Sa 10:00-14:00; PH off",
   "hrs": {
-   "de": ["Mo–Fr 9–17 Uhr", "Sa 10–14 Uhr (März–Oktober und Dezember)", "Sonn- und Feiertage geschlossen"],
-   "en": ["Mon–Fri 9 am–5 pm", "Sat 10 am–2 pm (March–October and December)", "closed on Sundays and public holidays"]
+   "de": [
+    "Mo–Fr 9–17 Uhr",
+    "Sa 10–14 Uhr (März–Oktober und Dezember)",
+    "Sonn- und Feiertage geschlossen"
+   ],
+   "en": [
+    "Mon–Fri 9 am–5 pm",
+    "Sat 10 am–2 pm (March–October and December)",
+    "closed on Sundays and public holidays"
+   ]
   },
   "ph": "+49 9561 89-8000",
   "w": "https://www.coburgmarketing.de/poi/tourist-information-coburg",
+  "chk": "2026-12-11"
+ },
+ "Naturkundemuseum": {
+  "n": "Naturkunde-Museum Coburg",
+  "a": "Park 6",
+  "oh": "Mo-Su 09:00-17:00",
+  "hrs": {
+   "de": [
+    "täglich 9–17 Uhr",
+    "geschlossen am 1. Januar, Karfreitag, 24., 25., 26. und 31. Dezember, Faschingsdienstag ab 12 Uhr"
+   ],
+   "en": [
+    "daily 9 am–5 pm",
+    "closed on 1 January, Good Friday, 24, 25, 26 and 31 December, and from noon on Shrove Tuesday"
+   ]
+  },
+  "price": {
+   "de": "Erwachsene 6 €, Familien 12 €, unter 18 Jahren frei, Auszubildende und Studierende bis 24 Jahre frei",
+   "en": "Adults €6, families €12, free for under-18s and for trainees and students up to 24"
+  },
+  "ph": "+49 9561 8081-0",
+  "w": "https://www.coburgmarketing.de/poi/naturkunde-museum-coburg",
+  "wc": "yes",
+  "chk": "2026-12-11"
+ },
+ "Grabungsmuseum Kirchhof": {
+  "n": "Grabungsmuseum Kirchhof",
+  "a": "Steingasse 18",
+  "hrs": {
+   "de": [
+    "nur nach Anmeldung beim Stadtarchiv (Steingasse 5)",
+    "Mo, Di, Do 8:30–15:30 Uhr",
+    "Mi, Fr 8:30–12 Uhr",
+    "Wochenende und Feiertage geschlossen"
+   ],
+   "en": [
+    "by appointment only, via the town archive (Steingasse 5)",
+    "Mon, Tue, Thu 8.30 am–3.30 pm",
+    "Wed, Fri 8.30 am–noon",
+    "closed at weekends and on public holidays"
+   ]
+  },
+  "price": {
+   "de": "Eintritt frei",
+   "en": "Free admission"
+  },
+  "w": "https://www.coburg.de/grabungsmuseum",
+  "chk": "2026-12-11"
+ },
+ "Friedrich-Rückert-Gedächtnisstätte": {
+  "a": "Friedrich-Rückert-Straße 13 (Neuses)",
+  "hrs": {
+   "de": [
+    "nur nach Vereinbarung"
+   ],
+   "en": [
+    "by appointment only"
+   ]
+  },
+  "ph": "+49 9561 66308",
+  "w": "https://www.coburgmarketing.de/poi/friedrich-rueckert-gedaechtnisstaette",
+  "chk": "2026-12-11"
+ },
+ "Schützenmuseum und Sammlung Herzoglicher Kunstbesitze": {
+  "n": "Schloss Callenberg mit Deutschem Schützenmuseum",
+  "a": "Callenberg 1 (Beiersdorf)",
+  "hrs": {
+   "de": [
+    "19. März – 8. November: Do–So 11–17 Uhr",
+    "12. November – 23. Dezember: Do–So 11–16 Uhr",
+    "Mo–Mi geschlossen; 24. Dezember bis März geschlossen"
+   ],
+   "en": [
+    "19 March – 8 November: Thu–Sun 11 am–5 pm",
+    "12 November – 23 December: Thu–Sun 11 am–4 pm",
+    "closed Mon–Wed; closed from 24 December until March"
+   ]
+  },
+  "price": {
+   "de": "Erwachsene 8 €, Kinder 4 €, Familien 18 €, Schüler, Studierende und Schwerbehinderte 4 €; Schützenmuseum im Schlosseintritt enthalten",
+   "en": "Adults €8, children €4, families €18, pupils, students and disabled visitors €4; the Shooting Museum is included in the palace ticket"
+  },
+  "ph": "+49 9561 5515-0",
+  "w": "https://www.schloss-callenberg.de",
+  "wc": "yes",
   "chk": "2026-12-11"
  }
 }

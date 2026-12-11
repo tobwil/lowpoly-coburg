@@ -1,24 +1,25 @@
 """Points of interest for the visitor layer: museums, parking garages, toilets, tourist info.
 Restaurants, cafés and hotels are left out on purpose: the map is about sights and getting around.
 
-Source is OpenStreetMap (ODbL); a few entries get curated visitor details from poi_extra.json
-(opening hours and ticket links of Veste and Ehrenburg, checked against the official sites).
+Museums and information offices come from OpenStreetMap (ODbL); poi_extra.json adds checked visitor
+details to them (opening hours, prices, ticket links). Parking and toilets come only from poi_curated.json,
+checked against the operators' lists: OSM has many unnamed or private garages and toilets there, and
+naming them after the nearest street invented places that do not exist.
 Output: data/out/poi.json
 """
 import json
 import os
 import re
 
-import numpy as np
 import shapely
 
-from geo import BASE_H, OUT, boundary_polygon, local_xz, to_wgs
+from geo import BASE_H, OUT, boundary_polygon, local_xz, to_utm, to_wgs
 from osm import load_osm, way_coords
 from terrain import height_at
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CATS = ["museum", "parking", "toilets", "info"]
-PRIVATE = {"private", "no", "permit", "customers", "employees", "residents"}
+CURATED_ONLY = {"parking", "toilets"}  # these categories are never taken from OSM
 
 
 def category(t):
@@ -47,21 +48,6 @@ def address(t):
     return f"{st} {no}" if no else st
 
 
-def street_index(ways, utm):
-    """Named streets as sampled points, to name garages that carry no name."""
-    pts, names = [], []
-    for refs, t in ways.values():
-        if t.get("highway") and t.get("name") and t.get("highway") not in ("footway", "path", "steps", "cycleway"):
-            xy = way_coords(utm, refs)
-            if xy is None:
-                continue
-            for p in xy:
-                pts.append(p)
-                names.append(t["name"])
-    from scipy.spatial import cKDTree
-    return cKDTree(np.array(pts)), names
-
-
 def build():
     nodes, ways, rels, utm = load_osm()
     poly = boundary_polygon()
@@ -78,33 +64,34 @@ def build():
             if xy is not None and len(xy):
                 e, n = xy.mean(axis=0)
                 raw.append((f"w{oid}", c, t, float(e), float(n)))
-    tree, snames = street_index(ways, utm)
     extra = json.load(open(os.path.join(HERE, "poi_extra.json")))
+    curated = json.load(open(os.path.join(HERE, "poi_curated.json")))
+    skip = set(curated["skip"])
 
-    items, slugs = [], set()
-    for oid, c, t, e, n in raw:
-        if e is None or not shapely.contains_xy(poly, e, n):
-            continue
-        name = t.get("name")
-        if c == "parking":
-            if t.get("access") in PRIVATE:
-                continue
-            if not name:
-                _, k = tree.query([e, n])
-                name = f"Parkhaus {snames[k]}" if t.get("parking") == "multi-storey" else f"Tiefgarage {snames[k]}"
-        elif c == "toilets":
-            if t.get("access") in PRIVATE:
-                continue
-            if not name:
-                _, k = tree.query([e, n])
-                name = f"WC {snames[k]}"
-        elif not name or "schule" in name.lower():
-            continue
+    def place(c, name, e, n):
         x, z = local_xz(e, n)
         y = float(height_at(e, n)) - BASE_H
         lon, lat = to_wgs(e, n)
-        it = {"c": c, "n": name, "x": round(x, 1), "y": round(y, 1), "z": round(z, 1),
-              "ll": [round(float(lat), 6), round(float(lon), 6)]}
+        return {"c": c, "n": name, "x": round(x, 1), "y": round(y, 1), "z": round(z, 1),
+                "ll": [round(float(lat), 6), round(float(lon), 6)]}
+
+    items, slugs = [], set()
+
+    def add(it, key):
+        s = slugify(it["n"]) or key
+        if s in slugs:
+            s = f"{s}-{key}"
+        slugs.add(s)
+        it["id"] = s
+        items.append(it)
+
+    for oid, c, t, e, n in raw:
+        if c in CURATED_ONLY or e is None or not shapely.contains_xy(poly, e, n):
+            continue
+        name = t.get("name")
+        if not name or name in skip or "schule" in name.lower():
+            continue
+        it = place(c, name, e, n)
         for key, tags in (("oh", ("opening_hours",)), ("w", ("website", "contact:website", "url")),
                           ("ph", ("phone", "contact:phone")), ("cap", ("capacity",)),
                           ("fee", ("fee",)), ("wc", ("wheelchair",)), ("op", ("operator",)),
@@ -122,12 +109,17 @@ def build():
         if ex:
             it.update(ex)
         it["osm"] = oid
-        s = slugify(it["n"]) or oid
-        if s in slugs:
-            s = f"{s}-{oid}"
-        slugs.add(s)
-        it["id"] = s
-        items.append(it)
+        add(it, oid)
+
+    for k, cur in enumerate(curated["items"]):
+        e, n = to_utm(cur["ll"][1], cur["ll"][0])
+        if not shapely.contains_xy(poly, e, n):
+            raise ValueError(f"curated place outside the city: {cur['n']}")
+        it = place(cur["c"], cur["n"], e, n)
+        it.update({key: v for key, v in cur.items() if key not in ("c", "n", "ll")})
+        if it.get("price") == "@garage":
+            it["price"] = curated["garage_price"]
+        add(it, it.get("osm") or f"c{k}")
     items.sort(key=lambda i: (CATS.index(i["c"]), i["n"]))
     with open(os.path.join(OUT, "poi.json"), "w") as f:
         json.dump({"cats": CATS, "items": items}, f, ensure_ascii=False, separators=(",", ":"))

@@ -3,7 +3,7 @@
  *
  * Coburg does not publish an open occupancy feed yet. This function is the hook for one:
  * set the environment variable PARKING_FEED_URL to a JSON endpoint that returns
- *   { "garages": [ { "name": "Parkhaus Mauer", "free": 123, "total": 465 }, ... ] }
+ *   { "garages": [ { "name": "Parkhaus Mauer", "free": 123, "total": 443 }, ... ] }
  * (or adapt `normalise` below to the format the operator offers, e.g. DATEX II).
  * Names are matched against the car park names on the map. Without a feed the answer is empty
  * and the page shows the static capacities from OpenStreetMap.
