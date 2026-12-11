@@ -25,7 +25,41 @@ export function makeBuildingMaterial() {
         '#include <color_fragment>',
         `#include <color_fragment>
         float winGlow = 0.0;
-        if (vWin.z > 0.5) {
+        if (vWin.z > 1.5) {
+          // old town (pipeline/altstadt.py): 3.6 m ground floor with plinth, 3 m upper floors, narrow tall windows;
+          // style 3/5 shop windows below, 4/5 visible half-timbering above
+          float st = floor(vWin.z + 0.5);
+          float shop = mod(st, 2.0);
+          float fw = step(3.5, st);
+          float fade = 1.0 - smoothstep(300.0, 850.0, length(vViewPosition));
+          float v = vWin.y;
+          float fu = fract(vWin.x / 2.6);
+          float gf = 1.0 - step(3.6, v);
+          float fv = mod(v - 3.6, 3.0);
+          float upper = step(0.31, fu) * step(fu, 0.69) * step(0.8, fv) * step(fv, 2.35);
+          float lower = mix(step(0.31, fu) * step(fu, 0.69) * step(1.2, v) * step(v, 2.7),
+                            step(0.07, fu) * step(fu, 0.93) * step(0.35, v) * step(v, 2.9), shop);
+          float w = mix(upper, lower, gf);
+          // plinth, and the band above shop windows
+          diffuseColor.rgb *= 1.0 - 0.18 * (1.0 - step(0.55, v)) * fade;
+          diffuseColor.rgb *= 1.0 - 0.25 * shop * step(3.0, v) * (1.0 - step(3.4, v)) * fade;
+          if (fw > 0.5 && gf < 0.5) {
+            float a = (fu - 0.31) / 0.38, b = (fv - 0.15) / 0.6;
+            float inBr = step(0.0, a) * step(a, 1.0) * step(0.0, b) * step(b, 1.0);
+            float timber = max(max(step(fv, 0.12), step(abs(fv - 0.78), 0.04)),
+                               max(step(abs(fu - 0.29), 0.018) + step(abs(fu - 0.71), 0.018), step(fu, 0.02) + step(0.98, fu)));
+            timber = max(timber, inBr * max(step(abs(a - b), 0.09), step(abs(a + b - 1.0), 0.09)));
+            timber *= 1.0 - w;
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.085, 0.045), clamp(timber, 0.0, 1.0) * fade);
+          }
+          vec2 id = vec2(floor(vWin.x / 2.6), floor((v - 3.6) / 3.0));
+          float rnd = fract(sin(id.x * 12.9898 + id.y * 78.233) * 43758.5453);
+          float lit = step(0.82, rnd);
+          vec3 glass = mix(vec3(0.09, 0.11, 0.14), vec3(0.5, 0.42, 0.25), lit * 0.35 + shop * gf * 0.25);
+          diffuseColor.rgb = mix(diffuseColor.rgb, glass, w * fade * 0.7);
+          float on = max(step(0.74, rnd), shop * gf) * uNight;
+          winGlow = on * mix(0.08, w * 0.8, fade);
+        } else if (vWin.z > 0.5) {
           vec2 cell = vWin.xy / vec2(3.0, 3.1);
           vec2 f = fract(cell);
           float w = step(0.3, f.x) * step(f.x, 0.7) * step(0.28, f.y) * step(f.y, 0.72);
@@ -48,7 +82,7 @@ export function makeBuildingMaterial() {
     sh.uniforms.uNight = { value: 0 };
     mat.userData.shader = sh;
   };
-  mat.customProgramCacheKey = () => 'building-win-v3';
+  mat.customProgramCacheKey = () => 'building-win-v4';
   return mat;
 }
 
@@ -94,7 +128,8 @@ export class World {
     this.treeGeo = makeTreeGeometries();
     this.texLoader = new THREE.TextureLoader();
     // palette -> linear colours + window flag
-    this.pal = meta.palette.map(([r, g, b, w]) => [srgbToLinear(r / 255), srgbToLinear(g / 255), srgbToLinear(b / 255), w]);
+    // (old-town styles 2-5 also carry the building's ground height, see pipeline/altstadt.py)
+    this.pal = meta.palette.map(([r, g, b, w, base]) => [srgbToLinear(r / 255), srgbToLinear(g / 255), srgbToLinear(b / 255), w, base || 0]);
     const [E0, N0, E1, N1] = meta.bounds;
     this.size = [E1 - E0, N1 - N0];
     this.maxAniso = renderer.capabilities.getMaxAnisotropy();
@@ -333,10 +368,18 @@ export class World {
         const tl = Math.hypot(tx, tz) || 1;
         tx /= tl; tz /= tl;
         const ua = ax * tx + az * tz;
-        const u0 = ((ua % 3.0) + 3.0) % 3.0;
-        const v0 = (((ay - 0.9) % 3.1) + 3.1) % 3.1;
-        const U = (x, z) => x * tx + z * tz - ua + u0;
-        win.set([u0, v0, 1, U(bx, bz), by - ay + v0, 1, U(cx, cz), cy - ay + v0, 1], o);
+        if (pc[3] >= 2) {
+          // old town: 2.6 m window axes, height measured from the building's ground
+          const u0 = ((ua % 2.6) + 2.6) % 2.6;
+          const U = (x, z) => x * tx + z * tz - ua + u0;
+          const st = pc[3];
+          win.set([u0, ay - pc[4], st, U(bx, bz), by - pc[4], st, U(cx, cz), cy - pc[4], st], o);
+        } else {
+          const u0 = ((ua % 3.0) + 3.0) % 3.0;
+          const v0 = (((ay - 0.9) % 3.1) + 3.1) % 3.1;
+          const U = (x, z) => x * tx + z * tz - ua + u0;
+          win.set([u0, v0, 1, U(bx, bz), by - ay + v0, 1, U(cx, cz), cy - ay + v0, 1], o);
+        }
       }
     }
     const g = new THREE.BufferGeometry();

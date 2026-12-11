@@ -1,0 +1,607 @@
+{
+ "_quelle": "Wikipedia, Liste der Baudenkmäler in Coburg (Stand 12/2026): Lage und Beschreibung. Fachwerk nur, wo die Beschreibung sichtbares/freigelegtes Fachwerk nennt; die meisten Fachwerkhäuser der Altstadt sind verputzt.",
+ "fachwerk": [
+  {
+   "name": "Badergasse 5",
+   "lat": 50.26073,
+   "lon": 10.96422,
+   "teil": "og"
+  },
+  {
+   "name": "Große Johannisgasse 3",
+   "lat": 50.2592,
+   "lon": 10.96596,
+   "teil": "og"
+  },
+  {
+   "name": "Judengasse 12",
+   "lat": 50.25867,
+   "lon": 10.96298,
+   "teil": "og"
+  },
+  {
+   "name": "Judengasse 56",
+   "lat": 50.25944,
+   "lon": 10.95973,
+   "teil": "og"
+  },
+  {
+   "name": "Kirchgasse 8",
+   "lat": 50.25772,
+   "lon": 10.96529,
+   "teil": "og"
+  },
+  {
+   "name": "Kuhgasse 1",
+   "lat": 50.25596,
+   "lon": 10.9637,
+   "teil": "og"
+  },
+  {
+   "name": "Markt 11",
+   "lat": 50.25837,
+   "lon": 10.96533,
+   "teil": "og"
+  },
+  {
+   "name": "Markt 14",
+   "lat": 50.25815,
+   "lon": 10.96522,
+   "teil": "og"
+  },
+  {
+   "name": "Nägleinsgasse 5",
+   "lat": 50.25905,
+   "lon": 10.96384,
+   "teil": "og"
+  },
+  {
+   "name": "Steingasse 14",
+   "lat": 50.25761,
+   "lon": 10.96637,
+   "teil": "giebel"
+  }
+ ],
+ "laden": [
+  {
+   "name": "Albertsplatz 7",
+   "lat": 50.25685,
+   "lon": 10.963
+  },
+  {
+   "name": "Badergasse 7",
+   "lat": 50.26097,
+   "lon": 10.96414
+  },
+  {
+   "name": "Gemüsemarkt 1",
+   "lat": 50.26062,
+   "lon": 10.96639
+  },
+  {
+   "name": "Grafengasse 4",
+   "lat": 50.2588,
+   "lon": 10.96681
+  },
+  {
+   "name": "Grafengasse 6",
+   "lat": 50.25893,
+   "lon": 10.9669
+  },
+  {
+   "name": "Grafengasse 6 (2)",
+   "lat": 50.26073,
+   "lon": 10.96422
+  },
+  {
+   "name": "Grafengasse 7",
+   "lat": 50.25907,
+   "lon": 10.96697
+  },
+  {
+   "name": "Große Johannisgasse 3",
+   "lat": 50.2592,
+   "lon": 10.96596
+  },
+  {
+   "name": "Große Johannisgasse 4",
+   "lat": 50.25912,
+   "lon": 10.96604
+  },
+  {
+   "name": "Große Johannisgasse 6",
+   "lat": 50.25896,
+   "lon": 10.96589
+  },
+  {
+   "name": "Herrngasse 2",
+   "lat": 50.25836,
+   "lon": 10.96573
+  },
+  {
+   "name": "Herrngasse 5/7",
+   "lat": 50.25865,
+   "lon": 10.96553
+  },
+  {
+   "name": "Herrngasse 6",
+   "lat": 50.25834,
+   "lon": 10.96602
+  },
+  {
+   "name": "Herrngasse 9",
+   "lat": 50.25861,
+   "lon": 10.96567
+  },
+  {
+   "name": "Herrngasse 10",
+   "lat": 50.25832,
+   "lon": 10.96626
+  },
+  {
+   "name": "Herrngasse 12",
+   "lat": 50.25834,
+   "lon": 10.96647
+  },
+  {
+   "name": "Herrngasse 13",
+   "lat": 50.2586,
+   "lon": 10.96618
+  },
+  {
+   "name": "Herrngasse 15",
+   "lat": 50.25855,
+   "lon": 10.96627
+  },
+  {
+   "name": "Herrngasse 19",
+   "lat": 50.25851,
+   "lon": 10.96665
+  },
+  {
+   "name": "Judengasse 1a",
+   "lat": 50.25832,
+   "lon": 10.96366
+  },
+  {
+   "name": "Judengasse 2",
+   "lat": 50.25855,
+   "lon": 10.96366
+  },
+  {
+   "name": "Judengasse 4",
+   "lat": 50.25857,
+   "lon": 10.96348
+  },
+  {
+   "name": "Judengasse 6",
+   "lat": 50.2586,
+   "lon": 10.96332
+  },
+  {
+   "name": "Judengasse 8",
+   "lat": 50.25864,
+   "lon": 10.96317
+  },
+  {
+   "name": "Judengasse 9",
+   "lat": 50.2585,
+   "lon": 10.96278
+  },
+  {
+   "name": "Judengasse 10",
+   "lat": 50.25865,
+   "lon": 10.96306
+  },
+  {
+   "name": "Judengasse 15",
+   "lat": 50.25881,
+   "lon": 10.96197
+  },
+  {
+   "name": "Judengasse 17",
+   "lat": 50.25885,
+   "lon": 10.96189
+  },
+  {
+   "name": "Judengasse 18",
+   "lat": 50.25881,
+   "lon": 10.96257
+  },
+  {
+   "name": "Judengasse 19",
+   "lat": 50.25893,
+   "lon": 10.96177
+  },
+  {
+   "name": "Judengasse 21",
+   "lat": 50.25879,
+   "lon": 10.96153
+  },
+  {
+   "name": "Judengasse 24",
+   "lat": 50.25896,
+   "lon": 10.96211
+  },
+  {
+   "name": "Judengasse 26",
+   "lat": 50.25903,
+   "lon": 10.96203
+  },
+  {
+   "name": "Judengasse 27",
+   "lat": 50.25881,
+   "lon": 10.96113
+  },
+  {
+   "name": "Judengasse 30",
+   "lat": 50.25921,
+   "lon": 10.96169
+  },
+  {
+   "name": "Judengasse 31",
+   "lat": 50.25888,
+   "lon": 10.96089
+  },
+  {
+   "name": "Judengasse 38",
+   "lat": 50.25892,
+   "lon": 10.96137
+  },
+  {
+   "name": "Judengasse 43/45",
+   "lat": 50.25924,
+   "lon": 10.95938
+  },
+  {
+   "name": "Judengasse 44",
+   "lat": 50.25902,
+   "lon": 10.96101
+  },
+  {
+   "name": "Judengasse 46",
+   "lat": 50.25907,
+   "lon": 10.96092
+  },
+  {
+   "name": "Judengasse 50",
+   "lat": 50.2592,
+   "lon": 10.96063
+  },
+  {
+   "name": "Kleine Judengasse 1",
+   "lat": 50.25866,
+   "lon": 10.96144
+  },
+  {
+   "name": "Leopoldstraße  37",
+   "lat": 50.25759,
+   "lon": 10.97168
+  },
+  {
+   "name": "Markt 4",
+   "lat": 50.25812,
+   "lon": 10.96381
+  },
+  {
+   "name": "Markt 5",
+   "lat": 50.25826,
+   "lon": 10.96398
+  },
+  {
+   "name": "Markt 6",
+   "lat": 50.25845,
+   "lon": 10.964
+  },
+  {
+   "name": "Markt 9",
+   "lat": 50.2587,
+   "lon": 10.96424
+  },
+  {
+   "name": "Markt 11",
+   "lat": 50.25837,
+   "lon": 10.96533
+  },
+  {
+   "name": "Markt 14",
+   "lat": 50.25815,
+   "lon": 10.96522
+  },
+  {
+   "name": "Markt 16",
+   "lat": 50.25797,
+   "lon": 10.96501
+  },
+  {
+   "name": "Markt 18",
+   "lat": 50.25786,
+   "lon": 10.96493
+  },
+  {
+   "name": "Mauer 28",
+   "lat": 50.25979,
+   "lon": 10.96455
+  },
+  {
+   "name": "Metzgergasse 2",
+   "lat": 50.25835,
+   "lon": 10.96263
+  },
+  {
+   "name": "Metzgergasse 13",
+   "lat": 50.25782,
+   "lon": 10.96285
+  },
+  {
+   "name": "Mohrenstraße",
+   "lat": 50.26177,
+   "lon": 10.961654
+  },
+  {
+   "name": "Mohrenstraße 6",
+   "lat": 50.26204,
+   "lon": 10.95978
+  },
+  {
+   "name": "Mohrenstraße 8",
+   "lat": 50.26209,
+   "lon": 10.96021
+  },
+  {
+   "name": "Mohrenstraße 14",
+   "lat": 50.26144,
+   "lon": 10.96183
+  },
+  {
+   "name": "Mohrenstraße 16",
+   "lat": 50.26137,
+   "lon": 10.962
+  },
+  {
+   "name": "Mohrenstraße 18",
+   "lat": 50.26132,
+   "lon": 10.96214
+  },
+  {
+   "name": "Mohrenstraße 20",
+   "lat": 50.26099,
+   "lon": 10.96271
+  },
+  {
+   "name": "Mohrenstraße 21",
+   "lat": 50.26096,
+   "lon": 10.96332
+  },
+  {
+   "name": "Mohrenstraße 23",
+   "lat": 50.26089,
+   "lon": 10.96347
+  },
+  {
+   "name": "Mohrenstraße 24",
+   "lat": 50.26077,
+   "lon": 10.96309
+  },
+  {
+   "name": "Mohrenstraße 25",
+   "lat": 50.2608,
+   "lon": 10.96359
+  },
+  {
+   "name": "Mohrenstraße 26",
+   "lat": 50.26068,
+   "lon": 10.96325
+  },
+  {
+   "name": "Mohrenstraße 27",
+   "lat": 50.26073,
+   "lon": 10.96373
+  },
+  {
+   "name": "Mühlgasse 1",
+   "lat": 50.26007,
+   "lon": 10.96327
+  },
+  {
+   "name": "Mühlgasse 9",
+   "lat": 50.26026,
+   "lon": 10.96233
+  },
+  {
+   "name": "Nägleinsgasse 5",
+   "lat": 50.25905,
+   "lon": 10.96384
+  },
+  {
+   "name": "Oberer Bürglaß 11",
+   "lat": 50.26116,
+   "lon": 10.9664
+  },
+  {
+   "name": "Oberer Bürglaß 14",
+   "lat": 50.26072,
+   "lon": 10.96694
+  },
+  {
+   "name": "Oberer Bürglaß 26",
+   "lat": 50.26131,
+   "lon": 10.96686
+  },
+  {
+   "name": "Pfarrgasse 1",
+   "lat": 50.25702,
+   "lon": 10.96567
+  },
+  {
+   "name": "Rosengasse 4",
+   "lat": 50.25794,
+   "lon": 10.96364
+  },
+  {
+   "name": "Spitalgasse 15",
+   "lat": 50.25924,
+   "lon": 10.96464
+  },
+  {
+   "name": "Spitalgasse 21",
+   "lat": 50.25948,
+   "lon": 10.96487
+  },
+  {
+   "name": "Spitalgasse 22",
+   "lat": 50.25967,
+   "lon": 10.96525
+  },
+  {
+   "name": "Spitalgasse 25",
+   "lat": 50.25975,
+   "lon": 10.9649
+  },
+  {
+   "name": "Spitalgasse 26",
+   "lat": 50.25985,
+   "lon": 10.9652
+  },
+  {
+   "name": "Spitalgasse 28",
+   "lat": 50.25993,
+   "lon": 10.96522
+  },
+  {
+   "name": "Spitalgasse 29",
+   "lat": 50.25992,
+   "lon": 10.96486
+  },
+  {
+   "name": "Spitalgasse (2)",
+   "lat": 50.25998,
+   "lon": 10.96527
+  },
+  {
+   "name": "Steingasse 1/3",
+   "lat": 50.25796,
+   "lon": 10.96558
+  },
+  {
+   "name": "Steingasse 12",
+   "lat": 50.25764,
+   "lon": 10.96627
+  },
+  {
+   "name": "Steingasse 14",
+   "lat": 50.25761,
+   "lon": 10.96637
+  },
+  {
+   "name": "Steinweg 1",
+   "lat": 50.26019,
+   "lon": 10.96486
+  },
+  {
+   "name": "Steinweg 4",
+   "lat": 50.2604,
+   "lon": 10.96525
+  },
+  {
+   "name": "Steinweg 7",
+   "lat": 50.26053,
+   "lon": 10.96489
+  },
+  {
+   "name": "Steinweg 15",
+   "lat": 50.26087,
+   "lon": 10.96489
+  },
+  {
+   "name": "Steinweg 18",
+   "lat": 50.261,
+   "lon": 10.96544
+  },
+  {
+   "name": "Steinweg 19",
+   "lat": 50.26113,
+   "lon": 10.96507
+  },
+  {
+   "name": "Steinweg 20/22",
+   "lat": 50.26124,
+   "lon": 10.96539
+  },
+  {
+   "name": "Steinweg 21",
+   "lat": 50.26125,
+   "lon": 10.96514
+  },
+  {
+   "name": "Steinweg 23",
+   "lat": 50.26134,
+   "lon": 10.9651
+  },
+  {
+   "name": "Steinweg 24",
+   "lat": 50.26134,
+   "lon": 10.96546
+  },
+  {
+   "name": "Steinweg 27",
+   "lat": 50.26146,
+   "lon": 10.96522
+  },
+  {
+   "name": "Steinweg 29",
+   "lat": 50.26155,
+   "lon": 10.96522
+  },
+  {
+   "name": "Steinweg 30",
+   "lat": 50.26157,
+   "lon": 10.96554
+  },
+  {
+   "name": "Steinweg 32",
+   "lat": 50.26164,
+   "lon": 10.96558
+  },
+  {
+   "name": "Steinweg 34",
+   "lat": 50.26174,
+   "lon": 10.96567
+  },
+  {
+   "name": "Steinweg 45",
+   "lat": 50.26219,
+   "lon": 10.96553
+  },
+  {
+   "name": "Steinweg 48",
+   "lat": 50.2622,
+   "lon": 10.96593
+  },
+  {
+   "name": "Steinweg 49",
+   "lat": 50.26233,
+   "lon": 10.96569
+  },
+  {
+   "name": "Steinweg 54",
+   "lat": 50.26235,
+   "lon": 10.96606
+  },
+  {
+   "name": "Steinweg 58",
+   "lat": 50.26241,
+   "lon": 10.96617
+  },
+  {
+   "name": "Steinweg 60",
+   "lat": 50.26245,
+   "lon": 10.96622
+  },
+  {
+   "name": "Zinkenwehr 5",
+   "lat": 50.25617,
+   "lon": 10.96272
+  }
+ ]
+}
