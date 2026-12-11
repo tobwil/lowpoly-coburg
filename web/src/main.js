@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { TouchGestures } from './touch.js';
 import { World, fetchJSON, timeUniform } from './world.js';
+import { Floodlights } from './floodlight.js';
 import { Transit } from './transit.js';
 import { Weather } from './weather.js';
 import { t, lang, setLang, onLang, applyStatic } from './i18n.js';
@@ -11,6 +12,7 @@ import { TourPlayer, toursListView } from './tours.js';
 import { hashFor, resolveHash } from './share.js';
 import { Locator } from './locate.js';
 import { History, TODAY, EPOCHS, existsIn, timeView, tt } from './timetravel.js';
+import { Hints } from './hints.js';
 
 applyStatic();
 document.title = t('title');
@@ -189,7 +191,8 @@ function clockState() {
   const prev = new Date(local.getTime() - 86400000);
   return { sec, dow: local.getUTCDay(), today: ymd(local), yesterday: ymd(prev), local };
 }
-const clockEl = document.getElementById('clock');
+const clockWd = document.querySelector('#clock .wd'), clockHm = document.querySelector('#clock .hm');
+const setText = (el, v) => { if (el.textContent !== v) el.textContent = v; };
 
 // ---------------------------------------------------------------- realtime (only where /api/realtime exists, e.g. on Netlify)
 let rtState = 'off'; // off | live | error
@@ -304,17 +307,40 @@ function updateLabels() {
   const sel = selected && selected.label;
   cands.sort((a, b) => (a.l === sel ? -1 : b.l === sel ? 1 : RANK[a.l.kind] - RANK[b.l.kind] || a.dist - b.dist));
   placed.length = 0;
+  const overlaps = (r, p) => r.x0 < p.x1 && r.x1 > p.x0 && r.y0 < p.y1 && r.y1 > p.y0;
   for (const c of cands) {
     if (!c.l.w) c.l.w = c.l.el.offsetWidth || c.l.el.textContent.length * 7 + 16;
     const lift = c.l.kind === 'place' ? 0 : c.l.kind === 'poi' ? 8 : 14;
     const hgt = c.l.kind === 'poi' ? 28 : 24;
-    const r = { x0: c.x - c.l.w / 2 - 3, x1: c.x + c.l.w / 2 + 3, y0: c.y - lift - hgt, y1: c.y - lift + 2 };
-    const hit = c.l !== sel && placed.some((p) => r.x0 < p.x1 && r.x1 > p.x0 && r.y0 < p.y1 && r.y1 > p.y0);
+    // a sign at the edge of the screen moves in so that it can be read; its stem keeps pointing at the building
+    let x = c.x, dx = 0;
+    if (c.l.kind !== 'poi') {
+      const half = c.l.w / 2, m = 6;
+      x = Math.min(Math.max(c.x, half + m), w - half - m);
+      dx = THREE.MathUtils.clamp(c.x - x, -(half - 6), half - 6);
+      if (Math.abs(c.x - x - dx) > 1) { c.l.el.classList.add('hidden'); continue; } // the building is off screen
+    }
+    const r = { x0: x - c.l.w / 2 - 3, x1: x + c.l.w / 2 + 3, y0: c.y - lift - hgt, y1: c.y - lift + 2 };
+    // never under the buttons, the title or the open panel; never on top of a sign nearer to the camera
+    const hit = obstacles.some((p) => overlaps(r, p)) || (c.l !== sel && placed.some((p) => overlaps(r, p)));
     c.l.el.classList.toggle('hidden', hit);
     if (hit) continue;
     placed.push(r);
-    c.l.el.style.transform = `translate(${c.x}px, ${c.y - lift}px) translate(-50%, -100%)`;
+    c.l.el.style.transform = `translate(${x}px, ${c.y - lift}px) translate(-50%, -100%)`;
+    if (c.l.dx !== dx) { c.l.dx = dx; c.l.el.style.setProperty('--dx', dx + 'px'); }
     c.l.el.style.zIndex = String(c.l === sel ? 30000 : 20000 - Math.round(c.dist));
+  }
+}
+// what the signs must keep clear of: bars, buttons and the open panel (measured a few times a second, not per frame)
+const obstacles = [];
+const OBSTACLE_IDS = ['title', 'tools', 'era', 'dock', 'mapctl', 'sheet', 'credit', 'hint'];
+function measureObstacles() {
+  obstacles.length = 0;
+  for (const id of OBSTACLE_IDS) {
+    const el = document.getElementById(id);
+    if (!el || el.hidden || el.classList.contains('hidden') || el.classList.contains('folded')) continue;
+    const b = el.getBoundingClientRect();
+    if (b.width && b.height) obstacles.push({ x0: b.left - 2, x1: b.right + 4, y0: b.top - 2, y1: b.bottom + 4 });
   }
 }
 
@@ -608,6 +634,7 @@ document.getElementById('showTraffic').addEventListener('change', applyTraffic);
 // ---------------------------------------------------------------- main loop
 let world = null;
 let historyLayer = null; // walls and lost gates for the time slider
+const floods = new Floodlights(); // landmarks lit at night
 let streamTimer = 0;
 let clockTimer = 0;
 const timer = new THREE.Timer();
@@ -627,6 +654,7 @@ function frame() {
     sunMode.ms = simMs;
     weather.apply(sunMode, camDist, scene.fog);
     weather.update(dt, camera.position, dt);
+    floods.update(dt, controls.target, weather.night, app.year === TODAY, (lm) => existsIn(lm, app.year));
   }
   streamTimer -= dt;
   if (world && streamTimer <= 0) {
@@ -639,12 +667,23 @@ function frame() {
     clockTimer = 0.25;
     const hh = String(cs.local.getUTCHours()).padStart(2, '0');
     const mm = String(cs.local.getUTCMinutes()).padStart(2, '0');
-    clockEl.textContent = `${t('weekdays')[cs.dow]} ${hh}:${mm}`;
-    if (weather) wxEl.textContent = weather.data && weather.enabled ? ' · ' + weather.summary(lang) : '';
+    // phones show one line, "Mini-Coburg · 19:52 · 3 °C 🌧": the weekday and the weather word hide there (style.css)
+    setText(clockWd, t('weekdays')[cs.dow] + ' ');
+    setText(clockHm, `${hh}:${mm}`);
+    if (weather) {
+      const on = !!(weather.data && weather.enabled);
+      const key = on ? weather.summary(lang) + '|' + weather.icon(cs.local.getUTCHours()) : '';
+      if (wxEl.dataset.k !== key) {
+        wxEl.dataset.k = key;
+        wxEl.replaceChildren(...(on ? [h('span', { class: 'sep', text: ' · ' }), h('span', { class: 'wxt' }, String(Math.round(weather.data.temp)), h('span', { class: 'u1', text: ' °C' }), h('span', { class: 'u2', 'aria-hidden': 'true', text: '°' })), ' ',
+          h('span', { class: 'wxw', text: weather.word(lang) }), h('span', { class: 'wxi', 'aria-hidden': 'true', text: weather.icon(cs.local.getUTCHours()) })] : []));
+      }
+    }
     listTimer -= 0.25;
     if (listTimer <= 0 && sheet.current && sheet.current.key === 'vehicles') { sheet.render(); listTimer = 2; }
     if (Math.random() < 0.02) refreshOffset();
     measureShift();
+    measureObstacles();
   }
   if (transit) transit.update(cs.today, cs.yesterday, cs.sec, rtState === 'live' && isLiveTime());
   updateFollow(dt);
@@ -816,7 +855,7 @@ const app = {
     app.arrivalOpen = true;
     sheet.show(placesView(app), { root: true });
   },
-  toggleCat(c) { if (activeCats.has(c)) activeCats.delete(c); else activeCats.add(c); },
+  toggleCat(c) { if (activeCats.has(c)) activeCats.delete(c); else activeCats.add(c); hints.next(); },
   openVehicles,
   year: TODAY,
   setYear(y) {
@@ -891,6 +930,7 @@ const app = {
     if (tour && world) loadRoute().then(() => { route ||= new lazy.TourRoute(scene, world); resize(); applyRoute(); }).catch((e) => console.warn('route', e));
   },
 };
+const hints = new Hints(app);
 const tours = new TourPlayer(app);
 app.tourPlayer = tours;
 app.lmVoice = new LandmarkVoice(app);
@@ -902,7 +942,7 @@ function applyRoute() {
   route.show(tour, i, stopY);
 }
 // handle for debugging and automated tests
-window.__app = { camera, controls, sun, renderer, app, tours, gestures, get loc() { return loc; }, get world() { return world; }, get transit() { return transit; }, setSim: (ms) => { simShift = ms - Date.now(); simMs = ms; refreshOffset(); } };
+window.__app = { camera, controls, sun, renderer, app, tours, gestures, get loc() { return loc; }, get world() { return world; }, get transit() { return transit; }, get weather() { return weather; }, setSim: (ms) => { simShift = ms - Date.now(); simMs = ms; refreshOffset(); } };
 // Europe/Berlin offset for an arbitrary instant (opening hours use real time, not the simulated clock)
 function berlinOffsetAt(ms) {
   const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms));
@@ -924,9 +964,14 @@ const aboutView = {
   render(body) {
     body.append(
       h('div', { class: 'sec prose' }, h('p', { text: t('aboutText') })),
+      // the credit line of the map folds into this menu on phones: sources, imprint and privacy right at the top
+      h('div', { class: 'sec small legal' },
+        h('button', { class: 'link', on: { click: () => document.getElementById('aboutData').scrollIntoView({ block: 'start', behavior: 'smooth' }) }, text: t('dataTitle') }), ' · ',
+        h('a', { href: 'impressum.html', text: t('imprint') }), ' · ',
+        h('a', { href: 'datenschutz.html', text: t('privacyPolicy') })),
       h('div', { class: 'sec' }, h('ul', { class: 'lines' }, h('li', { text: t('helpMouse') }), h('li', { text: t('helpTouch') }), h('li', { text: t('helpKeys') }), h('li', { text: t('helpClick') }), h('li', { text: t('privacy') })),
         h('p', { style: 'margin:8px 0 0' }, h('button', { class: 'btn', on: { click: () => sheet.show(landmarksView(app)) }, text: t('lmListBtn') }))),
-      h('div', { class: 'sec small' }, h('h3', { text: t('dataTitle') }),
+      h('div', { class: 'sec small', id: 'aboutData' }, h('h3', { text: t('dataTitle') }),
         h('p', { style: 'margin:0 0 6px', text: (meta ? meta.attribution : '') + ' · Wetter/Weather: Open-Meteo (CC BY 4.0)' }),
         h('p', { class: 'muted', style: 'margin:0', text: t('disclaimer') })),
       h('div', { class: 'sec small' }, h('h3', { text: t('projectTitle') }),
@@ -952,7 +997,7 @@ sheet.onShare = (target) => loadShareSheet().then(() => sheet.show(lazy.shareVie
 const dockViews = { places: () => placesView(app), tours: () => toursListView(app), time: () => timeView(app) };
 for (const b of document.querySelectorAll('#dock button[data-view]')) {
   b.addEventListener('click', () => {
-    if (b.dataset.view === 'places') defaultCats();
+    if (b.dataset.view === 'places') { defaultCats(); app.placesQuery = ''; }
     sheet.toggle(dockViews[b.dataset.view]());
   });
 }
@@ -962,13 +1007,24 @@ document.getElementById('btnLang').addEventListener('click', () => setLang(lang 
 // skip link: the map as a list, for screen readers and keyboard use
 document.getElementById('skipList').addEventListener('click', () => sheet.show(landmarksView(app), { root: true }));
 
+// sources, imprint and privacy: on phones and tablets the line shows at the start and then folds into
+// the info menu ("Über", where all of it is), so it does not cover the map
+const creditEl = document.getElementById('credit');
+const SMALL = window.matchMedia('(max-width: 899px)');
+let creditTimer = 0;
+function collapseCredit() {
+  clearTimeout(creditTimer);
+  creditTimer = setTimeout(() => { if (SMALL.matches && !creditEl.contains(document.activeElement)) creditEl.classList.add('folded'); }, 12000);
+}
+SMALL.addEventListener('change', () => { if (!SMALL.matches) creditEl.classList.remove('folded'); });
+
 // keep buttons, selection and the address bar in step with what the sheet shows
 function setHash(hash) {
   const want = hash ? '#' + hash : '';
   if (location.hash === want) return;
   try { history.replaceState(null, '', want || location.pathname + location.search); } catch { /* sandboxed */ }
 }
-sheet.onChange(() => placeMapControls());
+sheet.onChange(() => { placeMapControls(); measureObstacles(); });
 if (window.ResizeObserver) new ResizeObserver(() => placeMapControls()).observe(sheetEl);
 window.addEventListener('resize', placeMapControls);
 // the sheet on phones was pulled up or let down: frame the landmark again in the space left
@@ -986,6 +1042,7 @@ sheet.onChange(() => {
   if (!cur || (cur.key !== 'landmark' && cur.key !== 'poi' && cur.key !== 'tour' && cur.key !== 'share')) select(null);
   if (cur && cur.item && (cur.key === 'landmark' || cur.key === 'poi')) select(cur.item);
   setHash(cur && cur.share && cur.key !== 'share' ? hashFor(cur.share()) : '');
+  if (!cur) hints.next(); // symbols on the map for the first time: what they mean
 });
 
 function openHash() {
@@ -1008,6 +1065,7 @@ onLang(() => {
   document.getElementById('eraText').textContent = tt('ttBadge', { y: app.year });
   clockTimer = 0;
   sheet.render();
+  hints.refresh();
 });
 
 // ---------------------------------------------------------------- live location (GPS) and drone view
@@ -1123,6 +1181,8 @@ async function main() {
   await Promise.race([world.nearReady, allP]);
   app.landmarks = meta.labels.filter((l) => l.kind !== 'place');
   for (const lm of app.landmarks) app.lmByName.set(lm.name, lm);
+  floods.setLandmarks(app.landmarks);
+  app.districts = meta.labels.filter((l) => l.kind === 'place');
   addLandmarkLabels(meta.labels);
   const [poi, tourList] = await extrasP;
   // only categories the app knows (food and hotels are left out, even from an older poi.json)
@@ -1133,6 +1193,8 @@ async function main() {
   setupLocator();
   document.getElementById('loading').classList.add('done');
   openHash();
+  hints.intro();
+  collapseCredit();
   parking.poll();
   const historyP = historyLayer.load(BASE + 'history.json').catch((e) => console.warn('history', e));
   fetchJSON(BASE + 'transit.json')

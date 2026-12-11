@@ -197,6 +197,46 @@ export function placesView(app) {
     key: 'places',
     title: () => t('places'),
     render(body) {
+      // search over everything: landmarks, places, tours and districts; the rest of the view hides while it is used
+      const results = h('div', { id: 'searchResults' });
+      const rest = h('div');
+      const input = h('input', {
+        type: 'search', id: 'placesSearch', 'data-fk': 'search', autocomplete: 'off', enterkeyhint: 'search',
+        placeholder: t('searchPh'), 'aria-label': t('searchLabel'), 'aria-controls': 'searchResults',
+        on: { input: (e) => { app.placesQuery = e.target.value; update(true); } },
+      });
+      input.value = app.placesQuery || '';
+      let said = 0;
+      const update = (speak) => {
+        const q = (app.placesQuery || '').trim();
+        rest.hidden = !!q;
+        results.replaceChildren();
+        if (!q) return;
+        const found = search(app, q);
+        const ul = h('ul', { class: 'list' });
+        for (const r of found.slice(0, 40)) {
+          ul.append(h('li', null, h('button', { on: { click: r.go } },
+            h('span', { class: 'nm' }, r.icon ? ico(r.icon + ' ') : null, r.name),
+            h('span', { class: 'rt', text: r.kind }),
+            r.sub ? h('span', { class: 'sub', text: r.sub }) : null)));
+        }
+        if (!found.length) ul.append(h('li', { class: 'empty', text: t('searchNone') }));
+        results.append(ul);
+        if (speak) {
+          clearTimeout(said);
+          said = setTimeout(() => app.sheet.announce(t('searchCount', { n: found.length })), 700);
+        }
+      };
+      body.append(h('div', { class: 'sec searchsec' }, input), results, rest);
+      update(false);
+
+      // the main landmarks as shortcuts, like the place categories below
+      const quick = QUICK.map((n) => app.lmByName.get(n)).filter((lm) => lm && existsIn(lm, app.year));
+      const lmChips = h('div', { class: 'chips scroll' });
+      for (const lm of quick) lmChips.append(h('button', { class: 'chip', on: { click: () => app.showLandmark(lm, { push: true }) }, text: lmLabel(lm) }));
+      lmChips.append(h('button', { class: 'chip more', 'aria-label': t('lmListBtn'), on: { click: () => app.sheet.show(landmarksView(app)) } }, t('allLandmarks'), ico(' →')));
+      rest.append(h('div', { class: 'sec' }, h('h3', { text: t('landmarks') }), lmChips));
+      body = rest;
       body.append(arrivalSection(app));
       const counts = {};
       for (const p of app.pois) counts[p.c] = (counts[p.c] || 0) + 1;
@@ -225,9 +265,49 @@ export function placesView(app) {
       }
       if (!items.length) ul.append(h('li', { class: 'empty', text: t('filterHint') }));
       body.append(ul);
-      body.append(h('div', { class: 'sec' }, h('button', { class: 'link', on: { click: () => app.sheet.show(landmarksView(app)) }, text: t('lmListBtn') })));
     },
   };
+}
+
+// shortcuts at the top of the places view, in this order (names as in meta.json)
+const QUICK = ['Veste Coburg', 'Schloss Ehrenburg', 'Marktplatz', 'St. Moriz', 'Rathaus', 'Landestheater', 'Spitaltor', 'Gurken-Alex-Brunnen', 'Arkaden', 'Schloss Callenberg'];
+
+// lower case without accents, so that "furstenbau" finds "Fürstenbau" and "strasse" finds "Straße"
+const fold = (s) => String(s || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+/** everything whose name matches: landmarks, points of interest, tours, districts; best matches first */
+function search(app, q) {
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  const score = (...names) => {
+    let best = -1;
+    for (const n of names) {
+      const f = fold(n);
+      if (!f || !words.every((w) => f.includes(w))) continue;
+      const s = f.startsWith(words[0]) ? 3 : new RegExp('(^|[\\s\\-(])' + words[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(f) ? 2 : 1;
+      best = Math.max(best, s);
+    }
+    return best;
+  };
+  const out = [];
+  for (const lm of app.landmarks) {
+    if (!existsIn(lm, app.year)) continue;
+    const s = score(lm.name, lmName(lm));
+    if (s >= 0) out.push({ s, name: lmName(lm), kind: t('one_landmark'), go: () => app.showLandmark(lm, { push: true }) });
+  }
+  for (const p of app.pois) {
+    const s = score(p.n, p.a);
+    if (s >= 0) out.push({ s: s - 0.5, name: p.n, icon: ICON[p.c], kind: t('one_' + p.c), sub: p.a, go: () => app.showPoi(p, { push: true }) });
+  }
+  for (const tour of app.tours) {
+    const tx = pick(tour);
+    const s = score(tx.title, tour.de && tour.de.title, tour.en && tour.en.title);
+    if (s >= 0) out.push({ s, name: tx.title, kind: t('one_tour'), go: () => app.startTour(tour, 0, { push: true }) });
+  }
+  for (const pl of app.districts || []) {
+    const s = score(pl.name);
+    if (s >= 0) out.push({ s: s - 1, name: pl.name, kind: t('one_district'), go: () => { app.sheet.close(); app.flyTo(pl, 700); } });
+  }
+  return out.sort((a, b) => b.s - a.s || a.name.localeCompare(b.name, 'de'));
 }
 
 /**

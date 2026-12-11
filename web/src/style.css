@@ -36,6 +36,7 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 #title h1 { margin: 0; font-size: 20px; letter-spacing: 0.02em; white-space: nowrap; }
 #title h1 span { color: var(--accent); font-weight: normal; }
 #title p { margin: 2px 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+#title .wxi, #title .u2 { display: none; }
 button.link {
   color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer;
   text-decoration: underline dotted; text-underline-offset: 3px;
@@ -284,7 +285,7 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
 }
 .label::after {
   content: ""; position: absolute; left: 50%; top: 100%;
-  width: 2px; height: 14px; background: var(--ink); transform: translateX(-50%);
+  width: 2px; height: 14px; background: var(--ink); transform: translateX(calc(-50% + var(--dx, 0px)));
 }
 .label:hover, .label.sel { background: var(--accent); color: var(--paper); }
 .label.place {
@@ -338,22 +339,38 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
   #credit .long { display: none; }
 }
 @media (max-width: 560px) {
-  :root { --gap: 8px; --dock-h: 52px; }
-  #title { padding: 5px 9px; max-width: calc(100vw - 2 * var(--gap) - 170px); }
-  #title h1 { font-size: 16px; }
-  #title p { font-size: 12px; }
-  #tools button { min-width: 38px; padding: 0 8px; }
+  :root { --gap: 8px; --dock-h: 52px; --top-h: 38px; }
+  /* one line, as high as the buttons beside it: "Mini-Coburg · 19:52 · 3 °C 🌧" */
+  #title {
+    display: flex; align-items: center; gap: 0; height: var(--top-h); padding: 0 9px;
+    max-width: calc(100vw - 2 * var(--gap) - 144px); white-space: nowrap; overflow: hidden;
+  }
+  #title h1 { font-size: 14px; flex: none; letter-spacing: 0; }
+  #title h1 span { display: none; }
+  #title p { margin: 0; font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em; }
+  /* narrow separators: a monospace space is wide */
+  #title p::before { content: "·"; margin: 0 3px 0 4px; }
+  #title .sep { font-size: 0; }
+  #title .sep::before { content: "·"; font-size: 12px; margin: 0 3px; }
+  #title .u1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  #title .u2 { display: inline; }
+  #title .wd { display: none; }
+  #title .wxw { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #title .wxi { display: inline; font-size: 13px; }
+  #tools button { min-width: 32px; min-height: 34px; padding: 0 5px; }
+  #tools svg { width: 15px; height: 15px; }
+  #tools #btnLang { font-size: 12px; }
   #dock { left: var(--gap); right: var(--gap); transform: none; }
   #dock button { flex: 1; justify-content: center; padding: 0 4px; font-size: 12px; flex-direction: column; gap: 2px; min-width: 0; }
   #dock button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-  #toast { top: 76px; }
-  #era { top: calc(var(--gap) + 52px); font-size: 12px; }
+  #toast { top: calc(var(--gap) + var(--top-h) + 10px); }
+  #era { top: calc(var(--gap) + var(--top-h) + 8px); font-size: 12px; }
   #dock svg { width: 17px; height: 17px; }
   #sheet { max-height: 52vh; }
   .prose { font-size: 14px; }
 }
-@media (max-width: 380px) {
-  #title h1 span { display: none; }
+@media (max-width: 340px) {
+  #title h1 { font-size: 13px; }
 }
 @media (max-height: 520px) and (max-width: 899px) {
   /* phones in landscape: sheet on the right instead of covering the map */
@@ -372,3 +389,38 @@ ol.stops button.link { text-align: left; text-decoration: underline dotted; text
 .ogcard .ogtext { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; }
 .ogcard .ogtext b { font-size: 14px; }
 details.qrsec summary { cursor: pointer; font-weight: bold; font-size: 13px; color: var(--accent); }
+
+/* places: search over everything, landmark shortcuts */
+.searchsec { padding-bottom: 6px; }
+.searchsec input[type="search"] {
+  width: 100%; font: inherit; font-size: 16px; /* 16 px: iPhones do not zoom into the field */
+  padding: 7px 10px; border: 2px solid var(--ink); background: #fff; color: var(--ink); border-radius: 0;
+  -webkit-appearance: none; appearance: none;
+}
+.searchsec input[type="search"]::placeholder { color: var(--muted); }
+.chips.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; margin: 0 -2px; -webkit-overflow-scrolling: touch; }
+.chips.scroll::-webkit-scrollbar { display: none; }
+.chips.scroll .chip { flex: none; white-space: nowrap; }
+.chip.more { background: var(--paper2); }
+@media (min-width: 900px) { .chips.scroll { flex-wrap: wrap; overflow: visible; } }
+
+/* first-use hints (how to move the map, what the symbols mean): below the title, away from panel and dock */
+#hint {
+  top: calc(var(--gap) + var(--top-h, 66px) + 10px); left: var(--gap); width: min(360px, calc(100vw - 2 * var(--gap)));
+  z-index: 25; padding: 10px 12px 12px;
+}
+#hint h2 { margin: 0 0 8px; font-size: 14px; color: var(--accent); }
+#hint .hintrows { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; font-size: 12px; }
+#hint .hintrows li { display: flex; align-items: center; gap: 10px; }
+#hint .hintrows svg { width: 22px; height: 22px; stroke-width: 1.5; flex: none; }
+#hint .hintpoi {
+  width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  border: 2px solid; background: var(--paper); font-size: 12px; line-height: 1;
+}
+#hint p { margin: 0 0 8px; }
+#hint #hintOk { width: 100%; justify-content: center; }
+/* the credit line folds away on small screens after the start (everything is in the info menu) */
+#credit { transition: opacity 0.6s, visibility 0s; }
+#credit.folded { opacity: 0; visibility: hidden; transition: opacity 0.6s, visibility 0s 0.6s; }
+.sec.legal a, .sec.legal button.link { color: var(--ink); }
+.sec.legal { padding-top: 6px; padding-bottom: 6px; }
