@@ -39,6 +39,7 @@ export function poiView(app, p) {
   return {
     key: 'poi',
     item: p,
+    peek: true,
     title: () => p.n,
     share: () => ({ kind: 'poi', id: p.id, name: p.n }),
     render(body) {
@@ -86,6 +87,7 @@ export function landmarkView(app, lm) {
   return {
     key: 'landmark',
     item: lm,
+    peek: true, // phones: open half high, the map stays in view
     title: () => lmName(lm),
     share: () => ({ kind: 'lm', id: lm.id, name: lmName(lm) }),
     render(body) {
