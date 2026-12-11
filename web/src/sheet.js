@@ -3,6 +3,10 @@
 // A view: { key, title(): string, render(body), share?(): target, leave?(), onClose?() }
 import { t } from './i18n.js';
 
+// phones (bottom sheet): views marked "peek" open half high so the map stays in view; the grip, a drag on
+// the header or scrolling the text pulls the sheet up. Phones in landscape get the side panel (style.css).
+const BOTTOM = window.matchMedia('(max-width: 899px) and (min-height: 521px)');
+const DRAG = 40; // px of drag that switch between half and full height
 // what keyboard focus can land on inside the panel
 const FOCUSABLE = 'button:not([disabled]), summary, a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const visible = (el) => !!(el && el.isConnected && el.getClientRects().length);
@@ -18,6 +22,14 @@ export class Sheet {
     this.shown = null;
     this.listeners = [];
     this.onShare = null;
+    this.peek = false;
+    this.peekListeners = [];
+    this.grip = document.getElementById('sheetGrip');
+    this.grip.addEventListener('click', () => { if (!this.dragged) this.setPeek(!this.peek); });
+    this.initDrag(this.grip);
+    this.initDrag(this.el.querySelector('.shead'));
+    this.body.addEventListener('scroll', () => { if (this.peek && this.body.scrollTop > 24) this.setPeek(false); }, { passive: true });
+    BOTTOM.addEventListener('change', () => { if (!BOTTOM.matches) this.setPeek(false); });
     this.opener = null; // element that had focus before the panel opened; gets it back on close
     this.live = document.getElementById('sheetLive');
     document.getElementById('sheetClose').addEventListener('click', () => this.close());
@@ -40,8 +52,60 @@ export class Sheet {
 
   onChange(fn) { this.listeners.push(fn); }
 
+  /** fn() runs once the sheet has settled at its new height (half or full) */
+  onPeek(fn) { this.peekListeners.push(fn); }
+
+  setPeek(on) {
+    on = !!on && BOTTOM.matches;
+    this.el.style.maxHeight = '';
+    if (on === this.peek) return;
+    this.peek = on;
+    this.el.classList.toggle('peek', on);
+    this.grip.setAttribute('aria-expanded', String(!on));
+    this.grip.setAttribute('aria-label', t(on ? 'sheetMore' : 'sheetLess'));
+    this.grip.title = this.grip.getAttribute('aria-label');
+    if (!on) this.body.scrollTop = Math.max(this.body.scrollTop, 0);
+    clearTimeout(this.peekTimer);
+    this.peekTimer = setTimeout(() => { for (const fn of this.peekListeners) fn(this); }, 300); // after the CSS transition
+  }
+
+  /** drag the sheet up (full height) or down (half height, then closed) by the grip or the header */
+  initDrag(el) {
+    let start = null;
+    el.addEventListener('pointerdown', (e) => {
+      if (!BOTTOM.matches || e.target.closest('button:not(#sheetGrip)')) return;
+      start = { y: e.clientY, h: this.el.offsetHeight, id: e.pointerId };
+      this.dragged = false;
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!start || e.pointerId !== start.id) return;
+      const dy = e.clientY - start.y;
+      if (Math.abs(dy) > 6) this.dragged = true;
+      if (this.dragged) {
+        this.el.classList.add('dragging');
+        this.el.style.maxHeight = Math.max(60, start.h - dy) + 'px';
+      }
+    });
+    const end = (e) => {
+      if (!start || e.pointerId !== start.id) return;
+      const dy = e.clientY - start.y;
+      start = null;
+      this.el.classList.remove('dragging');
+      if (!this.dragged) return;
+      if (dy < -DRAG) this.setPeek(false);
+      else if (dy > DRAG && !this.peek) this.setPeek(true);
+      else if (dy > DRAG * 2) { this.el.style.maxHeight = ''; this.close(); }
+      else this.el.style.maxHeight = '';
+      setTimeout(() => { this.dragged = false; }, 0); // the click after a drag is not a tap
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+
   /** root: start a new stack (from the dock or the map); otherwise push on top of the current view */
   show(view, { root = false } = {}) {
+    this.setPeek(view.peek);
     const active = document.activeElement;
     if (!this.open || !this.el.contains(active)) this.opener = active && active !== document.body ? active : null;
     // remember where focus was in the view below, for "back"
@@ -77,6 +141,7 @@ export class Sheet {
     for (const v of this.stack) if (v.onClose) v.onClose();
     this.stack = [];
     this.shown = null;
+    this.setPeek(false);
     this.el.classList.add('hidden');
     // keyboard users continue where they opened the panel (or on the map)
     if (hadFocus) {
@@ -106,6 +171,8 @@ export class Sheet {
     this.el.classList.remove('hidden');
     this.body.scrollTop = keep;
     this.backBtn.title = t('back');
+    this.grip.title = t(this.peek ? 'sheetMore' : 'sheetLess');
+    this.grip.setAttribute('aria-label', this.grip.title);
     this.restoreFocus(snap);
     this.emit();
   }

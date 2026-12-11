@@ -15,6 +15,7 @@ applyStatic();
 document.title = t('title');
 
 const BASE = import.meta.env.BASE_URL + 'data/';
+const START_RADIUS = 1500; // m around the start view that must be loaded before the loading screen goes
 const SKY = new THREE.Color('#9fc6dd');
 
 // ---------------------------------------------------------------- renderer & scene
@@ -364,7 +365,9 @@ function measureShift() {
  *  "t" (height of the highest roof above the anchor) and "fit" (smallest circle around the footprint);
  *  together they make a cylinder, and the camera steps back until all of it fits the free area. */
 const FRAME_PITCH = [0.55, 1.0]; // radians: high enough to look over the roofs in front, not straight down
+let framedLm = null; // the landmark the camera has framed, until the visitor moves the map themselves
 function frameLandmark(lm) {
+  framedLm = lm;
   const h = lm.t != null ? lm.t : 20;
   const [cx, cz, fr] = lm.fit || [lm.x, lm.z, 20];
   const r = Math.min(fr, 300); // large parks: show the heart of them, not the whole district
@@ -415,8 +418,8 @@ function stepFlight(dt) {
   }
 }
 // any manual camera move stops the slow tour orbit
-canvas.addEventListener('pointerdown', () => orbit(false));
-canvas.addEventListener('wheel', () => orbit(false), { passive: true });
+canvas.addEventListener('pointerdown', () => { orbit(false); framedLm = null; });
+canvas.addEventListener('wheel', () => { orbit(false); framedLm = null; }, { passive: true });
 
 // ---------------------------------------------------------------- map controls without gestures (keyboard and the +/−/compass buttons)
 const KEY_STEP = { pan: 0.18, turn: THREE.MathUtils.degToRad(20), tilt: THREE.MathUtils.degToRad(8), zoom: 1.35 };
@@ -424,6 +427,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 /** one step of the camera: in, out, left, right, fwd, back, turnL, turnR, tiltUp, tiltDown, compass (north means the camera looks north) */
 function moveCamera(action) {
   orbit(false);
+  framedLm = null;
   // continue from where a running step ends, so holding a key (or tapping fast) keeps going
   const fromT = controls.target.clone(), fromP = camera.position.clone();
   const toT = flight && flight.key ? flight.toT.clone() : fromT.clone();
@@ -938,6 +942,11 @@ function setHash(hash) {
 sheet.onChange(() => placeMapControls());
 if (window.ResizeObserver) new ResizeObserver(() => placeMapControls()).observe(sheetEl);
 window.addEventListener('resize', placeMapControls);
+// the sheet on phones was pulled up or let down: frame the landmark again in the space left
+sheet.onPeek(() => {
+  const cur = sheet.current;
+  if (framedLm && cur && cur.key === 'landmark' && cur.item === framedLm) frameLandmark(framedLm);
+});
 sheet.onChange(() => {
   measureShift();
   const root = sheet.root, cur = sheet.current;
@@ -1068,7 +1077,6 @@ async function main() {
   meta = await fetchJSON(BASE + 'meta.json');
   world = new World(scene, renderer, meta, BASE);
   historyLayer = new History(scene);
-  const historyP = historyLayer.load(BASE + 'history.json').catch((e) => console.warn('history', e));
   resize();
   weather = new Weather(scene, sun, hemi, renderer, world.buildingMat);
   // live weather is opt-in; fetched only once someone switches it on
@@ -1078,12 +1086,14 @@ async function main() {
   } catch { /* storage unavailable */ }
   if (document.getElementById('showWeather').checked) enableWeather(true);
   frame();
-  const transitP = fetchJSON(BASE + 'transit.json').then((d) => { transit = new Transit(scene, d); });
   const extrasP = Promise.all([
     fetchJSON(BASE + 'poi.json').catch(() => ({ cats: [], items: [] })),
     fetchJSON(BASE + 'tours.json').catch(() => []),
   ]);
-  await world.init((f) => { progress.textContent = Math.round(f * 100) + '%'; });
+  // The loading screen waits only for the city around the start view (about 3 of 11 MB); the
+  // outer chunks, the near detail, buses and trains and the time-travel walls follow behind it.
+  const allP = world.init((f) => { progress.textContent = Math.round(f * 100) + '%'; }, () => controls.target, START_RADIUS);
+  await Promise.race([world.nearReady, allP]);
   app.landmarks = meta.labels.filter((l) => l.kind !== 'place');
   for (const lm of app.landmarks) app.lmByName.set(lm.name, lm);
   addLandmarkLabels(meta.labels);
@@ -1094,15 +1104,16 @@ async function main() {
   app.tours = tourList;
   addPoiMarkers(app.pois);
   setupLocator();
-  await transitP;
-  applyTraffic();
-  await historyP;
-  pollRealtime();
-  parking.poll();
   document.getElementById('loading').classList.add('done');
   openHash();
+  parking.poll();
+  const historyP = historyLayer.load(BASE + 'history.json').catch((e) => console.warn('history', e));
+  fetchJSON(BASE + 'transit.json')
+    .then((d) => { transit = new Transit(scene, d); applyTraffic(); pollRealtime(); })
+    .catch((e) => console.warn('transit', e));
   // fetch the parts that are left out of the start bundle once the map is up, so they are there when tapped
   setTimeout(() => { loadRoute().catch(() => {}); loadShareSheet().catch(() => {}); }, 1500);
+  await Promise.all([allP.catch((e) => console.warn('chunks', e)), historyP]);
 }
 
 main().catch((err) => {

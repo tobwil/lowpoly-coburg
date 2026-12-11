@@ -172,6 +172,7 @@ export class Locator {
     const [OX, OY] = this.meta.origin;
     const x = E - OX, z = -(N - OY);
     const y = this.world.heightAt(x, z);
+    if (y === null && this.world.pending(x, z)) return; // in Coburg, but that part of the map is still loading
     this.inside = y !== null;
     if (!this.inside) {
       this.hasFix = false;

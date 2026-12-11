@@ -111,6 +111,7 @@ button.link:hover, button.link[aria-expanded="true"] { color: var(--accent); }
   max-height: calc(100vh - 70px - var(--dock-h) - 2 * var(--gap) - 12px);
   display: flex; flex-direction: column; padding: 0; z-index: 30;
 }
+#sheetGrip { display: none; }
 .shead { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; border-bottom: 2px solid var(--ink); flex: none; }
 .shead h2 { margin: 0; font-size: 15px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #sheetBack + h2 { padding-left: 0; }
@@ -314,7 +315,18 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
     top: auto; right: max(8px, calc(50% - 300px)); left: max(8px, calc(50% - 300px)); width: auto;
     bottom: calc(var(--dock-h) + var(--gap) + 8px + var(--safe-b));
     max-height: min(56vh, calc(100vh - 170px));
+    transition: max-height 0.25s ease-out;
   }
+  /* half high for a place on the map; the grip (or a drag on the header) pulls it up */
+  #sheet.peek { max-height: min(30vh, 220px); }
+  #sheet.dragging { transition: none; }
+  #sheetGrip {
+    display: block; flex: none; width: 100%; height: 16px; margin: 0; padding: 0; border: 0; background: none;
+    cursor: grab; touch-action: none;
+  }
+  #sheetGrip::before { content: ""; display: block; width: 40px; height: 4px; margin: 6px auto 0; border-radius: 2px; background: var(--muted); }
+  #sheetGrip:focus-visible::before { background: var(--accent); }
+  #sheet .shead { touch-action: none; }
   #credit { right: auto; left: var(--gap); bottom: calc(var(--dock-h) + var(--gap) + 6px + var(--safe-b)); max-width: 60vw; text-align: left; }
   #credit .long { display: none; }
 }
@@ -339,6 +351,8 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
 @media (max-height: 520px) and (max-width: 899px) {
   /* phones in landscape: sheet on the right instead of covering the map */
   #sheet { top: 60px; bottom: calc(var(--dock-h) + var(--gap) + 8px); left: auto; right: var(--gap); width: min(380px, 55vw); max-height: none; }
+  #sheetGrip { display: none; }
+  #sheet .shead { touch-action: auto; }
 }
 
 /* tour overview: numbered stops, each starts the tour there */

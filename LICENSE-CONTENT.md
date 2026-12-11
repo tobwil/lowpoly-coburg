@@ -23,5 +23,5 @@ Dazu gehört ein Hinweis, ob die Inhalte verändert wurden.
 
 ## Ausgenommen
 
-- **Sprecherstimme und Audios**: Die Stimme und alle Aufnahmen in `web/public/audio/` stehen nicht unter dieser Lizenz und nicht unter der Apache-Lizenz. Alle Rechte vorbehalten.
+- **Sprecherstimme und Audios**: Die Sprecherstimme ist die eigene Stimme von Tobias Wilhelm, mit HeyGen als KI-Stimme nachgebildet. Die Stimme und alle Aufnahmen in `web/public/audio/` stehen weder unter dieser Lizenz noch unter der Apache-Lizenz. Alle Rechte vorbehalten. Es ist nicht erlaubt, die Aufnahmen weiterzuverwenden, zu bearbeiten oder zu veröffentlichen, und es ist nicht erlaubt, sie zum Trainieren, Nachbilden oder Klonen einer Stimme zu nutzen.
 - **Daten Dritter**: Gebäude und Gelände (Bayerische Vermessungsverwaltung, CC BY 4.0), OpenStreetMap (ODbL), Fahrplan (gtfs.de / DELFI e.V., CC BY 4.0) und Wetter (Open-Meteo, CC BY 4.0) behalten ihre eigenen Lizenzen. Bilder, die diese Daten zeigen, müssen auch deren Quellen nennen.
