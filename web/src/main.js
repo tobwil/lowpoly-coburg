@@ -752,6 +752,56 @@ canvas.addEventListener('webglcontextlost', (e) => {
 canvas.addEventListener('webglcontextrestored', () => { clearTimeout(lostTimer); saveView(); location.reload(); });
 
 // ---------------------------------------------------------------- main loop
+// ---------------------------------------------------------------- the camera stays out of the houses
+// Turning, zooming, flying, keys and fingers all end in the frame loop, so the check runs there, on the
+// final camera pose: the camera may not stand in a building (the near plane is 4 m away, so it keeps that
+// much room) and, close up, no house may stand between it and the view target. Instead it looks down
+// from a little higher (same distance, steeper), the way a camera crane would.
+const CLEAR = { room: 4.5, above: 1.5, sight: 160, step: 1.5, tilt: 0.06, maxTilt: 1.45, far: 600 };
+const _off = new THREE.Vector3();
+const _sph = new THREE.Spherical();
+const _q = new THREE.Vector3();
+const _try = new THREE.Vector3();
+function camFree(p) {
+  return world.roofAt(p.x, p.z, CLEAR.room) < p.y - CLEAR.above;
+}
+function sightFree(p, t, dist) {
+  if (dist > CLEAR.sight) return true;
+  // from the target outwards; the building the target belongs to (a tower's middle) does not count
+  let out = false;
+  for (let s = 0; s < dist; s += CLEAR.step) {
+    _q.lerpVectors(t, p, s / dist);
+    const inside = world.roofAt(_q.x, _q.z) > _q.y + 0.3;
+    if (!out) { out = !inside; continue; }
+    if (inside) return false;
+  }
+  return true;
+}
+function keepOutOfBuildings() {
+  if (!world) return;
+  const p = camera.position, t = controls.target;
+  _off.subVectors(p, t);
+  const dist = _off.length();
+  if (dist > CLEAR.far) return;
+  // during a flight only up (the flight's end view is chosen free already)
+  if (flight) {
+    const top = world.roofAt(p.x, p.z, CLEAR.room);
+    if (top > p.y - CLEAR.above) p.y = top + CLEAR.above;
+    return;
+  }
+  if (camFree(p) && sightFree(p, t, dist)) return;
+  _sph.setFromVector3(_off);
+  const phi0 = _sph.phi;
+  for (let phi = phi0 - CLEAR.tilt; phi > Math.max(0.02, phi0 - CLEAR.maxTilt); phi -= CLEAR.tilt) {
+    _sph.phi = phi;
+    _try.setFromSpherical(_sph).add(t);
+    if (camFree(_try) && sightFree(_try, t, dist)) { p.copy(_try); return; }
+  }
+  // nothing free on the way up (a tall tower right behind): at least above the roofs
+  const top = world.roofAt(p.x, p.z, CLEAR.room);
+  if (top > p.y - CLEAR.above) p.y = top + CLEAR.above;
+}
+
 let world = null;
 let historyLayer = null; // walls and lost gates for the time slider
 const floods = new Floodlights(); // landmarks lit at night
@@ -774,6 +824,7 @@ function frame() {
   // never inside a hill: orbiting low on a slope could put the camera below the ground
   const groundY = world ? world.heightAt(camera.position.x, camera.position.z) : null;
   if (groundY !== null && camera.position.y < groundY + 4) camera.position.y = groundY + 4;
+  keepOutOfBuildings();
   const camDist = camera.position.distanceTo(controls.target);
   if (weather) {
     sunMode.ms = simMs;
