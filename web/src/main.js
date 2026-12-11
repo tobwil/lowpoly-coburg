@@ -418,46 +418,89 @@ function stepFlight(dt) {
 canvas.addEventListener('pointerdown', () => orbit(false));
 canvas.addEventListener('wheel', () => orbit(false), { passive: true });
 
-// keyboard on the focused map: arrows move, Shift + arrows rotate and tilt, + and - zoom
+// ---------------------------------------------------------------- map controls without gestures (keyboard and the +/−/compass buttons)
 const KEY_STEP = { pan: 0.18, turn: THREE.MathUtils.degToRad(20), tilt: THREE.MathUtils.degToRad(8), zoom: 1.35 };
-canvas.addEventListener('keydown', (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey) return;
-  const k = e.key;
-  const arrows = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
-  const zoomIn = k === '+' || k === '=' || k === 'PageUp';
-  const zoomOut = k === '-' || k === '_' || k === 'PageDown';
-  if (!arrows.includes(k) && !zoomIn && !zoomOut) return;
-  e.preventDefault();
+const UP = new THREE.Vector3(0, 1, 0);
+/** one step of the camera: in, out, left, right, fwd, back, turnL, turnR, tiltUp, tiltDown, compass (north means the camera looks north) */
+function moveCamera(action) {
   orbit(false);
-  // continue from where a running key move ends, so holding a key keeps going
+  // continue from where a running step ends, so holding a key (or tapping fast) keeps going
   const fromT = controls.target.clone(), fromP = camera.position.clone();
   const toT = flight && flight.key ? flight.toT.clone() : fromT.clone();
   const toP = flight && flight.key ? flight.toP.clone() : fromP.clone();
   const off = toP.clone().sub(toT);
   const dist = off.length();
-  if (zoomIn || zoomOut) {
-    off.setLength(THREE.MathUtils.clamp(dist * (zoomIn ? 1 / KEY_STEP.zoom : KEY_STEP.zoom), controls.minDistance, controls.maxDistance));
-  } else if (e.shiftKey) {
-    if (k === 'ArrowLeft' || k === 'ArrowRight') {
-      off.applyAxisAngle(new THREE.Vector3(0, 1, 0), (k === 'ArrowLeft' ? -1 : 1) * KEY_STEP.turn);
-      if (loc) loc.alignHeading = false;
-    } else {
-      const polar = THREE.MathUtils.clamp(Math.acos(off.y / dist) + (k === 'ArrowUp' ? -1 : 1) * KEY_STEP.tilt, 0.05, controls.maxPolarAngle);
-      const az = Math.atan2(off.x, off.z);
-      off.set(Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az)).multiplyScalar(dist);
-    }
+  let dur = 0.28;
+  if (action === 'in' || action === 'out') {
+    off.setLength(THREE.MathUtils.clamp(dist * (action === 'in' ? 1 / KEY_STEP.zoom : KEY_STEP.zoom), controls.minDistance, controls.maxDistance));
+  } else if (action === 'compass') {
+    // turned map → back to north; already north (or flying there) → a quarter turn, so it also rotates the view
+    const az = Math.atan2(off.x, off.z);
+    const north = Math.abs(az) < THREE.MathUtils.degToRad(3);
+    off.applyAxisAngle(UP, north ? -Math.PI / 2 : -az);
+    dur = 0.6;
+    if (loc) loc.alignHeading = false;
+  } else if (action === 'turnL' || action === 'turnR') {
+    off.applyAxisAngle(UP, (action === 'turnL' ? -1 : 1) * KEY_STEP.turn);
+    if (loc) loc.alignHeading = false;
+  } else if (action === 'tiltUp' || action === 'tiltDown') {
+    const polar = THREE.MathUtils.clamp(Math.acos(off.y / dist) + (action === 'tiltUp' ? -1 : 1) * KEY_STEP.tilt, 0.05, controls.maxPolarAngle);
+    const az = Math.atan2(off.x, off.z);
+    off.set(Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az)).multiplyScalar(dist);
   } else {
-    // move over the ground: "up" goes where the camera looks
+    // move over the ground: "fwd" goes where the camera looks
     const fwd = new THREE.Vector3(-off.x, 0, -off.z).normalize();
     const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
     const step = Math.max(20, dist * KEY_STEP.pan);
-    const move = k === 'ArrowUp' ? fwd : k === 'ArrowDown' ? fwd.negate() : k === 'ArrowRight' ? right : right.negate();
+    const move = action === 'fwd' ? fwd : action === 'back' ? fwd.negate() : action === 'right' ? right : right.negate();
     toT.addScaledVector(move, step);
     if (follow) stopFollow();
     if (loc && loc.state === 'follow') loc.setState('shown');
   }
-  flight = { t: 0, dur: reduceMotion.matches ? 0.01 : 0.28, arc: 0, orbit: false, key: true, fromT, toT, fromP, toP: toT.clone().add(off) };
+  flight = { t: 0, dur: reduceMotion.matches ? 0.01 : dur, arc: 0, orbit: false, key: true, fromT, toT, fromP, toP: toT.clone().add(off) };
+}
+// keyboard on the focused map: arrows move, Shift + arrows rotate and tilt, + and - zoom
+const KEYS = { ArrowUp: ['fwd', 'tiltUp'], ArrowDown: ['back', 'tiltDown'], ArrowLeft: ['left', 'turnL'], ArrowRight: ['right', 'turnR'] };
+canvas.addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = e.key;
+  const action = KEYS[k] ? KEYS[k][e.shiftKey ? 1 : 0]
+    : (k === '+' || k === '=' || k === 'PageUp') ? 'in' : (k === '-' || k === '_' || k === 'PageDown') ? 'out' : null;
+  if (!action) return;
+  e.preventDefault();
+  moveCamera(action);
 });
+// buttons for one finger, a mouse without wheel or a touchpad (zoom and rotate without two-finger gestures)
+const ctlEl = document.getElementById('mapctl');
+const compassBtn = document.getElementById('ctlCompass');
+const needle = compassBtn.querySelector('.needle');
+document.getElementById('ctlIn').addEventListener('click', () => moveCamera('in'));
+document.getElementById('ctlOut').addEventListener('click', () => moveCamera('out'));
+const facesNorth = () => { const hd = app.viewHeading(); return Math.min(hd, 360 - hd) < 3; };
+compassBtn.addEventListener('click', () => moveCamera('compass'));
+let needleDeg = NaN, compassNorth = null;
+function updateCompass() {
+  const hd = Math.round(app.viewHeading());
+  if (hd !== needleDeg) { needleDeg = hd; needle.style.transform = `rotate(${-hd}deg)`; }
+  const north = facesNorth();
+  if (north !== compassNorth) {
+    compassNorth = north;
+    compassBtn.dataset.tAria = north ? 'ctlTurn' : 'ctlNorth';
+    compassBtn.dataset.tTitle = compassBtn.dataset.tAria;
+    compassBtn.setAttribute('aria-label', t(compassBtn.dataset.tAria));
+    compassBtn.title = t(compassBtn.dataset.tAria);
+  }
+}
+// keep the buttons out from under the open panel: left of a side panel, above a bottom sheet
+function placeMapControls() {
+  ctlEl.style.removeProperty('--ctl-r');
+  ctlEl.style.removeProperty('--ctl-b');
+  if (!sheet.open) return;
+  const s = sheetEl.getBoundingClientRect(), c = ctlEl.getBoundingClientRect();
+  if (!s.width || !(c.left < s.right && c.right > s.left && c.top < s.bottom && c.bottom > s.top)) return;
+  if (s.left > window.innerWidth * 0.45) ctlEl.style.setProperty('--ctl-r', `${Math.round(window.innerWidth - s.left + 10)}px`);
+  else ctlEl.style.setProperty('--ctl-b', `${Math.round(window.innerHeight - s.top + 10)}px`);
+}
 // ---------------------------------------------------------------- vehicle picking
 const tip = document.getElementById('tip');
 const raycaster = new THREE.Raycaster();
@@ -590,6 +633,7 @@ function frame() {
   renderer.setRenderTarget(null);
   renderer.render(postScene, postCam);
   updateLabels();
+  updateCompass();
   requestAnimationFrame(frame);
 }
 function countTrains() {
@@ -891,6 +935,9 @@ function setHash(hash) {
   if (location.hash === want) return;
   try { history.replaceState(null, '', want || location.pathname + location.search); } catch { /* sandboxed */ }
 }
+sheet.onChange(() => placeMapControls());
+if (window.ResizeObserver) new ResizeObserver(() => placeMapControls()).observe(sheetEl);
+window.addEventListener('resize', placeMapControls);
 sheet.onChange(() => {
   measureShift();
   const root = sheet.root, cur = sheet.current;
@@ -918,6 +965,7 @@ function openHash() {
 window.addEventListener('hashchange', openHash);
 
 onLang(() => {
+  compassNorth = null; // relabel the compass button
   tours.stopSpeech(); // the recording is in the old language
   document.title = t('title');
   for (const lm of app.landmarks) if (lm.label) { lm.label.el.textContent = lmLabel(lm); lm.label.w = 0; }
