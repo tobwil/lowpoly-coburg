@@ -248,7 +248,7 @@ def has_windows(function, height):
 def sign_spot(roofs, cx, cy, flat):
     """Where a sign stands on a building (x, y, z): on its highest part (the tower of a church, not the
     middle of the nave), and there in the middle of the ridge or the flat roof rather than at one end of
-    it. roofs: LoD2 roof polygons (rings of x, y, z)."""
+    it. roofs: LoD2 roof polygons (exterior ring of x, y, z, then the holes)."""
     if not roofs:
         return float(cx), float(cy), float(flat)
     pts = np.vstack([r[0] for r in roofs])
@@ -259,7 +259,10 @@ def sign_spot(roofs, cx, cy, flat):
     # corners of a flat roof; not the gap between two towers
     for r in roofs:
         ring = r[0]
-        if ring[:, 2].max() < zmax - 0.5 or len(ring) < 3 or not Polygon(ring[:, :2]).buffer(0.3).contains(shapely.Point(mx, my)):
+        if ring[:, 2].max() < zmax - 0.5 or len(ring) < 3:
+            continue
+        # with its holes: the middle of a ring-shaped roof (Globe) is the open courtyard, not roof
+        if not Polygon(ring[:, :2], [h[:, :2] for h in r[1:] if len(h) >= 3]).buffer(0.3).contains(shapely.Point(mx, my)):
             continue
         a = np.c_[ring[:, 0], ring[:, 1], np.ones(len(ring))]
         k, *_ = np.linalg.lstsq(a, ring[:, 2], rcond=None)
