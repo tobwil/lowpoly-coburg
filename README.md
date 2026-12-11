@@ -43,6 +43,12 @@ Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gel
 
 Die Rohdaten (etwa 1,4 GB) und die erzeugten Kacheln sind nicht im Repository. Beides lässt sich jederzeit neu erzeugen.
 
+## Lizenz, Impressum, Datenschutz
+
+Der Quellcode steht unter der [MIT-Lizenz](LICENSE). Die Daten Dritter (Geodaten, OSM, Fahrplan, Wetter) stehen unter ihren eigenen Lizenzen, siehe Tabelle oben. Die Sprachaufnahmen der Touren (`web/public/audio/`) sind von der MIT-Lizenz ausgenommen.
+
+Impressum und Datenschutzerklärung liegen als statische Seiten in `web/public/impressum.html` und `web/public/datenschutz.html`. Sie sind unten in der Karte und im Fenster „Über“ verlinkt. Wer neue externe Dienste oder Speicherungen einbaut, muss die Datenschutzerklärung anpassen.
+
 ## Bauen
 
 ```bash
