@@ -1,0 +1,435 @@
+{
+ "_about": "Kurzbeschreibungen der Wahrzeichen, recherchiert (Dezember 2026) und in eigenen Worten zusammengefasst. Quellen je Eintrag; Wikipedia-Artikel stehen unter CC BY-SA 4.0.",
+ "_about_en": "Short descriptions of the landmarks, researched (December 2026) and summarised in our own words. Sources are given for each entry; Wikipedia articles are licensed under CC BY-SA 4.0.",
+ "Veste Coburg": {
+  "lead": "Die Veste Coburg thront rund 160 Meter über der Altstadt und ist eine der größten und am besten erhaltenen Burganlagen Deutschlands (etwa 135 × 260 Meter). Wegen ihrer Lage wird sie auch „Fränkische Krone“ genannt.",
+  "history": "Urkundlich erwähnt wurde die Burg erstmals 1225 als Besitz der Herzöge von Meranien; schon 1074 gründete Erzbischof Anno von Köln auf dem Berg eine Propstei. Über die Grafen von Henneberg kam die Veste 1353 an die Wettiner, die sie bis 1918 besaßen. 1530 wohnte Martin Luther während des Augsburger Reichstags ein halbes Jahr hier. Erobert wurde sie nie im Kampf – 1635 fiel sie nach fünf Monaten Belagerung nur durch einen gefälschten Übergabebefehl. Seit 1919 gehört sie der Coburger Landesstiftung und beherbergt heute die Kunstsammlungen.",
+  "sources": [
+   [
+    "Wikipedia: Veste Coburg",
+    "https://de.wikipedia.org/wiki/Veste_Coburg"
+   ]
+  ],
+  "en": {
+   "name": "Veste Coburg (Coburg Fortress)",
+   "lead": "Veste Coburg towers some 160 metres above the old town and is one of the largest and best-preserved castle complexes in Germany (roughly 135 × 260 metres). Because of its position it is also known as the ‘Franconian Crown’.",
+   "history": "The castle is first recorded in 1225 as a possession of the Dukes of Merania; as early as 1074 Archbishop Anno of Cologne had founded a provostry on the hill. By way of the Counts of Henneberg the fortress passed in 1353 to the House of Wettin, who owned it until 1918. In 1530 Martin Luther lived here for half a year during the Diet of Augsburg. It was never taken in battle – in 1635, after a five-month siege, it fell only because of a forged order to surrender. Since 1919 it has belonged to the Coburger Landesstiftung (Coburg State Foundation) and today houses the Art Collections."
+  }
+ },
+ "Schloss Ehrenburg": {
+  "lead": "Die Ehrenburg am Schlossplatz war das Residenzschloss der Herzöge von Sachsen-Coburg und Gotha. Ihre helle neugotische Fassade mit den vielen Fialen prägt den Ostrand der Altstadt.",
+  "history": "1543 verlegte Herzog Johann Ernst den Hof von der Veste hinunter in die Stadt und ließ an der Stelle des in der Reformation aufgelösten Franziskanerklosters bis 1547 ein Schloss um zwei Höfe bauen. Nach einem Brand entstand ab 1690 die barocke Dreiflügelanlage. Im 19. Jahrhundert bekam sie nach Entwürfen Karl Friedrich Schinkels die gotisierende Fassade und Säle im Empire-Stil. Heute sind rund 25 historische Räume zu besichtigen, außerdem sitzt die Landesbibliothek Coburg im Schloss.",
+  "sources": [
+   [
+    "Wikipedia: Schloss Ehrenburg",
+    "https://de.wikipedia.org/wiki/Schloss_Ehrenburg"
+   ]
+  ],
+  "en": {
+   "name": "Ehrenburg Palace",
+   "lead": "The Ehrenburg on Schlossplatz was the residence of the Dukes of Saxe-Coburg and Gotha. Its pale neo-Gothic façade with its many pinnacles defines the eastern edge of the old town.",
+   "history": "In 1543 Duke Johann Ernst moved the court down from the fortress into the town and, on the site of the Franciscan friary dissolved during the Reformation, had a palace built around two courtyards, completed in 1547. After a fire, the Baroque three-winged complex was built from 1690 onwards. In the 19th century it received its Gothic Revival façade and Empire-style state rooms to designs by Karl Friedrich Schinkel. Today some 25 historic rooms are open to visitors, and the palace is also home to the Landesbibliothek Coburg (Coburg State Library)."
+  }
+ },
+ "St. Moriz": {
+  "lead": "Die evangelisch-lutherische Stadtkirche St. Moriz ist die älteste Kirche Coburgs. Ihre ungleichen Westtürme – der höhere Nordturm mit welscher Haube, daneben der unvollendete „Rabenturm“ – gehören zur Silhouette der Altstadt.",
+  "history": "Eine Kirche wird 1189 erstmals genannt; um 1250 entstand eine romanische Basilika, deren Fundamente noch vorhanden sind. Das Patrozinium des heiligen Mauritius ist seit 1323 belegt. Ältester Teil des heutigen Baus ist der gotische Chor von etwa 1380–1400. Um 1420 begann der Westbau mit den beiden Türmen; der Nordturm erhielt 1586 Türmerstube und Haube. Ab 1520 wurde das Langhaus als spätgotische Hallenkirche neu errichtet.",
+  "sources": [
+   [
+    "Wikipedia: Morizkirche (Coburg)",
+    "https://de.wikipedia.org/wiki/Morizkirche_(Coburg)"
+   ]
+  ],
+  "en": {
+   "name": "St Moriz Church",
+   "lead": "The Evangelical Lutheran town church of St Moriz is Coburg’s oldest church. Its two unequal west towers – the taller north tower with its bulbous Baroque cap (‘welsche Haube’) and, beside it, the unfinished ‘Rabenturm’ (Raven Tower) – are part of the old town’s skyline.",
+   "history": "A church is first mentioned in 1189; around 1250 a Romanesque basilica was built, whose foundations still survive. The dedication to St Maurice is documented from 1323. The oldest part of the present building is the Gothic choir of about 1380–1400. Around 1420 work began on the westwork with its two towers; in 1586 the north tower was given a tower-keeper’s room and its cap. From 1520 the nave was rebuilt as a Late Gothic hall church."
+  }
+ },
+ "Rathaus": {
+  "lead": "Das Rathaus an der Südseite des Marktplatzes ist mit seiner barocken Fassade, dem Mansarddach und der offenen Laterne mit Kuppel eines der Wahrzeichen der Stadt.",
+  "history": "Ein Rathaus am Markt wird 1414 erstmals im Stadtbuch erwähnt; es diente zugleich als Kaufhaus für Handwerker und Händler. 1577–1580 baute Hans Schlachter einen Renaissance-Ostflügel bis zur Ketschengasse an, mit großem Saal und einem typischen Coburger Erker, an dem sein Bildnis zu sehen ist. 1750–1752 erhielt das Gebäude bei einem großen Umbau sein heutiges barockes Erscheinungsbild.",
+  "sources": [
+   [
+    "Wikipedia: Rathaus (Coburg)",
+    "https://de.wikipedia.org/wiki/Rathaus_(Coburg)"
+   ]
+  ],
+  "en": {
+   "name": "Town Hall",
+   "lead": "With its Baroque façade, mansard roof and open lantern topped by a dome, the Town Hall on the south side of the Market Square is one of the town’s landmarks.",
+   "history": "A town hall on the market is first mentioned in the town book in 1414; it also served as a trading hall for craftsmen and merchants. In 1577–1580 Hans Schlachter added a Renaissance east wing reaching to Ketschengasse, with a great hall and a typical Coburg oriel window bearing his portrait. In 1750–1752 a major remodelling gave the building its present Baroque appearance."
+  }
+ },
+ "Stadthaus": {
+  "lead": "Das Stadthaus an der Nordseite des Marktplatzes ist ein Renaissancebau mit zwei Eckerkern und drei reich verzierten Zwerchhäusern auf dem Dach.",
+  "history": "Es entstand 1597 bis 1601 unter Herzog Johann Casimir als Kanzleigebäude, also als Sitz der Landesverwaltung. Zusammen mit dem gegenüberliegenden Rathaus rahmt es seither den Markt. Davor steht heute das Denkmal für Prinz Albert, den Coburger Prinzgemahl der britischen Königin Victoria.",
+  "sources": [
+   [
+    "Wikipedia: Stadthaus (Coburg)",
+    "https://de.wikipedia.org/wiki/Stadthaus_(Coburg)"
+   ]
+  ],
+  "en": {
+   "name": "Stadthaus (former Chancery)",
+   "lead": "The Stadthaus on the north side of the Market Square is a Renaissance building with two corner oriels and three richly decorated dormer gables on the roof.",
+   "history": "It was built from 1597 to 1601 under Duke Johann Casimir as a chancery building, that is, as the seat of the state administration. Together with the Town Hall opposite, it has framed the market square ever since. In front of it today stands the monument to Prince Albert, the Coburg-born Prince Consort of Britain’s Queen Victoria."
+  }
+ },
+ "Marktplatz": {
+  "lead": "Der Marktplatz ist das Zentrum der Altstadt, gerahmt von Rathaus und Stadthaus.",
+  "history": "Angelegt wurde er im frühen 15. Jahrhundert, vermutlich mit dem Bau des neuen Rathauses; vorher fand der Markt auf dem Kirchhof bei St. Moriz statt. Ausgrabungen zeigten, dass auf der Fläche bis ins 13. Jahrhundert Holzhäuser standen. Schon Mitte des 15. Jahrhunderts war der Platz gepflastert. Hier kreuzten sich die Handelsstraße von Nürnberg nach Erfurt (Ketschengasse – Spitalgasse) und die Verbindung von Prag nach Frankfurt (Steingasse – Judengasse).",
+  "sources": [
+   [
+    "Wikipedia: Marktplatz (Coburg)",
+    "https://de.wikipedia.org/wiki/Marktplatz_(Coburg)"
+   ]
+  ],
+  "en": {
+   "name": "Market Square",
+   "lead": "The Market Square is the heart of the old town, framed by the Town Hall and the Stadthaus.",
+   "history": "It was laid out in the early 15th century, probably when the new town hall was built; before that, the market was held in the churchyard of St Moriz. Excavations have shown that timber houses stood on the site until the 13th century. By the middle of the 15th century the square was already paved. This is where the trade route from Nuremberg to Erfurt (Ketschengasse – Spitalgasse) crossed the route from Prague to Frankfurt (Steingasse – Judengasse)."
+  }
+ },
+ "Spitaltor": {
+  "lead": "Das Spitaltor ist eines von drei erhaltenen Stadttoren. Es schloss die Innenstadt nach Norden ab und verbindet heute den Markt über die Spitalgasse mit dem Steinweg.",
+  "history": "Der Torturm entstand wohl im 13. oder 14. Jahrhundert und wird 1393 erstmals erwähnt; der Name stammt vom benachbarten St.-Georgen-Spital (gegründet 1317). Durch das Tor führte die Handelsroute zwischen Nürnberg und Erfurt. 1685 zerstörte ein Brand den Fachwerkaufbau, fünf Mitglieder der Türmerfamilie kamen ums Leben. Bis 1691 entstand stattdessen der steinerne achteckige Aufsatz mit welscher Haube, wie er heute zu sehen ist.",
+  "sources": [
+   [
+    "Wikipedia: Spitaltor (Coburg)",
+    "https://de.wikipedia.org/wiki/Spitaltor_(Coburg)"
+   ]
+  ],
+  "en": {
+   "name": "Spitaltor (Hospital Gate)",
+   "lead": "The Spitaltor is one of three surviving town gates. It closed off the town centre to the north and today links the market via Spitalgasse with Steinweg.",
+   "history": "The gate tower was probably built in the 13th or 14th century and is first mentioned in 1393; its name comes from the neighbouring St George’s Hospital (St.-Georgen-Spital, founded 1317). The trade route between Nuremberg and Erfurt passed through the gate. In 1685 a fire destroyed the half-timbered upper section, killing five members of the tower-keeper’s family. By 1691 it had been replaced by the octagonal stone top with a bulbous Baroque cap (‘welsche Haube’) that can be seen today."
+  }
+ },
+ "Judentor": {
+  "lead": "Das Judentor ist eines von drei erhaltenen Stadttoren. Der Torturm begrenzte die Innenstadt nach Westen, an der Hochwassergrenze der Itz.",
+  "history": "Errichtet wohl im frühen 13. Jahrhundert, wird das Tor 1321 erstmals als Judentor genannt – nach der jüdischen Gemeinde, die im 14. und 15. Jahrhundert westlich davon lebte. Dahinter führte die Judenbrücke (erwähnt 1470) über die Itz; ein äußeres Judentor wurde 1858 abgebrochen. 1938 benannte die Stadtverwaltung das Tor in „Markttor“ um, nach 1945 erhielt es seinen alten Namen zurück.",
+  "sources": [
+   [
+    "Wikipedia: Judentor (Coburg)",
+    "https://de.wikipedia.org/wiki/Judentor_(Coburg)"
+   ]
+  ],
+  "en": {
+   "name": "Judentor (Jews’ Gate)",
+   "lead": "The Judentor is one of three surviving town gates. The gate tower marked the western limit of the town centre, at the flood line of the River Itz.",
+   "history": "Probably built in the early 13th century, the gate is first named Judentor in 1321 – after the Jewish community that lived to the west of it in the 14th and 15th centuries. Beyond it the Judenbrücke (Jews’ Bridge, mentioned in 1470) crossed the Itz; an outer Jews’ Gate was demolished in 1858. In 1938 the town administration renamed the gate ‘Markttor’ (Market Gate); after 1945 it got its old name back."
+  }
+ },
+ "Ketschentor": {
+  "lead": "Das Ketschentor ist eines von drei erhaltenen Stadttoren. Es schloss die Stadt nach Süden ab und gehörte zum äußeren Mauerring.",
+  "history": "Der Turm entstand im ersten Drittel des 14. Jahrhunderts mit der Befestigung der Ketschenvorstadt; ab 1324 schützte ihn zusätzlich ein Vortor mit zwei Türmen. Durch das Tor lief die Handelsroute von Erfurt nach Nürnberg. 1713 ersetzte ein steinerner Aufsatz mit welscher Haube den Fachwerkaufbau, 1827 kamen die Seitenflügel hinzu. Der große runde Durchfahrtsbogen auf der Westseite stammt von 1956.",
+  "sources": [
+   [
+    "Wikipedia: Ketschentor",
+    "https://de.wikipedia.org/wiki/Ketschentor"
+   ]
+  ],
+  "en": {
+   "name": "Ketschentor (Ketschen Gate)",
+   "lead": "The Ketschentor is one of three surviving town gates. It closed off the town to the south and was part of the outer ring of walls.",
+   "history": "The tower was built in the first third of the 14th century, when the Ketschen suburb (Ketschenvorstadt) was fortified; from 1324 it was additionally protected by an outer gate with two towers. The trade route from Erfurt to Nuremberg ran through the gate. In 1713 a stone top with a bulbous Baroque cap (‘welsche Haube’) replaced the half-timbered upper section, and the side wings were added in 1827. The large round-arched passageway on the west side dates from 1956."
+  }
+ },
+ "Landestheater": {
+  "lead": "Das Landestheater am Schlossplatz ist ein klassizistisches Dreispartenhaus für Oper, Schauspiel und Ballett mit 480 Plätzen, getragen von Stadt und Freistaat Bayern. Seit 2023 wird es saniert; gespielt wird solange im „Globe“ am Güterbahnhof.",
+  "history": "Coburg hat als Residenzstadt eine lange Theatertradition: 1684 eröffnete Herzog Albrecht ein erstes Hoftheater im Zeughaus, 1764 wurde das Ballhaus zum Schauspielhaus umgebaut. 1827 gründete Herzog Ernst I. ein ständiges Hoftheater, für das 1837–1840 der heutige Bau entstand.",
+  "sources": [
+   [
+    "Wikipedia: Landestheater Coburg",
+    "https://de.wikipedia.org/wiki/Landestheater_Coburg"
+   ]
+  ],
+  "en": {
+   "name": "Landestheater (State Theatre)",
+   "lead": "The Landestheater on Schlossplatz is a Neoclassical theatre with 480 seats presenting opera, drama and ballet, funded by the town and the Free State of Bavaria. It has been under renovation since 2023; in the meantime performances take place in the ‘Globe’ at the goods station.",
+   "history": "As a ducal residence town, Coburg has a long theatrical tradition: in 1684 Duke Albrecht opened a first court theatre in the arsenal, and in 1764 the Ballhaus (court ball-game house) was converted into a playhouse. In 1827 Duke Ernst I founded a permanent court theatre, for which the present building was erected in 1837–1840."
+  }
+ },
+ "Hofgarten": {
+  "lead": "Der Hofgarten ist ein weitläufiger Landschaftspark, der vom Schlossplatz den Festungsberg hinauf bis zur Veste reicht.",
+  "history": "Herzog Albrecht ließ 1680–1682 am Fuß des Berges einen streng geometrischen, terrassierten Lustgarten im niederländischen Stil anlegen, umgeben von einer zwei Meter hohen Mauer. Die beiden barocken Gartenpavillons an der Festungsstraße von 1754 sind die ältesten erhaltenen Bauten. Im 19. Jahrhundert wurde der Garten zum Landschaftspark im englischen Stil umgestaltet.",
+  "sources": [
+   [
+    "Wikipedia: Hofgarten (Coburg)",
+    "https://de.wikipedia.org/wiki/Hofgarten_(Coburg)"
+   ]
+  ],
+  "en": {
+   "name": "Hofgarten (Court Garden)",
+   "lead": "The Hofgarten is an extensive landscape park that stretches from Schlossplatz up the Festungsberg (Fortress Hill) to the Veste.",
+   "history": "In 1680–1682 Duke Albrecht had a strictly geometric, terraced pleasure garden in the Dutch style laid out at the foot of the hill, enclosed by a two-metre-high wall. The two Baroque garden pavilions on Festungsstraße, dating from 1754, are the oldest surviving buildings. In the 19th century the garden was redesigned as a landscape park in the English style."
+  }
+ },
+ "Arkaden": {
+  "lead": "Die Arkaden schließen den Schlossplatz nach Osten ab und bilden den Übergang zum Hofgarten.",
+  "history": "Der Terrassenbau entstand 1843 nach Plänen von Hermann Nicolai unter Herzog Ernst I.; dabei wurden Teile des alten herzoglichen Ballhauses wiederverwendet. Bis 1918 lag im Mittelbau die Hauptwache der Schlosswache. In den 1930er-Jahren wurde sie zu einem Ehrenmal für die 917 Coburger Gefallenen des Ersten Weltkriegs umgebaut.",
+  "sources": [
+   [
+    "Wikipedia: Arkaden (Coburg)",
+    "https://de.wikipedia.org/wiki/Arkaden_(Coburg)"
+   ]
+  ],
+  "en": {
+   "name": "Arkaden (Arcades)",
+   "lead": "The Arcades close off Schlossplatz to the east and form the transition to the Hofgarten.",
+   "history": "The terraced building was constructed in 1843 to plans by Hermann Nicolai under Duke Ernst I, reusing parts of the old ducal Ballhaus (ball-game house). Until 1918 the central section housed the main guardhouse of the palace guard. In the 1930s it was converted into a memorial to the 917 men of Coburg who fell in the First World War."
+  }
+ },
+ "Palais Edinburgh": {
+  "lead": "Das Edinburgh-Palais im Stil der Neorenaissance steht an der Nordseite des Schlossplatzes, genau gegenüber der Ehrenburg. Heute gehört es der Industrie- und Handelskammer zu Coburg.",
+  "history": "Freiherr Karl August von Wangenheim ließ es 1845–1846 als zweigeschossiges Palais bauen. 1865 kaufte es Prinz Alfred, Herzog von Edinburgh und Sohn der Königin Victoria, und ließ es von Georg Konrad Rothbart um ein Geschoss erhöhen und im Stil der Neorenaissance umgestalten. Danach diente es als schlossnahes Gästehaus und Wohnsitz.",
+  "sources": [
+   [
+    "Wikipedia: Edinburgh-Palais",
+    "https://de.wikipedia.org/wiki/Edinburgh-Palais"
+   ]
+  ],
+  "en": {
+   "name": "Edinburgh Palace",
+   "lead": "The neo-Renaissance Edinburgh Palace stands on the north side of Schlossplatz, directly opposite the Ehrenburg. Today it belongs to the Coburg Chamber of Industry and Commerce (Industrie- und Handelskammer zu Coburg).",
+   "history": "Baron Karl August von Wangenheim had it built in 1845–1846 as a two-storey town palace. In 1865 it was bought by Prince Alfred, Duke of Edinburgh and son of Queen Victoria, who had Georg Konrad Rothbart add a storey and remodel it in the neo-Renaissance style. Thereafter it served as a guest house close to the palace and as a residence."
+  }
+ },
+ "Marstall": {
+  "lead": "Der ehemalige herzogliche Marstall – die Stallungen für Pferde und Kutschen des Hofes – steht östlich der Ehrenburg am Schlossplatz und ist als Baudenkmal geschützt.",
+  "history": "Zusammen mit Reithalle, Ehrenburg und Arkaden gehört er zum Ensemble des Schlossplatzes, das im 19. Jahrhundert unter den Herzögen Ernst I. und Ernst II. seine heutige Form erhielt. Die Reitbahn am Südende des Marstalls wurde 1835 abgerissen und 1852 durch die Reithalle ersetzt.",
+  "sources": [
+   [
+    "Wikipedia: Marstall (Coburg)",
+    "https://de.wikipedia.org/wiki/Marstall_(Coburg)"
+   ],
+   [
+    "Wikipedia: Reithalle (Coburg)",
+    "https://de.wikipedia.org/wiki/Reithalle_(Coburg)"
+   ]
+  ],
+  "en": {
+   "name": "Marstall (Ducal Stables)",
+   "lead": "The former ducal Marstall – the stables for the court’s horses and carriages – stands east of the Ehrenburg on Schlossplatz and is a listed monument.",
+   "history": "Together with the Riding Hall, the Ehrenburg and the Arcades, it forms part of the Schlossplatz ensemble, which was given its present form in the 19th century under Dukes Ernst I and Ernst II. The riding arena at the southern end of the Marstall was demolished in 1835 and replaced in 1852 by the Riding Hall."
+  }
+ },
+ "Reithalle": {
+  "lead": "Die Reithalle am Schlossplatz ist ein neugotischer Sandsteinbau mit breitem Spitzbogenportal, einem Pferdekopf-Relief und zwei Zinnentürmchen.",
+  "history": "Sie entstand 1852 im Auftrag Herzog Ernsts II. nach Plänen von Georg Konrad Rothbart. In der Halle fanden wichtige Ereignisse der deutschen Einigungsbewegung statt: 1860 das Erste Deutsche Turn- und Jugendfest und die erste Generalversammlung des Deutschen Nationalvereins, 1862 die Gründung des Deutschen Sängerbundes. Gedenktafeln an der Fassade erinnern daran; heute nutzt das Landestheater das Gebäude.",
+  "sources": [
+   [
+    "Wikipedia: Reithalle (Coburg)",
+    "https://de.wikipedia.org/wiki/Reithalle_(Coburg)"
+   ]
+  ],
+  "en": {
+   "name": "Reithalle (Riding Hall)",
+   "lead": "The Riding Hall on Schlossplatz is a neo-Gothic sandstone building with a wide pointed-arch portal, a relief of a horse’s head and two small crenellated turrets.",
+   "history": "It was built in 1852 for Duke Ernst II to plans by Georg Konrad Rothbart. Important events of the movement for German unification took place in the hall: in 1860 the First German Gymnastics and Youth Festival and the first general assembly of the German National Association (Deutscher Nationalverein), and in 1862 the founding of the German Choral Association (Deutscher Sängerbund). Plaques on the façade commemorate these events; today the building is used by the Landestheater."
+  }
+ },
+ "Bürglaß-Schlösschen": {
+  "lead": "Das klassizistische Bürglaß-Schlösschen steht gegenüber der Rückseite des Landestheaters. Heute ist hier das Standesamt untergebracht.",
+  "history": "An der Stelle standen zwei Häuser, die 1794 Prinz Friedrich Josias von Sachsen-Coburg-Saalfeld, ein erfolgreicher kaiserlicher Feldmarschall, kaufte und in nur zehn Monaten zu seinem Alterssitz umbauen ließ. Von 1918 an lebte hier rund 30 Jahre lang Zar Ferdinand von Bulgarien nach seiner Abdankung – daher hieß das Haus lange „Bulgaren-Schlösschen“.",
+  "sources": [
+   [
+    "Wikipedia: Bürglaß-Schlösschen",
+    "https://de.wikipedia.org/wiki/B%C3%BCrgla%C3%9F-Schl%C3%B6sschen"
+   ]
+  ],
+  "en": {
+   "name": "Bürglaß-Schlösschen (Bürglaß Palace)",
+   "lead": "The Neoclassical Bürglaß-Schlösschen stands opposite the rear of the Landestheater. Today it houses the register office.",
+   "history": "Two houses once stood on the site; in 1794 they were bought by Prince Friedrich Josias of Saxe-Coburg-Saalfeld, a successful Imperial field marshal, who had them converted into his retirement residence in just ten months. From 1918, Tsar Ferdinand of Bulgaria lived here for some 30 years after his abdication – which is why the house was long known as the ‘Bulgaren-Schlösschen’ (Bulgarians’ Little Palace)."
+  }
+ },
+ "Gymnasium Casimirianum": {
+  "lead": "Das Casimirianum ist ein humanistisches Gymnasium in einem prächtigen Renaissancebau am Kirchhof neben St. Moriz.",
+  "history": "Herzog Johann Casimir legte 1601 den Grundstein; 1605 wurde das von Peter Sengelaub erbaute Gebäude als „Gymnasium academicum“ eingeweiht – eine Landesschule zwischen Lateinschule und Universität, in der auch begabte Kinder armer Familien kostenlos unterrichtet werden sollten. Die Schule trägt bis heute den Namen ihres Stifters.",
+  "sources": [
+   [
+    "Wikipedia: Gymnasium Casimirianum Coburg",
+    "https://de.wikipedia.org/wiki/Gymnasium_Casimirianum_Coburg"
+   ]
+  ],
+  "en": {
+   "lead": "The Casimirianum is a classical grammar school (humanistisches Gymnasium) housed in a splendid Renaissance building on the churchyard next to St Moriz.",
+   "history": "Duke Johann Casimir laid the foundation stone in 1601; in 1605 the building, by Peter Sengelaub, was inaugurated as the ‘Gymnasium academicum’ – a state school ranking between a Latin school and a university, where gifted children from poor families were also to be taught free of charge. The school still bears its founder’s name today."
+  }
+ },
+ "Salvatorkirche": {
+  "lead": "St. Salvator ist die evangelische Friedhofskirche am ehemaligen Salvatorfriedhof in der Unteren Salvatorgasse.",
+  "history": "Der Friedhof wurde 1494 am Rand der Ketschenvorstadt angelegt, als Ersatz für den Kirchhof bei St. Moriz. Die Kirche entstand 1660–1662 und wurde aus Platzgründen nach Süden statt nach Osten ausgerichtet. Nach der Eröffnung des Friedhofs am Glockenberg 1856 wurde der Salvatorfriedhof aufgelassen; seit 1984 ist er ein Park, Gruftarkaden und alte Grabplatten sind erhalten.",
+  "sources": [
+   [
+    "Wikipedia: St. Salvator (Coburg)",
+    "https://de.wikipedia.org/wiki/St._Salvator_(Coburg)"
+   ]
+  ],
+  "en": {
+   "name": "St Salvator Church",
+   "lead": "St Salvator is the Protestant cemetery church of the former Salvator Cemetery in Untere Salvatorgasse.",
+   "history": "The cemetery was laid out in 1494 on the edge of the Ketschen suburb (Ketschenvorstadt) to replace the churchyard at St Moriz. The church was built in 1660–1662 and, for lack of space, was oriented to the south rather than the east. After the cemetery on the Glockenberg opened in 1856, the Salvator Cemetery was closed; since 1984 it has been a park, and its arcaded burial vaults and old gravestones survive."
+  }
+ },
+ "Münzmeisterhaus": {
+  "lead": "Das Münzmeisterhaus in der Ketschengasse 7 gilt als eines der bedeutendsten Bürgerhäuser Coburgs.",
+  "history": "Es entstand 1444 als dreigeschossiges Wohnhaus des Münzmeisters „von Rosenau“ und war einer der ersten gotischen Fachwerkbauten in Stockwerksbauweise in der Stadt. Das Erdgeschoss aus Sandsteinquadern öffnet sich mit sechs Laubenbögen zur Gasse. Im 19. Jahrhundert war hier die Alexandrinenschule untergebracht, später Läden, Praxen und Wohnungen.",
+  "sources": [
+   [
+    "Wikipedia: Münzmeisterhaus",
+    "https://de.wikipedia.org/wiki/M%C3%BCnzmeisterhaus"
+   ]
+  ],
+  "en": {
+   "name": "Münzmeisterhaus (Mint Master’s House)",
+   "lead": "The Münzmeisterhaus at Ketschengasse 7 is regarded as one of Coburg’s most important burghers’ houses.",
+   "history": "It was built in 1444 as the three-storey home of the mint master ‘von Rosenau’ and was one of the first Gothic half-timbered buildings in the town to be constructed storey by storey. The ground floor, of dressed sandstone blocks, opens onto the lane with six arcade arches. In the 19th century it housed the Alexandrinenschule (Alexandrine School), and later shops, medical practices and flats."
+  }
+ },
+ "Naturkundemuseum": {
+  "lead": "Das Naturkunde-Museum am Rand des Hofgartens geht auf die Sammlungen der Coburger Herzöge zurück.",
+  "history": "Den Grundstock legten Herzog Ernst II. und sein Bruder Prinz Albert; 1844 wurde das „Herzogliche Kunst- und Naturaliencabinet“ erstmals öffentlich gezeigt. Herzog Carl Eduard ließ ab 1912 das heutige Gebäude des Berliner Architekten Rudolf Zahn bauen, eröffnet 1914 – damals einer der größten Museumsneubauten für Naturkunde in Deutschland. Die Kuppel war als Observatorium gedacht. Seit 1919 gehört das Haus dem Freistaat Bayern.",
+  "sources": [
+   [
+    "Wikipedia: Naturkunde-Museum Coburg",
+    "https://de.wikipedia.org/wiki/Naturkunde-Museum_Coburg"
+   ]
+  ],
+  "en": {
+   "name": "Natural History Museum",
+   "lead": "The Natural History Museum on the edge of the Hofgarten has its origins in the collections of the Dukes of Coburg.",
+   "history": "The foundations were laid by Duke Ernst II and his brother Prince Albert; in 1844 the ‘Herzogliches Kunst- und Naturaliencabinet’ (Ducal Cabinet of Art and Natural History) was first shown to the public. From 1912 Duke Carl Eduard had the present building, by the Berlin architect Rudolf Zahn, constructed; it opened in 1914 and was at the time one of the largest new natural history museum buildings in Germany. The dome was intended as an observatory. Since 1919 the museum has belonged to the Free State of Bavaria."
+  }
+ },
+ "Kongresshaus Rosengarten": {
+  "lead": "Das Kongresshaus Rosengarten ist Coburgs Kongress- und Veranstaltungszentrum am Nordrand des historischen Rosengartens.",
+  "history": "Nach jahrelanger Diskussion über Kosten und Standort im beliebten Park wurde es nach Plänen des Stadtbauamts gebaut und am 25. Oktober 1962 eingeweiht. Herzstück ist der große Saal für rund 750 Gäste; seit einem Umbau 1987 gibt es weitere Tagungsräume. Die Baukosten betrugen damals 2,1 Millionen DM.",
+  "sources": [
+   [
+    "Wikipedia: Kongresshaus Rosengarten",
+    "https://de.wikipedia.org/wiki/Kongresshaus_Rosengarten"
+   ]
+  ],
+  "en": {
+   "name": "Kongresshaus Rosengarten (Congress Centre)",
+   "lead": "The Kongresshaus Rosengarten is Coburg’s conference and events centre on the northern edge of the historic Rosengarten (Rose Garden).",
+   "history": "After years of debate about its cost and its location in the popular park, it was built to plans by the municipal building department and opened on 25 October 1962. Its centrepiece is the main hall for around 750 guests; since a conversion in 1987 there have been additional meeting rooms. The construction costs at the time amounted to 2.1 million DM."
+  }
+ },
+ "Schloss Callenberg": {
+  "lead": "Schloss Callenberg im Stadtteil Beiersdorf war Jagd- und Sommerschloss und zuletzt Hauptwohnsitz der Herzöge von Sachsen-Coburg und Gotha. Heute zeigt es den Herzoglichen Kunstbesitz und das Deutsche Schützenmuseum.",
+  "history": "Als „Chalwinberch“ wird der Ort 1122 erstmals genannt, damals Stammburg der Ritter von Callenberg. Später wechselten die Besitzer mehrfach, bis die Anlage an die Wettiner kam, denen sie bis heute gehört. Im 19. Jahrhundert wurde sie zum neugotischen Schloss mit Turm und Zwiebelhaube umgebaut.",
+  "sources": [
+   [
+    "Wikipedia: Schloss Callenberg",
+    "https://de.wikipedia.org/wiki/Schloss_Callenberg"
+   ]
+  ],
+  "en": {
+   "name": "Callenberg Castle",
+   "lead": "Callenberg Castle in the district of Beiersdorf was a hunting lodge and summer residence and, latterly, the main residence of the Dukes of Saxe-Coburg and Gotha. Today it displays the Ducal Art Collection (Herzoglicher Kunstbesitz) and the German Shooting Museum (Deutsches Schützenmuseum).",
+   "history": "The site is first mentioned in 1122 as ‘Chalwinberch’, at that time the ancestral castle of the Knights of Callenberg. It later changed hands several times before passing to the House of Wettin, who still own it today. In the 19th century it was remodelled as a neo-Gothic castle with a tower and onion dome."
+  }
+ },
+ "Schloss Hohenfels": {
+  "lead": "Schloss Hohenfels steht seit 1840 auf der Ernsthöhe oberhalb der Callenberger Straße.",
+  "history": "Herzog Ernst Alexander von Württemberg, ein Neffe Herzog Ernsts I., ließ den klassizistischen Landsitz ab 1837 von Balthasar Harres, einem Schinkel-Schüler, planen; Vincenz Fischer-Birnbaum vollendete ihn 1840. Ernst Alexander heiratete 1860 die Opernsängerin Natalie Eschborn („Frassini“), die zur Baronin von Grünhof erhoben worden war und 50 Jahre lang im Schloss lebte.",
+  "sources": [
+   [
+    "Wikipedia: Schloss Hohenfels",
+    "https://de.wikipedia.org/wiki/Schloss_Hohenfels"
+   ]
+  ],
+  "en": {
+   "name": "Hohenfels Palace",
+   "lead": "Hohenfels Palace has stood on the Ernsthöhe above Callenberger Straße since 1840.",
+   "history": "Duke Ernst Alexander of Württemberg, a nephew of Duke Ernst I, had the Neoclassical country house designed from 1837 by Balthasar Harres, a pupil of Schinkel; Vincenz Fischer-Birnbaum completed it in 1840. In 1860 Ernst Alexander married the opera singer Natalie Eschborn (‘Frassini’), who had been made Baroness von Grünhof and lived in the palace for 50 years."
+  }
+ },
+ "Schloss Falkenegg": {
+  "lead": "Schloss Falkenegg ist ein neugotisches Schlösschen mit kleinem Bergpark am südwestlichen Rand des Stadtteils Neuses.",
+  "history": "Ursprung war ein Landschaftsgarten der Familie von Wangenheim mit Blick auf Veste und Callenberg. Im 18. Jahrhundert legte Moritz August von Thümmel dort eine Familiengrablege an. 1847 kaufte Graf Mensdorff, ein Schwager Herzog Ernsts I., das Anwesen; das romantische Schloss im Stil des Historismus entstand im 19. Jahrhundert.",
+  "sources": [
+   [
+    "Wikipedia: Schloss Falkenegg",
+    "https://de.wikipedia.org/wiki/Schloss_Falkenegg"
+   ]
+  ],
+  "en": {
+   "name": "Falkenegg Castle",
+   "lead": "Falkenegg Castle is a small neo-Gothic castle with a little hillside park on the south-western edge of the district of Neuses.",
+   "history": "It began as a landscape garden of the von Wangenheim family with views of the Veste and Callenberg. In the 18th century Moritz August von Thümmel created a family burial place there. In 1847 Count Mensdorff, a brother-in-law of Duke Ernst I, bought the estate; the romantic castle in the historicist style was built in the 19th century."
+  }
+ },
+ "Schloss Eichhof": {
+  "lead": "Schloss Eichhof liegt im Stadtteil Scheuerfeld auf einer Anhöhe über dem Güßbachtal. Seit 1979 ist es in Privatbesitz und wird als Hofgut mit Pferdezucht bewirtschaftet.",
+  "history": "Der Hof wird 1440 erstmals erwähnt. 1598 schenkte Herzog Johann Casimir den Eichhof seinem Rentmeister Nicolaus Zech zum Dank für die Sanierung der Hoffinanzen – wenige Jahre später ließ er ihn wegen Fürstenbeleidigung einsperren, Zech starb 1607 in Haft. Nach einer Erbteilung 1676 entstand das heutige Schloss.",
+  "sources": [
+   [
+    "Wikipedia: Schloss Eichhof (Coburg)",
+    "https://de.wikipedia.org/wiki/Schloss_Eichhof_(Coburg)"
+   ]
+  ],
+  "en": {
+   "name": "Eichhof Castle",
+   "lead": "Eichhof Castle stands on a hill above the Güßbach valley in the district of Scheuerfeld. It has been privately owned since 1979 and is run as a farming estate with horse breeding.",
+   "history": "The estate is first mentioned in 1440. In 1598 Duke Johann Casimir gave the Eichhof to his treasurer (Rentmeister) Nicolaus Zech in thanks for restoring the court’s finances – a few years later he had him imprisoned for insulting the sovereign, and Zech died in custody in 1607. The present castle was built after the estate was divided among heirs in 1676."
+  }
+ },
+ "Bahnhof Coburg": {
+  "lead": "Der Bahnhof Coburg ist der wichtigste Bahnhof der Stadt, mit Regionalzügen in alle Richtungen und mehreren ICE-Halten am Tag.",
+  "history": "Er wurde 1857–1858 mit der Werrabahn von Eisenach nach Lichtenfels gebaut, wegen des Itz-Hochwassers in erhöhter Lage. Über ihn reisten im 19. Jahrhundert Kaiser, Zaren und Könige an, die ihre Coburger Verwandten besuchten. Ab 1914 entstanden das heutige Empfangsgebäude und ein separater Fürstenbau. Seit Dezember 2017 halten hier ICE der Neubaustrecke Nürnberg–Erfurt.",
+  "sources": [
+   [
+    "Wikipedia: Bahnhof Coburg",
+    "https://de.wikipedia.org/wiki/Bahnhof_Coburg"
+   ]
+  ],
+  "en": {
+   "name": "Coburg Station",
+   "lead": "Coburg Station is the town’s main railway station, with regional trains in all directions and several ICE stops a day.",
+   "history": "It was built in 1857–1858 with the Werra Railway (Werrabahn) from Eisenach to Lichtenfels, on raised ground because of flooding from the Itz. In the 19th century emperors, tsars and kings arrived here to visit their Coburg relatives. From 1914 the present station building and a separate princes’ building (Fürstenbau) were constructed. Since December 2017 ICE trains on the new Nuremberg–Erfurt high-speed line have stopped here."
+  }
+ },
+ "Bahnhof Coburg Nord": {
+  "lead": "Coburg Nord ist ein Haltepunkt an der Bahnstrecke Coburg–Sonneberg, etwa 1,3 km nördlich des Hauptbahnhofs.",
+  "history": "Er wurde zusammen mit dem Haltepunkt Rödental Mitte gebaut und am 11. Dezember 2005 eröffnet. Die Strecke nach Sonneberg selbst stammt von 1858 und wurde nach der Wiedervereinigung 1991 wieder durchgehend befahren.",
+  "sources": [
+   [
+    "Wikipedia: Bahnstrecke Coburg–Sonneberg",
+    "https://de.wikipedia.org/wiki/Bahnstrecke_Coburg%E2%80%93Sonneberg"
+   ],
+   [
+    "bahnhof.de: Coburg Nord",
+    "https://www.bahnhof.de/coburg-nord"
+   ]
+  ],
+  "en": {
+   "name": "Coburg Nord Station",
+   "lead": "Coburg Nord is a halt on the Coburg–Sonneberg railway, about 1.3 km north of the main station.",
+   "history": "It was built together with the Rödental Mitte halt and opened on 11 December 2005. The line to Sonneberg itself dates from 1858 and, after German reunification, has again been served as a through route since 1991."
+  }
+ },
+ "Bahnhof Coburg-Neuses": {
+  "lead": "Coburg-Neuses ist ein unbesetzter Haltepunkt im Stadtteil Neuses, rund zwei Kilometer vom Hauptbahnhof, an der Strecke in Richtung Bad Rodach.",
+  "history": "Hier halten die Regionalbahnen von Coburg nach Bad Rodach. Seit einigen Jahren gibt es an dieser Strecke auch wieder einen Halt im benachbarten Stadtteil Beiersdorf.",
+  "sources": [
+   [
+    "bahnhof.de: Coburg-Neuses",
+    "https://www.bahnhof.de/coburg-neuses"
+   ],
+   [
+    "Wikipedia: Railway stations in Coburg",
+    "https://en.wikipedia.org/wiki/Railway_stations_in_Coburg"
+   ]
+  ],
+  "en": {
+   "name": "Coburg-Neuses Station",
+   "lead": "Coburg-Neuses is an unstaffed halt in the district of Neuses, about two kilometres from the main station, on the line towards Bad Rodach.",
+   "history": "Regional trains from Coburg to Bad Rodach stop here. For some years now there has also once again been a stop on this line in the neighbouring district of Beiersdorf."
+  }
+ }
+}

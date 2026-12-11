@@ -34,7 +34,6 @@ jobs:
             data/raw/lod2
             data/raw/dgm1
             data/raw/osm
-            data/work/wiki.json
           key: geodata-${{ steps.week.outputs.week }}
           restore-keys: geodata-
 
@@ -52,12 +51,6 @@ jobs:
           python fetch_data.py boundary lod2 dgm1 gtfs
           # OSM nur, wenn der Cache leer ist (spart Last auf der OSM-API)
           if [ -z "$(ls -A ../data/raw/osm 2>/dev/null)" ]; then python fetch_data.py osm; fi
-
-      - name: Wikipedia-Texte der Wahrzeichen (bei Drosselung ohne Abbruch)
-        working-directory: pipeline
-        continue-on-error: true
-        timeout-minutes: 15
-        run: python landmark_info.py
 
       - name: Pipeline
         working-directory: pipeline

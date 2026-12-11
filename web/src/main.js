@@ -3,6 +3,14 @@ import { MapControls } from 'three/addons/controls/MapControls.js';
 import { World, fetchJSON } from './world.js';
 import { Transit } from './transit.js';
 import { Weather } from './weather.js';
+import { t, lang, setLang, onLang, applyStatic } from './i18n.js';
+import { Sheet, h } from './sheet.js';
+import { ICON, poiColor, lmLabel, landmarkView, poiView, placesView, arrivalView, Parking } from './places.js';
+import { TourPlayer, toursListView } from './tours.js';
+import { shareView, hashFor, resolveHash } from './share.js';
+
+applyStatic();
+document.title = t('title');
 
 const BASE = import.meta.env.BASE_URL + 'data/';
 const SKY = new THREE.Color('#9fc6dd');
@@ -43,7 +51,7 @@ scene.add(sun, sun.target);
 // ---------------------------------------------------------------- pixel post-processing
 // The scene renders into a low-resolution target; a full-screen pass adds depth outlines
 // and the canvas is upscaled with nearest-neighbour filtering (CSS image-rendering: pixelated).
-let pixelSize = 2;
+let pixelSize = 1; // pixel look is optional
 const rt = new THREE.WebGLRenderTarget(1, 1, {
   type: THREE.HalfFloatType,
   minFilter: THREE.NearestFilter,
@@ -58,6 +66,7 @@ const post = new THREE.ShaderMaterial({
     near: { value: camera.near },
     far: { value: camera.far },
     edge: { value: 1 },
+    sky: { value: new THREE.Color() },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -66,6 +75,7 @@ const post = new THREE.ShaderMaterial({
     uniform sampler2D tColor, tDepth;
     uniform vec2 texel;
     uniform float near, far, edge;
+    uniform vec3 sky;
     varying vec2 vUv;
     float lin(vec2 uv) {
       float z = texture2D(tDepth, uv).x;
@@ -81,6 +91,8 @@ const post = new THREE.ShaderMaterial({
       diff += max(lin(vUv - vec2(0.0, texel.y)) - d, 0.0);
       float th = 1.2 + d * 0.035;
       float e = smoothstep(th, th * 1.6, diff);
+      // no outline where the ground has already faded into the sky (edge of the surroundings)
+      e *= smoothstep(0.02, 0.08, distance(c, sky));
       c *= 1.0 - edge * e * 0.42;
       gl_FragColor = vec4(c, 1.0);
       #include <colorspace_fragment>
@@ -113,7 +125,7 @@ document.getElementById('pixel').addEventListener('change', (e) => {
 
 // ---------------------------------------------------------------- sun
 // sun: real position for the shown time (default) or the manual slider
-const sunMode = { real: true, t: 0.3, ms: 0 };
+const sunMode = { real: false, t: 0.42, ms: 0 }; // live day/night is opt-in
 const sunReal = document.getElementById('sunReal');
 sun.userData.dir = new THREE.Vector3(0.4, 0.7, 0.6).normalize();
 document.getElementById('sun').addEventListener('input', (e) => {
@@ -159,7 +171,6 @@ function refreshOffset() {
   berlinOffset = wall - Math.floor(simMs / 1000) * 1000;
 }
 refreshOffset();
-const WEEKDAY = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const ymd = (d) => `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
 function clockState() {
   const local = new Date(simMs + berlinOffset);
@@ -206,125 +217,144 @@ async function pollRealtime() {
 // live delays only make sense while the clock shows (roughly) the present
 const isLiveTime = () => speed === 1 && Math.abs(simMs - Date.now()) < 20 * 60000;
 
-// ---------------------------------------------------------------- labels
+// ---------------------------------------------------------------- labels and map markers
 const labelsEl = document.getElementById('labels');
 const labels = [];
-function addLabels(list) {
+const RANK = { landmark: 0, poi: 1, place: 2 };
+function addLabel(text, pos, kind, cls, onClick, extra = {}) {
+  const el = document.createElement('div');
+  el.className = 'label ' + cls;
+  el.textContent = text;
+  el.addEventListener('click', onClick);
+  labelsEl.appendChild(el);
+  const l = { el, pos, kind, ...extra };
+  labels.push(l);
+  return l;
+}
+function addLandmarkLabels(list) {
   for (const lm of list) {
-    const el = document.createElement('div');
-    el.className = 'label' + (lm.kind === 'place' ? ' place' : '');
-    el.textContent = lm.name;
-    const pos = new THREE.Vector3(lm.x, lm.y + (lm.kind === 'place' ? 12 : 40), lm.z);
-    el.addEventListener('click', () => {
-      flyTo(new THREE.Vector3(lm.x, lm.y, lm.z), lm.kind === 'place' ? 700 : 380);
-      if (lm.kind !== 'place') showInfo(lm);
-    });
-    labelsEl.appendChild(el);
-    labels.push({ el, pos, kind: lm.kind });
-  }
-}
-// ---------------------------------------------------------------- landmark info card (Wikipedia intro)
-const infoEl = document.getElementById('info');
-const infoTitle = document.getElementById('infoTitle');
-const infoText = document.getElementById('infoText');
-const infoSrc = document.getElementById('infoSrc');
-const wikiCache = new Map();
-let infoFor = null;
-function paragraphs(text) {
-  return text.split(/\n+/).filter((t) => t.trim()).map((t) => {
-    const p = document.createElement('p');
-    p.textContent = t.trim();
-    return p;
-  });
-}
-function fillInfo(lm, w) {
-  infoText.replaceChildren();
-  if (!(w && w.x)) {
-    infoText.textContent = lm.wiki ? 'Keine Beschreibung erreichbar.' : 'Zu diesem Ort ist noch keine Beschreibung hinterlegt.';
-  } else {
-    infoText.append(...paragraphs(w.x));
-    if (w.h) {
-      const h = document.createElement('h3');
-      h.textContent = 'Geschichte';
-      infoText.append(h, ...paragraphs(w.h));
+    if (lm.kind === 'place') {
+      addLabel(lm.name, new THREE.Vector3(lm.x, lm.y + 12, lm.z), 'place', 'place' + (lm.out ? ' out' : ''),
+        () => flyTo(lm, 700));
+    } else {
+      lm.label = addLabel(lmLabel(lm), new THREE.Vector3(lm.x, lm.y + 40, lm.z), 'landmark', '',
+        () => app.showLandmark(lm), { lm });
     }
   }
-  infoText.scrollTop = 0;
-  infoSrc.replaceChildren();
-  if (w && w.u) {
-    const a = document.createElement('a');
-    a.href = w.u;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.textContent = 'Weiterlesen auf Wikipedia';
-    infoSrc.append(a, ' · Text: Wikipedia, CC BY-SA 4.0');
+}
+function addPoiMarkers(list) {
+  for (const p of list) {
+    const l = addLabel(ICON[p.c], new THREE.Vector3(p.x, p.y + 7, p.z), 'poi', 'poi', () => app.showPoi(p), { cat: p.c, item: p });
+    l.el.style.borderColor = poiColor(p.c);
+    l.el.style.color = poiColor(p.c);
+    l.el.title = p.n;
+    l.w = 26;
+    p.label = l;
   }
 }
-async function showInfo(lm) {
-  infoFor = lm;
-  infoTitle.textContent = lm.name;
-  infoEl.classList.remove('hidden');
-  if (!lm.wiki) return fillInfo(lm, lm.info || null);
-  if (wikiCache.has(lm.wiki)) return fillInfo(lm, wikiCache.get(lm.wiki));
-  infoText.textContent = 'Lade Beschreibung…';
-  infoSrc.replaceChildren();
-  let w = null;
-  try {
-    const res = await fetch(new URL('api/wiki?t=' + encodeURIComponent(lm.wiki), location.href));
-    if (res.ok && (res.headers.get('content-type') || '').includes('json')) w = await res.json();
-  } catch {
-    // static hosting without the function
-  }
-  if (w && w.x) wikiCache.set(lm.wiki, w);
-  else w = lm.info || null; // no function (static hosting): text baked in at build time
-  if (infoFor === lm) fillInfo(lm, w);
+let selected = null;
+function select(item) {
+  if (selected && selected.label) selected.label.el.classList.remove('sel');
+  selected = item;
+  if (item && item.label) item.label.el.classList.add('sel');
 }
-document.getElementById('infoClose').addEventListener('click', () => { infoEl.classList.add('hidden'); infoFor = null; });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && infoFor) { infoEl.classList.add('hidden'); infoFor = null; } });
-
-document.getElementById('showLabels').addEventListener('change', (e) => {
-  labelsEl.style.display = e.target.checked ? '' : 'none';
+const showNames = () => document.getElementById('showLabels').checked;
+document.getElementById('showLabels').addEventListener('change', () => {
+  for (const l of labels) if (l.kind !== 'poi') l.el.classList.add('hidden');
 });
 const tmp = new THREE.Vector3();
 const placed = [];
 function updateLabels() {
-  if (labelsEl.style.display === 'none') return;
   const w = window.innerWidth, h = window.innerHeight;
   const camDist = camera.position.distanceTo(controls.target);
+  const names = showNames();
   const cands = [];
   for (const l of labels) {
+    if (l.kind === 'poi' ? !activeCats.has(l.cat) : !names) { l.el.classList.add('hidden'); continue; }
     tmp.copy(l.pos).project(camera);
     const dist = camera.position.distanceTo(l.pos);
-    const range = l.kind === 'place' ? (camDist > 700 && dist < 9000) : dist < 4200;
+    const range = l.kind === 'place' ? (camDist > 700 && dist < 9000) : l.kind === 'poi' ? (dist < 2600 || l.item === selected) : dist < 4200;
     if (range && tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1) {
       cands.push({ l, dist, x: Math.round((tmp.x * 0.5 + 0.5) * w), y: Math.round((-tmp.y * 0.5 + 0.5) * h) });
     } else {
       l.el.classList.add('hidden');
     }
   }
-  // declutter: nearest first, skip labels that would overlap an already placed one
-  cands.sort((a, b) => (a.l.kind === b.l.kind ? a.dist - b.dist : a.l.kind === 'place' ? 1 : -1));
+  // declutter: selected first, then landmarks, points of interest, place names; nearest first
+  const sel = selected && selected.label;
+  cands.sort((a, b) => (a.l === sel ? -1 : b.l === sel ? 1 : RANK[a.l.kind] - RANK[b.l.kind] || a.dist - b.dist));
   placed.length = 0;
   for (const c of cands) {
     if (!c.l.w) c.l.w = c.l.el.offsetWidth || c.l.el.textContent.length * 7 + 16;
-    const lift = c.l.kind === 'place' ? 0 : 14;
-    const r = { x0: c.x - c.l.w / 2 - 4, x1: c.x + c.l.w / 2 + 4, y0: c.y - lift - 24, y1: c.y - lift + 2 };
-    const hit = placed.some((p) => r.x0 < p.x1 && r.x1 > p.x0 && r.y0 < p.y1 && r.y1 > p.y0);
+    const lift = c.l.kind === 'place' ? 0 : c.l.kind === 'poi' ? 8 : 14;
+    const hgt = c.l.kind === 'poi' ? 28 : 24;
+    const r = { x0: c.x - c.l.w / 2 - 3, x1: c.x + c.l.w / 2 + 3, y0: c.y - lift - hgt, y1: c.y - lift + 2 };
+    const hit = c.l !== sel && placed.some((p) => r.x0 < p.x1 && r.x1 > p.x0 && r.y0 < p.y1 && r.y1 > p.y0);
     c.l.el.classList.toggle('hidden', hit);
     if (hit) continue;
     placed.push(r);
     c.l.el.style.transform = `translate(${c.x}px, ${c.y - lift}px) translate(-50%, -100%)`;
-    c.l.el.style.zIndex = String(20000 - Math.round(c.dist));
+    c.l.el.style.zIndex = String(c.l === sel ? 30000 : 20000 - Math.round(c.dist));
   }
 }
 
+// ---------------------------------------------------------------- camera flights
 let flight = null;
-function flyTo(point, dist) {
-  const offset = camera.position.clone().sub(controls.target);
-  offset.setLength(dist);
-  flight = { t: 0, fromT: controls.target.clone(), toT: point.clone(), fromP: camera.position.clone(), toP: point.clone().add(offset) };
+function orbit(on) {
+  controls.autoRotate = on;
+  controls.autoRotateSpeed = 0.35;
 }
-
+function flyTo(p, dist, opts = {}) {
+  const point = p.isVector3 ? p.clone() : new THREE.Vector3(p.x, p.y, p.z);
+  const offset = camera.position.clone().sub(controls.target);
+  if (opts.pitch !== undefined) {
+    // keep the viewing direction, set a pleasant elevation angle
+    const az = Math.atan2(offset.x, offset.z);
+    offset.set(Math.sin(az) * Math.cos(opts.pitch), Math.sin(opts.pitch), Math.cos(az) * Math.cos(opts.pitch));
+  }
+  // portrait screens see less sideways: step back a little
+  if (camera.aspect < 1) dist *= Math.min(1.7, 1 / Math.sqrt(camera.aspect));
+  offset.setLength(dist);
+  const travel = controls.target.distanceTo(point);
+  orbit(false);
+  flight = {
+    t: 0, dur: 1.3 + Math.min(2.2, travel / 1800), arc: Math.min(900, travel * 0.22), orbit: !!opts.orbit,
+    fromT: controls.target.clone(), toT: point, fromP: camera.position.clone(), toP: point.clone().add(offset),
+  };
+}
+// keep what the camera looks at in the free part of the screen, not behind the open panel
+const sheetEl = document.getElementById('sheet');
+const viewShift = { x: 0, y: 0, tx: 0, ty: 0 };
+function measureShift() {
+  viewShift.tx = 0; viewShift.ty = 0;
+  if (!sheet.open) return;
+  const r = sheetEl.getBoundingClientRect();
+  if (r.left > window.innerWidth * 0.45) viewShift.tx = (window.innerWidth - r.left) / 2;
+  else if (r.top > window.innerHeight * 0.3) viewShift.ty = Math.max(0, (window.innerHeight - r.top) / 2 - 30);
+}
+function applyShift(dt) {
+  const k = Math.min(1, dt * 5);
+  viewShift.x += (viewShift.tx - viewShift.x) * k;
+  viewShift.y += (viewShift.ty - viewShift.y) * k;
+  const w = window.innerWidth, hh = window.innerHeight;
+  if (Math.abs(viewShift.x) < 0.5 && Math.abs(viewShift.y) < 0.5 && !viewShift.tx && !viewShift.ty) {
+    if (camera.view && camera.view.enabled) camera.clearViewOffset();
+  } else camera.setViewOffset(w, hh, viewShift.x, viewShift.y, w, hh);
+}
+function stepFlight(dt) {
+  flight.t = Math.min(1, flight.t + dt / flight.dur);
+  const k = flight.t < 0.5 ? 4 * flight.t ** 3 : 1 - (-2 * flight.t + 2) ** 3 / 2;
+  controls.target.lerpVectors(flight.fromT, flight.toT, k);
+  camera.position.lerpVectors(flight.fromP, flight.toP, k);
+  camera.position.y += Math.sin(Math.PI * k) * flight.arc; // lift over hills on long flights
+  if (flight.t >= 1) {
+    if (flight.orbit) orbit(true);
+    flight = null;
+  }
+}
+// any manual camera move stops the slow tour orbit
+canvas.addEventListener('pointerdown', () => orbit(false));
+canvas.addEventListener('wheel', () => orbit(false), { passive: true });
 // ---------------------------------------------------------------- vehicle picking
 const tip = document.getElementById('tip');
 const raycaster = new THREE.Raycaster();
@@ -346,8 +376,7 @@ function showTip(ev, info) {
   const b = document.createElement('b');
   b.textContent = info.name;
   tip.append(b, ` → ${info.head}`);
-  let status = 'nach Fahrplan';
-  if (info.live) status = info.delay > 0 ? `+${info.delay} Min (Echtzeit)` : info.delay < 0 ? `${info.delay} Min (Echtzeit)` : 'pünktlich (Echtzeit)';
+  const status = info.live ? statusText(info) + t('rtSuffix') : t('scheduled');
   tip.append(document.createElement('br'), [info.agency, status].filter(Boolean).join(' · '));
   tip.style.left = ev.clientX + 14 + 'px';
   tip.style.top = ev.clientY + 14 + 'px';
@@ -369,6 +398,19 @@ canvas.addEventListener('pointerup', (ev) => {
   if (!downAt || Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 6) return;
   showTip(ev, pick(ev));
 });
+let weatherPolling = false;
+function enableWeather(on) {
+  if (!weather) return;
+  weather.enabled = on;
+  if (on && !weatherPolling) {
+    weatherPolling = true;
+    weather.poll(location.href);
+  }
+}
+document.getElementById('showWeather').addEventListener('change', (e) => {
+  enableWeather(e.target.checked);
+  try { localStorage.setItem('coburg-weather', e.target.checked ? '1' : '0'); } catch { /* storage unavailable */ }
+});
 document.getElementById('showTraffic').addEventListener('change', (e) => {
   if (transit) transit.setVisible(e.target.checked);
   if (!e.target.checked) tip.classList.add('hidden');
@@ -383,19 +425,14 @@ function frame() {
   timer.update();
   const dt = Math.min(timer.getDelta(), 0.1);
   simMs += dt * 1000 * speed;
-  if (flight) {
-    flight.t = Math.min(1, flight.t + dt / 1.4);
-    const k = flight.t < 0.5 ? 4 * flight.t ** 3 : 1 - (-2 * flight.t + 2) ** 3 / 2;
-    controls.target.lerpVectors(flight.fromT, flight.toT, k);
-    camera.position.lerpVectors(flight.fromP, flight.toP, k);
-    if (flight.t >= 1) flight = null;
-  }
+  if (flight) stepFlight(dt);
+  applyShift(dt);
   controls.update();
   const camDist = camera.position.distanceTo(controls.target);
   if (weather) {
     sunMode.ms = simMs;
     weather.apply(sunMode, camDist, scene.fog);
-    weather.update(dt, controls.target, camDist, dt * speed);
+    weather.update(dt, camera.position, dt * speed);
   }
   streamTimer -= dt;
   if (world && streamTimer <= 0) {
@@ -408,23 +445,25 @@ function frame() {
     clockTimer = 0.25;
     const hh = String(cs.local.getUTCHours()).padStart(2, '0');
     const mm = String(cs.local.getUTCMinutes()).padStart(2, '0');
-    clockEl.textContent = `${WEEKDAY[cs.dow]} ${hh}:${mm}`;
+    clockEl.textContent = `${t('weekdays')[cs.dow]} ${hh}:${mm}`;
     if (transit && transit.counts) {
       vbtns.hidden = false;
       const nb = transit.counts.bus, nt = countTrains();
-      btnBus.textContent = nb === 1 ? '1 Bus' : `${nb} Busse`;
-      btnTrain.textContent = nt === 1 ? '1 Zug' : `${nt} Züge`;
-      rtstateEl.textContent = rtState === 'live' && isLiveTime() ? ' · Echtzeit' : ' · Fahrplan';
+      btnBus.textContent = nb === 1 ? t('bus1') : t('busN', { n: nb });
+      btnTrain.textContent = nt === 1 ? t('train1') : t('trainN', { n: nt });
+      rtstateEl.textContent = ' · ' + (rtState === 'live' && isLiveTime() ? t('realtime') : t('timetable'));
     }
-    if (weather) wxEl.textContent = weather.summary ? ' · ' + weather.summary : '';
-    statusEl.title = rtState === 'live' ? 'Verspätungen von gtfs.de (DELFI e.V.), Stand ' + new Date(rtAt).toLocaleTimeString('de-DE') : 'Soll-Fahrplan';
+    if (weather) wxEl.textContent = weather.data && weather.enabled ? ' · ' + weather.summary(lang) : '';
+    statusEl.title = rtState === 'live' ? t('rtTitle', { t: new Date(rtAt).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'de-DE') }) : t('ttTitle');
     listTimer -= 0.25;
-    if (listMode && listTimer <= 0) { renderList(); listTimer = 2; }
+    if (listTimer <= 0 && sheet.current && sheet.current.key === 'vehicles') { sheet.render(); listTimer = 2; }
     if (Math.random() < 0.02) refreshOffset();
+    measureShift();
   }
   if (transit) transit.update(cs.today, cs.yesterday, cs.sec, rtState === 'live' && isLiveTime());
   updateFollow(dt);
   updateShadowCamera();
+  post.uniforms.sky.value.copy(scene.background);
   renderer.setRenderTarget(rt);
   renderer.render(scene, camera);
   renderer.setRenderTarget(null);
@@ -438,82 +477,68 @@ function countTrains() {
 }
 
 // ---------------------------------------------------------------- vehicle list + follow
-const vehiclesEl = document.getElementById('vehicles');
-const vlist = document.getElementById('vlist');
-const vtitle = document.getElementById('vtitle');
 const followEl = document.getElementById('follow');
-let listMode = null; // 'bus' | 'train'
-let listTimer = 0;
 let follow = null; // { trip, lost }
+let listTimer = 0;
 
 function statusText(d) {
-  if (!d.live) return 'Fahrplan';
-  if (d.delay > 0) return `+${d.delay} Min`;
-  if (d.delay < 0) return `${d.delay} Min`;
-  return 'pünktlich';
+  if (!d.live) return t('timetable');
+  if (d.delay > 0) return t('minLate', { n: d.delay });
+  if (d.delay < 0) return t('minEarly', { n: d.delay });
+  return t('onTime');
 }
-
-function openList(mode) {
-  listMode = listMode === mode ? null : mode;
-  btnBus.setAttribute('aria-expanded', String(listMode === 'bus'));
-  btnTrain.setAttribute('aria-expanded', String(listMode === 'train'));
-  vehiclesEl.classList.toggle('hidden', !listMode);
-  if (listMode) {
-    vlist.scrollTop = 0;
-    renderList();
-    listTimer = 2;
-  }
-}
-btnBus.addEventListener('click', () => openList('bus'));
-btnTrain.addEventListener('click', () => openList('train'));
-document.getElementById('vclose').addEventListener('click', () => openList(listMode));
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && listMode) openList(listMode); });
-
-function renderList() {
-  if (!transit || !listMode) return;
-  const items = transit.active
-    .filter((a) => (listMode === 'bus' ? a.mode === 'bus' : a.mode !== 'bus'))
+function vehicleItems(mode) {
+  if (!transit) return [];
+  return transit.active
+    .filter((a) => (mode === 'bus' ? a.mode === 'bus' : a.mode !== 'bus'))
     .map((a) => ({ a, d: transit.describe(a.mode, a.info) }))
     .sort((x, y) => x.d.name.localeCompare(y.d.name, 'de', { numeric: true }) || x.d.head.localeCompare(y.d.head, 'de'));
-  vtitle.textContent = listMode === 'bus' ? `Busse unterwegs (${items.length})` : `Züge in Coburg (${items.length})`;
-  const keep = vlist.scrollTop;
-  vlist.replaceChildren();
-  if (!items.length) {
-    const li = document.createElement('li');
-    li.className = 'empty';
-    li.textContent = listMode === 'bus' ? 'Gerade sind keine Busse unterwegs.' : 'Gerade ist kein Zug in Coburg unterwegs.';
-    vlist.append(li);
-    return;
-  }
-  for (const { a, d } of items) {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    if (follow && follow.trip === a.trip) b.classList.add('on');
-    const ln = document.createElement('span'); ln.className = 'ln'; ln.textContent = d.name;
-    const hd = document.createElement('span'); hd.className = 'hd'; hd.textContent = '→ ' + d.head;
-    const st = document.createElement('span'); st.className = 'st' + (d.live && d.delay > 2 ? ' late' : ''); st.textContent = statusText(d);
-    b.append(ln, hd, st);
-    b.title = [d.agency, d.live ? 'Echtzeit' : 'nach Fahrplan'].filter(Boolean).join(' · ');
-    b.addEventListener('click', () => startFollow(a.trip));
-    li.append(b);
-    vlist.append(li);
-  }
-  vlist.scrollTop = keep;
 }
+function vehiclesView(mode) {
+  return {
+    key: 'vehicles',
+    mode,
+    title: () => t(mode === 'bus' ? 'busesTitle' : 'trainsTitle', { n: vehicleItems(mode).length }),
+    render(body) {
+      const items = vehicleItems(mode);
+      const ul = h('ul', { class: 'list vlist' });
+      if (!items.length) ul.append(h('li', { class: 'empty', text: t(mode === 'bus' ? 'noBuses' : 'noTrains') }));
+      for (const { a, d } of items) {
+        const b = h('button', {
+          class: follow && follow.trip === a.trip ? 'on' : null,
+          title: [d.agency, d.live ? t('realtime') : t('scheduled')].filter(Boolean).join(' · '),
+          on: { click: () => startFollow(a.trip) },
+        },
+        h('span', { class: 'nm', text: d.name }),
+        h('span', { class: 'hd', text: '→ ' + d.head }),
+        h('span', { class: 'rt' + (d.live && d.delay > 2 ? ' late' : ''), text: statusText(d) }));
+        ul.append(h('li', null, b));
+      }
+      body.append(ul);
+    },
+  };
+}
+function openVehicles(mode, push = false) {
+  const cur = sheet.current;
+  if (!push && cur && cur.key === 'vehicles' && cur.mode === mode && sheet.stack.length === 1) return sheet.close();
+  sheet.show(vehiclesView(mode), { root: !push });
+  listTimer = 2;
+}
+btnBus.addEventListener('click', () => openVehicles('bus'));
+btnTrain.addEventListener('click', () => openVehicles('train'));
 
 function startFollow(trip) {
   follow = { trip, lost: 0 };
   const e = transit.active.find((x) => x.trip === trip);
   if (e) flyTo(e.pos, 230);
-  renderList();
+  if (sheet.current && sheet.current.key === 'vehicles') sheet.render();
 }
 function stopFollow() {
   if (!follow) return;
   follow = null;
   followEl.classList.add('hidden');
-  renderList();
+  if (sheet.current && sheet.current.key === 'vehicles') sheet.render();
 }
-
 function updateFollow(dt) {
   if (!follow || !transit) return;
   const e = transit.active.find((x) => x.trip === follow.trip);
@@ -535,7 +560,7 @@ function updateFollow(dt) {
     camera.position.add(delta);
   }
   const d = transit.describe(e.mode, e.info);
-  followEl.textContent = `${d.name} → ${d.head} · ${statusText(d)}`;
+  followEl.textContent = t('following', { name: d.name, head: d.head, status: statusText(d) });
   tmp.copy(e.pos).setY(e.pos.y + 9).project(camera);
   const visible = tmp.z < 1 && Math.abs(tmp.x) < 1 && Math.abs(tmp.y) < 1;
   followEl.classList.toggle('hidden', !visible);
@@ -550,29 +575,149 @@ canvas.addEventListener('pointermove', (ev) => {
   if (follow && downAt && (ev.buttons & 1) && Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 6) stopFollow();
 });
 
-window.__app = { camera, controls, sun, hemi, renderer, openList, startFollow, setSim: (ms) => { simMs = ms; refreshOffset(); }, get weather() { return weather; }, get follow() { return follow; }, get world() { return world; }, get transit() { return transit; } };
+// ---------------------------------------------------------------- visitor features: sheet, places, tours, share, settings
+const sheet = new Sheet();
+const activeCats = new Set();
+const parking = new Parking();
+let meta = null;
+const app = {
+  sheet, flyTo, select, orbit, parking, activeCats,
+  landmarks: [], lmByName: new Map(), pois: [], poiCats: [], tours: [],
+  target: () => controls.target,
+  berlinNow: () => { const n = Date.now(); return new Date(n + berlinOffsetAt(n)); },
+  toggleCat(c) { if (activeCats.has(c)) activeCats.delete(c); else activeCats.add(c); },
+  openVehicles,
+  showLandmark(lm, opts = {}) {
+    if (!opts.keepCamera) flyTo(lm, 380);
+    select(lm);
+    sheet.show(landmarkView(app, lm), { root: !opts.push });
+  },
+  showPoi(p, opts = {}) {
+    flyTo(new THREE.Vector3(p.x, p.y, p.z), 260);
+    activeCats.add(p.c);
+    select(p);
+    sheet.show(poiView(app, p), { root: !opts.push });
+  },
+  startTour(tour, i = 0, opts = {}) { tours.start(tour, i, opts); },
+};
+const tours = new TourPlayer(app);
+// Europe/Berlin offset for an arbitrary instant (opening hours use real time, not the simulated clock)
+function berlinOffsetAt(ms) {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms));
+  const g = (k) => Number(p.find((x) => x.type === k).value);
+  return Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second')) - Math.floor(ms / 1000) * 1000;
+}
+
+const controlsEl = document.getElementById('controls');
+const parkedEl = document.getElementById('parked');
+const settingsView = {
+  key: 'settings',
+  title: () => t('settings'),
+  render(body) { body.append(controlsEl); },
+  leave() { parkedEl.append(controlsEl); },
+};
+const aboutView = {
+  key: 'about',
+  title: () => t('aboutTitle'),
+  render(body) {
+    body.append(
+      h('div', { class: 'sec prose' }, h('p', { text: t('aboutText') })),
+      h('div', { class: 'sec' }, h('ul', { class: 'lines' }, h('li', { text: t('helpMouse') }), h('li', { text: t('helpTouch') }), h('li', { text: t('helpClick') }))),
+      h('div', { class: 'sec small' }, h('h3', { text: t('dataTitle') }),
+        h('p', { style: 'margin:0 0 6px', text: (meta ? meta.attribution : '') + ' · Wetter/Weather: Open-Meteo (CC BY 4.0)' }),
+        h('p', { class: 'muted', style: 'margin:0', text: t('disclaimer') })),
+    );
+  },
+};
+document.getElementById('btnSettings').addEventListener('click', () => sheet.toggle(settingsView));
+document.getElementById('btnAbout').addEventListener('click', () => sheet.toggle(aboutView));
+document.getElementById('credit').addEventListener('click', () => sheet.show(aboutView, { root: true }));
+document.getElementById('btnShare').addEventListener('click', () => {
+  if (sheet.root && sheet.root.key === 'share') return sheet.close();
+  const cur = sheet.current;
+  sheet.show(shareView(app, cur && cur.share ? cur.share() : null), { root: !cur || !cur.share });
+});
+sheet.onShare = (target) => sheet.show(shareView(app, target));
+const dockViews = { places: () => placesView(app), tours: () => toursListView(app), arrival: () => arrivalView(app) };
+for (const b of document.querySelectorAll('#dock button')) {
+  b.addEventListener('click', () => {
+    if (b.dataset.view === 'places' && !activeCats.size) { activeCats.add('museum'); activeCats.add('info'); }
+    sheet.toggle(dockViews[b.dataset.view]());
+  });
+}
+document.getElementById('btnLang').addEventListener('click', () => setLang(lang === 'de' ? 'en' : 'de'));
+
+// keep buttons, selection and the address bar in step with what the sheet shows
+function setHash(hash) {
+  const want = hash ? '#' + hash : '';
+  if (location.hash === want) return;
+  try { history.replaceState(null, '', want || location.pathname + location.search); } catch { /* sandboxed */ }
+}
+sheet.onChange(() => {
+  measureShift();
+  const root = sheet.root, cur = sheet.current;
+  for (const b of document.querySelectorAll('#dock button')) b.setAttribute('aria-expanded', String(!!root && root.key === b.dataset.view));
+  document.getElementById('btnSettings').setAttribute('aria-expanded', String(!!root && root.key === 'settings'));
+  document.getElementById('btnAbout').setAttribute('aria-expanded', String(!!root && root.key === 'about'));
+  document.getElementById('btnShare').setAttribute('aria-expanded', String(!!cur && cur.key === 'share'));
+  btnBus.setAttribute('aria-expanded', String(!!cur && cur.key === 'vehicles' && cur.mode === 'bus'));
+  btnTrain.setAttribute('aria-expanded', String(!!cur && cur.key === 'vehicles' && cur.mode === 'train'));
+  if (!cur || (cur.key !== 'landmark' && cur.key !== 'poi' && cur.key !== 'tour' && cur.key !== 'share')) select(null);
+  if (cur && cur.item && (cur.key === 'landmark' || cur.key === 'poi')) select(cur.item);
+  setHash(cur && cur.share && cur.key !== 'share' ? hashFor(cur.share()) : '');
+});
+
+function openHash() {
+  const r = resolveHash(app, location.hash);
+  if (!r) return;
+  if (r.kind === 'lm') app.showLandmark(r.item);
+  else if (r.kind === 'poi') app.showPoi(r.item);
+  else if (r.kind === 'tour') app.startTour(r.item);
+}
+window.addEventListener('hashchange', openHash);
+
+onLang(() => {
+  document.title = t('title');
+  for (const lm of app.landmarks) if (lm.label) { lm.label.el.textContent = lmLabel(lm); lm.label.w = 0; }
+  clockTimer = 0;
+  sheet.render();
+});
 
 async function main() {
   resize();
   const progress = document.getElementById('progress');
-  const meta = await fetchJSON(BASE + 'meta.json');
-  document.getElementById('attribution').textContent = meta.attribution + ' · Wetter: Open-Meteo (CC BY 4.0)';
+  meta = await fetchJSON(BASE + 'meta.json');
   world = new World(scene, renderer, meta, BASE);
   weather = new Weather(scene, sun, hemi, renderer, world.buildingMat);
-  weather.poll(location.href);
+  // live weather is opt-in; fetched only once someone switches it on
+  weather.enabled = false;
+  try {
+    if (localStorage.getItem('coburg-weather') === '1') document.getElementById('showWeather').checked = true;
+  } catch { /* storage unavailable */ }
+  if (document.getElementById('showWeather').checked) enableWeather(true);
   frame();
   const transitP = fetchJSON(BASE + 'transit.json').then((d) => { transit = new Transit(scene, d); });
+  const extrasP = Promise.all([
+    fetchJSON(BASE + 'poi.json').catch(() => ({ cats: [], items: [] })),
+    fetchJSON(BASE + 'tours.json').catch(() => []),
+  ]);
   await world.init((f) => { progress.textContent = Math.round(f * 100) + '%'; });
-  addLabels(meta.labels);
+  app.landmarks = meta.labels.filter((l) => l.kind !== 'place');
+  for (const lm of app.landmarks) app.lmByName.set(lm.name, lm);
+  addLandmarkLabels(meta.labels);
+  const [poi, tourList] = await extrasP;
+  app.pois = poi.items;
+  app.poiCats = poi.cats;
+  app.tours = tourList;
+  addPoiMarkers(app.pois);
   await transitP;
   pollRealtime();
+  parking.poll();
   document.getElementById('loading').classList.add('done');
+  openHash();
 }
 
 main().catch((err) => {
   console.error(err);
-  document.getElementById('loading').innerHTML = '';
-  const d = document.createElement('div');
-  d.textContent = 'Fehler beim Laden: ' + err.message;
-  document.getElementById('loading').appendChild(d);
+  document.getElementById('loading').replaceChildren(h('div', { text: t('loadError') + err.message }));
 });

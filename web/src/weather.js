@@ -31,6 +31,15 @@ const WMO = {
   95: 'Gewitter', 96: 'Gewitter', 99: 'Gewitter',
 };
 
+const WMO_EN = {
+  0: 'clear', 1: 'mostly clear', 2: 'partly cloudy', 3: 'overcast', 45: 'fog', 48: 'freezing fog',
+  51: 'drizzle', 53: 'drizzle', 55: 'drizzle', 56: 'freezing drizzle', 57: 'freezing drizzle',
+  61: 'rain', 63: 'rain', 65: 'heavy rain', 66: 'freezing rain', 67: 'freezing rain',
+  71: 'snow', 73: 'snow', 75: 'heavy snow', 77: 'snow grains',
+  80: 'showers', 81: 'showers', 82: 'heavy showers', 85: 'snow showers', 86: 'snow showers',
+  95: 'thunderstorm', 96: 'thunderstorm', 99: 'thunderstorm',
+};
+
 const SKY_DAY = new THREE.Color('#9fc6dd');
 const SKY_GREY = new THREE.Color('#aeb6bc');
 const SKY_FOG = new THREE.Color('#c3c8cb');
@@ -48,6 +57,7 @@ export class Weather {
     this.renderer = renderer;
     this.buildingMat = buildingMat;
     this.data = null; // last /api/weather answer
+    this.enabled = true; // "Wetter" switch: off = always a fair day
     this.sky = new THREE.Color();
     this.night = 0;
     this._dir = new THREE.Vector3();
@@ -56,11 +66,11 @@ export class Weather {
     const pos = new Float32Array(this.maxDrops * 6);
     this.rainGeo = new THREE.BufferGeometry();
     this.rainGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    this.rain = new THREE.LineSegments(this.rainGeo, new THREE.LineBasicMaterial({ color: '#c8d4e0', transparent: true, opacity: 0.55, fog: false }));
+    this.rain = new THREE.LineSegments(this.rainGeo, new THREE.LineBasicMaterial({ color: '#dfe6ec', transparent: true, opacity: 0.32, fog: false, depthWrite: false }));
     this.rain.frustumCulled = false;
     this.snowGeo = new THREE.BufferGeometry();
     this.snowGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.maxDrops * 3), 3));
-    this.snow = new THREE.Points(this.snowGeo, new THREE.PointsMaterial({ color: '#ffffff', size: 2, sizeAttenuation: false, fog: false }));
+    this.snow = new THREE.Points(this.snowGeo, new THREE.PointsMaterial({ color: '#ffffff', size: 0.35, sizeAttenuation: true, transparent: true, opacity: 0.9, fog: false, depthWrite: false }));
     this.snow.frustumCulled = false;
     this.rain.visible = this.snow.visible = false;
     scene.add(this.rain, this.snow);
@@ -104,16 +114,16 @@ export class Weather {
     }
   }
 
-  get summary() {
+  summary(lang = 'de') {
     const d = this.data;
     if (!d) return '';
-    return `${Math.round(d.temp)} °C ${WMO[d.code] ?? ''}`.trim();
+    return `${Math.round(d.temp)} °C ${(lang === 'en' ? WMO_EN : WMO)[d.code] ?? ''}`.trim();
   }
 
   /** Conditions in 0..1: cloud cover, rain, snow, fog. */
   conditions() {
     const d = this.data;
-    if (!d) return { cloud: 0.15, rain: 0, snow: 0, fog: 0, wind: 8, windDir: 240 };
+    if (!d || this.enabled === false) return { cloud: 0, rain: 0, snow: 0, fog: 0, wind: 8, windDir: 240 };
     const code = d.code;
     const snowy = d.snow > 0 || [71, 73, 75, 77, 85, 86].includes(code);
     const wet = d.rain > 0 || (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
@@ -163,7 +173,9 @@ export class Weather {
 
     // sky colour (also used for fog and the clear colour)
     this.sky.copy(SKY_DAY).lerp(SKY_GREY, overcast).lerp(SKY_FOG, c.fog * 0.8);
-    this.sky.lerp(SKY_DUSK, low * day * (1 - overcast) * 0.55);
+    // reddish sky only right around sunrise/sunset
+    const dusk = 1 - THREE.MathUtils.smoothstep(sinEl, 0.0, 0.1);
+    this.sky.lerp(SKY_DUSK, dusk * day * (1 - overcast) * 0.4);
     this.sky.lerp(SKY_NIGHT, 1 - day);
     this.scene.background = this.sky;
     fog.color.copy(this.sky);
@@ -178,48 +190,54 @@ export class Weather {
     this.cond = c;
   }
 
-  update(dt, target, camDist, simDt) {
+  /** Precipitation lives in a box around the camera, so one looks *through* the rain. */
+  update(dt, cam, simDt) {
     const c = this.cond || this.conditions();
     // wind: meteorological direction = where it comes FROM; scene x = east, -z = north
-    const w = (c.wind / 3.6) * 0.6;
+    const w = (c.wind / 3.6) * 0.35;
     const wx = -Math.sin(c.windDir * RAD) * w, wz = Math.cos(c.windDir * RAD) * w;
     this.updateClouds(c, wx, wz, simDt);
 
-    const show = camDist < 2600;
-    const rainN = show ? Math.round(this.maxDrops * c.rain) : 0;
-    const snowN = show ? Math.round(this.maxDrops * c.snow) : 0;
+    const rainN = c.rain ? Math.round(this.maxDrops * Math.min(1, 0.25 + c.rain)) : 0;
+    const snowN = c.snow ? Math.round(this.maxDrops * Math.min(1, 0.25 + c.snow)) : 0;
     this.rain.visible = rainN > 0;
     this.snow.visible = snowN > 0;
     if (!rainN && !snowN) return;
-    const size = THREE.MathUtils.clamp(camDist * 1.3, 160, 1100);
-    const height = size * 0.7;
+    const R = 70; // half width of the box around the camera (m)
+    const H = 90; // height of the box
     const d = this.drops;
+    const wrap = (v) => v - Math.floor(v); // 0..1
     if (rainN) {
-      const fall = 9 * dt / height;
+      const speed = 8.5; // m/s
       const p = this.rainGeo.attributes.position.array;
-      const len = 3.2;
+      const len = 1.3;
+      const sx = wx / speed, sz = wz / speed; // slant per metre of fall
       for (let k = 0; k < rainN; k++) {
-        d[k * 4 + 1] -= fall;
-        if (d[k * 4 + 1] < 0) d[k * 4 + 1] += 1;
-        const x = target.x + d[k * 4] * size + wx * (d[k * 4 + 1] * height / 9);
-        const y = target.y - 30 + d[k * 4 + 1] * height;
-        const z = target.z + d[k * 4 + 2] * size + wz * (d[k * 4 + 1] * height / 9);
-        p.set([x, y, z, x - wx * len / 9, y + len, z - wz * len / 9], k * 6);
+        d[k * 4 + 1] = wrap(d[k * 4 + 1] - (speed * dt) / H);
+        // drift with the wind relative to the camera, wrapped inside the box
+        d[k * 4] = wrap(d[k * 4] + (wx * dt) / (2 * R));
+        d[k * 4 + 2] = wrap(d[k * 4 + 2] + (wz * dt) / (2 * R));
+        const x = cam.x + (wrap(d[k * 4] - cam.x / (2 * R)) - 0.5) * 2 * R;
+        const z = cam.z + (wrap(d[k * 4 + 2] - cam.z / (2 * R)) - 0.5) * 2 * R;
+        const y = cam.y - H * 0.6 + d[k * 4 + 1] * H;
+        p[k * 6] = x; p[k * 6 + 1] = y; p[k * 6 + 2] = z;
+        p[k * 6 + 3] = x - sx * len; p[k * 6 + 4] = y + len; p[k * 6 + 5] = z - sz * len;
       }
       this.rainGeo.setDrawRange(0, rainN * 2);
       this.rainGeo.attributes.position.needsUpdate = true;
     }
     if (snowN) {
-      const fall = 1.2 * dt / height;
+      const speed = 1.1;
       const p = this.snowGeo.attributes.position.array;
       const t = performance.now() / 1000;
       for (let k = 0; k < snowN; k++) {
-        d[k * 4 + 1] -= fall;
-        if (d[k * 4 + 1] < 0) d[k * 4 + 1] += 1;
-        const sway = Math.sin(t * 0.8 + d[k * 4 + 3]) * 1.5;
-        p[k * 3] = target.x + d[k * 4] * size + sway + wx * (d[k * 4 + 1] * height / 1.2) * 0.15;
-        p[k * 3 + 1] = target.y - 30 + d[k * 4 + 1] * height;
-        p[k * 3 + 2] = target.z + d[k * 4 + 2] * size + wz * (d[k * 4 + 1] * height / 1.2) * 0.15;
+        d[k * 4 + 1] = wrap(d[k * 4 + 1] - (speed * dt) / H);
+        d[k * 4] = wrap(d[k * 4] + (wx * 0.6 * dt) / (2 * R));
+        d[k * 4 + 2] = wrap(d[k * 4 + 2] + (wz * 0.6 * dt) / (2 * R));
+        const sway = Math.sin(t * 0.7 + d[k * 4 + 3]) * 0.6;
+        p[k * 3] = cam.x + (wrap(d[k * 4] - cam.x / (2 * R)) - 0.5) * 2 * R + sway;
+        p[k * 3 + 1] = cam.y - H * 0.6 + d[k * 4 + 1] * H;
+        p[k * 3 + 2] = cam.z + (wrap(d[k * 4 + 2] - cam.z / (2 * R)) - 0.5) * 2 * R;
       }
       this.snowGeo.setDrawRange(0, snowN);
       this.snowGeo.attributes.position.needsUpdate = true;
@@ -228,7 +246,7 @@ export class Weather {
 
   updateClouds(c, wx, wz, simDt) {
     // individual clouds only for partly cloudy skies; overcast is shown by the grey sky
-    const amount = c.fog ? 0 : c.cloud < 0.15 ? 0 : c.cloud > 0.92 ? 0.25 : c.cloud;
+    const amount = c.fog || c.rain || c.snow || c.cloud < 0.15 || c.cloud > 0.8 ? 0 : c.cloud;
     const n = Math.round(60 * amount);
     const m = this.clouds;
     m.count = n;

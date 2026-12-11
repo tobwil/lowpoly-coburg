@@ -16,7 +16,7 @@ import time
 import urllib.error
 import urllib.request
 
-from geo import RAW, boundary_polygon, to_wgs, utm_box
+from geo import RAW, RING, boundary_polygon, to_wgs, utm_box
 
 UA = {"User-Agent": "lowpoly-coburg-build/0.2"}
 
@@ -71,14 +71,14 @@ def fetch_dgm1():
     d = os.path.join(RAW, "dgm1")
     os.makedirs(d, exist_ok=True)
     fetch_many([(f"https://download1.bayernwolke.de/a/dgm/dgm1/{e}_{n}.tif", os.path.join(d, f"{e}_{n}.tif"))
-                for e, n in tiles(1, 300)], workers=6)
+                for e, n in tiles(1, RING + 300)], workers=6)
 
 
 def fetch_osm():
     """OSM API allows 50,000 nodes per /map call: start with ~1.5 km cells, split on HTTP 400."""
     d = os.path.join(RAW, "osm")
     os.makedirs(d, exist_ok=True)
-    poly = boundary_polygon().buffer(400)
+    poly = boundary_polygon().buffer(RING + 400)
     minx, miny, maxx, maxy = poly.bounds
     queue = []
     step = 1500

@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "gtfs-realtime-bindings": "^1.1.1",
+    "qrcode-generator": "^2.0.4",
     "three": "^0.187.0",
     "vite": "^8.4.2"
   },

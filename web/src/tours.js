@@ -1,0 +1,164 @@
+// Guided tours: the camera flies from stop to stop; texts can be read aloud with the browser's speech synthesis.
+import { t, pick, lang } from './i18n.js';
+import { h } from './sheet.js';
+import { lmName } from './places.js';
+
+const speech = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
+
+function voiceFor(l) {
+  if (!speech) return null;
+  const voices = speech.getVoices();
+  const want = l === 'en' ? ['en-GB', 'en-IE', 'en-AU', 'en-US', 'en'] : ['de-DE', 'de-AT', 'de-CH', 'de'];
+  for (const w of want) {
+    const v = voices.find((x) => x.lang && x.lang.replace('_', '-').startsWith(w));
+    if (v) return v;
+  }
+  return null;
+}
+
+export function toursListView(app) {
+  return {
+    key: 'tours',
+    title: () => t('tours'),
+    render(body) {
+      body.append(h('div', { class: 'sec muted small', text: t('toursIntro') }));
+      for (const tour of app.tours) {
+        const tx = pick(tour);
+        body.append(h('div', { class: 'sec' },
+          h('h3', { style: 'font-size:14px', text: tx.title }),
+          h('p', { style: 'margin:0 0 8px', text: tx.intro }),
+          h('div', { class: 'actions' },
+            h('button', { class: 'btn primary', on: { click: () => app.startTour(tour, 0, { push: true }) }, text: '▶ ' + t('tourStart') }),
+            h('span', { class: 'muted', style: 'align-self:center', text: t('tourStops', { n: tour.stops.length }) }))));
+      }
+    },
+  };
+}
+
+export class TourPlayer {
+  constructor(app) {
+    this.app = app;
+    this.tour = null;
+    this.i = 0;
+    this.auto = false;
+    this.speaking = false;
+    this.timer = 0;
+  }
+
+  view(tour) {
+    const self = this;
+    return {
+      key: 'tour',
+      title: () => pick(tour).title,
+      share: () => ({ kind: 'tour', id: 'tour-' + tour.id, name: pick(tour).title }),
+      render(body) { self.render(body); },
+      onClose() { self.stop(); },
+    };
+  }
+
+  start(tour, i = 0, opts = {}) {
+    this.stopSpeech();
+    this.tour = null;
+    // showing the view may close an earlier tour (onClose → stop), so set the new one afterwards
+    const v = this.view(tour);
+    this.app.sheet.show(v, { root: !opts.push });
+    this.tour = tour;
+    this.go(i);
+  }
+
+  go(i) {
+    const tour = this.tour;
+    if (!tour) return;
+    clearTimeout(this.timer);
+    this.stopSpeech();
+    this.i = Math.max(0, Math.min(tour.stops.length - 1, i));
+    const stop = tour.stops[this.i];
+    const lm = this.app.lmByName.get(stop.lm);
+    if (lm) {
+      this.app.flyTo(lm, stop.d || 320, { pitch: 0.72, orbit: true });
+      this.app.select(lm);
+    }
+    this.app.sheet.render(true);
+    if (this.auto) this.speakOrWait();
+  }
+
+  render(body) {
+    const tour = this.tour;
+    if (!tour) return;
+    const stop = tour.stops[this.i];
+    const lm = this.app.lmByName.get(stop.lm);
+    const n = tour.stops.length;
+    const last = this.i === n - 1;
+    body.append(h('div', { class: 'sec' },
+      h('div', { class: 'tourhead' },
+        h('h3', { style: 'margin:0;font-size:15px;color:var(--ink)', text: lm ? lmName(lm) : stop.lm }),
+        h('span', { class: 'muted small', text: t('stopOf', { i: this.i + 1, n }) })),
+      h('div', { class: 'progress' }, h('div', { style: `width:${((this.i + 1) / n) * 100}%` })),
+      h('div', { class: 'prose' }, h('p', { text: pick(stop) })),
+      last ? h('p', { class: 'muted', style: 'margin:10px 0 0', text: t('tourDone') }) : null));
+    const nav = h('div', { class: 'tournav' },
+      h('button', { class: 'btn', disabled: this.i === 0, on: { click: () => this.go(this.i - 1) } }, '‹ ' + t('prev')),
+      speech ? h('button', { class: 'btn', 'aria-pressed': String(this.speaking), on: { click: () => this.toggleSpeech() } }, this.speaking ? '❚❚ ' + t('pause') : '🔊 ' + t('listen')) : h('span'),
+      last
+        ? h('button', { class: 'btn primary', on: { click: () => this.app.sheet.close() } }, t('finish'))
+        : h('button', { class: 'btn primary', on: { click: () => this.go(this.i + 1) } }, t('next') + ' ›'));
+    const opts = h('div', { class: 'actions', style: 'margin-top:10px;align-items:center' },
+      h('label', { class: 'check', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' },
+        h('input', { type: 'checkbox', checked: this.auto, on: { change: (e) => { this.auto = e.target.checked; if (this.auto && !this.speaking) this.speakOrWait(); if (!this.auto) clearTimeout(this.timer); } } }),
+        t('autoplay')),
+      lm ? h('button', { class: 'btn', style: 'margin-left:auto', on: { click: () => this.app.showLandmark(lm, { push: true, keepCamera: true }) }, text: t('moreAbout') }) : null);
+    body.append(h('div', { class: 'sec' }, nav, opts));
+  }
+
+  speakOrWait() {
+    clearTimeout(this.timer);
+    if (speech) this.speak();
+    else this.timer = setTimeout(() => this.advance(), Math.max(9000, pick(this.tour.stops[this.i]).length * 70));
+  }
+
+  advance() {
+    if (!this.tour || !this.auto) return;
+    if (this.i < this.tour.stops.length - 1) this.go(this.i + 1);
+  }
+
+  speak() {
+    if (!speech || !this.tour) return;
+    speech.cancel();
+    const stop = this.tour.stops[this.i];
+    const lm = this.app.lmByName.get(stop.lm);
+    const u = new SpeechSynthesisUtterance(`${lm ? lmName(lm).replace(/[()]/g, ',') : stop.lm}. ${pick(stop)}`);
+    u.lang = lang === 'en' ? 'en-GB' : 'de-DE';
+    const v = voiceFor(lang);
+    if (v) u.voice = v;
+    u.rate = 0.98;
+    const idx = this.i;
+    u.onend = () => {
+      if (this.i !== idx || !this.speaking) return;
+      this.speaking = false;
+      this.app.sheet.render();
+      if (this.auto) this.timer = setTimeout(() => this.advance(), 1800);
+    };
+    u.onerror = u.onend;
+    this.speaking = true;
+    speech.speak(u);
+    this.app.sheet.render();
+  }
+
+  toggleSpeech() {
+    if (this.speaking) { this.stopSpeech(); this.app.sheet.render(); } else this.speak();
+  }
+
+  stopSpeech() {
+    this.speaking = false;
+    if (speech) speech.cancel();
+  }
+
+  stop() {
+    clearTimeout(this.timer);
+    this.stopSpeech();
+    this.tour = null;
+    this.auto = false;
+    this.app.select(null);
+    this.app.orbit(false);
+  }
+}

@@ -60,3 +60,5 @@ TERRAIN_STEP = 10  # metres between terrain vertices
 
 def local_xz(e, n):
     return e - OX, -(n - OY)
+
+RING = 1500  # metres of surrounding land ("Umland") shown around the city, without buildings
