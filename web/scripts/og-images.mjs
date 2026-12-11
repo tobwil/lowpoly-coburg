@@ -32,7 +32,7 @@ await page.addStyleTag({ content: `
 await page.evaluate(() => {
   const m = document.createElement('div');
   m.id = 'ogmark';
-  m.innerHTML = 'Coburg <span>low poly</span>';
+  m.innerHTML = 'Mini-Coburg <span>3D</span>';
   document.body.append(m);
 });
 

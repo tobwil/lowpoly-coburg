@@ -1,7 +1,7 @@
 // UI language: German (default) and English. Choice order: ?lang=, saved choice, browser language.
 const STR = {
   de: {
-    title: 'Coburg · Low Poly',
+    title: 'Mini-Coburg – die Stadt in 3D entdecken',
     loading: 'Lade Coburg…',
     loadError: 'Fehler beim Laden: ',
     landmarks: 'Wahrzeichen', places: 'Orte', tours: 'Touren', arrival: 'Anreise', timeTravel: 'Zeitreise', ttBack: 'zurück nach heute', settings: 'Einstellungen', share: 'Teilen', about: 'Über', close: 'Schließen', back: 'Zurück',
@@ -41,8 +41,8 @@ const STR = {
     qrHint: 'QR-Code für Plakate, Flyer oder Schilder vor Ort.', qrDownload: 'QR-Code als PNG',
     shareView: 'Diese Ansicht (genau dieser Blick)', shareEras: 'Zeitreise', sharePic: 'Bild dieser Ansicht', sharePicHint: 'Ein Foto der 3D-Ansicht, so wie du sie gerade siehst.', picShare: 'Bild teilen…', picSave: 'Bild speichern', shareNote: 'Teilen läuft über dein Gerät. Die Karte zählt und verfolgt nichts.',
     badgeShare: 'Abzeichen teilen', certShare: 'Urkunde teilen', badgeOf: 'Abzeichen der Kinder-Tour', badgeBrag: 'Ich habe in Coburg das Abzeichen „{b}“ gesammelt!', certBrag: 'Ich habe die Türmer-Urkunde der Kinder-Tour „{tour}“ in Coburg bekommen!',
-    aboutTitle: 'Über diese Karte',
-    aboutText: 'Ein begehbares Modell von ganz Coburg im Low-Poly-Stil – aus offenen Gebäude- und Geländedaten, mit Bussen und Zügen nach Fahrplan.',
+    aboutTitle: 'Über Mini-Coburg',
+    aboutText: 'Mini-Coburg ist ganz Coburg als kleines 3D-Modell zum Entdecken: im Low-Poly-Stil aus offenen Gebäude- und Geländedaten, mit Touren, Zeitreise und Bussen und Zügen nach Fahrplan.',
     helpMouse: 'Maus: ziehen = verschieben · Rechtsklick ziehen = drehen · Mausrad = zoomen',
     helpTouch: 'Touch: ein Finger = verschieben · zwei Finger = drehen und zoomen',
     helpClick: 'Wahrzeichen, Orte und Fahrzeuge lassen sich anklicken.',
@@ -63,7 +63,7 @@ const STR = {
     days: { Mo: 'Mo', Tu: 'Di', We: 'Mi', Th: 'Do', Fr: 'Fr', Sa: 'Sa', Su: 'So', PH: 'Feiertag' }, offWord: 'geschlossen',
   },
   en: {
-    title: 'Coburg · Low Poly',
+    title: 'Mini-Coburg – explore the town in 3D',
     loading: 'Loading Coburg…',
     loadError: 'Could not load: ',
     landmarks: 'Landmarks', places: 'Places', tours: 'Tours', arrival: 'Getting here', timeTravel: 'Time travel', ttBack: 'back to today', settings: 'Settings', share: 'Share', about: 'About', close: 'Close', back: 'Back',
@@ -103,8 +103,8 @@ const STR = {
     qrHint: 'QR code for posters, flyers or signs on site.', qrDownload: 'QR code as PNG',
     shareView: 'This view (exactly what you see)', shareEras: 'Time travel', sharePic: 'Picture of this view', sharePicHint: 'A picture of the 3D view, just as you see it now.', picShare: 'Share picture…', picSave: 'Save picture', shareNote: 'Sharing runs through your device. The map counts and tracks nothing.',
     badgeShare: 'Share badge', certShare: 'Share certificate', badgeOf: 'Badge of the kids’ tour', badgeBrag: 'I collected the badge “{b}” in Coburg!', certBrag: 'I got the watchman’s certificate of the kids’ tour “{tour}” in Coburg!',
-    aboutTitle: 'About this map',
-    aboutText: 'An explorable low-poly model of the whole of Coburg – built from open building and terrain data, with buses and trains running to the timetable.',
+    aboutTitle: 'About Mini-Coburg',
+    aboutText: 'Mini-Coburg is the whole of Coburg as a small 3D model to explore: low-poly, built from open building and terrain data, with tours, time travel and buses and trains running to the timetable.',
     helpMouse: 'Mouse: drag = move · right-drag = rotate · wheel = zoom',
     helpTouch: 'Touch: one finger = move · two fingers = rotate and zoom',
     helpClick: 'Landmarks, places and vehicles can be clicked.',
