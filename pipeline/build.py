@@ -344,6 +344,8 @@ def load_buildings(poly):
                 if kind == "RoofSurface":
                     idx = roof_i
                 lod0.add(ch, verts[tris.ravel()], idx, year)
+                if override:  # landmarks keep their full shape from afar (Veste, Moriz, ...), no block
+                    lod1.add(ch, verts[tris.ravel()], idx, year)
             if override:
                 lm.collect(override, surfaces, ch)
             elif old_town and rtype != "1000":
@@ -354,7 +356,7 @@ def load_buildings(poly):
                 if len(gr) >= 3:
                     keep(gr[:, :2])
             # LOD1: simplified footprint prism at mean roof height
-            if ground:
+            if ground and not override:
                 g2 = max(ground, key=lambda r: Polygon(r[:, :2]).area if len(r) >= 3 else 0)
                 if len(g2) >= 3:
                     fp = Polygon(g2[:, :2]).buffer(0)
