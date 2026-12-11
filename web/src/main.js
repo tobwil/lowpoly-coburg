@@ -4,12 +4,11 @@ import { World, fetchJSON, timeUniform } from './world.js';
 import { Transit } from './transit.js';
 import { Weather } from './weather.js';
 import { t, lang, setLang, onLang, applyStatic } from './i18n.js';
-import { Sheet, h } from './sheet.js';
-import { ICON, poiColor, lmLabel, landmarkView, poiView, placesView, Parking } from './places.js';
+import { Sheet, h, ico } from './sheet.js';
+import { ICON, poiColor, lmLabel, landmarkView, landmarksView, poiView, placesView, Parking } from './places.js';
 import { TourPlayer, toursListView } from './tours.js';
-import { shareView, hashFor, resolveHash } from './share.js';
+import { hashFor, resolveHash } from './share.js';
 import { Locator } from './locate.js';
-import { TourRoute } from './route.js';
 import { History, TODAY, EPOCHS, existsIn, timeView, tt } from './timetravel.js';
 
 applyStatic();
@@ -55,7 +54,7 @@ scene.add(sun, sun.target);
 // The scene renders into a low-resolution target; a full-screen pass adds depth outlines
 // and the canvas is upscaled with nearest-neighbour filtering (CSS image-rendering: pixelated).
 let pixelSize = 1; // pixel look is optional
-let route = null; // walking route of the open tour (created with the world)
+let route = null; // walking route of the open tour (loaded with the first tour, see app.showRoute)
 const rt = new THREE.WebGLRenderTarget(1, 1, {
   type: THREE.HalfFloatType,
   minFilter: THREE.NearestFilter,
@@ -304,8 +303,12 @@ function updateLabels() {
 
 // ---------------------------------------------------------------- camera flights
 let flight = null;
+// "reduce motion" in the system settings: no slow orbit during tours, camera jumps instead of long flights
+const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+const flightDur = (travel) => (reduceMotion.matches ? 0.01 : 1.3 + Math.min(2.2, travel / 1800));
+const flightArc = (travel) => (reduceMotion.matches ? 0 : Math.min(900, travel * 0.22));
 function orbit(on) {
-  controls.autoRotate = on;
+  controls.autoRotate = on && !reduceMotion.matches;
   controls.autoRotateSpeed = 0.35;
 }
 function flyTo(p, dist, opts = {}) {
@@ -322,7 +325,7 @@ function flyTo(p, dist, opts = {}) {
   const travel = controls.target.distanceTo(point);
   orbit(false);
   flight = {
-    t: 0, dur: 1.3 + Math.min(2.2, travel / 1800), arc: Math.min(900, travel * 0.22), orbit: !!opts.orbit,
+    t: 0, dur: flightDur(travel), arc: flightArc(travel), orbit: !!opts.orbit,
     fromT: controls.target.clone(), toT: point, fromP: camera.position.clone(), toP: point.clone().add(offset),
   };
 }
@@ -416,6 +419,48 @@ function stepFlight(dt) {
 // any manual camera move stops the slow tour orbit
 canvas.addEventListener('pointerdown', () => { orbit(false); framedLm = null; });
 canvas.addEventListener('wheel', () => { orbit(false); framedLm = null; }, { passive: true });
+
+// keyboard on the focused map: arrows move, Shift + arrows rotate and tilt, + and - zoom
+const KEY_STEP = { pan: 0.18, turn: THREE.MathUtils.degToRad(20), tilt: THREE.MathUtils.degToRad(8), zoom: 1.35 };
+canvas.addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = e.key;
+  const arrows = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+  const zoomIn = k === '+' || k === '=' || k === 'PageUp';
+  const zoomOut = k === '-' || k === '_' || k === 'PageDown';
+  if (!arrows.includes(k) && !zoomIn && !zoomOut) return;
+  e.preventDefault();
+  orbit(false);
+  framedLm = null;
+  // continue from where a running key move ends, so holding a key keeps going
+  const fromT = controls.target.clone(), fromP = camera.position.clone();
+  const toT = flight && flight.key ? flight.toT.clone() : fromT.clone();
+  const toP = flight && flight.key ? flight.toP.clone() : fromP.clone();
+  const off = toP.clone().sub(toT);
+  const dist = off.length();
+  if (zoomIn || zoomOut) {
+    off.setLength(THREE.MathUtils.clamp(dist * (zoomIn ? 1 / KEY_STEP.zoom : KEY_STEP.zoom), controls.minDistance, controls.maxDistance));
+  } else if (e.shiftKey) {
+    if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      off.applyAxisAngle(new THREE.Vector3(0, 1, 0), (k === 'ArrowLeft' ? -1 : 1) * KEY_STEP.turn);
+      if (loc) loc.alignHeading = false;
+    } else {
+      const polar = THREE.MathUtils.clamp(Math.acos(off.y / dist) + (k === 'ArrowUp' ? -1 : 1) * KEY_STEP.tilt, 0.05, controls.maxPolarAngle);
+      const az = Math.atan2(off.x, off.z);
+      off.set(Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az)).multiplyScalar(dist);
+    }
+  } else {
+    // move over the ground: "up" goes where the camera looks
+    const fwd = new THREE.Vector3(-off.x, 0, -off.z).normalize();
+    const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+    const step = Math.max(20, dist * KEY_STEP.pan);
+    const move = k === 'ArrowUp' ? fwd : k === 'ArrowDown' ? fwd.negate() : k === 'ArrowRight' ? right : right.negate();
+    toT.addScaledVector(move, step);
+    if (follow) stopFollow();
+    if (loc && loc.state === 'follow') loc.setState('shown');
+  }
+  flight = { t: 0, dur: reduceMotion.matches ? 0.01 : 0.28, arc: 0, orbit: false, key: true, fromT, toT, fromP, toP: toT.clone().add(off) };
+});
 // ---------------------------------------------------------------- vehicle picking
 const tip = document.getElementById('tip');
 const raycaster = new THREE.Raycaster();
@@ -589,7 +634,7 @@ function vehiclesView(mode) {
           on: { click: () => startFollow(a.trip) },
         },
         h('span', { class: 'nm', text: d.name }),
-        h('span', { class: 'hd', text: '→ ' + d.head }),
+        h('span', { class: 'hd' }, ico('→ '), d.head),
         h('span', { class: 'rt' + (d.live && d.delay > 2 ? ' late' : ''), text: statusText(d) }));
         ul.append(h('li', null, b));
       }
@@ -654,6 +699,28 @@ function updateFollow(dt) {
 canvas.addEventListener('pointermove', (ev) => {
   if (follow && downAt && (ev.buttons & 1) && Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 6) stopFollow();
 });
+
+// ---------------------------------------------------------------- parts loaded later
+// The share sheet (with the QR code library) and the tour route (three's fat-line addons) are not
+// needed for the first picture, so they come as separate files: fetched shortly after the start and
+// at the latest when first used. After a new deploy an open page may ask for files that are gone;
+// then it reloads once to get the current version.
+const lazy = {};
+function lazyPart(load) {
+  let p = null;
+  return () => (p ||= load().then((m) => {
+    try { sessionStorage.removeItem('coburg-reloaded'); } catch { /* storage unavailable */ }
+    Object.assign(lazy, m);
+  }).catch((e) => {
+    p = null;
+    try {
+      if (!sessionStorage.getItem('coburg-reloaded')) { sessionStorage.setItem('coburg-reloaded', '1'); location.reload(); }
+    } catch { /* storage unavailable */ }
+    throw e;
+  }));
+}
+const loadShareSheet = lazyPart(() => import('./share-sheet.js'));
+const loadRoute = lazyPart(() => import('./route.js'));
 
 // ---------------------------------------------------------------- visitor features: sheet, places, tours, share, settings
 const sheet = new Sheet();
@@ -727,7 +794,7 @@ const app = {
     const toP = toT.clone().add(new THREE.Vector3(-Math.sin(hd) * Math.cos(p), Math.sin(p), Math.cos(hd) * Math.cos(p)).multiplyScalar(d));
     const travel = controls.target.distanceTo(toT);
     orbit(false);
-    flight = { t: 0, dur: 1.3 + Math.min(2.2, travel / 1800), arc: Math.min(900, travel * 0.22), orbit: false, fromT: controls.target.clone(), toT, fromP: camera.position.clone(), toP };
+    flight = { t: 0, dur: flightDur(travel), arc: flightArc(travel), orbit: false, fromT: controls.target.clone(), toT, fromP: camera.position.clone(), toP };
   },
   // a picture of the 3D view as it is on screen (map labels are HTML and not part of it)
   snapshot() {
@@ -747,13 +814,19 @@ const app = {
     } catch (e) { console.warn('snapshot', e); return null; }
   },
   showRoute(tour, i) {
-    if (!route) return;
-    if (!tour) { route.hide(); return; }
-    const stopY = (k) => { const lm = tour.stops[k] && app.lmByName.get(tour.stops[k].lm); return lm ? lm.y : 0; };
-    route.show(tour, i, stopY);
+    routeWant = tour ? [tour, i] : null;
+    if (route) { applyRoute(); return; }
+    if (tour && world) loadRoute().then(() => { route ||= new lazy.TourRoute(scene, world); resize(); applyRoute(); }).catch((e) => console.warn('route', e));
   },
 };
 const tours = new TourPlayer(app);
+let routeWant = null; // the last tour and stop asked for while the route code was still loading
+function applyRoute() {
+  if (!routeWant) { route.hide(); return; }
+  const [tour, i] = routeWant;
+  const stopY = (k) => { const lm = tour.stops[k] && app.lmByName.get(tour.stops[k].lm); return lm ? lm.y : 0; };
+  route.show(tour, i, stopY);
+}
 // handle for debugging and automated tests
 window.__app = { camera, controls, sun, renderer, app, tours, get loc() { return loc; }, get world() { return world; }, get transit() { return transit; }, setSim: (ms) => { simShift = ms - Date.now(); simMs = ms; refreshOffset(); } };
 // Europe/Berlin offset for an arbitrary instant (opening hours use real time, not the simulated clock)
@@ -777,7 +850,8 @@ const aboutView = {
   render(body) {
     body.append(
       h('div', { class: 'sec prose' }, h('p', { text: t('aboutText') })),
-      h('div', { class: 'sec' }, h('ul', { class: 'lines' }, h('li', { text: t('helpMouse') }), h('li', { text: t('helpTouch') }), h('li', { text: t('helpClick') }), h('li', { text: t('privacy') }))),
+      h('div', { class: 'sec' }, h('ul', { class: 'lines' }, h('li', { text: t('helpMouse') }), h('li', { text: t('helpTouch') }), h('li', { text: t('helpKeys') }), h('li', { text: t('helpClick') }), h('li', { text: t('privacy') })),
+        h('p', { style: 'margin:8px 0 0' }, h('button', { class: 'btn', on: { click: () => sheet.show(landmarksView(app)) }, text: t('lmListBtn') }))),
       h('div', { class: 'sec small' }, h('h3', { text: t('dataTitle') }),
         h('p', { style: 'margin:0 0 6px', text: (meta ? meta.attribution : '') + ' · Wetter/Weather: Open-Meteo (CC BY 4.0)' }),
         h('p', { class: 'muted', style: 'margin:0', text: t('disclaimer') })),
@@ -797,9 +871,10 @@ document.getElementById('creditBtn').addEventListener('click', () => sheet.show(
 document.getElementById('btnShare').addEventListener('click', () => {
   if (sheet.root && sheet.root.key === 'share') return sheet.close();
   const cur = sheet.current;
-  sheet.show(shareView(app, cur && cur.share ? cur.share() : null), { root: !cur || !cur.share });
+  const target = cur && cur.share ? cur.share() : null;
+  loadShareSheet().then(() => sheet.show(lazy.shareView(app, target), { root: !cur || !cur.share })).catch((e) => console.warn('share', e));
 });
-sheet.onShare = (target) => sheet.show(shareView(app, target));
+sheet.onShare = (target) => loadShareSheet().then(() => sheet.show(lazy.shareView(app, target))).catch((e) => console.warn('share', e));
 const dockViews = { places: () => placesView(app), tours: () => toursListView(app), time: () => timeView(app) };
 for (const b of document.querySelectorAll('#dock button[data-view]')) {
   b.addEventListener('click', () => {
@@ -810,6 +885,8 @@ for (const b of document.querySelectorAll('#dock button[data-view]')) {
 document.getElementById('eraBack').addEventListener('click', () => app.setYear(TODAY));
 document.getElementById('era').querySelector('.eraOpen').addEventListener('click', () => sheet.toggle(timeView(app)));
 document.getElementById('btnLang').addEventListener('click', () => setLang(lang === 'de' ? 'en' : 'de'));
+// skip link: the map as a list, for screen readers and keyboard use
+document.getElementById('skipList').addEventListener('click', () => sheet.show(landmarksView(app), { root: true }));
 
 // keep buttons, selection and the address bar in step with what the sheet shows
 function setHash(hash) {
@@ -863,8 +940,10 @@ const btnLocate = document.getElementById('btnLocate');
 const toastEl = document.getElementById('toast');
 let toastTimer = 0;
 function toast(key) {
-  toastEl.textContent = t(key);
+  // shown first, filled a moment later: screen readers announce a status that changes, not one that appears
   toastEl.hidden = false;
+  toastEl.textContent = '';
+  setTimeout(() => { toastEl.textContent = t(key); }, 60);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toastEl.hidden = true; }, 6000);
 }
@@ -948,7 +1027,6 @@ async function main() {
   const progress = document.getElementById('progress');
   meta = await fetchJSON(BASE + 'meta.json');
   world = new World(scene, renderer, meta, BASE);
-  route = new TourRoute(scene, world);
   historyLayer = new History(scene);
   const historyP = historyLayer.load(BASE + 'history.json').catch((e) => console.warn('history', e));
   resize();
@@ -983,6 +1061,8 @@ async function main() {
   parking.poll();
   document.getElementById('loading').classList.add('done');
   openHash();
+  // fetch the parts that are left out of the start bundle once the map is up, so they are there when tapped
+  setTimeout(() => { loadRoute().catch(() => {}); loadShareSheet().catch(() => {}); }, 1500);
 }
 
 main().catch((err) => {

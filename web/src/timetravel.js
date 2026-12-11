@@ -15,19 +15,20 @@ const SRC = {
   coburg: ['Wikipedia: Coburg', 'https://de.wikipedia.org/wiki/Coburg'],
   veste: ['Wikipedia: Veste Coburg', 'https://de.wikipedia.org/wiki/Veste_Coburg'],
   hofgarten: ['Wikipedia: Hofgarten (Coburg)', 'https://de.wikipedia.org/wiki/Hofgarten_(Coburg)'],
+  liste: ['Wikipedia: Liste der Baudenkmäler in Coburg (Baujahre)', 'https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Coburg'],
 };
 
 const STR = {
   de: {
     timeTravel: 'Zeitreise', today: 'heute',
     ttIntro: 'Wähle eine Epoche. Gebäude, die es noch nicht gab, verschwinden; Stadtmauer, Gräben und verschwundene Tore erscheinen.',
-    ttNote: 'Rekonstruktion, vereinfacht. Gebäude, die es damals schon gab, zeigt die Karte in ihrer heutigen Form. Häuser außerhalb der Altstadt sind in dieser Fassung noch nicht nach Baujahr ausgeblendet.',
+    ttNote: 'Rekonstruktion, vereinfacht. Gebäude, die es damals schon gab, zeigt die Karte in ihrer heutigen Form. Welche Häuser schon standen, ist geschätzt: Altstadt, Vorstädte und alte Dorfkerne bleiben stehen, Baudenkmäler erscheinen ab ihrem Baujahr, die übrige Bebauung um 1900 nach der Lage alter Baudenkmäler.',
     ttBack: 'zurück nach heute', ttBadge: 'Coburg um {y}',
   },
   en: {
     timeTravel: 'Time travel', today: 'today',
     ttIntro: 'Pick an era. Buildings that did not exist yet disappear; town wall, moats and lost gates appear.',
-    ttNote: 'Simplified reconstruction. Buildings that already existed are shown in their present form. Houses outside the old town are not yet hidden by building date in this version.',
+    ttNote: 'Simplified reconstruction. Buildings that already existed are shown in their present form. Which houses stood is estimated: the old town, its suburbs and old village centres stay, listed buildings appear from their construction date, and other buildings around 1900 follow where old listed buildings stand.',
     ttBack: 'back to today', ttBadge: 'Coburg around {y}',
   },
 };
