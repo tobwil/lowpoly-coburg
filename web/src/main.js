@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
+import { TouchGestures } from './touch.js';
 import { World, fetchJSON, timeUniform } from './world.js';
 import { Transit } from './transit.js';
 import { Weather } from './weather.js';
@@ -189,11 +190,6 @@ function clockState() {
   return { sec, dow: local.getUTCDay(), today: ymd(local), yesterday: ymd(prev), local };
 }
 const clockEl = document.getElementById('clock');
-const statusEl = document.getElementById('status');
-const vbtns = document.getElementById('vbtns');
-const btnBus = document.getElementById('btnBus');
-const btnTrain = document.getElementById('btnTrain');
-const rtstateEl = document.getElementById('rtstate');
 
 // ---------------------------------------------------------------- realtime (only where /api/realtime exists, e.g. on Netlify)
 let rtState = 'off'; // off | live | error
@@ -225,7 +221,7 @@ function addLabel(text, pos, kind, cls, onClick, extra = {}) {
   const el = document.createElement('div');
   el.className = 'label ' + cls;
   el.textContent = text;
-  el.addEventListener('click', onClick);
+  el.addEventListener('click', (e) => { if (!gestures.justDragged()) onClick(e); }); // a drag that starts on a sign moves the map
   labelsEl.appendChild(el);
   const l = { el, pos, kind, ...extra };
   labels.push(l);
@@ -266,10 +262,30 @@ document.getElementById('showLabels').addEventListener('change', () => {
 });
 const tmp = new THREE.Vector3();
 const placed = [];
+// a sign whose building is behind a hill would float in the sky: walk the line of sight over the
+// terrain (cheap height lookups, refreshed a few times a second per sign)
+const occTmp = new THREE.Vector3();
+function behindHill(l, now) {
+  if (!world) return false;
+  if (l.occAt && now - l.occAt < 250) return l.occ;
+  l.occAt = now;
+  const a = camera.position, len = a.distanceTo(l.pos);
+  const n = THREE.MathUtils.clamp(Math.round(len / 40), 8, 48);
+  let occ = false;
+  for (let i = 1; i < n && !occ; i++) {
+    const k = i / n;
+    if (len * (1 - k) < 30) break; // the last metres are the building itself
+    occTmp.lerpVectors(a, l.pos, k);
+    const g = world.heightAt(occTmp.x, occTmp.z);
+    occ = g !== null && g > occTmp.y + 2;
+  }
+  return (l.occ = occ);
+}
 function updateLabels() {
   const w = window.innerWidth, h = window.innerHeight;
   const camDist = camera.position.distanceTo(controls.target);
   const names = showNames();
+  const now = performance.now();
   const cands = [];
   for (const l of labels) {
     if (l.kind === 'poi' ? !activeCats.has(l.cat) : !names) { l.el.classList.add('hidden'); continue; }
@@ -278,7 +294,7 @@ function updateLabels() {
     tmp.copy(l.pos).project(camera);
     const dist = camera.position.distanceTo(l.pos);
     const range = l.kind === 'place' ? (camDist > 700 && dist < 9000) : l.kind === 'poi' ? (dist < 2600 || l.item === selected) : dist < 4200;
-    if (range && tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1) {
+    if (range && tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1 && (l === (selected && selected.label) || !behindHill(l, now))) {
       cands.push({ l, dist, x: Math.round((tmp.x * 0.5 + 0.5) * w), y: Math.round((-tmp.y * 0.5 + 0.5) * h) });
     } else {
       l.el.classList.add('hidden');
@@ -420,6 +436,19 @@ function stepFlight(dt) {
 // any manual camera move stops the slow tour orbit
 canvas.addEventListener('pointerdown', () => { orbit(false); framedLm = null; });
 canvas.addEventListener('wheel', () => { orbit(false); framedLm = null; }, { passive: true });
+
+// Safari's own pinch would zoom the whole page when it starts on the map: the map zooms instead
+for (const ev of ['gesturestart', 'gesturechange']) document.getElementById('map').addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+// fingers on the phone: the gestures of the usual map apps (see touch.js)
+const gestures = new TouchGestures({
+  el: document.getElementById('map'), canvas, camera, controls,
+  heightAt: (x, z) => (world ? world.heightAt(x, z) : null),
+  onStart: () => { flight = null; orbit(false); framedLm = null; },
+  onTurn: () => { if (loc) loc.alignHeading = false; },
+  animate: (toT, toP) => {
+    flight = { t: 0, dur: reduceMotion.matches ? 0.01 : 0.32, arc: 0, orbit: false, key: true, fromT: controls.target.clone(), toT, fromP: camera.position.clone(), toP };
+  },
+});
 
 // ---------------------------------------------------------------- map controls without gestures (keyboard and the +/−/compass buttons)
 const KEY_STEP = { pan: 0.18, turn: THREE.MathUtils.degToRad(20), tilt: THREE.MathUtils.degToRad(8), zoom: 1.35 };
@@ -581,6 +610,7 @@ function frame() {
   const dt = Math.min(timer.getDelta(), 0.1);
   simMs = Date.now() + simShift;
   if (flight) stepFlight(dt);
+  else if (gestures.update(dt) && follow) stopFollow();
   applyShift(dt);
   controls.update();
   // never inside a hill: orbiting low on a slope could put the camera below the ground
@@ -604,16 +634,7 @@ function frame() {
     const hh = String(cs.local.getUTCHours()).padStart(2, '0');
     const mm = String(cs.local.getUTCMinutes()).padStart(2, '0');
     clockEl.textContent = `${t('weekdays')[cs.dow]} ${hh}:${mm}`;
-    vbtns.hidden = !(transit && transit.counts) || app.year !== TODAY;
-    rtstateEl.hidden = app.year !== TODAY;
-    if (transit && transit.counts && app.year === TODAY) {
-      const nb = transit.counts.bus, nt = countTrains();
-      btnBus.textContent = nb === 1 ? t('bus1') : t('busN', { n: nb });
-      btnTrain.textContent = nt === 1 ? t('train1') : t('trainN', { n: nt });
-      rtstateEl.textContent = ' · ' + (rtState === 'live' && isLiveTime() ? t('realtime') : t('timetable'));
-    }
     if (weather) wxEl.textContent = weather.data && weather.enabled ? ' · ' + weather.summary(lang) : '';
-    statusEl.title = rtState === 'live' ? t('rtTitle', { t: new Date(rtAt).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'de-DE') }) : t('ttTitle');
     listTimer -= 0.25;
     if (listTimer <= 0 && sheet.current && sheet.current.key === 'vehicles') { sheet.render(); listTimer = 2; }
     if (Math.random() < 0.02) refreshOffset();
@@ -642,10 +663,6 @@ function frame() {
   updateLabels();
   updateCompass();
   requestAnimationFrame(frame);
-}
-function countTrains() {
-  // count trips, not cars
-  return transit.active.filter((a) => a.mode !== 'bus').length;
 }
 
 // ---------------------------------------------------------------- vehicle list + follow
@@ -686,7 +703,10 @@ function vehiclesView(mode) {
         h('span', { class: 'rt' + (d.live && d.delay > 2 ? ' late' : ''), text: statusText(d) }));
         ul.append(h('li', null, b));
       }
-      body.append(ul);
+      // where the times come from (this used to sit in the title box)
+      const live = rtState === 'live' && isLiveTime();
+      body.append(ul, h('p', { class: 'muted small', style: 'margin:8px 0 0',
+        text: live ? t('rtTitle', { t: new Date(rtAt).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'de-DE') }) : t('ttTitle') }));
     },
   };
 }
@@ -696,8 +716,6 @@ function openVehicles(mode, push = false) {
   sheet.show(vehiclesView(mode), { root: !push });
   listTimer = 2;
 }
-btnBus.addEventListener('click', () => openVehicles('bus'));
-btnTrain.addEventListener('click', () => openVehicles('train'));
 
 function startFollow(trip) {
   if (loc && loc.state === 'follow') loc.setState('shown');
@@ -876,7 +894,7 @@ function applyRoute() {
   route.show(tour, i, stopY);
 }
 // handle for debugging and automated tests
-window.__app = { camera, controls, sun, renderer, app, tours, get loc() { return loc; }, get world() { return world; }, get transit() { return transit; }, setSim: (ms) => { simShift = ms - Date.now(); simMs = ms; refreshOffset(); } };
+window.__app = { camera, controls, sun, renderer, app, tours, gestures, get loc() { return loc; }, get world() { return world; }, get transit() { return transit; }, setSim: (ms) => { simShift = ms - Date.now(); simMs = ms; refreshOffset(); } };
 // Europe/Berlin offset for an arbitrary instant (opening hours use real time, not the simulated clock)
 function berlinOffsetAt(ms) {
   const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms));
@@ -957,8 +975,6 @@ sheet.onChange(() => {
   document.getElementById('btnSettings').setAttribute('aria-expanded', String(!!root && root.key === 'settings'));
   document.getElementById('btnAbout').setAttribute('aria-expanded', String(!!root && root.key === 'about'));
   document.getElementById('btnShare').setAttribute('aria-expanded', String(!!cur && cur.key === 'share'));
-  btnBus.setAttribute('aria-expanded', String(!!cur && cur.key === 'vehicles' && cur.mode === 'bus'));
-  btnTrain.setAttribute('aria-expanded', String(!!cur && cur.key === 'vehicles' && cur.mode === 'train'));
   if (!cur || (cur.key !== 'landmark' && cur.key !== 'poi' && cur.key !== 'tour' && cur.key !== 'share')) select(null);
   if (cur && cur.item && (cur.key === 'landmark' || cur.key === 'poi')) select(cur.item);
   setHash(cur && cur.share && cur.key !== 'share' ? hashFor(cur.share()) : '');
