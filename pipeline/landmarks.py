@@ -40,7 +40,9 @@ LANDMARKS = [
      "roof_at": [((641230.0, 5569821.0), "#4f535b")],
      "caps": [{"at": (641107.0, 5569850.0), "style": "onion_plain"}, {"at": (641224.2, 5569818.5), "style": "helm"},
               {"at": (641120.5, 5569887.9), "style": "helm"}],
-     "openings": {"storey": 3.6, "spacing": 3.0, "min_top": 462.0, "trim": "#ddd1b8"}},
+     "openings": {"storey": 3.6, "spacing": 3.0, "min_top": 462.0, "trim": "#ddd1b8"},
+     # Fürstenbau (slate roof, Renaissance wall dormers with stepped gables)
+     "zones": [{"at": (641230.0, 5569821.0), "r": 30.0, "zwerchhaus": True, "roof": "#4f535b"}]},
     # city gate towers: square shaft with a pointed-arch passage, (chamfered) octagonal clock storey,
     # slate "welsche Haube", open lantern, small cap and gilded ball. The LoD2 shell above the shaft is
     # replaced by a cleaner low-poly version measured from that shell (see details_gate).
@@ -67,7 +69,8 @@ LANDMARKS = [
     # ---- further landmarks: colours from the photos named, plus their most characteristic feature
     # Landestheater (LandestheaterCO.jpg): yellow sandstone, slate roof
     {"key": "theater", "built": 1837, "label": "Landestheater", "osm": ("way", 106392393), "wall": "#cfba92", "roof": "#5b5e66",
-     "openings": {"storey": 5.2, "spacing": 3.4, "shape": "round", "ground": True}},
+     "openings": {"storey": 5.2, "spacing": 3.4, "shape": "round", "ground": True},
+     "classic_front": ((640240.0, 5569450.0), "#d9c7a0")},
     # Kongresshaus Rosengarten (Coburg-Kongresszentrum.jpg): white steel-and-glass building, flat roofs
     {"key": "rosengarten", "built": 1962, "label": "Kongresshaus Rosengarten", "osm": ("way", 28317194), "wall": "#eef0ee",
      "roof": "#c3c6c4", "curtain_wall": True},
@@ -1419,7 +1422,108 @@ def tower_crown(parts, sh, style, colour, at=None):
             lathe(gold, c[0], c[1], [(0.05, zl + 1.75), (0.18, zl + 1.95), (0.0, zl + 2.3)], 6)
 
 
+def zwerchhaus(parts, sh, spacing=10.0):
+    """Fürstenbau of the Veste (Veste.jpg): Renaissance wall dormers (Zwerchhäuser) rising from the
+    eaves of the long walls, each a storey high with a stepped gable, pinnacles on the steps and a
+    small slate roof running back into the main roof; windows in the dormer storey."""
+    _, wall = parts("wall")
+    _, roof = parts("roof")
+    _, glass = parts("#2c2f36")
+    R = sh.roof_pts
+    cand = []
+    for w in _walls(sh):
+        if w["L"] < 7.0 or w["z1"] - w["z0"] < 6.0 or w["z1"] < sh.ground + 10.0 or not len(R):
+            continue
+        z = float(w["z1"])
+        m = w["a"] + w["u"] * w["L"] / 2
+        d = R[:, :2] - m
+        eave = (np.hypot(*d.T) < w["L"] / 2 + 1.0) & (np.abs(R[:, 2] - z) < 0.6)
+        inward = (d @ -w["n"] > 1.5) & (d @ -w["n"] < 10.0) & (np.abs(d @ w["u"]) < w["L"] / 2 + 1.0) & (R[:, 2] > z + 1.0)
+        if not eave.any() or not inward.any():  # not the eaves of a pitched roof
+            continue
+        cand.append(w)
+    zmax = max((w["z1"] for w in cand), default=0.0)
+    for w in cand:
+        z = float(w["z1"])
+        if z < zmax - 4.0:  # only the main eaves, not lower annexes
+            continue
+        k = max(1, int(w["L"] // spacing))
+        for j in range(k):
+            x = w["L"] * (j + 0.5) / k
+            c = w["a"] + w["u"] * x
+            W, H, D = min(4.4, w["L"] * 0.6), 3.2, 4.0
+            obox(wall, c, w["u"], w["n"], W, -D, 0.05, z - 0.5, z + H)
+            for st in range(3):  # stepped gable
+                ws = W * (1 - (st + 1) / 4)
+                z0 = z + H + st * 0.9
+                obox(wall, c, w["u"], w["n"], ws, -0.5, 0.05, z0, z0 + 0.9)
+                for sg in (-1, 1):
+                    q = c + w["u"] * sg * ws / 2 + w["n"] * 0.0
+                    pinnacle(wall, q[0], q[1], z0, 0.35)
+            pinnacle(wall, c[0], c[1], z + H + 2.7, 0.45)
+            for sg in (-1, 1):  # windows
+                _face_quad(glass, c + w["u"] * sg * 1.0, w["u"], 0.45, z + 0.4, z + 2.2, 0.08, w["n"])
+            # small saddle roof back into the main roof
+            a = c - w["u"] * W / 2 - w["n"] * 0.5
+            b = c + w["u"] * W / 2 - w["n"] * 0.5
+            back = -w["n"] * (D - 0.5)
+            ap = z + H + 2.0
+            m = c - w["n"] * 0.5
+            _tri(roof, (*a, z + H), (*(a + back), z + H), (*(m + back), ap))
+            _tri(roof, (*a, z + H), (*(m + back), ap), (*m, ap))
+            _tri(roof, (*b, z + H), (*m, ap), (*(m + back), ap))
+            _tri(roof, (*b, z + H), (*(m + back), ap), (*(b + back), z + H))
+
+
+def classic_front(parts, sh, front_pt, colour):
+    """Landestheater (LandestheaterCO.jpg): on the front towards the Schlossplatz a rusticated ground
+    floor with a row of deep round-arched portals and a flight of steps, cornices between the floors,
+    pilasters, and a moulded pediment along the front gable with an acroterion."""
+    _, stone = parts(colour)
+    _, dark = parts("#2a2b2f")
+    a, b, u, nrm = shell_front(sh, toward=front_pt)
+    L = float(np.linalg.norm(b - a))
+    off = float(np.max((sh.wall_pts[:, :2] - a) @ nrm))
+    a, b = a + nrm * off, b + nrm * off
+    mid = (a + b) / 2
+    g = sh.ground
+    near = sh.wall_pts[np.abs((sh.wall_pts[:, :2] - a) @ nrm) < 0.8]
+    top = float(near[:, 2].max()) if len(near) else sh.top
+    eave = float(np.median(near[:, 2][near[:, 2] < top - 3])) if (near[:, 2] < top - 3).any() else sh.eave
+    for z in (g + 5.0, g + 10.2, eave):  # cornices
+        obox(stone, mid, u, nrm, L + 0.6, -0.1, 0.45, z - 0.35, z)
+    for k in range(9):  # pilasters
+        q = a + u * (L * k / 8)
+        obox(stone, q, u, nrm, 0.6, 0.0, 0.25, g + 5.0, eave - 0.35)
+    nb = 7
+    for k in range(nb):  # arcade portals
+        q = a + u * (L * (k + 0.5) / nb)
+        _arch(dark, q, u, nrm, L / nb * 0.6, 4.2, g + 0.4, 0.06, pointed=False, k=4)
+    for st in range(3):  # steps
+        obox(stone, mid, u, nrm, L * 0.8, 0.0, 1.6 - st * 0.5, g - 0.6, g + 0.15 * (st + 1))
+    # pediment cornice along the gable above the eaves
+    gab = near[near[:, 2] > eave + 0.5]
+    if len(gab):
+        apex = gab[np.argmax(gab[:, 2])]
+        ap = np.array(apex[:2]) + nrm * 0.0
+        pa = (a + nrm * 0.0, eave)
+        for end in (a, b):
+            p0, p1 = np.array([*end, eave]), np.array([*ap, apex[2]])
+            _limb(stone, p0 + [*(nrm * 0.25), 0.15], p1 + [*(nrm * 0.25), 0.15], 0.3, 0.3, 4)
+        lathe(stone, ap[0] + nrm[0] * 0.2, ap[1] + nrm[1] * 0.2, [(0.5, apex[2]), (0.35, apex[2] + 0.8), (0.0, apex[2] + 1.2)], 4)
+
+
 def details_features(fp, sh, parts, lm):
+    if lm.get("zwerchhaus"):
+        zwerchhaus(parts, sh)
+    if lm.get("classic_front"):
+        classic_front(parts, sh, lm["classic_front"][0], lm["classic_front"][1])
+    for zn in lm.get("zones", []):  # features for one building of a larger landmark
+        (zx, zy), zr = zn["at"], zn["r"]
+        sub = [(k, rg) for k, rg in sh.surfaces if np.hypot(*(rg[0][:, :2].mean(axis=0) - (zx, zy))) < zr]
+        if sub:
+            zp = (lambda col, win=0, _z=zn: parts(_z[col], win) if col in ("roof",) and col in _z else parts(col, win))
+            details_features(fp, Shell(sub), zp, zn)
     if lm.get("tower_crown"):
         tower_crown(parts, sh, *lm["tower_crown"])
     if lm.get("eave_balustrade"):
