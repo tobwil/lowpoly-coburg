@@ -1,0 +1,118 @@
+{
+ "_about": "Geprüfte Orte, die nicht aus OSM kommen. Parkplätze und Toiletten stehen nur hier (OSM-Einträge dieser Kategorien werden ignoriert, damit keine Namen erfunden werden). Quellen: Parken = wohnbau-coburg.de/parken, öffentliche Toiletten = ceb-coburg.de/oeffentliche-wcs, Museen = coburgmarketing.de/poi, Bahnhof = bahnhof.de/coburg. Lage (ll) aus den passenden OSM-Objekten. Geprüft am 11.12.2026.",
+ "garage_price": {
+  "de": "Mo–Sa 8–20 Uhr: 30 Minuten 0,70 €, 1. Stunde 1,40 €, 2. Stunde 2,80 €, jede weitere Stunde 1,40 €, höchstens 15 € pro 24 Stunden. Nachts 20–8 Uhr 0,50 € pro Stunde (höchstens 5 €; Juni–September 1,40 € pro Stunde, höchstens 7 €). Wochenende und Feiertage 0,50 € je angefangene halbe Stunde, höchstens 5 €.",
+  "en": "Mon–Sat 8 am–8 pm: 30 minutes €0.70, 1st hour €1.40, 2nd hour €2.80, each further hour €1.40, at most €15 per 24 hours. Nights 8 pm–8 am €0.50 per hour (at most €5; June–September €1.40 per hour, at most €7). Weekends and public holidays €0.50 per started half hour, at most €5."
+ },
+ "skip": [
+  "Kleine Galerie im Historischen Bürgerhaus",
+  "DB Reisezentrum",
+  "Service Coburg"
+ ],
+ "items": [
+  {
+   "c": "parking", "n": "Parkhaus Mauer", "a": "Einfahrt Am Viktoriabrunnen",
+   "ll": [50.259258, 10.962959], "osm": "n1352886337",
+   "cap": "443", "fee": "yes", "op": "Wohnbau Stadt Coburg",
+   "note": {"de": "Einfahrtshöhe 1,90 m. Barrierearme Stellplätze auf den Ebenen U1 und 3. 8 Ladepunkte.", "en": "Entrance height 1.90 m. Step-free spaces on levels U1 and 3. 8 EV charging points."},
+   "price": "@garage", "w": "https://wohnbau-coburg.de/parken/", "chk": "2026-12-11"
+  },
+  {
+   "c": "parking", "n": "Parkhaus Post", "a": "Hindenburgstraße 8",
+   "ll": [50.262689, 10.964962], "osm": "w23232747",
+   "cap": "482", "fee": "yes", "op": "Wohnbau Stadt Coburg",
+   "note": {"de": "Einfahrtshöhe 2,00 m. Barrierearme Stellplätze auf der Einfahrtsebene (Ebene 2). 8 Ladepunkte.", "en": "Entrance height 2.00 m. Step-free spaces on the entrance level (level 2). 8 EV charging points."},
+   "price": "@garage", "w": "https://wohnbau-coburg.de/parken/", "chk": "2026-12-11"
+  },
+  {
+   "c": "parking", "n": "Parkhaus Zinkenwehr", "a": "Zinkenwehr 13",
+   "ll": [50.256272, 10.961012], "osm": "w48701275",
+   "cap": "651", "fee": "yes", "op": "Wohnbau Stadt Coburg",
+   "note": {"de": "Einfahrtshöhe 2,00 m. Barrierearme Stellplätze auf der Einfahrtsebene. 8 Ladepunkte.", "en": "Entrance height 2.00 m. Step-free spaces on the entrance level. 8 EV charging points."},
+   "price": "@garage", "w": "https://wohnbau-coburg.de/parken/", "chk": "2026-12-11"
+  },
+  {
+   "c": "parking", "n": "Tiefgarage Albertsplatz", "a": "Goethestraße 9",
+   "ll": [50.255434, 10.962753], "osm": "n3447018122",
+   "cap": "177", "fee": "yes", "wc": "yes", "op": "Wohnbau Stadt Coburg",
+   "note": {"de": "Einfahrtshöhe 1,90 m. Barrierefrei zugänglich.", "en": "Entrance height 1.90 m. Step-free access."},
+   "price": "@garage", "w": "https://wohnbau-coburg.de/parken/", "chk": "2026-12-11"
+  },
+  {
+   "c": "parking", "n": "Großparkplatz Anger", "a": "Schützenstraße",
+   "ll": [50.253485, 10.963454], "osm": "w24499652",
+   "cap": "481", "fee": "yes", "wc": "yes", "op": "Wohnbau Stadt Coburg",
+   "note": {"de": "Offener Parkplatz, auch 8 Wohnmobil- und 14 Reisebusstellplätze.", "en": "Open-air car park, also 8 motorhome and 14 coach spaces."},
+   "price": {"de": "erste 15 Minuten frei, je angefangene 30 Minuten 0,60 €, 24 Stunden 4 €", "en": "first 15 minutes free, €0.60 per started 30 minutes, 24 hours €4"},
+   "w": "https://wohnbau-coburg.de/parken/", "chk": "2026-12-11"
+  },
+  {
+   "c": "parking", "n": "Parkplatz am Globe", "a": "Nina-Bellosa-Platz 1",
+   "ll": [50.246711, 10.96295], "osm": "w1452119015",
+   "cap": "182", "fee": "yes", "wc": "yes", "op": "Wohnbau Stadt Coburg",
+   "note": {"de": "Offener Parkplatz beim Globe-Theater.", "en": "Open-air car park next to the Globe theatre."},
+   "price": {"de": "unter 30 Minuten frei, je angefangene Stunde 1,50 €, 24 Stunden 5 €; mit Theaterticket bis 5 Stunden 3 €", "en": "free under 30 minutes, €1.50 per started hour, 24 hours €5; with a theatre ticket up to 5 hours €3"},
+   "w": "https://wohnbau-coburg.de/parken/", "chk": "2026-12-11"
+  },
+  {
+   "c": "toilets", "n": "WC im Stadthaus", "a": "Markt 10",
+   "ll": [50.258638, 10.96512], "osm": "n252105574", "wc": "yes",
+   "note": {"de": "In der Stadthauspassage. Wickeltisch. Rollstuhlzugang nur von der Herrngasse (in der Passage ist eine Treppe), Behinderten-WC mit Euroschlüssel.", "en": "In the Stadthaus passage. Baby changing table. Wheelchair access only from Herrngasse (there are steps in the passage); accessible toilet needs a Euro key."},
+   "w": "https://ceb-coburg.de/oeffentliche-wcs", "chk": "2026-12-11"
+  },
+  {
+   "c": "toilets", "n": "WC Gemüsemarkt", "a": "Gemüsemarkt 4",
+   "ll": [50.260641, 10.9658], "osm": "n251745310",
+   "note": {"de": "Wickeltisch.", "en": "Baby changing table."},
+   "w": "https://ceb-coburg.de/oeffentliche-wcs", "chk": "2026-12-11"
+  },
+  {
+   "c": "toilets", "n": "WC Ketschenanger", "a": "Ketschenanger",
+   "ll": [50.251754, 10.965068], "osm": "n2810284104", "wc": "yes",
+   "w": "https://ceb-coburg.de/oeffentliche-wcs", "chk": "2026-12-11"
+  },
+  {
+   "c": "toilets", "n": "WC Mohrenstraße", "a": "Mohrenstraße 7c",
+   "ll": [50.262288, 10.961002], "osm": "n1337014581", "wc": "yes", "fee": "no",
+   "note": {"de": "Behinderten-WC mit Euroschlüssel.", "en": "Accessible toilet needs a Euro key."},
+   "w": "https://ceb-coburg.de/oeffentliche-wcs", "chk": "2026-12-11"
+  },
+  {
+   "c": "toilets", "n": "WC am ZOB", "a": "Lossaustraße",
+   "ll": [50.262109, 10.95808], "osm": "w415683406", "wc": "yes", "oh": "24/7",
+   "note": {"de": "Am Zentralen Omnibusbahnhof. Wickeltisch.", "en": "At the central bus station. Baby changing table."},
+   "w": "https://ceb-coburg.de/oeffentliche-wcs", "chk": "2026-12-11"
+  },
+  {
+   "c": "toilets", "n": "WC Goldbergsee", "a": "Goldbergsee",
+   "ll": [50.281902, 10.932302], "osm": "n9937800960", "wc": "yes",
+   "w": "https://ceb-coburg.de/oeffentliche-wcs", "chk": "2026-12-11"
+  },
+  {
+   "c": "toilets", "n": "WC Veste Coburg", "a": "Innenhof der Veste, neben dem Bergfried",
+   "ll": [50.263668, 10.981044], "osm": "n4918449623", "wc": "yes", "fee": "no",
+   "note": {"de": "Für Besucher der Veste, während der Öffnungszeiten der Burghöfe. Wickeltisch.", "en": "For visitors to the fortress, while the courtyards are open. Baby changing table."},
+   "chk": "2026-12-11"
+  },
+  {
+   "c": "museum", "n": "Kunstverein Coburg", "a": "Park 4a (im Hofgarten)",
+   "ll": [50.257956, 10.973213],
+   "hrs": {
+    "de": ["nur während der Ausstellungen:", "Do und Fr 15–18 Uhr", "Sa 14–17 Uhr", "So und Feiertage 10–17 Uhr"],
+    "en": ["only during exhibitions:", "Thu and Fri 3–6 pm", "Sat 2–5 pm", "Sun and public holidays 10 am–5 pm"]
+   },
+   "price": {"de": "Erwachsene 6 €, unter 18 Jahren frei", "en": "Adults €6, free for under-18s"},
+   "ph": "+49 9561 25808", "w": "https://www.kunstverein-coburg.de", "wc": "yes", "chk": "2026-12-11"
+  },
+  {
+   "c": "info", "n": "Bahnhof Coburg – DB Service", "a": "im Bahnhof",
+   "ll": [50.263325, 10.957857], "osm": "n13869352873",
+   "oh": "Mo-Su 06:30-18:30",
+   "hrs": {
+    "de": ["Mo–So und Feiertage 6:30–18:30 Uhr", "mobile Servicemitarbeitende, Mobilitätsservice und Fundservice"],
+    "en": ["Mon–Sun and public holidays 6.30 am–6.30 pm", "mobile service staff, mobility assistance and lost property"]
+   },
+   "w": "https://www.bahnhof.de/coburg", "chk": "2026-12-11"
+  }
+ ]
+}

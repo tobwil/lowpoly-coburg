@@ -50,7 +50,8 @@ export function poiView(app, p) {
       body.append(head);
       const hb = hoursBlock(p, now);
       if (hb) body.append(hb);
-      if (p.price) body.append(h('div', { class: 'sec' }, h('h3', { text: t('prices') }), h('div', { text: pick(p.price) })));
+      if (p.price) body.append(h('div', { class: 'sec' }, h('h3', { text: t(p.c === 'parking' ? 'rates' : 'prices') }), h('div', { text: pick(p.price) })));
+      if (p.note) body.append(h('div', { class: 'sec', text: pick(p.note) }));
       if (p.c === 'parking') {
         const live = app.parking.get(p);
         const sec = h('div', { class: 'sec' });
