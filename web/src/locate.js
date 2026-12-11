@@ -22,6 +22,49 @@ export function toUTM32(lat, lon) {
   return [E, Nn];
 }
 
+// accuracy circle: draped over the terrain and depth-tested, so houses inside it stay visible
+// (a flat disc drawn on top of everything made them look sunk into a grey pool)
+const ACC_RINGS = [0, 0.25, 0.5, 0.7, 0.85, 0.95, 0.985, 1];
+const ACC_SEG = 64;
+function makeAccuracyDisc() {
+  const nv = ACC_RINGS.length * ACC_SEG;
+  const pos = new Float32Array(nv * 3), col = new Float32Array(nv * 4), idx = [];
+  const c = new THREE.Color('#3d7fd6');
+  ACC_RINGS.forEach((r, k) => {
+    // soft fill, stronger rim
+    const a = r >= 0.985 ? 0.55 : r >= 0.95 ? 0.32 : 0.14;
+    for (let s = 0; s < ACC_SEG; s++) {
+      const v = k * ACC_SEG + s;
+      col.set([c.r, c.g, c.b, a], v * 4);
+      if (k === 0) continue;
+      const p = (k - 1) * ACC_SEG, q = k * ACC_SEG, s1 = (s + 1) % ACC_SEG;
+      idx.push(p + s, q + s, q + s1, p + s, q + s1, p + s1);
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 4));
+  g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({
+    vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+    polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+  }));
+  m.renderOrder = 900;
+  m.frustumCulled = false;
+  m.userData.drape = (world, cx, cy, cz, R) => {
+    for (let k = 0; k < ACC_RINGS.length; k++) {
+      for (let s = 0; s < ACC_SEG; s++) {
+        const t = (s / ACC_SEG) * Math.PI * 2;
+        const x = Math.cos(t) * ACC_RINGS[k] * R, z = Math.sin(t) * ACC_RINGS[k] * R;
+        const h = world.heightAt(cx + x, cz + z);
+        pos.set([x, (h === null ? cy : h) - cy + 0.35, z], (k * ACC_SEG + s) * 3);
+      }
+    }
+    g.attributes.position.needsUpdate = true;
+  };
+  return m;
+}
+
 function makeMarker() {
   const g = new THREE.Group();
   const flat = (geo, color, opacity, order) => {
@@ -30,7 +73,7 @@ function makeMarker() {
     m.renderOrder = order;
     return m;
   };
-  const acc = flat(new THREE.CircleGeometry(1, 48), '#3d7fd6', 0.16, 900);
+  const acc = makeAccuracyDisc();
   // view cone pointing to -z (north), rotated with the heading
   const shape = new THREE.Shape();
   shape.moveTo(0, 0);
@@ -201,7 +244,8 @@ export class Locator {
     const perPx = (2 * Math.tan((camera.fov * D) / 2) * dist) / (camera.zoom * window.innerHeight);
     const s = DOT_RADIUS_PX * perPx;
     m.userData.scaled.scale.setScalar(s);
-    m.userData.acc.scale.setScalar(Math.max(f.acc, s * 1.5));
+    m.userData.acc.position.y = -0.6;
+    m.userData.acc.userData.drape(this.world, this.pos.x, this.pos.y, this.pos.z, Math.max(f.acc, s * 1.5));
     const hd = this.bestHeading;
     m.userData.coneHolder.visible = hd !== null;
     if (hd !== null) m.userData.coneHolder.rotation.y = -hd * D;

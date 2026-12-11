@@ -5,7 +5,7 @@ import { Transit } from './transit.js';
 import { Weather } from './weather.js';
 import { t, lang, setLang, onLang, applyStatic } from './i18n.js';
 import { Sheet, h } from './sheet.js';
-import { ICON, poiColor, lmLabel, landmarkView, landmarksView, poiView, placesView, arrivalView, Parking } from './places.js';
+import { ICON, poiColor, lmLabel, landmarkView, landmarksView, poiView, placesView, Parking } from './places.js';
 import { TourPlayer, toursListView } from './tours.js';
 import { shareView, hashFor, resolveHash } from './share.js';
 import { Locator } from './locate.js';
@@ -320,8 +320,8 @@ function flyTo(p, dist, opts = {}) {
     const az = Math.atan2(offset.x, offset.z);
     offset.set(Math.sin(az) * Math.cos(opts.pitch), Math.sin(opts.pitch), Math.cos(az) * Math.cos(opts.pitch));
   }
-  // portrait screens see less sideways: step back a little
-  if (camera.aspect < 1) dist *= Math.min(1.7, 1 / Math.sqrt(camera.aspect));
+  // portrait screens see less sideways: step back a little (framed flights have measured the screen already)
+  if (camera.aspect < 1 && !opts.framed) dist *= Math.min(1.7, 1 / Math.sqrt(camera.aspect));
   offset.setLength(dist);
   const travel = controls.target.distanceTo(point);
   orbit(false);
@@ -332,13 +332,68 @@ function flyTo(p, dist, opts = {}) {
 }
 // keep what the camera looks at in the free part of the screen, not behind the open panel
 const sheetEl = document.getElementById('sheet');
+const topBars = ['title', 'tools', 'era'].map((id) => document.getElementById(id));
+const dockEl = document.getElementById('dock');
 const viewShift = { x: 0, y: 0, tx: 0, ty: 0 };
+const LABEL_ROOM = 30; // room above a framed landmark for its sign
+/** The part of the screen (CSS px) the map can be seen in: without the open panel (side panel on wide
+ *  screens, bottom sheet on phones), the title bar and buttons at the top and the dock at the bottom. */
+function freeRect() {
+  const w = window.innerWidth, hh = window.innerHeight;
+  const f = { x0: 0, y0: 0, x1: w, y1: hh };
+  if (!sheet.open) return f;
+  const r = sheetEl.getBoundingClientRect();
+  if (r.left > w * 0.45) f.x1 = r.left;
+  else if (r.top > hh * 0.3) f.y1 = r.top;
+  for (const el of topBars) {
+    const b = el && !el.hidden ? el.getBoundingClientRect() : null;
+    if (b && b.height && b.bottom < hh * 0.4 && b.left < f.x1) f.y0 = Math.max(f.y0, b.bottom);
+  }
+  const d = dockEl.getBoundingClientRect();
+  if (d.height && d.top > hh * 0.6) f.y1 = Math.min(f.y1, d.top);
+  f.y0 = Math.min(f.y0 + LABEL_ROOM, f.y1 - 60);
+  return f;
+}
 function measureShift() {
   viewShift.tx = 0; viewShift.ty = 0;
   if (!sheet.open) return;
-  const r = sheetEl.getBoundingClientRect();
-  if (r.left > window.innerWidth * 0.45) viewShift.tx = (window.innerWidth - r.left) / 2;
-  else if (r.top > window.innerHeight * 0.3) viewShift.ty = Math.max(0, (window.innerHeight - r.top) / 2 - 30);
+  const f = freeRect();
+  viewShift.tx = window.innerWidth / 2 - (f.x0 + f.x1) / 2;
+  viewShift.ty = window.innerHeight / 2 - (f.y0 + f.y1) / 2;
+}
+/** Fly so that the whole landmark sits in the middle of the free part of the screen. The pipeline gives
+ *  "t" (height of the highest roof above the anchor) and "fit" (smallest circle around the footprint);
+ *  together they make a cylinder, and the camera steps back until all of it fits the free area. */
+const FRAME_PITCH = [0.55, 1.0]; // radians: high enough to look over the roofs in front, not straight down
+function frameLandmark(lm) {
+  const h = lm.t != null ? lm.t : 20;
+  const [cx, cz, fr] = lm.fit || [lm.x, lm.z, 20];
+  const r = Math.min(fr, 300); // large parks: show the heart of them, not the whole district
+  const centre = new THREE.Vector3(cx, lm.y + h / 2, cz);
+  // viewing direction: keep the compass heading, look down steeply enough to see over the roofs in front
+  const off = camera.position.clone().sub(controls.target);
+  const pitch = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(off.y / off.length(), -1, 1)), ...FRAME_PITCH);
+  const az = Math.atan2(off.x, off.z);
+  const back = new THREE.Vector3(Math.sin(az) * Math.cos(pitch), Math.sin(pitch), Math.cos(az) * Math.cos(pitch));
+  const fwd = back.clone().negate();
+  const right = new THREE.Vector3().crossVectors(fwd, camera.up).normalize();
+  const up = new THREE.Vector3().crossVectors(right, fwd);
+  // the free area as view angles (the view is shifted so that its centre is where the camera looks)
+  measureShift();
+  const f = freeRect();
+  const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / window.innerHeight / 1.1; // 10 % margin
+  const tanX = tanV * (f.x1 - f.x0), tanY = tanV * (f.y1 - f.y0);
+  // nearest distance at which every point of the cylinder lies inside the free area
+  let dist = 0;
+  const p = new THREE.Vector3();
+  for (let k = 0; k < 16; k++) {
+    for (const y of [-h / 2, h / 2]) {
+      p.set(Math.cos(k * Math.PI / 8) * r, y, Math.sin(k * Math.PI / 8) * r);
+      const depth = p.dot(fwd);
+      dist = Math.max(dist, depth + Math.abs(p.dot(right)) / tanX, depth + Math.abs(p.dot(up)) / tanY);
+    }
+  }
+  flyTo(centre, THREE.MathUtils.clamp(dist, 170, 3000), { pitch, framed: true });
 }
 function applyShift(dt) {
   const k = Math.min(1, dt * 5);
@@ -648,6 +703,7 @@ const sheet = new Sheet();
 const activeCats = new Set();
 const parking = new Parking();
 let meta = null;
+function defaultCats() { if (!activeCats.size) { activeCats.add('museum'); activeCats.add('info'); } }
 const app = {
   sheet, flyTo, select, orbit, parking, activeCats,
   landmarks: [], lmByName: new Map(), pois: [], poiCats: [], tours: [],
@@ -657,6 +713,13 @@ const app = {
   // compass direction the camera looks at, degrees clockwise from north
   viewHeading: () => { const d = controls.target.clone().sub(camera.position); return (Math.atan2(d.x, -d.z) * 180 / Math.PI + 360) % 360; },
   berlinNow: () => { const n = Date.now(); return new Date(n + berlinOffsetAt(n)); },
+  arrivalOpen: false,
+  // getting here & parking: a section of the places view (it used to be a dock button of its own)
+  showArrival() {
+    defaultCats();
+    app.arrivalOpen = true;
+    sheet.show(placesView(app), { root: true });
+  },
   toggleCat(c) { if (activeCats.has(c)) activeCats.delete(c); else activeCats.add(c); },
   openVehicles,
   year: TODAY,
@@ -680,9 +743,10 @@ const app = {
   showLandmark(lm, opts = {}) {
     // a lost gate opens the latest era it stood in; a newer building brings you back to today
     if (!existsIn(lm, app.year)) app.setYear([...EPOCHS].reverse().find((y) => existsIn(lm, y)) ?? TODAY);
-    if (!opts.keepCamera) flyTo(lm, 380);
     select(lm);
+    // open the panel first: the camera frames the landmark in the space the panel leaves free
     sheet.show(landmarkView(app, lm), { root: !opts.push });
+    if (!opts.keepCamera) frameLandmark(lm);
   },
   showPoi(p, opts = {}) {
     flyTo(new THREE.Vector3(p.x, p.y, p.z), 260);
@@ -780,10 +844,10 @@ document.getElementById('btnShare').addEventListener('click', () => {
   sheet.show(shareView(app, cur && cur.share ? cur.share() : null), { root: !cur || !cur.share });
 });
 sheet.onShare = (target) => sheet.show(shareView(app, target));
-const dockViews = { places: () => placesView(app), tours: () => toursListView(app), arrival: () => arrivalView(app), time: () => timeView(app) };
+const dockViews = { places: () => placesView(app), tours: () => toursListView(app), time: () => timeView(app) };
 for (const b of document.querySelectorAll('#dock button[data-view]')) {
   b.addEventListener('click', () => {
-    if (b.dataset.view === 'places' && !activeCats.size) { activeCats.add('museum'); activeCats.add('info'); }
+    if (b.dataset.view === 'places') defaultCats();
     sheet.toggle(dockViews[b.dataset.view]());
   });
 }
@@ -821,6 +885,7 @@ function openHash() {
   else if (r.kind === 'lm') app.showLandmark(r.item);
   else if (r.kind === 'poi') app.showPoi(r.item);
   else if (r.kind === 'tour') app.startTour(r.item);
+  else if (r.kind === 'arrival') app.showArrival();
 }
 window.addEventListener('hashchange', openHash);
 

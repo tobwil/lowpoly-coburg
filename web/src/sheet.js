@@ -4,7 +4,7 @@
 import { t } from './i18n.js';
 
 // what keyboard focus can land on inside the panel
-const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'button:not([disabled]), summary, a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const visible = (el) => !!(el && el.isConnected && el.getClientRects().length);
 
 export class Sheet {

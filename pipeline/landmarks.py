@@ -616,21 +616,21 @@ def details_gate(fp, sh, parts, key):
     for mid, u, nrm, L, g in faces:
         street = abs(np.dot(nrm, d)) > 0.7
         if street:
-            _arch(stone, mid, u, nrm, cfg["arch_w"] + 0.9, cfg["arch_h"] + 0.5, g, 0.04, cfg["pointed"])
-            _arch(dark, mid, u, nrm, cfg["arch_w"], cfg["arch_h"], g, 0.08, cfg["pointed"])
+            _arch(stone, mid, u, nrm, cfg["arch_w"] + 0.9, cfg["arch_h"] + 0.5, g, 0.12, cfg["pointed"])
+            _arch(dark, mid, u, nrm, cfg["arch_w"], cfg["arch_h"], g, 0.22, cfg["pointed"])
             for j in range(cfg["slits"]):
                 z = g + cfg["arch_h"] + 3.5 + j * 4.0
-                _face_quad(dark, mid, u, 0.16, z, z + 1.3, 0.06, nrm)
+                _face_quad(dark, mid, u, 0.16, z, z + 1.3, 0.16, nrm)
             n_win = cfg["windows"] if np.dot(nrm, np.array([0.0, -1.0])) > 0.5 else min(cfg["windows"], 3)
             z_lo = g + cfg["arch_h"] + 2.0
             for j in range(n_win):
                 z = z_lo + (zs - 2.0 - z_lo) * (j + 0.5) / n_win - 0.7
-                _face_quad(dark, mid, u, 0.45, z, z + 1.4, 0.06, nrm)
+                _face_quad(dark, mid, u, 0.45, z, z + 1.4, 0.16, nrm)
         if cfg.get("storey_windows"):  # Judentor: two windows per side in the top storey
             for x in (-L * 0.22, L * 0.22):
-                _face_quad(dark, mid + u * x, u, 0.45, zs - 3.4, zs - 2.0, 0.06, nrm)
+                _face_quad(dark, mid + u * x, u, 0.45, zs - 3.4, zs - 2.0, 0.16, nrm)
             if street and np.dot(nrm, -d) > 0.7:  # pointed window above the passage (town side)
-                _arch(dark, mid, u, nrm, 0.9, 2.2, g + cfg["arch_h"] + 2.6, 0.06, True, k=2)
+                _arch(dark, mid, u, nrm, 0.9, 2.2, g + cfg["arch_h"] + 2.6, 0.16, True, k=2)
 
     # --- clock storey (Spitaltor, Ketschentor): drum walls with a cornice and clocks to the street
     if cfg["clock"] == "drum":
@@ -975,8 +975,8 @@ def details_arkaden(fp, sh, parts):
     mid = (a + b) / 2
     for k in (-1, 0, 1):  # portals
         c = mid + u * k * L * 0.16
-        _arch(light, c, u, nrm, 3.2, H * 0.72, g, 0.05, pointed=False, k=4)
-        _arch(dark, c, u, nrm, 2.5, H * 0.66, g, 0.09, pointed=False, k=4)
+        _arch(light, c, u, nrm, 3.2, H * 0.72, g, 0.15, pointed=False, k=4)
+        _arch(dark, c, u, nrm, 2.5, H * 0.66, g, 0.27, pointed=False, k=4)
     rect = _ccw(np.array(_hull(sh.wall_pts).minimum_rotated_rectangle.exterior.coords)[:-1])
     lathe_ring(light, rect, np.array(_hull(sh.wall_pts).centroid.coords[0]),
                [(1.0, sh.top - 0.6), (1.02, sh.top - 0.4), (1.02, sh.top), (1.0, sh.top)])
@@ -1004,7 +1004,7 @@ def details_arkaden(fp, sh, parts):
         bay = Lw / 9
         for k in range(9):
             c = p0 + uw * bay * (k + 0.5)
-            _arch(dark, c, uw, nw, bay * 0.68, (h - 0.9) * 0.82, g, 0.05, pointed=False, k=4)
+            _arch(dark, c, uw, nw, bay * 0.68, (h - 0.9) * 0.82, g, 0.15, pointed=False, k=4)
         balustrade(light, p0 + nw * 0.05, p1 + nw * 0.05, g + h - 0.6)
 
 
@@ -1105,7 +1105,7 @@ def fachwerk(parts, sh, front_pt):
             nb = max(3, int(round(w["L"] / 4.0)))
             for j in range(nb):
                 c = w["a"] + w["u"] * w["L"] * (j + 0.5) / nb
-                _arch(dark, c, w["u"], w["n"], w["L"] / nb * 0.72, 3.3, g0, 0.07, pointed=False, k=3)
+                _arch(dark, c, w["u"], w["n"], w["L"] / nb * 0.72, 3.3, g0, 0.2, pointed=False, k=3)
 
 
 def gable_pinnacles(parts, sh, colour):
@@ -1241,11 +1241,11 @@ def openings(parts, sh, cfg):
             for j in range(nb):
                 c = w["a"] + w["u"] * w["L"] * (j + 0.5) / nb
                 if shape == "square":
-                    _face_quad(trim, c, w["u"], ww / 2 + 0.15, z_w - 0.15, z_w + h + 0.15, 0.04, w["n"])
-                    _face_quad(glass, c, w["u"], ww / 2, z_w, z_w + h, 0.07, w["n"])
+                    _face_quad(trim, c, w["u"], ww / 2 + 0.15, z_w - 0.15, z_w + h + 0.15, 0.12, w["n"])
+                    _face_quad(glass, c, w["u"], ww / 2, z_w, z_w + h, 0.22, w["n"])
                 else:
-                    _arch(trim, c, w["u"], w["n"], ww + 0.3, h + 0.3, z_w - 0.15, 0.04, pointed=shape == "pointed", k=3)
-                    _arch(glass, c, w["u"], w["n"], ww, h, z_w, 0.07, pointed=shape == "pointed", k=3)
+                    _arch(trim, c, w["u"], w["n"], ww + 0.3, h + 0.3, z_w - 0.15, 0.12, pointed=shape == "pointed", k=3)
+                    _arch(glass, c, w["u"], w["n"], ww, h, z_w, 0.22, pointed=shape == "pointed", k=3)
             z += storey
             row += 1
 
@@ -1261,7 +1261,7 @@ def curtain_wall(parts, sh):
         t = (r[:, :2] - w["a"]) @ w["u"]
         top = float(min(r[t < w["L"] * 0.1][:, 2].max(), r[t > w["L"] * 0.9][:, 2].max()))
         g0 = max(w["z0"], sh.ground - 0.5)
-        _face_quad(glass, w["a"] + w["u"] * w["L"] / 2, w["u"], w["L"] / 2 - 0.3, g0 + 0.3, top - 0.6, 0.04, w["n"])
+        _face_quad(glass, w["a"] + w["u"] * w["L"] / 2, w["u"], w["L"] / 2 - 0.3, g0 + 0.3, top - 0.6, 0.12, w["n"])
         for z in np.arange(g0 + 3.4, top - 1.0, 3.4):  # floor bands
             _beam(white, w["a"], w["u"], w["n"], 0.3, z, w["L"] - 0.3, z, 0.35)
         for x in np.arange(0.3, w["L"], 1.6):  # mullions
@@ -1283,7 +1283,7 @@ def dormers(parts, sh, spacing=4.5):
             c = w["a"] + w["u"] * x - w["n"] * 0.5
             zt, ap = z + 2.0, z + 2.8
             obox(wall, c, w["u"], w["n"], 1.4, -2.6, 0.0, z - 0.3, zt)
-            _face_quad(glass, c, w["u"], 0.4, z + 0.5, zt - 0.2, 0.03, w["n"])
+            _face_quad(glass, c, w["u"], 0.4, z + 0.5, zt - 0.2, 0.1, w["n"])
             a, b = c - w["u"] * 0.85 + w["n"] * 0.2, c + w["u"] * 0.85 + w["n"] * 0.2
             back = -w["n"] * 3.0
             top_f, top_b = (*(c + w["n"] * 0.2), ap), (*(c + back), ap)
@@ -1588,6 +1588,10 @@ def _label(name, geom, height_at, kind, tops=None, detail_top=None):
     e, n = c.x, c.y
     ground = float(height_at(e, n))
     lab = {"name": name, "x": round(e - OX, 1), "y": round(ground - BASE_H, 1), "z": round(-(n - OY), 1), "kind": kind}
+    if geom.geom_type == "Polygon":
+        # smallest circle around the footprint (scene x, z, radius): the map frames the whole landmark with it
+        fc = shapely.minimum_bounding_circle(geom).centroid
+        lab["fit"] = [round(fc.x - OX, 1), round(-(fc.y - OY), 1), round(float(shapely.minimum_bounding_radius(geom)), 1)]
     if tops is not None:
         top = roof_top(geom, tops, detail_top)
         lab["t"] = round(max(top - ground, 2.0), 1) if top is not None else OPEN_T
