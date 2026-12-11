@@ -419,6 +419,11 @@ def details_rathaus(fp, sh, parts):
         _tri(roof, (*(p0 + nrm * 0.25), zb), (*(o + back), eave + H), (*q0, zb))
         _tri(roof, (*(o + back), eave + H), top, (*(p0 + nrm * 0.25), zb))
         _tri(roof, (*q0, zb), (*(o + back), eave + H), (*(p0 + nrm * 0.25), zb))
+    # St. Mauritius on the apex (since 1752; "Bratwurstmännle": his staff is said to give the length
+    # of a Coburg bratwurst), on a small plinth, facing the square
+    _, statue = parts("#8a857b")
+    prism(cream, ngon(o[0], o[1], 0.45, 4, math.atan2(u[1], u[0]) + math.pi / 4), eave + H - 0.4, eave + H + 0.35, cap=True)
+    _saint(statue, _Frame(o[0], o[1], eave + H + 0.35, nrm, 1.5), staff=True)
     zc, rc = eave + H * 0.36, H * 0.2
     pts = [(*(o + nrm * 0.1 + u * rc * math.cos(t)), zc + rc * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 9)[:-1]]
     for j in range(8):
@@ -2177,9 +2182,10 @@ def _fountain_gurken(parts, m, x, y, g, yr):
     _gurken_alex(bronze, dark, _Frame(x, y, zt + 0.12 * S, m["face"], S))
 
 
-def _saint(bronze, fr):
+def _saint(bronze, fr, staff=False):
     """Standing armoured saint (St. Mauritius) with a sword in the right hand and the lion shield on
-    the left arm, about 1.7 m."""
+    the left arm, about 1.7 m. staff=True: the raised marshal's staff of the "Bratwurstmännle" on the
+    Rathaus gable instead of the sword."""
     for sd in (-1, 1):
         fr.blob(bronze, (sd * 0.1, 0.04, 0.04), 0.07, 0.12, 0.05)
         fr.limb(bronze, (sd * 0.1, 0, 0.05), (sd * 0.09, 0, 0.8), 0.07, 0.09)
@@ -2188,10 +2194,14 @@ def _saint(bronze, fr):
     fr.blob(bronze, (0, 0, 1.38), 0.25, 0.13, 0.07)
     fr.blob(bronze, (0, 0.01, 1.53), 0.1, 0.11, 0.12, 8, 4)  # head
     fr.limb(bronze, (0, 0, 1.6), (0, 0, 1.68), 0.11, 0.06)  # helmet
-    fr.limb(bronze, (-0.24, 0, 1.36), (-0.3, 0.12, 1.08), 0.055, 0.05)  # right arm with sword
-    q = (-0.3, 0.16, 1.05)
-    fr.limb(bronze, (-0.3, 0.16, 0.3), q, 0.02, 0.02, 4)
-    fr.limb(bronze, (-0.4, 0.16, 1.05), (-0.2, 0.16, 1.05), 0.02, 0.02, 4)  # cross-guard
+    if staff:  # right arm raised to the side, staff held upright above the shoulder
+        fr.limb(bronze, (-0.24, 0, 1.36), (-0.42, 0.08, 1.52), 0.055, 0.05)
+        fr.limb(bronze, (-0.44, 0.09, 1.25), (-0.46, 0.1, 1.95), 0.03, 0.03, 4)
+    else:
+        fr.limb(bronze, (-0.24, 0, 1.36), (-0.3, 0.12, 1.08), 0.055, 0.05)  # right arm with sword
+        q = (-0.3, 0.16, 1.05)
+        fr.limb(bronze, (-0.3, 0.16, 0.3), q, 0.02, 0.02, 4)
+        fr.limb(bronze, (-0.4, 0.16, 1.05), (-0.2, 0.16, 1.05), 0.02, 0.02, 4)  # cross-guard
     fr.limb(bronze, (0.24, 0, 1.36), (0.28, 0.14, 1.12), 0.055, 0.05)  # left arm
     fr.limb(bronze, (0.3, 0.2, 0.75), (0.3, 0.24, 1.25), 0.2, 0.17, 8)  # shield (flat disc on edge)
 
