@@ -12,4 +12,17 @@ const sharePages = () => {
   };
 };
 
-export default defineConfig({ base: './', plugins: [sharePages()] });
+// The three.js core gets a file of its own: it is most of the code (about 630 kB, 155 kB gzip, and
+// needed for the first picture) and changes far less often than the app, so returning visitors keep
+// it in their cache across deploys (assets/ is cached as immutable, see netlify.toml). Its add-ons
+// stay with the code that uses them, e.g. the fat lines with the lazily loaded tour route.
+const threeCore = (id) => (/[\\/]node_modules[\\/]three[\\/]build[\\/]/.test(id) ? 'three' : null);
+
+export default defineConfig({
+  base: './',
+  plugins: [sharePages()],
+  build: {
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: threeCore, debugName: 'three' }] } } },
+    chunkSizeWarningLimit: 700, // the three.js core alone is ~630 kB and cannot be split further
+  },
+});
