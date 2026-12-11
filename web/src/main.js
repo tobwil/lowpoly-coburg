@@ -8,6 +8,7 @@ import { Sheet, h } from './sheet.js';
 import { ICON, poiColor, lmLabel, landmarkView, poiView, placesView, arrivalView, Parking } from './places.js';
 import { TourPlayer, toursListView } from './tours.js';
 import { shareView, hashFor, resolveHash } from './share.js';
+import { Locator } from './locate.js';
 
 applyStatic();
 document.title = t('title');
@@ -462,6 +463,16 @@ function frame() {
   }
   if (transit) transit.update(cs.today, cs.yesterday, cs.sec, rtState === 'live' && isLiveTime());
   updateFollow(dt);
+  if (loc) {
+    if (flight && loc.state === 'follow' && loc.hasFix) {
+      // keep the flight heading for your current position
+      const off = flight.toP.clone().sub(flight.toT);
+      flight.toT.copy(loc.pos);
+      flight.toP.copy(loc.pos).add(off);
+    }
+    loc.update(dt, camera, controls, !flight);
+    updateGuide();
+  }
   updateShadowCamera();
   post.uniforms.sky.value.copy(scene.background);
   renderer.setRenderTarget(rt);
@@ -528,6 +539,7 @@ btnBus.addEventListener('click', () => openVehicles('bus'));
 btnTrain.addEventListener('click', () => openVehicles('train'));
 
 function startFollow(trip) {
+  if (loc && loc.state === 'follow') loc.setState('shown');
   follow = { trip, lost: 0 };
   const e = transit.active.find((x) => x.trip === trip);
   if (e) flyTo(e.pos, 230);
@@ -584,6 +596,10 @@ const app = {
   sheet, flyTo, select, orbit, parking, activeCats,
   landmarks: [], lmByName: new Map(), pois: [], poiCats: [], tours: [],
   target: () => controls.target,
+  here: () => (loc && loc.hasFix ? loc.fix : controls.target),
+  get loc() { return loc; },
+  // compass direction the camera looks at, degrees clockwise from north
+  viewHeading: () => { const d = controls.target.clone().sub(camera.position); return (Math.atan2(d.x, -d.z) * 180 / Math.PI + 360) % 360; },
   berlinNow: () => { const n = Date.now(); return new Date(n + berlinOffsetAt(n)); },
   toggleCat(c) { if (activeCats.has(c)) activeCats.delete(c); else activeCats.add(c); },
   openVehicles,
@@ -601,6 +617,8 @@ const app = {
   startTour(tour, i = 0, opts = {}) { tours.start(tour, i, opts); },
 };
 const tours = new TourPlayer(app);
+// handle for debugging and automated tests
+window.__app = { camera, controls, sun, renderer, app, tours, get loc() { return loc; }, get world() { return world; }, get transit() { return transit; }, setSim: (ms) => { simMs = ms; refreshOffset(); } };
 // Europe/Berlin offset for an arbitrary instant (opening hours use real time, not the simulated clock)
 function berlinOffsetAt(ms) {
   const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms));
@@ -622,7 +640,7 @@ const aboutView = {
   render(body) {
     body.append(
       h('div', { class: 'sec prose' }, h('p', { text: t('aboutText') })),
-      h('div', { class: 'sec' }, h('ul', { class: 'lines' }, h('li', { text: t('helpMouse') }), h('li', { text: t('helpTouch') }), h('li', { text: t('helpClick') }))),
+      h('div', { class: 'sec' }, h('ul', { class: 'lines' }, h('li', { text: t('helpMouse') }), h('li', { text: t('helpTouch') }), h('li', { text: t('helpClick') }), h('li', { text: t('privacy') }))),
       h('div', { class: 'sec small' }, h('h3', { text: t('dataTitle') }),
         h('p', { style: 'margin:0 0 6px', text: (meta ? meta.attribution : '') + ' · Wetter/Weather: Open-Meteo (CC BY 4.0)' }),
         h('p', { class: 'muted', style: 'margin:0', text: t('disclaimer') })),
@@ -639,7 +657,7 @@ document.getElementById('btnShare').addEventListener('click', () => {
 });
 sheet.onShare = (target) => sheet.show(shareView(app, target));
 const dockViews = { places: () => placesView(app), tours: () => toursListView(app), arrival: () => arrivalView(app) };
-for (const b of document.querySelectorAll('#dock button')) {
+for (const b of document.querySelectorAll('#dock button[data-view]')) {
   b.addEventListener('click', () => {
     if (b.dataset.view === 'places' && !activeCats.size) { activeCats.add('museum'); activeCats.add('info'); }
     sheet.toggle(dockViews[b.dataset.view]());
@@ -656,7 +674,7 @@ function setHash(hash) {
 sheet.onChange(() => {
   measureShift();
   const root = sheet.root, cur = sheet.current;
-  for (const b of document.querySelectorAll('#dock button')) b.setAttribute('aria-expanded', String(!!root && root.key === b.dataset.view));
+  for (const b of document.querySelectorAll('#dock button[data-view]')) b.setAttribute('aria-expanded', String(!!root && root.key === b.dataset.view));
   document.getElementById('btnSettings').setAttribute('aria-expanded', String(!!root && root.key === 'settings'));
   document.getElementById('btnAbout').setAttribute('aria-expanded', String(!!root && root.key === 'about'));
   document.getElementById('btnShare').setAttribute('aria-expanded', String(!!cur && cur.key === 'share'));
@@ -682,6 +700,92 @@ onLang(() => {
   clockTimer = 0;
   sheet.render();
 });
+
+// ---------------------------------------------------------------- live location (GPS) and drone view
+let loc = null;
+const btnLocate = document.getElementById('btnLocate');
+const toastEl = document.getElementById('toast');
+let toastTimer = 0;
+function toast(key) {
+  toastEl.textContent = t(key);
+  toastEl.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.hidden = true; }, 6000);
+}
+let followHint = false;
+let locRender = 0;
+function setupLocator() {
+  loc = new Locator({
+    scene, world, meta,
+    onMessage: toast,
+    onState(s) {
+      btnLocate.dataset.state = s;
+      btnLocate.setAttribute('aria-pressed', String(s === 'follow' || s === 'shown'));
+      if (s === 'follow') {
+        stopFollow();
+        orbit(false);
+        if (!followHint) { followHint = true; toast('locFollow'); }
+      }
+      if (sheet.current && (sheet.current.key === 'tour' || sheet.current.key === 'places')) sheet.render();
+    },
+    onFirstFix() {
+      flyTo(loc.pos, 160, { pitch: 0.75 });
+    },
+    onUpdate() {
+      tours.onLocation();
+      const now = performance.now();
+      if (now - locRender > 3000 && sheet.current && (sheet.current.key === 'tour' || sheet.current.key === 'places')) {
+        locRender = now;
+        sheet.render();
+      }
+    },
+  });
+  if (!loc.supported) btnLocate.title = t('locUnsupported');
+}
+btnLocate.addEventListener('click', () => {
+  if (!loc) return;
+  if (loc.state === 'shown' && loc.hasFix) {
+    loc.alignHeading = true;
+    const d = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target), 120, 400);
+    flyTo(loc.pos, d, { pitch: 0.75 });
+    loc.setState('follow');
+    return;
+  }
+  loc.toggle();
+});
+// moving the map yourself ends following; rotating yourself stops turning with the compass
+const pointers = new Set();
+canvas.addEventListener('pointerdown', (ev) => {
+  pointers.add(ev.pointerId);
+  if (loc && (pointers.size > 1 || ev.button === 2)) loc.alignHeading = false;
+});
+const dropPointer = (ev) => pointers.delete(ev.pointerId);
+canvas.addEventListener('pointerup', dropPointer);
+canvas.addEventListener('pointercancel', dropPointer);
+canvas.addEventListener('pointermove', (ev) => {
+  if (!loc || loc.state !== 'follow' || pointers.size !== 1 || !(ev.buttons & 1) || !downAt) return;
+  if (Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 10) loc.setState('shown');
+});
+
+// dashed line from you to the current tour stop
+const guide = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, 1)]),
+  new THREE.LineDashedMaterial({ color: '#2f6fd0', dashSize: 6, gapSize: 4, depthTest: false, transparent: true, opacity: 0.9 }));
+guide.renderOrder = 899;
+guide.frustumCulled = false;
+guide.visible = false;
+scene.add(guide);
+function updateGuide() {
+  const stop = tours.tour && tours.tour.stops[tours.i];
+  const lm = stop && app.lmByName.get(stop.lm);
+  if (!lm || !loc.hasFix || loc.distanceTo(lm.x, lm.z) < 35) { guide.visible = false; return; }
+  const p = guide.geometry.attributes.position;
+  p.setXYZ(0, loc.pos.x, loc.pos.y + 1.5, loc.pos.z);
+  p.setXYZ(1, lm.x, lm.y + 1.5, lm.z);
+  p.needsUpdate = true;
+  guide.geometry.computeBoundingSphere();
+  guide.computeLineDistances();
+  guide.visible = true;
+}
 
 async function main() {
   resize();
@@ -710,6 +814,7 @@ async function main() {
   app.poiCats = poi.cats;
   app.tours = tourList;
   addPoiMarkers(app.pois);
+  setupLocator();
   await transitP;
   pollRealtime();
   parking.poll();

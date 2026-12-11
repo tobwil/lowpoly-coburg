@@ -123,6 +123,24 @@ export class World {
     await Promise.all([run(), run(), run(), run(), run(), run()]);
   }
 
+  /** terrain height (scene y) at scene x/z inside the city chunks, or null outside */
+  heightAt(x, z) {
+    const { meta } = this;
+    const [E0, N0] = meta.bounds;
+    const [OX, OY] = meta.origin;
+    const e = x + OX, n = OY - z;
+    const i = Math.floor((e - E0) / meta.chunk), j = Math.floor((n - N0) / meta.chunk);
+    const ch = this.chunks.get(`${i}_${j}`);
+    if (!ch) return null;
+    const nv = meta.chunk / meta.step + 1;
+    const fc = (e - (E0 + i * meta.chunk)) / meta.step;
+    const fr = (N0 + (j + 1) * meta.chunk - n) / meta.step;
+    const c = Math.min(nv - 2, Math.floor(fc)), r = Math.min(nv - 2, Math.floor(fr));
+    const tx = fc - c, ty = fr - r, h = ch.data.h;
+    const a = h[r * nv + c], b = h[r * nv + c + 1], cc = h[(r + 1) * nv + c], d = h[(r + 1) * nv + c + 1];
+    return ((a * (1 - tx) + b * tx) * (1 - ty) + (cc * (1 - tx) + d * tx) * ty) * 0.1;
+  }
+
   chunkCenter(i, j) {
     const [E0, N0] = this.meta.bounds;
     const [OX, OY] = this.meta.origin;

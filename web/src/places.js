@@ -136,7 +136,8 @@ export function placesView(app) {
         }, h('span', { text: ICON[c], style: `color:${COLOR[c]}` }), t('cat_' + c), h('span', { class: 'n', text: counts[c] || 0 })));
       }
       body.append(h('div', { class: 'sec' }, h('p', { class: 'muted small', style: 'margin:0 0 8px', text: t('filterHint') }), chips));
-      const here = app.target();
+      const here = app.here();
+      if (app.loc && app.loc.hasFix) body.append(h('div', { class: 'sec small', style: 'color:#2f6fd0', text: '📍 ' + t('fromYou') }));
       const now = app.berlinNow();
       const items = app.pois.filter((p) => app.activeCats.has(p.c))
         .map((p) => ({ p, d: Math.hypot(p.x - here.x, p.z - here.z) }))
