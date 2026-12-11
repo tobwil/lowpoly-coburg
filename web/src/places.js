@@ -83,17 +83,83 @@ export function poiView(app, p) {
   };
 }
 
+const AUDIO_BASE = import.meta.env.BASE_URL;
+
+/**
+ * Reads a landmark card aloud (recorded with tts.py, the same voice as the tours). One recording at a time:
+ * it pauses the tour narration, and a tour that starts speaking stops it (TourPlayer.speak).
+ */
+export class LandmarkVoice {
+  constructor(app) {
+    this.app = app;
+    this.audio = new Audio();
+    this.audio.preload = 'none';
+    this.lm = null; // landmark of the loaded recording, kept while paused to resume there
+    this.lang = null;
+    this.playing = false;
+    this.audio.onended = () => { this.lm = null; this.playing = false; this.redraw(); };
+  }
+
+  recording(lm) { return (lm.info && lm.info.a && lm.info.a[lang]) || null; }
+
+  isPlaying(lm) { return this.playing && this.lm === lm; }
+
+  toggle(lm) {
+    if (this.isPlaying(lm)) { this.audio.pause(); this.playing = false; this.redraw(); return; }
+    const rec = this.recording(lm);
+    if (!rec) return;
+    if (this.lm !== lm || this.lang !== lang) {
+      this.audio.src = AUDIO_BASE + rec.f;
+      this.lm = lm;
+      this.lang = lang;
+    }
+    if (this.app.tourPlayer) this.app.tourPlayer.pauseSpeech();
+    this.playing = true;
+    this.audio.play().catch(() => { this.playing = false; this.redraw(); });
+    this.redraw();
+  }
+
+  stop() {
+    this.audio.pause();
+    this.lm = null;
+    this.playing = false;
+  }
+
+  redraw() {
+    const v = this.app.sheet.current;
+    if (v && v.key === 'landmark') this.app.sheet.render();
+  }
+}
+
+function mmss(d) {
+  const s = Math.round(d);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
 /** Landmark card: description, history, visit block (hours, tickets), sources */
 export function landmarkView(app, lm) {
+  const voice = app.lmVoice;
+  // another landmark opens: the one being read stops
+  if (voice && voice.lm && voice.lm !== lm) voice.stop();
   return {
     key: 'landmark',
     item: lm,
     peek: true, // phones: open half high, the map stays in view
     title: () => lmName(lm),
     share: () => ({ kind: 'lm', id: lm.id, name: lmName(lm) }),
+    onClose() { if (voice && voice.lm === lm) voice.stop(); },
     render(body) {
       const info = lm.info;
       const loc = lang === 'en' && info && info.en ? info.en : info;
+      // switching the language stops the recording in the old one
+      if (voice && voice.lm === lm && voice.lang !== lang) voice.stop();
+      const rec = voice && voice.recording(lm);
+      if (rec) {
+        const on = voice.isPlaying(lm);
+        body.append(h('div', { class: 'sec lmvoice' },
+          h('button', { class: 'btn', 'data-fk': 'lmspeak', on: { click: () => voice.toggle(lm) } },
+            ...(on ? [ico('❚❚'), ' ' + t('pause')] : [ico('🔊'), ' ' + t('listen') + ' ' + mmss(rec.d)]))));
+      }
       const prose = h('div', { class: 'sec prose' });
       if (!(loc && loc.x)) prose.append(h('p', { text: t('noInfo') }));
       else {
@@ -118,8 +184,9 @@ export function landmarkView(app, lm) {
       if (info && info.s && info.s.length) {
         const src = h('div', { class: 'sec small muted' }, t('sources'));
         info.s.forEach(([label, url], i) => src.append(i ? ' · ' : '', extLink(url, label)));
+        if (rec) src.append(h('div', { style: 'margin-top:4px', text: t('voiceCredit') }));
         body.append(src);
-      }
+      } else if (rec) body.append(h('div', { class: 'sec small muted', text: t('voiceCredit') }));
     },
   };
 }

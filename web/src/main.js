@@ -5,7 +5,7 @@ import { Transit } from './transit.js';
 import { Weather } from './weather.js';
 import { t, lang, setLang, onLang, applyStatic } from './i18n.js';
 import { Sheet, h, ico } from './sheet.js';
-import { ICON, poiColor, lmLabel, landmarkView, landmarksView, poiView, placesView, Parking } from './places.js';
+import { ICON, poiColor, lmLabel, landmarkView, landmarksView, poiView, placesView, Parking, LandmarkVoice } from './places.js';
 import { TourPlayer, toursListView } from './tours.js';
 import { hashFor, resolveHash } from './share.js';
 import { Locator } from './locate.js';
@@ -868,6 +868,8 @@ const app = {
   },
 };
 const tours = new TourPlayer(app);
+app.tourPlayer = tours;
+app.lmVoice = new LandmarkVoice(app);
 let routeWant = null; // the last tour and stop asked for while the route code was still loading
 function applyRoute() {
   if (!routeWant) { route.hide(); return; }
