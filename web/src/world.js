@@ -156,8 +156,17 @@ export class World {
     this.maxAniso = renderer.capabilities.getMaxAnisotropy();
   }
 
-  async init(onProgress) {
+  /**
+   * Load the city chunks, nearest to focus() first (the camera target, asked again for every chunk).
+   * Resolves `nearReady` once all chunks within nearR of the start are in: that is enough for the
+   * first picture, so the loading screen can go while the rest streams in. The near detail
+   * (buildings b_, ground textures g_) waits until then, so it does not slow down the first picture.
+   */
+  async init(onProgress, focus = () => ({ x: 0, z: 0 }), nearR = Infinity) {
     const { meta, base } = this;
+    let nearDone;
+    this.nearReady = new Promise((r) => { nearDone = r; });
+    this.hold = true;
     this.overview = await this.texLoader.loadAsync(base + 'overview.png');
     this.overview.colorSpace = THREE.SRGBColorSpace;
     this.overview.channel = 1;
@@ -167,16 +176,41 @@ export class World {
     this.scene.add(this.makeRing(ring), this.makeBoundaryLine(ring.boundary));
 
     const keys = Object.keys(meta.chunks);
-    let done = 0;
-    const work = keys.map((key) => async () => {
+    const dist = (key, f) => { const [i, j] = key.split('_').map(Number); const c = this.chunkCenter(i, j); return Math.hypot(c.x - f.x, c.z - f.z); };
+    const start = focus();
+    const near = new Set(keys.filter((k) => dist(k, start) < nearR));
+    if (!near.size) near.add(keys.reduce((a, b) => (dist(b, start) < dist(a, start) ? b : a)));
+    let nearLeft = near.size;
+    const left = new Set(keys);
+    const next = () => {
+      const f = focus();
+      let best = null, bd = Infinity;
+      for (const k of left) { const d = dist(k, f) - (near.has(k) ? 1e6 : 0); if (d < bd) { bd = d; best = k; } }
+      left.delete(best);
+      return best;
+    };
+    const load = async (key) => {
       const [i, j] = key.split('_').map(Number);
       const data = await fetchJSON(base + `chunks/c_${key}.json`);
       this.addChunk(key, i, j, data);
-      onProgress(++done / keys.length);
-    });
+      if (near.has(key)) {
+        onProgress((near.size - --nearLeft) / near.size);
+        if (!nearLeft) { this.hold = false; this.pump(); nearDone(); }
+      }
+    };
     // a few parallel requests
-    const run = async () => { while (work.length) await work.shift()(); };
+    const run = async () => { while (left.size) await load(next()); };
     await Promise.all([run(), run(), run(), run(), run(), run()]);
+  }
+
+  /** is the chunk at scene x/z part of the city but not loaded yet? */
+  pending(x, z) {
+    const { meta } = this;
+    const [E0, N0] = meta.bounds;
+    const [OX, OY] = meta.origin;
+    const i = Math.floor((x + OX - E0) / meta.chunk), j = Math.floor((OY - z - N0) / meta.chunk);
+    const key = `${i}_${j}`;
+    return !!meta.chunks[key] && !this.chunks.has(key);
   }
 
   /** terrain height (scene y) at scene x/z inside the city chunks, or null outside */
@@ -480,6 +514,7 @@ export class World {
   }
 
   pump() {
+    if (this.hold) return; // the city chunks around the start come first
     while (this.active < 4 && this.queue.length) {
       const [, ch, what] = this.queue.shift();
       if (what === 'lod0') {
