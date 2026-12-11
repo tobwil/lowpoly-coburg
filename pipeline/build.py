@@ -31,6 +31,7 @@ from PIL import Image, ImageColor, ImageDraw
 from shapely.geometry import Polygon
 from shapely.strtree import STRtree
 
+import altstadt
 import history
 import landmarks
 import ring
@@ -54,14 +55,19 @@ def log(*a):
 
 # --------------------------------------------------------------------------- palette
 class Palette:
-    """Global colour table. Entry = (r, g, b, windows) with sRGB 0-255 colours."""
+    """Global colour table. Entry = (r, g, b, windows[, base]) with sRGB 0-255 colours.
+
+    windows: 0 none, 1 generic grid, 2-5 old-town styles (see altstadt.py); those carry the building's
+    ground height (scene y) as 5th value so the shader can place ground floor, plinth and shop windows."""
 
     def __init__(self):
         self.idx = {}
         self.items = []
 
-    def __call__(self, rgb, win=0):
+    def __call__(self, rgb, win=0, base=None):
         key = (int(rgb[0]), int(rgb[1]), int(rgb[2]), int(win))
+        if base is not None and win >= 2:
+            key = key + (round(float(base), 1),)
         if key not in self.idx:
             self.idx[key] = len(self.items)
             self.items.append(list(key))
@@ -239,6 +245,8 @@ def load_buildings(poly):
     seen = set()
     count = 0
     lm = landmarks.Landmarks()
+    old = altstadt.Altstadt(load_osm()[0])
+    glass_i, chimney_i = PAL(altstadt.hexrgb(altstadt.GLASS)), PAL(altstadt.hexrgb(altstadt.CHIMNEY))
     tops = []  # (x, y, highest roof point) per building, so labels can sit just above the roof
     shapely.prepare(poly)
     for path in sorted(glob.glob(os.path.join(RAW, "lod2", "*.gml"))):
@@ -289,12 +297,21 @@ def load_buildings(poly):
                 wall_c = w or wall_c
                 roof_c = r or roof_c
             override = lm.match(cx, cy)
+            old_town = (not override and altstadt.inside(cx, cy) and height >= 3.2
+                        and not function.startswith("51009"))
+            if old_town:
+                # old town: own palettes and window styles; OSM colour tags still win
+                a_wall, a_roof, a_style = old.style(bid, ground, function, height)
+                wall_c = (w if len(hit) and (w := ocols[hit[0]][0]) else a_wall)
+                roof_c = (r if len(hit) and (r := ocols[hit[0]][1]) else a_roof)
             if override:
                 wall_c = override["wall"] or wall_c
                 roof_c = landmarks.roof_override(override, ground) or override["roof"] or roof_c
             year = landmarks.built(override)
             win = 1 if (has_windows(function, height) and not (override and override.get("no_windows"))) else 0
-            wall_i = PAL(wall_c, win)
+            if old_town and has_windows(function, height):
+                win = a_style
+            wall_i = PAL(wall_c, win, zmin - BASE_H)
             roof_i = PAL(roof_c, 0)
 
             # city gates and church towers: the shell above the shaft is rebuilt as low-poly detail
@@ -320,6 +337,9 @@ def load_buildings(poly):
                 lod0.add(ch, verts[tris.ravel()], idx, year)
             if override:
                 lm.collect(override, surfaces, ch)
+            elif old_town and rtype != "1000":
+                for tv, pi in old.details(bid, surfaces, zroof_max, PAL(wall_c, 0), roof_i, glass_i, chimney_i, newell):
+                    lod0.add(ch, tv, pi)
 
             # LOD1: simplified footprint prism at mean roof height
             if ground:
@@ -331,6 +351,7 @@ def load_buildings(poly):
             count += 1
         log(f"  {os.path.basename(path)}: {count - n_before} buildings ({time.time() - t:.0f}s)")
     log(f"  {count} buildings inside the city")
+    log(f"  old town: {old.count}")
     extra = lm.details(PAL, height_at)
     for ch, tri_verts, pal_i, year in extra:
         lod0.add(ch, tri_verts, pal_i, year)
@@ -478,6 +499,8 @@ def ground_features():
                 break
     areas.sort(key=lambda a: a[0])
     for layer, colr, outers, inners, tags in areas:
+        if layer == 6 and altstadt.cobbled_area(outers[0]):
+            colr = altstadt.COBBLE  # squares in the old town: cobbles
         tv = 255 if (tags.get("landuse") == "forest" or tags.get("natural") == "wood") else \
             (70 if (tags.get("leisure") in ("park", "garden") or tags.get("landuse") == "cemetery") else 0)
 
@@ -522,10 +545,12 @@ def ground_features():
         if c is None:
             continue
         colr = ROAD_C.get(hw, ASPHALT)
+        if altstadt.cobbled_way(hw, c):
+            colr = altstadt.COBBLE
 
         def fn(d, dm, tf, scale, c=c, w=w, colr=colr):
             pw = w * scale
-            if pw < 0.6 and colr != ASPHALT:
+            if pw < 0.6 and colr not in (ASPHALT, altstadt.COBBLE):
                 return  # footpaths vanish at overview scale
             px = tf(c)
             d.line(px, fill=colr, width=max(1, round(pw)), joint="curve")
@@ -691,7 +716,12 @@ def main():
         h = grid[row0:row0 + per + 1, col0:col0 + per + 1]
         cm = mask[row0:row0 + per, col0:col0 + per]
         img, tmask = render_ground(feats, ftree, e0, n0, (CHUNK, CHUNK), CHUNK, True)
-        tex = img.resize((TEX_PX, TEX_PX), Image.Resampling.BOX).quantize(colors=64, method=Image.Quantize.MEDIANCUT)
+        if altstadt.POLY.intersects(utm_box(e0, n0, e0 + CHUNK, n0 + CHUNK)):
+            # old town chunks: twice the resolution, cobbles as a stone pattern
+            img2, _ = render_ground(feats, ftree, e0, n0, (CHUNK, CHUNK), 2 * CHUNK, False)
+            tex = altstadt.paving(img2).quantize(colors=64, method=Image.Quantize.MEDIANCUT)
+        else:
+            tex = img.resize((TEX_PX, TEX_PX), Image.Resampling.BOX).quantize(colors=64, method=Image.Quantize.MEDIANCUT)
         tex.convert("RGB").save(os.path.join(OUT, "chunks", f"g_{i}_{j}.png"), optimize=True)
         trees = scatter_trees(tmask, e0, n0, inside_cell, rng)
         rng.shuffle(trees)
