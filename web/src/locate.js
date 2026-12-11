@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 
 const D = Math.PI / 180;
+const DOT_RADIUS_PX = 8; // radius of the blue core in CSS pixels; the white edge adds 3 px
 
 /** WGS84 → UTM zone 32N (EPSG:25832 within cm for our purposes) */
 export function toUTM32(lat, lon) {
@@ -39,7 +40,7 @@ function makeMarker() {
   cone.rotation.set(-Math.PI / 2, 0, 0);
   const coneHolder = new THREE.Group();
   coneHolder.add(cone);
-  const ringW = flat(new THREE.CircleGeometry(1.35, 32), '#ffffff', 1, 902);
+  const ringW = flat(new THREE.CircleGeometry(1.375, 32), '#ffffff', 1, 902);
   const dot = flat(new THREE.CircleGeometry(1, 32), '#2f6fd0', 1, 903);
   ringW.position.y = dot.position.y = 0.05;
   const scaled = new THREE.Group();
@@ -195,14 +196,16 @@ export class Locator {
     this.pos.y = y === null ? f.y : y;
     const m = this.marker;
     m.position.set(this.pos.x, this.pos.y + 0.6, this.pos.z);
-    const camDist = camera.position.distanceTo(controls.target);
-    const s = Math.max(2.2, camDist * 0.011);
+    // fixed size on screen: blue core 16 px, with the white edge 22 px, on every device
+    const dist = camera.position.distanceTo(m.position);
+    const perPx = (2 * Math.tan((camera.fov * D) / 2) * dist) / (camera.zoom * window.innerHeight);
+    const s = DOT_RADIUS_PX * perPx;
     m.userData.scaled.scale.setScalar(s);
-    m.userData.acc.scale.setScalar(Math.max(f.acc, s * 1.6));
+    m.userData.acc.scale.setScalar(Math.max(f.acc, s * 1.5));
     const hd = this.bestHeading;
     m.userData.coneHolder.visible = hd !== null;
     if (hd !== null) m.userData.coneHolder.rotation.y = -hd * D;
-    m.userData.coneHolder.scale.setScalar(4);
+    m.userData.coneHolder.scale.setScalar(3);
 
     if (this.state !== 'follow' || !moveCamera) return;
     // drone: keep the target on you and, if a heading is known, turn so you look where you are facing
