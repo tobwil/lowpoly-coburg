@@ -5,7 +5,7 @@ import { Transit } from './transit.js';
 import { Weather } from './weather.js';
 import { t, lang, setLang, onLang, applyStatic } from './i18n.js';
 import { Sheet, h } from './sheet.js';
-import { ICON, poiColor, lmLabel, landmarkView, poiView, placesView, arrivalView, Parking } from './places.js';
+import { ICON, poiColor, lmLabel, landmarkView, poiView, placesView, Parking } from './places.js';
 import { TourPlayer, toursListView } from './tours.js';
 import { shareView, hashFor, resolveHash } from './share.js';
 import { Locator } from './locate.js';
@@ -603,6 +603,7 @@ const sheet = new Sheet();
 const activeCats = new Set();
 const parking = new Parking();
 let meta = null;
+function defaultCats() { if (!activeCats.size) { activeCats.add('museum'); activeCats.add('info'); } }
 const app = {
   sheet, flyTo, select, orbit, parking, activeCats,
   landmarks: [], lmByName: new Map(), pois: [], poiCats: [], tours: [],
@@ -612,6 +613,13 @@ const app = {
   // compass direction the camera looks at, degrees clockwise from north
   viewHeading: () => { const d = controls.target.clone().sub(camera.position); return (Math.atan2(d.x, -d.z) * 180 / Math.PI + 360) % 360; },
   berlinNow: () => { const n = Date.now(); return new Date(n + berlinOffsetAt(n)); },
+  arrivalOpen: false,
+  // getting here & parking: a section of the places view (it used to be a dock button of its own)
+  showArrival() {
+    defaultCats();
+    app.arrivalOpen = true;
+    sheet.show(placesView(app), { root: true });
+  },
   toggleCat(c) { if (activeCats.has(c)) activeCats.delete(c); else activeCats.add(c); },
   openVehicles,
   year: TODAY,
@@ -734,10 +742,10 @@ document.getElementById('btnShare').addEventListener('click', () => {
   sheet.show(shareView(app, cur && cur.share ? cur.share() : null), { root: !cur || !cur.share });
 });
 sheet.onShare = (target) => sheet.show(shareView(app, target));
-const dockViews = { places: () => placesView(app), tours: () => toursListView(app), arrival: () => arrivalView(app), time: () => timeView(app) };
+const dockViews = { places: () => placesView(app), tours: () => toursListView(app), time: () => timeView(app) };
 for (const b of document.querySelectorAll('#dock button[data-view]')) {
   b.addEventListener('click', () => {
-    if (b.dataset.view === 'places' && !activeCats.size) { activeCats.add('museum'); activeCats.add('info'); }
+    if (b.dataset.view === 'places') defaultCats();
     sheet.toggle(dockViews[b.dataset.view]());
   });
 }
@@ -773,6 +781,7 @@ function openHash() {
   else if (r.kind === 'lm') app.showLandmark(r.item);
   else if (r.kind === 'poi') app.showPoi(r.item);
   else if (r.kind === 'tour') app.startTour(r.item);
+  else if (r.kind === 'arrival') app.showArrival();
 }
 window.addEventListener('hashchange', openHash);
 
