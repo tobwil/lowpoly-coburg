@@ -644,12 +644,19 @@ const aboutView = {
       h('div', { class: 'sec small' }, h('h3', { text: t('dataTitle') }),
         h('p', { style: 'margin:0 0 6px', text: (meta ? meta.attribution : '') + ' · Wetter/Weather: Open-Meteo (CC BY 4.0)' }),
         h('p', { class: 'muted', style: 'margin:0', text: t('disclaimer') })),
+      h('div', { class: 'sec small' }, h('h3', { text: t('projectTitle') }),
+        h('p', { style: 'margin:0 0 6px', text: t('projectText') }),
+        h('p', { style: 'margin:0' },
+          h('a', { href: 'https://github.com/tobwil/lowpoly-coburg', target: '_blank', rel: 'noopener', text: t('sourceCode') }), ' · ',
+          h('a', { href: 'https://github.com/tobwil/lowpoly-coburg/blob/main/LICENSE', target: '_blank', rel: 'noopener', text: t('license') }), ' · ',
+          h('a', { href: 'impressum.html', text: t('imprint') }), ' · ',
+          h('a', { href: 'datenschutz.html', text: t('privacyPolicy') }))),
     );
   },
 };
 document.getElementById('btnSettings').addEventListener('click', () => sheet.toggle(settingsView));
 document.getElementById('btnAbout').addEventListener('click', () => sheet.toggle(aboutView));
-document.getElementById('credit').addEventListener('click', () => sheet.show(aboutView, { root: true }));
+document.getElementById('creditBtn').addEventListener('click', () => sheet.show(aboutView, { root: true }));
 document.getElementById('btnShare').addEventListener('click', () => {
   if (sheet.root && sheet.root.key === 'share') return sheet.close();
   const cur = sheet.current;
@@ -811,8 +818,9 @@ async function main() {
   for (const lm of app.landmarks) app.lmByName.set(lm.name, lm);
   addLandmarkLabels(meta.labels);
   const [poi, tourList] = await extrasP;
-  app.pois = poi.items;
-  app.poiCats = poi.cats;
+  // only categories the app knows (food and hotels are left out, even from an older poi.json)
+  app.pois = poi.items.filter((p) => ICON[p.c]);
+  app.poiCats = poi.cats.filter((c) => ICON[c]);
   app.tours = tourList;
   addPoiMarkers(app.pois);
   setupLocator();

@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -19,6 +20,11 @@ AUDIO = os.path.join(HERE, "..", "web", "public", "audio", "tours")
 MANIFEST = os.path.join(HERE, "audio_manifest.json")
 API = "https://api.heygen.com/v3/models/audio/tts"
 VOICE = {"name": "tobias_pitch", "id": "bab9f8533b7d43f0845a77712a8e9c03"}
+# Spoken spelling for words the voice gets wrong; the text shown in the app stays as written.
+PRONOUNCE = {
+    "de": {"Veste": "Feste"},  # Veste Coburg: like "Feste", not "Weste"
+    "en": {"Veste": "Fes-teh"},
+}
 FORMAT = {"encoding": "mp3", "sample_rate_hertz": 44100, "bitrate_bps": 64000}
 
 
@@ -42,6 +48,12 @@ def post(body):
             raise
 
 
+def spoken(text, lang):
+    for word, say in PRONOUNCE.get(lang, {}).items():
+        text = re.sub(rf"\b{word}\b", say, text)
+    return text
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lang", choices=["de", "en"], action="append")
@@ -56,7 +68,7 @@ def main():
         for i, stop in enumerate(tour["stops"]):
             for lang in ["de", "en"]:
                 key = f"{tour['id']}-{i:02d}-{lang}"
-                text = stop[lang]
+                text = spoken(stop[lang], lang)
                 h = hashlib.sha1(json.dumps([VOICE["id"], lang, text, FORMAT]).encode()).hexdigest()[:10]
                 fname = f"{key}-{h}.mp3"
                 wanted.add(fname)
