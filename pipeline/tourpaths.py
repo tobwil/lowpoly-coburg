@@ -39,14 +39,11 @@ def walk_graph():
     return g, dict(utm), edges, shapely.STRtree([e[2] for e in edges])
 
 
-def snap(G, p):
-    """Put a point onto the nearest way as a temporary node (so a route starts in front of the building)."""
-    g, utm, edges, tree = G
+def _snap_at(G, p, k):
+    """Temporary node where the way edges[k] passes closest to p; returns (node, distance)."""
+    g, utm, edges, _ = G
+    u, v, line = edges[k]
     pt = shapely.points(p[0], p[1])
-    hit = tree.query_nearest(pt, max_distance=SNAP_MAX)
-    if not len(hit):
-        return None
-    u, v, line = edges[int(hit[0])]
     d = line.project(pt)
     q = line.interpolate(d)
     key = ("snap", round(q.x, 1), round(q.y, 1))
@@ -55,23 +52,55 @@ def snap(G, p):
         g.add_edge(key, u, weight=max(d * w, 0.01))
         g.add_edge(key, v, weight=max((line.length - d) * w, 0.01))
         utm[key] = (q.x, q.y)
-    return key
+    return key, float(shapely.distance(pt, q))
 
 
-def leg(G, a, b):
-    """[(e, n), ...] walking from a to b, or None"""
+def snap(G, p, extra=25.0, n=8):
+    """Candidate start/end points: the nearest way and the other ways at most `extra` m further away.
+    A stop's point lies inside its building, and the single nearest way is often a side path that the
+    route can only reach with a detour (a V-shaped loop at the end); the router picks the best one."""
+    _, _, edges, tree = G
+    pt = shapely.points(p[0], p[1])
+    hit = tree.query_nearest(pt, max_distance=SNAP_MAX)
+    if not len(hit):
+        return []
+    d0 = float(shapely.distance(pt, edges[int(hit[0])][2]))
+    near = tree.query(pt, predicate="dwithin", distance=d0 + extra)
+    near = sorted((float(shapely.distance(pt, edges[int(k)][2])), int(k)) for k in near)[:n]
+    return [_snap_at(G, p, k) for _, k in near]
+
+
+def route(G, stops):
+    """One walking line per leg through all stops [(e, n), ...]. Each stop gets a single point on a way
+    (so legs meet), chosen together with the legs so that the whole tour is shortest (Viterbi over the
+    candidates from snap()). Returns a list of [(e, n), ...] or None per leg."""
     g, utm, _, _ = G
-    sa, sb = snap(G, a), snap(G, b)
-    if sa is None or sb is None:
-        return None
-    try:
-        path = nx.bidirectional_dijkstra(g, sa, sb, weight="weight")[1]
-    except nx.NetworkXNoPath:
-        return None
-    pts = [utm[n] for n in path]
-    if len(pts) < 2:
-        return None
-    return list(LineString(pts).simplify(1.0).coords)
+    cands = [snap(G, p) for p in stops]
+    if any(not c for c in cands):
+        return [None] * (len(stops) - 1)
+    best = [{k: (d, None) for k, d in cands[0]}]  # node -> (cost, previous node)
+    paths = []  # per leg: {(prev, node): path}
+    for i in range(1, len(stops)):
+        cur, legp = {}, {}
+        reach = 3 * float(np.hypot(*np.subtract(stops[i], stops[i - 1]))) + 600  # no detours beyond that
+        for pk, (pc, _) in best[-1].items():
+            dist, pth = nx.single_source_dijkstra(g, pk, cutoff=reach, weight="weight")
+            for k, d in cands[i]:
+                if k in dist and (k not in cur or pc + dist[k] + d < cur[k][0]):
+                    cur[k] = (pc + dist[k] + d, pk)
+                    legp[(pk, k)] = pth[k]
+        if not cur:
+            return [None] * (len(stops) - 1)
+        best.append(cur)
+        paths.append(legp)
+    node = min(best[-1], key=lambda k: best[-1][k][0])
+    out = []
+    for i in range(len(stops) - 1, 0, -1):
+        prev = best[i][node][1]
+        pts = [utm[n] for n in paths[i - 1][(prev, node)]]
+        out.append(list(LineString(pts).simplify(1.0).coords) if len(pts) >= 2 else None)
+        node = prev
+    return out[::-1]
 
 
 def add_paths(tours, labels):
@@ -84,11 +113,10 @@ def add_paths(tours, labels):
     n_ok = n_fail = 0
     for tour in tours:
         legs = []
-        for s0, s1 in zip(tour["stops"][:-1], tour["stops"][1:]):
-            a, b = by_name[s0["lm"]], by_name[s1["lm"]]
-            pts = leg(G, (a["x"] + OX, OY - a["z"]), (b["x"] + OX, OY - b["z"]))
+        pts_all = [(by_name[st["lm"]]["x"] + OX, OY - by_name[st["lm"]]["z"]) for st in tour["stops"]]
+        for k, pts in enumerate(route(G, pts_all)):
             if pts is None:
-                print(f"  tour {tour['id']}: no walking route {s0['lm']} -> {s1['lm']}")
+                print(f"  tour {tour['id']}: no walking route {tour['stops'][k]['lm']} -> {tour['stops'][k + 1]['lm']}")
                 legs.append([])
                 n_fail += 1
                 continue
