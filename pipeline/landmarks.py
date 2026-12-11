@@ -38,7 +38,9 @@ LANDMARKS = [
     # roofs, slate roof on the Fürstenbau, slate onion on the round Blauer Turm (LoD2: a low dome)
     {"key": "veste", "label": "Veste Coburg", "osm": ("way", 28077969), "wall": "#c8bca2", "roof": "#9c4d38",
      "roof_at": [((641230.0, 5569821.0), "#4f535b")],
-     "caps": [{"at": (641107.0, 5569850.0), "style": "onion_plain"}]},
+     "caps": [{"at": (641107.0, 5569850.0), "style": "onion_plain"}, {"at": (641224.2, 5569818.5), "style": "helm"},
+              {"at": (641120.5, 5569887.9), "style": "helm"}],
+     "openings": {"storey": 3.6, "spacing": 3.0, "min_top": 462.0, "trim": "#ddd1b8"}},
     # city gate towers: square shaft with a pointed-arch passage, (chamfered) octagonal clock storey,
     # slate "welsche Haube", open lantern, small cap and gilded ball. The LoD2 shell above the shaft is
     # replaced by a cleaner low-poly version measured from that shell (see details_gate).
@@ -56,10 +58,12 @@ LANDMARKS = [
     {"key": "arkaden", "built": 1843, "label": "Arkaden", "osm": ("way", 372704754), "wall": "#d5c5a2", "roof": "#c4b590",
      "no_windows": True, "wings": [372703238, 372703239]},
     # station building (1911-23, "late-baroque palace" style): light sandstone render, grey roofs
-    {"key": "bahnhof", "built": 1858, "label": None, "osm": ("way", 48659538), "wall": "#d9d1be", "roof": "#76726c"},
+    {"key": "bahnhof", "built": 1858, "label": None, "osm": ("way", 48659538), "wall": "#d9d1be", "roof": "#76726c",
+     "openings": {"storey": 5.0, "spacing": 3.2, "trim": "#e8e2d2"}},
     # neo-gothic castle: light walls, slate roofs, square clock tower with a tall onion dome and lantern
     {"key": "callenberg", "label": "Schloss Callenberg", "osm": ("node", 5362979095), "wall": "#ece7dc",
-     "roof": "#50545c", "caps": [{"at": (636996.3, 5571301.8), "style": "onion"}]},
+     "roof": "#50545c", "caps": [{"at": (636996.3, 5571301.8), "style": "onion"}],
+     "openings": {"storey": 3.8, "spacing": 2.6, "trim": "#f6f3ec"}},
     # ---- further landmarks: colours from the photos named, plus their most characteristic feature
     # Landestheater (LandestheaterCO.jpg): yellow sandstone, slate roof
     {"key": "theater", "built": 1837, "label": "Landestheater", "osm": ("way", 106392393), "wall": "#cfba92", "roof": "#5b5e66",
@@ -93,7 +97,7 @@ LANDMARKS = [
      "openings": {"storey": 3.8, "spacing": 2.6, "trim": "#f7f2e4"}},
     # Schloss Hohenfels (Coburg-Schloss-Hohenfels.jpg): Italianate villa in light sandstone, slate roofs
     {"key": "hohenfels", "built": 1837, "label": "Schloss Hohenfels", "osm": ("way", 366969978), "wall": "#d3c19e", "roof": "#585b62",
-     "openings": {"storey": 3.8, "spacing": 2.4, "shape": "round"}},
+     "openings": {"storey": 3.8, "spacing": 2.4, "shape": "round"}, "eave_balustrade": "#c9b791"},
     # Schloss Falkenegg (Coburg-Schloss-Falkenegg.jpg): red brick with sandstone trim, slate roofs
     {"key": "falkenegg", "built": 1847, "label": "Schloss Falkenegg", "osm": ("way", 276706516), "wall": "#b25c44", "roof": "#4c4f56",
      "openings": {"storey": 3.4, "spacing": 2.4, "shape": "pointed", "trim": "#dccbaa"}},
@@ -824,6 +828,19 @@ def tower_haube(parts, poly, z, style):
     h = math.sqrt(poly.area) / 2
     rot = math.pi / 8
     lathe(light, c[0], c[1], [(h * 1.0, z - 0.5), (h * 1.12, z - 0.3), (h * 1.12, z + 0.1), (h * 0.98, z + 0.1)], 8, rot)
+    if style == "helm":  # Veste: steep red tiled spire (Spitzhelm) with four small dormers and a ball
+        _, red = parts("#a24a33")
+        H = h * 2 * 1.8
+        lathe(red, c[0], c[1], [(h * 1.08, z + 0.1), (h * 0.62, z + H * 0.4), (0.0, z + H)], 8, rot)
+        for k in range(4):
+            a = math.pi / 4 + math.pi / 2 * k
+            d = np.array([math.cos(a), math.sin(a)])
+            q = c + d * h * 0.85
+            obox(red, q, (-d[1], d[0]), d, h * 0.35, -h * 0.3, 0.0, z + H * 0.12, z + H * 0.22)
+            pyramid(red, [tuple(q + np.array([-d[1], d[0]]) * sgn * h * 0.175 + d * dd) for sgn, dd in
+                          ((-1, -h * 0.3), (1, -h * 0.3), (1, 0.0), (-1, 0.0))], z + H * 0.22, h * 0.2)
+        lathe(gold, c[0], c[1], [(0.05, z + H - 0.2), (0.22, z + H + 0.05), (0.05, z + H + 0.3), (0.0, z + H + 1.0)], 6)
+        return
     if style == "onion_plain":  # no lantern: onion, knob and needle
         H = h * 2 * 0.95
         lathe(slate, c[0], c[1], [(h * 0.98, z + 0.1), (h * 1.1, z + H * 0.2), (h * 1.0, z + H * 0.42), (h * 0.55, z + H * 0.68),
@@ -1232,7 +1249,7 @@ def openings(parts, sh, cfg):
         t = (r[:, :2] - w["a"]) @ w["u"]
         top = float(min(r[t < w["L"] * 0.1][:, 2].max(), r[t > w["L"] * 0.9][:, 2].max()))
         g0 = max(w["z0"], sh.ground - 0.5)
-        if top - g0 < 2.5:
+        if top - g0 < 2.5 or top < cfg.get("min_top", -1e9):
             continue
         nb = max(1, int(w["L"] // sp))
         z = g0 + 0.9
@@ -1298,7 +1315,26 @@ def dormers(parts, sh, spacing=4.5):
             _tri(wall, (*a, zt), top_f, (*b, zt))
 
 
+def eave_balustrade(parts, sh, colour):
+    """Stone balustrade with a cornice along the eaves of flat or low-pitched classicist roofs
+    (Hohenfels, Edinburgh) or the parapets of a neo-gothic castle (Callenberg)."""
+    _, col = parts(colour)
+    for w in _walls(sh):
+        if w["L"] < 4.0 or w["z1"] - w["z0"] < 5.0:
+            continue
+        r = w["ring"]
+        t = (r[:, :2] - w["a"]) @ w["u"]
+        top = float(min(r[t < w["L"] * 0.1][:, 2].max(), r[t > w["L"] * 0.9][:, 2].max()))
+        if top < sh.eave - 1.0:  # only along the main eaves, not on low annexes
+            continue
+        a, b = w["a"], w["a"] + w["u"] * w["L"]
+        obox(col, (a + b) / 2, w["u"], w["n"], w["L"] + 0.4, -0.1, 0.35, top - 0.35, top)  # cornice
+        balustrade(col, a + w["n"] * 0.15, b + w["n"] * 0.15, top, h=0.9, step=0.6)
+
+
 def details_features(fp, sh, parts, lm):
+    if lm.get("eave_balustrade"):
+        eave_balustrade(parts, sh, lm["eave_balustrade"])
     if lm.get("openings"):
         openings(parts, sh, lm["openings"])
     if lm.get("curtain_wall"):
