@@ -1,0 +1,398 @@
+{
+ "altstadt-00-de": {
+  "duration": 39.2,
+  "file": "altstadt-00-de-f5ab299ea0.mp3",
+  "hash": "f5ab299ea0",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-00-en": {
+  "duration": 35.4,
+  "file": "altstadt-00-en-2865a51c8e.mp3",
+  "hash": "2865a51c8e",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-01-de": {
+  "duration": 37.2,
+  "file": "altstadt-01-de-412f86bc7c.mp3",
+  "hash": "412f86bc7c",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-01-en": {
+  "duration": 32.5,
+  "file": "altstadt-01-en-7851dfaeda.mp3",
+  "hash": "7851dfaeda",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-02-de": {
+  "duration": 33.1,
+  "file": "altstadt-02-de-c87aab8cdc.mp3",
+  "hash": "c87aab8cdc",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-02-en": {
+  "duration": 29.8,
+  "file": "altstadt-02-en-f74aa62180.mp3",
+  "hash": "f74aa62180",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-03-de": {
+  "duration": 36.9,
+  "file": "altstadt-03-de-10c98c2f6a.mp3",
+  "hash": "10c98c2f6a",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-03-en": {
+  "duration": 30.6,
+  "file": "altstadt-03-en-1a25c319f0.mp3",
+  "hash": "1a25c319f0",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-04-de": {
+  "duration": 38.7,
+  "file": "altstadt-04-de-0740077726.mp3",
+  "hash": "0740077726",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-04-en": {
+  "duration": 34.1,
+  "file": "altstadt-04-en-ff7bfea781.mp3",
+  "hash": "ff7bfea781",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-05-de": {
+  "duration": 34.4,
+  "file": "altstadt-05-de-eb98030167.mp3",
+  "hash": "eb98030167",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-05-en": {
+  "duration": 31.8,
+  "file": "altstadt-05-en-8672cc7699.mp3",
+  "hash": "8672cc7699",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-06-de": {
+  "duration": 30.8,
+  "file": "altstadt-06-de-87e990dc85.mp3",
+  "hash": "87e990dc85",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-06-en": {
+  "duration": 27.4,
+  "file": "altstadt-06-en-b4c56781b4.mp3",
+  "hash": "b4c56781b4",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-07-de": {
+  "duration": 30.6,
+  "file": "altstadt-07-de-1114a10878.mp3",
+  "hash": "1114a10878",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-07-en": {
+  "duration": 28.4,
+  "file": "altstadt-07-en-a8b67b8231.mp3",
+  "hash": "a8b67b8231",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-08-de": {
+  "duration": 27.8,
+  "file": "altstadt-08-de-a55c066eea.mp3",
+  "hash": "a55c066eea",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-08-en": {
+  "duration": 26.7,
+  "file": "altstadt-08-en-9ac089bc44.mp3",
+  "hash": "9ac089bc44",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-09-de": {
+  "duration": 32.3,
+  "file": "altstadt-09-de-6a4ee1fade.mp3",
+  "hash": "6a4ee1fade",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-09-en": {
+  "duration": 25.7,
+  "file": "altstadt-09-en-d3ffb5829d.mp3",
+  "hash": "d3ffb5829d",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-10-de": {
+  "duration": 43.0,
+  "file": "altstadt-10-de-10d32c286a.mp3",
+  "hash": "10d32c286a",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-10-en": {
+  "duration": 40.8,
+  "file": "altstadt-10-en-b65073fc1f.mp3",
+  "hash": "b65073fc1f",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-00-de": {
+  "duration": 31.2,
+  "file": "herzoge-00-de-f204f273ce.mp3",
+  "hash": "f204f273ce",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-00-en": {
+  "duration": 27.0,
+  "file": "herzoge-00-en-39be3a8b46.mp3",
+  "hash": "39be3a8b46",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-01-de": {
+  "duration": 32.1,
+  "file": "herzoge-01-de-e9b4bb25e1.mp3",
+  "hash": "e9b4bb25e1",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-01-en": {
+  "duration": 30.4,
+  "file": "herzoge-01-en-e7380c6c46.mp3",
+  "hash": "e7380c6c46",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-02-de": {
+  "duration": 36.7,
+  "file": "herzoge-02-de-364ccda144.mp3",
+  "hash": "364ccda144",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-02-en": {
+  "duration": 31.7,
+  "file": "herzoge-02-en-e9fe0e4904.mp3",
+  "hash": "e9fe0e4904",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-03-de": {
+  "duration": 27.4,
+  "file": "herzoge-03-de-343b378877.mp3",
+  "hash": "343b378877",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-03-en": {
+  "duration": 24.0,
+  "file": "herzoge-03-en-89cfc55f20.mp3",
+  "hash": "89cfc55f20",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-04-de": {
+  "duration": 24.5,
+  "file": "herzoge-04-de-f6a4c719bc.mp3",
+  "hash": "f6a4c719bc",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-04-en": {
+  "duration": 21.8,
+  "file": "herzoge-04-en-e4e337f03e.mp3",
+  "hash": "e4e337f03e",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-05-de": {
+  "duration": 35.8,
+  "file": "herzoge-05-de-bd24f97241.mp3",
+  "hash": "bd24f97241",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-05-en": {
+  "duration": 33.7,
+  "file": "herzoge-05-en-f811299cab.mp3",
+  "hash": "f811299cab",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-06-de": {
+  "duration": 35.0,
+  "file": "herzoge-06-de-d91f687677.mp3",
+  "hash": "d91f687677",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-06-en": {
+  "duration": 30.7,
+  "file": "herzoge-06-en-e26957dcf5.mp3",
+  "hash": "e26957dcf5",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-07-de": {
+  "duration": 33.0,
+  "file": "herzoge-07-de-e5cb8d9a2f.mp3",
+  "hash": "e5cb8d9a2f",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-07-en": {
+  "duration": 30.6,
+  "file": "herzoge-07-en-7fab27fa40.mp3",
+  "hash": "7fab27fa40",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-08-de": {
+  "duration": 34.2,
+  "file": "herzoge-08-de-cfaeaee0ea.mp3",
+  "hash": "cfaeaee0ea",
+  "voice": "tobias_pitch"
+ },
+ "herzoge-08-en": {
+  "duration": 30.3,
+  "file": "herzoge-08-en-4fbccea19d.mp3",
+  "hash": "4fbccea19d",
+  "voice": "tobias_pitch"
+ },
+ "luther-00-de": {
+  "duration": 33.9,
+  "file": "luther-00-de-e27a99395b.mp3",
+  "hash": "e27a99395b",
+  "voice": "tobias_pitch"
+ },
+ "luther-00-en": {
+  "duration": 29.4,
+  "file": "luther-00-en-c5fa66e5bc.mp3",
+  "hash": "c5fa66e5bc",
+  "voice": "tobias_pitch"
+ },
+ "luther-01-de": {
+  "duration": 30.5,
+  "file": "luther-01-de-614da91846.mp3",
+  "hash": "614da91846",
+  "voice": "tobias_pitch"
+ },
+ "luther-01-en": {
+  "duration": 26.4,
+  "file": "luther-01-en-f55593b9ed.mp3",
+  "hash": "f55593b9ed",
+  "voice": "tobias_pitch"
+ },
+ "luther-02-de": {
+  "duration": 40.3,
+  "file": "luther-02-de-dd03a830bb.mp3",
+  "hash": "dd03a830bb",
+  "voice": "tobias_pitch"
+ },
+ "luther-02-en": {
+  "duration": 36.9,
+  "file": "luther-02-en-9150f2382b.mp3",
+  "hash": "9150f2382b",
+  "voice": "tobias_pitch"
+ },
+ "luther-03-de": {
+  "duration": 25.9,
+  "file": "luther-03-de-4e5a806039.mp3",
+  "hash": "4e5a806039",
+  "voice": "tobias_pitch"
+ },
+ "luther-03-en": {
+  "duration": 24.2,
+  "file": "luther-03-en-aea180ae7c.mp3",
+  "hash": "aea180ae7c",
+  "voice": "tobias_pitch"
+ },
+ "luther-04-de": {
+  "duration": 33.0,
+  "file": "luther-04-de-9ac1f3aab7.mp3",
+  "hash": "9ac1f3aab7",
+  "voice": "tobias_pitch"
+ },
+ "luther-04-en": {
+  "duration": 31.1,
+  "file": "luther-04-en-9c227c31f5.mp3",
+  "hash": "9c227c31f5",
+  "voice": "tobias_pitch"
+ },
+ "royals-00-de": {
+  "duration": 29.7,
+  "file": "royals-00-de-ccab1df8f6.mp3",
+  "hash": "ccab1df8f6",
+  "voice": "tobias_pitch"
+ },
+ "royals-00-en": {
+  "duration": 26.5,
+  "file": "royals-00-en-c8c8179f65.mp3",
+  "hash": "c8c8179f65",
+  "voice": "tobias_pitch"
+ },
+ "royals-01-de": {
+  "duration": 38.4,
+  "file": "royals-01-de-d9da3c7342.mp3",
+  "hash": "d9da3c7342",
+  "voice": "tobias_pitch"
+ },
+ "royals-01-en": {
+  "duration": 33.6,
+  "file": "royals-01-en-b1abd91400.mp3",
+  "hash": "b1abd91400",
+  "voice": "tobias_pitch"
+ },
+ "royals-02-de": {
+  "duration": 41.0,
+  "file": "royals-02-de-d77cb3b863.mp3",
+  "hash": "d77cb3b863",
+  "voice": "tobias_pitch"
+ },
+ "royals-02-en": {
+  "duration": 35.3,
+  "file": "royals-02-en-df06a23620.mp3",
+  "hash": "df06a23620",
+  "voice": "tobias_pitch"
+ },
+ "royals-03-de": {
+  "duration": 30.7,
+  "file": "royals-03-de-46321cfcbf.mp3",
+  "hash": "46321cfcbf",
+  "voice": "tobias_pitch"
+ },
+ "royals-03-en": {
+  "duration": 26.9,
+  "file": "royals-03-en-15350d0104.mp3",
+  "hash": "15350d0104",
+  "voice": "tobias_pitch"
+ },
+ "royals-04-de": {
+  "duration": 34.8,
+  "file": "royals-04-de-093d0f9616.mp3",
+  "hash": "093d0f9616",
+  "voice": "tobias_pitch"
+ },
+ "royals-04-en": {
+  "duration": 30.9,
+  "file": "royals-04-en-b4f8ab09be.mp3",
+  "hash": "b4f8ab09be",
+  "voice": "tobias_pitch"
+ },
+ "royals-05-de": {
+  "duration": 26.9,
+  "file": "royals-05-de-8a43ada689.mp3",
+  "hash": "8a43ada689",
+  "voice": "tobias_pitch"
+ },
+ "royals-05-en": {
+  "duration": 23.0,
+  "file": "royals-05-en-84666b1b44.mp3",
+  "hash": "84666b1b44",
+  "voice": "tobias_pitch"
+ },
+ "royals-06-de": {
+  "duration": 33.1,
+  "file": "royals-06-de-6ea17c6b66.mp3",
+  "hash": "6ea17c6b66",
+  "voice": "tobias_pitch"
+ },
+ "royals-06-en": {
+  "duration": 28.4,
+  "file": "royals-06-en-933394716c.mp3",
+  "hash": "933394716c",
+  "voice": "tobias_pitch"
+ },
+ "royals-07-de": {
+  "duration": 37.0,
+  "file": "royals-07-de-395caea653.mp3",
+  "hash": "395caea653",
+  "voice": "tobias_pitch"
+ },
+ "royals-07-en": {
+  "duration": 32.5,
+  "file": "royals-07-en-0cd4ad782d.mp3",
+  "hash": "0cd4ad782d",
+  "voice": "tobias_pitch"
+ }
+}

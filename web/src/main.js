@@ -695,6 +695,7 @@ function openHash() {
 window.addEventListener('hashchange', openHash);
 
 onLang(() => {
+  tours.stopSpeech(); // the recording is in the old language
   document.title = t('title');
   for (const lm of app.landmarks) if (lm.label) { lm.label.el.textContent = lmLabel(lm); lm.label.w = 0; }
   clockTimer = 0;
