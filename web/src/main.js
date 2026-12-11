@@ -1027,7 +1027,7 @@ document.getElementById('btnSettings').addEventListener('click', () => sheet.tog
 document.getElementById('btnAbout').addEventListener('click', () => sheet.toggle(aboutView));
 document.getElementById('creditBtn').addEventListener('click', () => sheet.show(aboutView, { root: true }));
 document.getElementById('btnShare').addEventListener('click', () => {
-  if (sheet.root && sheet.root.key === 'share') return sheet.close();
+  if (sheet.section && sheet.section.key === 'share') return sheet.dismiss();
   const cur = sheet.current;
   const target = cur && cur.share ? cur.share() : null;
   loadShareSheet().then(() => sheet.show(lazy.shareView(app, target), { root: !cur || !cur.share })).catch((e) => console.warn('share', e));
@@ -1073,7 +1073,7 @@ sheet.onPeek(() => {
 });
 sheet.onChange(() => {
   measureShift();
-  const root = sheet.root, cur = sheet.current;
+  const root = sheet.section, cur = sheet.current; // above a running tour: what was opened on top of it
   for (const b of document.querySelectorAll('#dock button[data-view]')) b.setAttribute('aria-expanded', String(!!root && root.key === b.dataset.view));
   document.getElementById('btnSettings').setAttribute('aria-expanded', String(!!root && root.key === 'settings'));
   document.getElementById('btnAbout').setAttribute('aria-expanded', String(!!root && root.key === 'about'));

@@ -307,7 +307,7 @@ function search(app, q) {
   }
   for (const pl of app.districts || []) {
     const s = score(pl.name);
-    if (s >= 0) out.push({ s: s - 1, name: pl.name, kind: t('one_district'), id: 'Stadtteil ' + pl.name, go: () => { app.sheet.close(); app.flyTo(pl, 700); } });
+    if (s >= 0) out.push({ s: s - 1, name: pl.name, kind: t('one_district'), id: 'Stadtteil ' + pl.name, go: () => { app.sheet.dismiss(); app.flyTo(pl, 700); } });
   }
   return out.sort((a, b) => b.s - a.s || a.name.localeCompare(b.name, 'de'));
 }
