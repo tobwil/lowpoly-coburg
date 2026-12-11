@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ERA_TEXT, EPOCHS, TODAY } from '../src/eras.js';
 
-export const SITE = (process.env.SITE_URL || 'https://coburg-lowpoly.netlify.app').replace(/\/$/, '');
+export const SITE = (process.env.SITE_URL || 'https://minicoburg.de').replace(/\/$/, '');
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // previews show about two lines: cut at a word, not inside one
