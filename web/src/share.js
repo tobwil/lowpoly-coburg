@@ -165,12 +165,40 @@ function drawQR(canvas, text, { scale = 6, caption = '' } = {}) {
 // ---------------------------------------------------------------- share sheet
 const eraName = (y) => pick(ERA_TEXT[y]).title;
 
+// what a messenger will show for the link: picture, title and a line of text (the share page's Open Graph tags)
+function previewCard(app, target) {
+  let title = 'Mini-Coburg', text = t('shareCardText'), img = 'start';
+  const cut = (s) => { s = String(s || ''); return s.length > 120 ? s.slice(0, s.lastIndexOf(' ', 120)) + ' …' : s; };
+  if (target.kind === 'lm') {
+    const lm = app.landmarks.find((x) => x.id === target.id);
+    const info = lm && lm.info;
+    title = target.name; img = target.id;
+    text = cut(info && (lang === 'en' && info.en && info.en.x ? info.en.x : info.x)) || text;
+  } else if (target.kind === 'tour') {
+    const tour = app.tours.find((x) => 'tour-' + x.id === target.id);
+    title = target.name; img = target.id; text = cut(tour && pick(tour).intro) || text;
+  } else if (target.kind === 'time') {
+    const y = Number(target.id.slice(5));
+    title = target.name; img = target.id; text = cut(pick(ERA_TEXT[y]).lead);
+  } else if (target.kind === 'poi') {
+    title = target.name;
+  }
+  const src = new URL(`og/${img}.jpg`, root()).toString();
+  return h('div', { class: 'ogcard', 'aria-label': t('sharePreview') },
+    h('img', { src, alt: '', loading: 'lazy' }),
+    h('div', { class: 'ogtext' },
+      h('b', { text: title }),
+      h('span', { class: 'small', text }),
+      h('span', { class: 'small muted', text: root().host })));
+}
+
 export function shareView(app, initial) {
   // what the camera shows right now, taken before the sheet slides in
   const here = { kind: 'view', id: 'view', name: t('shareView'), v: app.currentView() };
   const shot = app.snapshot ? app.snapshot() : null;
   let pic = null;
   let target = initial || here;
+  let qrOpen = false;
   return {
     key: 'share',
     title: () => t('shareTitle'),
@@ -204,33 +232,35 @@ export function shareView(app, initial) {
         app.sheet.render();
       });
 
-      const input = h('input', { type: 'text', readonly: true, value: url, 'aria-label': 'URL' });
-      input.addEventListener('focus', () => input.select());
-      const copyBtn = h('button', { class: 'btn primary', text: t('copy') });
+      // 1) send to friends: messengers and social networks show the preview card of the link
+      const files = canShareFiles();
+      const card = previewCard(app, target);
+      const copyBtn = h('button', { class: 'btn' + (navigator.share ? '' : ' primary'), text: t('copy') });
       copyBtn.addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(url); } catch { input.select(); document.execCommand?.('copy'); }
+        try { await navigator.clipboard.writeText(url); } catch { qr.open = true; input.focus(); input.select(); return; } // no clipboard: show the link to copy by hand
         copyBtn.textContent = t('copied');
         setTimeout(() => { copyBtn.textContent = t('copy'); }, 1600);
       });
-      const row = h('div', { class: 'sharebox' }, input, copyBtn);
+      const send = navigator.share ? h('button', {
+        class: 'btn primary', text: t('shareSend'),
+        on: { click: () => navigator.share({ title: label ? 'Mini-Coburg · ' + label : 'Mini-Coburg', url }).catch(() => {}) },
+      }) : null;
       const sec1 = h('div', { class: 'sec' }, h('label', { for: 'shareTarget', class: 'muted', style: 'display:block;margin-bottom:4px', text: t('shareWhat') }), sel);
-      const sec2 = h('div', { class: 'sec' }, row);
-      if (navigator.share) {
-        sec2.append(h('div', { class: 'actions', style: 'margin-top:8px' }, h('button', {
-          class: 'btn', text: t('shareNative'),
-          on: { click: () => navigator.share({ title: label ? 'Mini-Coburg · ' + label : 'Mini-Coburg', url }).catch(() => {}) },
-        })));
-      }
+      const sec2 = h('div', { class: 'sec' },
+        h('h3', { text: '💬 ' + t('shareFriends') }),
+        h('p', { class: 'muted small', style: 'margin:0 0 8px', text: t('shareFriendsHint') }),
+        h('div', { class: 'actions', style: 'margin-bottom:10px' }, send, copyBtn),
+        h('p', { class: 'muted small', style: 'margin:0 0 4px', text: t('shareCardIs') }),
+        card);
       body.append(sec1, sec2);
 
-      // picture of the view the sheet was opened on
+      // 2) a picture of the view the sheet was opened on
       if (shot) {
         if (!pic) pic = imageFile(captionBar(shot, ''), 'minicoburg.png');
         const thumb = h('img', { class: 'shot', alt: t('sharePic') });
         pic.ready.then((f) => { if (f) { thumb.src = URL.createObjectURL(f); thumb.onload = () => URL.revokeObjectURL(thumb.src); } });
-        const files = canShareFiles();
         body.append(h('div', { class: 'sec' },
-          h('h3', { text: t('sharePic') }),
+          h('h3', { text: '📷 ' + t('sharePic') }),
           h('p', { class: 'muted small', style: 'margin:0 0 6px', text: t('sharePicHint') }),
           thumb,
           h('div', { class: 'actions', style: 'margin-top:8px' }, h('button', {
@@ -239,6 +269,9 @@ export function shareView(app, initial) {
           }))));
       }
 
+      // 3) on site: QR code and plain link for signs, posters and flyers (folded away, it is the rarer case)
+      const input = h('input', { type: 'text', readonly: true, value: url, 'aria-label': 'URL' });
+      input.addEventListener('focus', () => input.select());
       const canvas = h('canvas', { class: 'qr', role: 'img', 'aria-label': 'QR ' + url });
       drawQR(canvas, url, { scale: 4 });
       const dl = h('button', { class: 'btn', text: '⬇ ' + t('qrDownload') });
@@ -252,8 +285,13 @@ export function shareView(app, initial) {
         a.click();
         a.remove();
       });
-      const sec3 = h('div', { class: 'sec' }, h('p', { class: 'muted small', style: 'margin:0', text: t('qrHint') }), canvas, dl);
-      body.append(sec3, h('p', { class: 'muted small', style: 'margin:8px 0 0', text: t('shareNote') }));
+      const qr = h('details', { class: 'sec qrsec' },
+        h('summary', { text: '🪧 ' + t('shareSigns') }),
+        h('p', { class: 'muted small', style: 'margin:6px 0', text: t('qrHint') }),
+        h('div', { class: 'sharebox' }, input), canvas, dl);
+      qr.open = qrOpen;
+      qr.addEventListener('toggle', () => { qrOpen = qr.open; });
+      body.append(qr, h('p', { class: 'muted small', style: 'margin:8px 12px' , text: t('shareNote') }));
     },
   };
 }
