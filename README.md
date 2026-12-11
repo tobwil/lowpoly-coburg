@@ -23,6 +23,8 @@ Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gel
 - **Deutsch und Englisch**: Umschalter oben rechts (DE/EN). Die Sprache wird gemerkt und sonst aus der Browsersprache gewählt; `?lang=en` erzwingt Englisch. Alle Wahrzeichen-Texte, Touren und Bedienelemente gibt es in beiden Sprachen.
 - **Orte mit Filtern** („Orte“): Museen, Gastronomie, Hotels, Parkhäuser, Toiletten und Tourist-Info aus OpenStreetMap (`pipeline/poi.py`), mit Adresse, Öffnungszeiten samt „jetzt geöffnet/geschlossen“, Website, Telefon und Routenlink. Aktive Kategorien erscheinen als Symbole auf der Karte. Für Veste, Ehrenburg und Tourist-Information gibt es geprüfte Öffnungszeiten, Eintrittspreise und Ticket-Links (`pipeline/poi_extra.json`, Stand 11.12.2026). Die Angaben sollten vor jeder Saison geprüft werden.
 - **Geführte Touren** („Touren“): Altstadt, Auf Luthers Spuren, Die Herzöge, Coburg und das britische Königshaus (`pipeline/tours.json`). Die Kamera fliegt von Station zu Station. „Vorlesen“ spricht den Text mit der Sprachausgabe des Geräts, „Automatisch weiter“ spielt die Tour durch.
+- **Standort und Drohnenansicht** („Standort“): zeigt die eigene GPS-Position mit Genauigkeitskreis und Blickrichtung (Kompass). Die Kamera folgt wie eine Drohne und dreht sich mit der Blickrichtung; Verschieben beendet das Folgen. Auf Touren erscheinen Entfernung, Richtung und eine Linie zur nächsten Station; wer bis auf etwa 35 m an eine Station herankommt, bekommt sie automatisch geöffnet und vorgelesen. Die Position bleibt auf dem Gerät und wird nicht übertragen. Im Claude-Artifact ist der Standort wegen der Einbettung nicht verfügbar.
+- **Erzählte Touren mit Sprecherstimme**: Die Tourtexte sind als Erzählung geschrieben (Luther, Herzöge, Königshäuser, Persönlichkeiten). `pipeline/tts.py` vertont sie mit HeyGen (Stimme „tobias_pitch“, Deutsch und Englisch) nach `web/public/audio/tours/`. Es nimmt nur geänderte Texte neu auf; ohne Aufnahme fällt der Player auf die Sprachausgabe des Geräts zurück. Die Stimme ist als KI-generiert gekennzeichnet.
 - **Anreise**: Parkhäuser mit Stellplatzzahl, Bahn und Bus, Tourist-Information. Für freie Plätze in Echtzeit gibt es in Coburg derzeit keine offene Schnittstelle. Die Funktion `/api/parking` (`web/netlify/functions/parking.mts`) ist dafür vorbereitet: Sobald `PARKING_FEED_URL` in Netlify gesetzt ist, zeigt die Karte die freien Plätze automatisch an.
 - **Teilen und QR-Codes**: Jedes Wahrzeichen, jeder Ort und jede Tour hat einen eigenen Link, der direkt mit offener Infokarte startet, z. B. `#schloss-ehrenburg` (kurz `#ehrenburg`), `#veste-coburg`, `#tour-royals`, `#poi-tourist-information-coburg`. Der Teilen-Dialog zeigt den Link, einen QR-Code und lädt ihn als PNG mit Beschriftung herunter (für Schilder und Flyer).
 - **Bedienung auf allen Geräten**: Eine Leiste unten (Orte, Touren, Anreise) und ein Panel, das auf breiten Bildschirmen rechts und auf Tablets und Handys als Blatt von unten erscheint. Die Kamera rückt das gewählte Ziel in den freien Teil des Bildschirms.
@@ -72,6 +74,7 @@ npx vite preview        # lokal ansehen
 - `pipeline/content.py`: Texte, Share-IDs, Touren und Orte; läuft am Ende von `build.py` und lässt sich nach Textänderungen allein ausführen (`python content.py`), ohne die Stadt neu zu bauen
 - `pipeline/poi.py`, `pipeline/poi_extra.json`: Orte aus OSM plus kuratierte Besucherdaten
 - `pipeline/tours.json`: Touren (Stationen verweisen auf Wahrzeichen, Texte DE/EN)
+- `pipeline/tts.py`, `pipeline/audio_manifest.json`: Vertonung der Touren mit HeyGen (von Hand, `HEYGEN_API_KEY` nötig)
 - `pipeline/landmarks.py`: Farben, Zusatzgeometrie und Beschriftung der Wahrzeichen
 - `pipeline/transit.py`: GTFS-Fahrten im Stadtgebiet, Routing auf dem OSM-Netz, Sichtbarkeit innerhalb der Stadt
 - `web/src/world.js`: Streaming der 1-km-Kacheln und Detailstufen, Fenster-Shader
@@ -80,7 +83,8 @@ npx vite preview        # lokal ansehen
 - `web/src/i18n.js`: Oberflächentexte DE/EN
 - `web/src/sheet.js`: das eine Panel (Seitenpanel bzw. Blatt von unten) mit Zurück-Stapel
 - `web/src/places.js`, `web/src/oh.js`: Wahrzeichen- und Ortskarten, Filter, Anreise, Öffnungszeiten-Auswertung
-- `web/src/tours.js`: Tour-Player mit Sprachausgabe
+- `web/src/tours.js`: Tour-Player mit Aufnahmen bzw. Sprachausgabe, Auslösung bei Ankunft
+- `web/src/locate.js`: GPS, Kompass, Positionsmarker, Drohnenkamera
 - `web/src/share.js`: Links, Hash-Auflösung, QR-Codes
 
 ## Tägliche Aktualisierung (GitHub Action → Netlify)
