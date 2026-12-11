@@ -47,7 +47,8 @@ export const ERA_TEXT = {
       items: ['Erhalten sind nur Spitaltor, Judentor und das äußere Ketschentor',
         'Neu: Schlossplatz mit Arkaden, Landestheater, Reithalle, Palais Edinburgh, Bahnhof',
         'Die Stadt wächst nach Westen zum Bahnhof und entlang der Ausfallstraßen',
-        'Ketschendorf, Cortendorf, Neuses und Wüstenahorn gehören erst ab 1934 zur Stadt'],
+        'Ketschendorf, Cortendorf, Neuses und Wüstenahorn gehören erst ab 1934 zur Stadt',
+        'Noch herzoglich: Erst nach der Volksabstimmung vom 30. November 1919 (rund 88 Prozent gegen Thüringen) kommt Coburg am 1. Juli 1920 zu Bayern'],
     },
     en: {
       title: 'Coburg around 1900',
@@ -55,9 +56,10 @@ export const ERA_TEXT = {
       items: ['Only the Spitaltor, the Judentor and the outer Ketschentor survive',
         'New: Schlossplatz with the Arkaden, Landestheater, Reithalle, Palais Edinburgh, station',
         'The town grows west towards the station and along the main roads',
-        'Ketschendorf, Cortendorf, Neuses and Wüstenahorn only join the town in 1934'],
+        'Ketschendorf, Cortendorf, Neuses and Wüstenahorn only join the town in 1934',
+        'Still a duchy: only after the referendum of 30 November 1919 (around 88 per cent against Thuringia) does Coburg join Bavaria on 1 July 1920'],
     },
-    src: ['lehfeldt', 'denkmal', 'liste', 'coburg'],
+    src: ['lehfeldt', 'denkmal', 'liste', 'coburg', 'freistaat'],
   },
   [TODAY]: {
     de: { title: 'Coburg heute', lead: 'Die Stadt, wie sie heute ist, mit Bussen und Zügen nach Fahrplan.', items: [] },
