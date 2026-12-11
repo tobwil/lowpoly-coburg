@@ -939,21 +939,70 @@ def details_bahnhof(fp, sh, parts):
 # --------------------------------------------------------------------------- market square furniture
 MONUMENTS = [
     # Prinz-Albert-Denkmal (1865, bronze by W. Theed on a granite pedestal), faces the Rathaus
-    {"kind": "albert", "osm": 257040514, "face": "rathaus"},
+    {"kind": "statue", "osm": 257040514, "face": "rathaus", "stone": "#77746f", "steps": "#8c8983",
+     "pedestal": 4.3, "figure": 3.0, "width": 2.1},
     # Renaissance box fountains beside the Rathaus: octagonal basin, column with a lion
     {"kind": "brunnen", "osm": 252301632},
     {"kind": "brunnen", "osm": 252301631},
+    # Herzog-Ernst-I.-Denkmal on the Schlossplatz (1849, Schwanthaler): bronze on a light stone
+    # pedestal, looking towards the Hofgarten (east); proportions from Coburg-Schloß-Ehrenburg.jpg
+    {"kind": "statue", "osm": 309791358, "face": (1.0, 0.0), "stone": "#cdc2aa", "steps": "#bdb29b",
+     "pedestal": 4.6, "figure": 3.2, "width": 2.3},
+    # Herzog-Ernst-II.-Denkmal at the top of the Schlossplatz (1899, Eberlein): 5.4 m bronze rider on a
+    # 6 m pedestal clad in blue granite, facing down to the Schlossplatz (west)
+    {"kind": "rider", "osm": 310723868, "face": (-1.0, 0.0), "stone": "#5d6670", "steps": "#717880",
+     "pedestal": 6.0, "figure": 5.4, "width": 3.4},
+    # Prinz-Friedrich-Josias-Denkmal on the Theaterplatz (1904, August Sommer)
+    {"kind": "statue", "osm": 256703053, "face": (0.0, -1.0), "stone": "#8f8b84", "steps": "#a19d95",
+     "pedestal": 3.6, "figure": 2.8, "width": 1.9},
 ]
 
 
+def _pedestal(stone, steps, x, y, rot, g, w, H):
+    """Two steps, plinth, die and cornice, square, total height H above the ground g."""
+    sq = lambda r, z0, z1, col: prism(col, ngon(x, y, r * math.sqrt(2), 4, rot), z0, z1, cap=True)  # r: half width
+    sq(w * 1.24, g - 1.0, g + H * 0.07, steps)
+    sq(w * 0.98, g + H * 0.07, g + H * 0.14, steps)
+    sq(w * 0.62, g + H * 0.14, g + H * 0.3, stone)
+    sq(w * 0.5, g + H * 0.3, g + H * 0.9, stone)
+    sq(w * 0.62, g + H * 0.9, g + H, stone)
+
+
+def _standing(bronze, x, y, f, z, h):
+    """Standing bronze figure of height h facing f: robe, cloak, torso, head, staff held forward."""
+    s = h / 3.0
+    lathe(bronze, x, y, [(0.55 * s, z), (0.5 * s, z + 0.3 * s), (0.42 * s, z + 1.3 * s), (0.36 * s, z + 1.5 * s)], 8)
+    lathe(bronze, x, y, [(0.36 * s, z + 1.5 * s), (0.42 * s, z + 2.2 * s), (0.3 * s, z + 2.45 * s), (0.14 * s, z + 2.5 * s)], 8)
+    lathe(bronze, x, y, [(0.14 * s, z + 2.5 * s), (0.17 * s, z + 2.65 * s), (0.16 * s, z + 2.95 * s), (0.0, z + 3.05 * s)], 6)
+    tip = np.array([x, y]) + f * 0.75 * s
+    prism(bronze, ngon(tip[0], tip[1], 0.06 * s, 4), z + 0.9 * s, z + 2.2 * s, cap=False)
+
+
+def _rider(bronze, x, y, f, z, h):
+    """Equestrian bronze of height h facing f: horse body, legs, neck and head, rider on top."""
+    side = np.array([-f[1], f[0]])
+    L = h * 0.55  # horse length
+    hb = h * 0.42  # height of the horse's back
+    leg = h * 0.27
+    for along in (-L * 0.36, L * 0.36):  # legs
+        for s_ in (-1, 1):
+            p = np.array([x, y]) + f * along + side * s_ * h * 0.07
+            prism(bronze, ngon(p[0], p[1], h * 0.035, 4, math.pi / 4), z, z + leg + 0.1, cap=False)
+    c = np.array([x, y])
+    obox(bronze, c, side, f, h * 0.22, -L / 2, L / 2, z + leg, z + hb, top=True)  # barrel
+    # neck rising to the head, tail
+    obox(bronze, c + f * L * 0.42, side, f, h * 0.13, 0.0, L * 0.16, z + hb - 0.2 * h * 0.1, z + hb + h * 0.2, top=True)
+    obox(bronze, c + f * L * 0.5, side, f, h * 0.1, 0.0, L * 0.24, z + hb + h * 0.1, z + hb + h * 0.2, top=True)
+    obox(bronze, c - f * L * 0.5, side, f, h * 0.05, -L * 0.08, 0.0, z + leg * 0.7, z + hb, top=True)
+    # rider: legs astride, torso, head
+    obox(bronze, c, side, f, h * 0.3, -h * 0.06, h * 0.08, z + hb - h * 0.14, z + hb + 0.05, top=True)
+    lathe(bronze, x, y, [(h * 0.09, z + hb), (h * 0.1, z + hb + h * 0.25), (h * 0.06, z + hb + h * 0.32)], 8)
+    lathe(bronze, x, y, [(h * 0.03, z + hb + h * 0.32), (h * 0.045, z + hb + h * 0.37), (0.0, z + hb + h * 0.42)], 6)
+
+
 def monument_details(parts, height_at, rathaus_fp):
+    """[(utm x, y, palette index, triangles)] for the monuments and fountains in MONUMENTS."""
     nodes, ways, rels, utm = load_osm()
-    _, granite = parts("#77746f")
-    _, granite_l = parts("#8c8983")
-    _, bronze = parts("#4d5f55")
-    _, sand = parts("#b9b2a5")
-    _, sand_d = parts("#a39b8d")
-    _, water = parts("#5f7f8f")
     out = []
     for m in MONUMENTS:
         if m["osm"] not in nodes:
@@ -961,25 +1010,25 @@ def monument_details(parts, height_at, rathaus_fp):
         lon, lat, _ = nodes[m["osm"]]
         x, y = to_utm(lon, lat)
         g = float(height_at(x, y))
-        if m["kind"] == "albert":
-            f = np.array(rathaus_fp.centroid.coords[0]) - (x, y) if rathaus_fp is not None else np.array([0.0, -1.0])
+        if m["kind"] in ("statue", "rider"):
+            _, stone = parts(m["stone"])
+            _, steps = parts(m["steps"])
+            _, bronze = parts("#4d5f55")
+            if m["face"] == "rathaus":
+                f = np.array(rathaus_fp.centroid.coords[0]) - (x, y) if rathaus_fp is not None else np.array([0.0, -1.0])
+            else:
+                f = np.array(m["face"], dtype=np.float64)
             f /= np.linalg.norm(f)
             rot = math.atan2(f[1], f[0]) + math.pi / 4
-            sq = lambda r, z0, z1, col: prism(col, ngon(x, y, r * math.sqrt(2), 4, rot), z0, z1, cap=True)
-            sq(2.6, g - 1.0, g + 0.3, granite_l)  # two steps
-            sq(2.05, g + 0.3, g + 0.6, granite_l)
-            sq(1.3, g + 0.6, g + 1.3, granite)    # plinth
-            sq(1.05, g + 1.3, g + 3.9, granite)   # die
-            sq(1.3, g + 3.9, g + 4.3, granite)    # cornice
-            # bronze figure (~3 m): legs/robe, cloak, torso, shoulders, head
-            z = g + 4.3
-            lathe(bronze, x, y, [(0.55, z), (0.5, z + 0.3), (0.42, z + 1.3), (0.36, z + 1.5)], 8)
-            lathe(bronze, x, y, [(0.36, z + 1.5), (0.42, z + 2.2), (0.3, z + 2.45), (0.14, z + 2.5)], 8)
-            lathe(bronze, x, y, [(0.14, z + 2.5), (0.17, z + 2.65), (0.16, z + 2.95), (0.0, z + 3.05)], 6)
-            # staff, raised forward
-            tip = np.array([x, y]) + f * 0.75
-            prism(bronze, ngon(tip[0], tip[1], 0.06, 4), z + 0.9, z + 2.2, cap=False)
+            _pedestal(stone, steps, x, y, rot, g, m["width"], m["pedestal"])
+            if m["kind"] == "statue":
+                _standing(bronze, x, y, f, g + m["pedestal"], m["figure"])
+            else:
+                _rider(bronze, x, y, f, g + m["pedestal"], m["figure"])
         else:
+            _, sand = parts("#b9b2a5")
+            _, sand_d = parts("#a39b8d")
+            _, water = parts("#5f7f8f")
             lathe(sand_d, x, y, [(2.1, g - 1.0), (2.1, g + 0.15), (2.2, g + 0.15)], 8, math.pi / 8)  # plinth
             r8 = ngon(x, y, 2.0, 8, math.pi / 8)
             prism(sand, r8, g + 0.15, g + 1.05, cap=False)
@@ -1055,7 +1104,7 @@ class Landmarks:
             for idx, tris in buckets.items():
                 if tris:
                     out.append((rathaus["ch"], np.array(tris, dtype=np.float64).reshape(-1, 3), idx))
-            print(f"  market square monuments: {sum(len(t) for t in buckets.values())} detail triangles")
+            print(f"  monuments and fountains: {sum(len(t) for t in buckets.values())} detail triangles")
         for it in self.items:
             gen = DETAILS.get(it["key"])
             if not gen or not it["surfaces"]:
