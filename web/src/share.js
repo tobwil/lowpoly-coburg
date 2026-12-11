@@ -17,7 +17,7 @@ export function hashFor(target) {
   return target.id; // landmarks, tours ("tour-luther") and eras ("zeit-1530")
 }
 
-/** the app's own address (without page, hash and query), e.g. https://coburg-lowpoly.netlify.app/ */
+/** the app's own address (without page, hash and query), e.g. https://minicoburg.de/ */
 export function root() {
   const u = new URL('./', location.href);
   u.hash = ''; u.search = '';
