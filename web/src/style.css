@@ -77,9 +77,11 @@ button.link:hover, button.link[aria-expanded="true"] { color: var(--accent); }
 #credit {
   position: fixed; z-index: 9; right: var(--gap); bottom: calc(var(--gap) + var(--safe-b));
   max-width: calc(50vw - 200px); text-align: right;
-  background: rgba(251, 246, 236, 0.8); border: 0; padding: 2px 6px; font-size: 10px; color: var(--muted); cursor: pointer;
+  background: rgba(251, 246, 236, 0.8); border: 0; padding: 2px 6px; font-size: 10px; color: var(--muted);
 }
-#credit:hover { color: var(--accent); }
+#credit button { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: inherit; }
+#credit a { color: inherit; }
+#credit button:hover, #credit a:hover { color: var(--accent); }
 
 /* ---------------------------------------------------------------- sheet: side panel on wide screens, bottom sheet below */
 #sheet {
