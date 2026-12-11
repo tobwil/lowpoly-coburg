@@ -32,6 +32,7 @@ from shapely.geometry import Polygon
 from shapely.strtree import STRtree
 
 import altstadt
+import history
 import landmarks
 import ring
 from geo import (BASE_H, CHUNK, E0, E1, N0, N1, NCX, NCY, OUT, OX, OY, RAW, RING, WORK, TERRAIN_STEP as STEP,
@@ -174,28 +175,36 @@ def chunk_of(e, n):
 
 
 class MeshAcc:
-    """Accumulates triangle soup (UTM xyz + palette index) per chunk."""
+    """Accumulates triangle soup (UTM xyz + palette index + year built) per chunk.
+
+    The year (0 = always there) lets the time slider hide buildings that did not stand yet."""
 
     def __init__(self):
         self.pos = defaultdict(list)
         self.col = defaultdict(list)
+        self.year = defaultdict(list)
 
-    def add(self, ch, tri_verts, pal_idx):
+    def add(self, ch, tri_verts, pal_idx, year=0):
         self.pos[ch].append(tri_verts)
         self.col[ch].append(np.full(len(tri_verts), pal_idx, dtype=np.int32))
+        self.year[ch].append(np.full(len(tri_verts), year, dtype=np.int32))
 
     def export(self, ch):
         if ch not in self.pos:
             return None
         p = np.vstack(self.pos[ch])
         c = np.concatenate(self.col[ch])
+        y = np.concatenate(self.year[ch])
         lp = np.column_stack([p[:, 0] - OX, p[:, 2] - BASE_H, -(p[:, 1] - OY)])
         q = np.round(lp * 10).astype(np.int64)
-        key = np.column_stack([q, c])
+        key = np.column_stack([q, c, y])
         _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
-        faces = inv.reshape(-1, 3)
+        faces = inv.ravel().reshape(-1, 3)
         faces = faces[(faces[:, 0] != faces[:, 1]) & (faces[:, 1] != faces[:, 2]) & (faces[:, 0] != faces[:, 2])]
-        return {"p": q[first].ravel().tolist(), "c": c[first].tolist(), "i": faces.ravel().tolist()}, len(faces)
+        out = {"p": q[first].ravel().tolist(), "c": c[first].tolist(), "i": faces.ravel().tolist()}
+        if y.any():
+            out["y"] = y[first].tolist()  # year built per vertex (0 = always)
+        return out, len(faces)
 
 
 # --------------------------------------------------------------------------- buildings
@@ -298,6 +307,7 @@ def load_buildings(poly):
             if override:
                 wall_c = override["wall"] or wall_c
                 roof_c = landmarks.roof_override(override, ground) or override["roof"] or roof_c
+            year = landmarks.built(override)
             win = 1 if (has_windows(function, height) and not (override and override.get("no_windows"))) else 0
             if old_town and has_windows(function, height):
                 win = a_style
@@ -324,7 +334,7 @@ def load_buildings(poly):
                 idx = wall_i
                 if kind == "RoofSurface":
                     idx = roof_i
-                lod0.add(ch, verts[tris.ravel()], idx)
+                lod0.add(ch, verts[tris.ravel()], idx, year)
             if override:
                 lm.collect(override, surfaces, ch)
             elif old_town and rtype != "1000":
@@ -337,15 +347,15 @@ def load_buildings(poly):
                 if len(g2) >= 3:
                     fp = Polygon(g2[:, :2]).buffer(0)
                     if fp.geom_type == "Polygon" and fp.area >= 30:
-                        add_prism(lod1, ch, fp.simplify(1.2), zmin - SKIRT, zroof_mean, wall_i, roof_i)
+                        add_prism(lod1, ch, fp.simplify(1.2), zmin - SKIRT, zroof_mean, wall_i, roof_i, year)
             count += 1
         log(f"  {os.path.basename(path)}: {count - n_before} buildings ({time.time() - t:.0f}s)")
     log(f"  {count} buildings inside the city")
     log(f"  old town: {old.count}")
     extra = lm.details(PAL, height_at)
-    for ch, tri_verts, pal_i in extra:
-        lod0.add(ch, tri_verts, pal_i)
-        lod1.add(ch, tri_verts, pal_i)
+    for ch, tri_verts, pal_i, year in extra:
+        lod0.add(ch, tri_verts, pal_i, year)
+        lod1.add(ch, tri_verts, pal_i, year)
     return lod0, lod1, count, (np.array(tops).reshape(-1, 3), lm.detail_tops)
 
 
@@ -407,7 +417,7 @@ def canopy(acc, ch, surfaces, zmin, roof_i):
     return True
 
 
-def add_prism(acc, ch, fp, z0, z1, wall_i, roof_i):
+def add_prism(acc, ch, fp, z0, z1, wall_i, roof_i, year=0):
     if fp.is_empty or fp.geom_type != "Polygon":
         return
     ring = np.array(fp.exterior.coords)[:-1]
@@ -418,13 +428,13 @@ def add_prism(acc, ch, fp, z0, z1, wall_i, roof_i):
     tris = earcut.triangulate_float64(ring, np.array([len(ring)], dtype=np.uint32)).reshape(-1, 3)
     top = np.column_stack([ring, np.full(len(ring), z1)])
     # earcut keeps input orientation: CCW ring -> upward normal for (a, b, c)
-    acc.add(ch, top[tris.ravel()], roof_i)
+    acc.add(ch, top[tris.ravel()], roof_i, year)
     a = np.column_stack([ring, np.full(len(ring), z0)])
     b = np.column_stack([np.roll(ring, -1, axis=0), np.full(len(ring), z0)])
     c = np.column_stack([np.roll(ring, -1, axis=0), np.full(len(ring), z1)])
     d = np.column_stack([ring, np.full(len(ring), z1)])
     quads = np.stack([a, b, c, a, c, d], axis=1).reshape(-1, 3)
-    acc.add(ch, quads, wall_i)
+    acc.add(ch, quads, wall_i, year)
 
 
 # --------------------------------------------------------------------------- ground (OSM)
@@ -738,6 +748,7 @@ def main():
 
 
     lm_labels = landmarks.labels(height_at, *roof_tops)
+    lm_labels += history.build(height_at)  # walls, moats and lost gates for the time slider
     # landmark texts, tours and POIs are added by content.py (also run on its own after text edits)
     meta = {
         "crs": "EPSG:25832",

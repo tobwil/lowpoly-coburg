@@ -23,7 +23,7 @@ MARKT = (640039.0, 5569198.0)  # centre of the market square (OSM way 23290009)
 LANDMARKS = [
     # neo-gothic front on the Schlossplatz: pinnacles on the pavilion corners and along the square,
     # main tower with a slate welsche Haube and lantern (LoD2 has a plain pyramid there)
-    {"key": "ehrenburg", "label": "Schloss Ehrenburg", "osm": ("relation", 5541544),
+    {"key": "ehrenburg", "built": 1543, "label": "Schloss Ehrenburg", "osm": ("relation", 5541544),
      "wall": "#e4dac3", "roof": "#5a5e66", "caps": [{"at": (640226.7, 5569169.8), "style": "welsch"}]},
     # grey-beige sandstone, orange tile roofs; both west towers are rebuilt above the square shafts
     # (towers: approximate UTM centre, height from Wikipedia), see details_moriz
@@ -32,7 +32,7 @@ LANDMARKS = [
      "towers": [{"at": (640135.8, 5569090.2), "height": 72.0}, {"at": (640133.7, 5569072.0), "height": 42.0}]},
     {"key": "rathaus", "label": "Rathaus", "osm": ("way", 359569707),
      "wall": "#d3dae4", "roof": "#7a4a3d"},
-    {"key": "stadthaus", "label": "Stadthaus", "osm": ("way", 39224062),
+    {"key": "stadthaus", "built": 1597, "label": "Stadthaus", "osm": ("way", 39224062),
      "wall": "#f1ede6", "roof": "#43464d"},
     # Veste (Veste_Coburg_Luftbild-20240811-RM-163947.jpg): weathered grey-beige sandstone, red-brown tile
     # roofs, slate roof on the Fürstenbau, slate onion on the round Blauer Turm (LoD2: a low dome)
@@ -53,58 +53,62 @@ LANDMARKS = [
               "split": (0.41, 0.71, 0.88), "haube": "dome"}},
     # Arkaden (1840s, Schlossplatz east side): sandstone terrace with two nine-bay pier arcades (OSM walls)
     # either side of a portico with three round-arched portals; balustrade on the roof terrace
-    {"key": "arkaden", "label": "Arkaden", "osm": ("way", 372704754), "wall": "#d5c5a2", "roof": "#c4b590",
+    {"key": "arkaden", "built": 1843, "label": "Arkaden", "osm": ("way", 372704754), "wall": "#d5c5a2", "roof": "#c4b590",
      "no_windows": True, "wings": [372703238, 372703239]},
     # station building (1911-23, "late-baroque palace" style): light sandstone render, grey roofs
-    {"key": "bahnhof", "label": None, "osm": ("way", 48659538), "wall": "#d9d1be", "roof": "#76726c"},
+    {"key": "bahnhof", "built": 1858, "label": None, "osm": ("way", 48659538), "wall": "#d9d1be", "roof": "#76726c"},
     # neo-gothic castle: light walls, slate roofs, square clock tower with a tall onion dome and lantern
     {"key": "callenberg", "label": "Schloss Callenberg", "osm": ("node", 5362979095), "wall": "#ece7dc",
      "roof": "#50545c", "caps": [{"at": (636996.3, 5571301.8), "style": "onion"}]},
     # ---- further landmarks: colours from the photos named, plus their most characteristic feature
     # Landestheater (LandestheaterCO.jpg): yellow sandstone, slate roof
-    {"key": "theater", "label": "Landestheater", "osm": ("way", 106392393), "wall": "#cfba92", "roof": "#5b5e66",
+    {"key": "theater", "built": 1837, "label": "Landestheater", "osm": ("way", 106392393), "wall": "#cfba92", "roof": "#5b5e66",
      "openings": {"storey": 5.2, "spacing": 3.4, "shape": "round", "ground": True}},
     # Kongresshaus Rosengarten (Coburg-Kongresszentrum.jpg): white steel-and-glass building, flat roofs
-    {"key": "rosengarten", "label": "Kongresshaus Rosengarten", "osm": ("way", 28317194), "wall": "#eef0ee",
+    {"key": "rosengarten", "built": 1962, "label": "Kongresshaus Rosengarten", "osm": ("way", 28317194), "wall": "#eef0ee",
      "roof": "#c3c6c4", "curtain_wall": True},
     # St. Salvator (Coburg-Salvatorkirche.jpg): yellow render, slate roof, roof turret with lantern and haube
-    {"key": "salvator", "label": "Salvatorkirche", "osm": ("way", 338286608), "wall": "#e2d29c", "roof": "#55585f",
+    {"key": "salvator", "built": 1660, "label": "Salvatorkirche", "osm": ("way", 338286608), "wall": "#e2d29c", "roof": "#55585f",
      "dachreiter": True},
     # Bürglaß-Schlösschen (Coburg-Buerglass-Schloss.jpg): yellow, red tiles, balcony on four white columns
-    {"key": "buerglass", "label": "Bürglaß-Schlösschen", "osm": ("way", 254993676), "wall": "#e0bc62",
+    {"key": "buerglass", "label_from": 1794, "label": "Bürglaß-Schlösschen", "osm": ("way", 254993676), "wall": "#e0bc62",
      "roof": "#ad4632", "portico": True},
     # Casimirianum (Coburg-Casimirianum.jpg): ochre sandstone, tile roof, Renaissance gables with pinnacles
-    {"key": "casimir", "label": "Gymnasium Casimirianum", "osm": ("way", 23696949), "wall": "#c9aa7c",
+    {"key": "casimir", "built": 1601, "label": "Gymnasium Casimirianum", "osm": ("way", 23696949), "wall": "#c9aa7c",
      "roof": "#94493a", "gable_pinnacles": "#d9c6a0"},
     # Palais Edinburgh (Edinburgh-Palais.jpg): light sandstone, slate roof
-    {"key": "edinburgh", "label": "Palais Edinburgh", "osm": ("way", 28279152), "wall": "#dccfb4", "roof": "#56595f",
+    {"key": "edinburgh", "built": 1845, "label": "Palais Edinburgh", "osm": ("way", 28279152), "wall": "#dccfb4", "roof": "#56595f",
      "openings": {"storey": 4.0, "spacing": 2.7}},
     # Marstall (Coburg-Hinterm-Marstall1.jpg): ochre render over a sandstone ground floor, slate roof
-    {"key": "marstall", "label": "Marstall", "osm": ("way", 48701287), "wall": "#e2c27f", "roof": "#56595f",
+    {"key": "marstall", "built": 1685, "label": "Marstall", "osm": ("way", 48701287), "wall": "#e2c27f", "roof": "#56595f",
      "gable_pinnacles": "#d6c8a8"},
     # Reithalle (Coburg-Schlossplatz3.jpg): neo-gothic sandstone, crenellated front with two turrets
-    {"key": "reithalle", "label": "Reithalle", "osm": ("way", 28315970), "wall": "#ab9a7e", "roof": "#5a5d64",
+    {"key": "reithalle", "built": 1852, "label": "Reithalle", "osm": ("way", 28315970), "wall": "#ab9a7e", "roof": "#5a5d64",
      "turrets": (640290.0, 5569280.0)},
     # Münzmeisterhaus (Coburg-Ketschengasse7.jpg): sandstone arcade ground floor, timber frame above
     {"key": "muenz", "label": "Münzmeisterhaus", "osm": ("way", 90531828), "wall": "#f2eee4", "roof": "#8e4a38",
      "fachwerk": True, "no_windows": True},
     # Naturkundemuseum (Hofgartenmai_34.jpg): cream render, red tile roofs
-    {"key": "natur", "label": "Naturkundemuseum", "osm": ("way", 28315237), "wall": "#efe6c9", "roof": "#b2503a",
+    {"key": "natur", "built": 1912, "label": "Naturkundemuseum", "osm": ("way", 28315237), "wall": "#efe6c9", "roof": "#b2503a",
      "openings": {"storey": 3.8, "spacing": 2.6, "trim": "#f7f2e4"}},
     # Schloss Hohenfels (Coburg-Schloss-Hohenfels.jpg): Italianate villa in light sandstone, slate roofs
-    {"key": "hohenfels", "label": "Schloss Hohenfels", "osm": ("way", 366969978), "wall": "#d3c19e", "roof": "#585b62",
+    {"key": "hohenfels", "built": 1837, "label": "Schloss Hohenfels", "osm": ("way", 366969978), "wall": "#d3c19e", "roof": "#585b62",
      "openings": {"storey": 3.8, "spacing": 2.4, "shape": "round"}},
     # Schloss Falkenegg (Coburg-Schloss-Falkenegg.jpg): red brick with sandstone trim, slate roofs
-    {"key": "falkenegg", "label": "Schloss Falkenegg", "osm": ("way", 276706516), "wall": "#b25c44", "roof": "#4c4f56",
+    {"key": "falkenegg", "built": 1847, "label": "Schloss Falkenegg", "osm": ("way", 276706516), "wall": "#b25c44", "roof": "#4c4f56",
      "openings": {"storey": 3.4, "spacing": 2.4, "shape": "pointed", "trim": "#dccbaa"}},
     # Schloss Eichhof (Coburg-Schloss-Eichhof1.jpg): light render and slate cladding, brown tile hip roof
-    {"key": "eichhof", "label": "Schloss Eichhof", "osm": ("way", 95071692), "wall": "#cfc6b0", "roof": "#7a4838",
+    {"key": "eichhof", "built": 1676, "label": "Schloss Eichhof", "osm": ("way", 95071692), "wall": "#cfc6b0", "roof": "#7a4838",
      "openings": {"storey": 3.2, "spacing": 2.4, "trim": "#f1ede4"}, "dormers": True},
 ]
 LABEL_ONLY = [
-    ("Marktplatz", ("way", 23290009)),
-    ("Hofgarten", ("relation", 5736706)),
+    ("Marktplatz", ("way", 23290009), 0),
+    ("Hofgarten", ("relation", 5736706), 1680),
 ]
+# Year each landmark was built ("built", hides its building before that in the time slider; sources in
+# landmark_texts.json). Earlier buildings on the same spot (the Franciscan friary before the Ehrenburg,
+# the first station before 1914) are not modelled. "label_from": the name only applies from then on.
+STATIONS_FROM = {"Coburg": 1858, "Coburg Nord": 2005, "Coburg-Neuses": 1892}
 
 RED = "#c4553a"
 SLATE = "#464950"
@@ -1340,21 +1344,21 @@ def details_bahnhof(fp, sh, parts):
 # --------------------------------------------------------------------------- market square furniture
 MONUMENTS = [
     # Prinz-Albert-Denkmal (1865, bronze by W. Theed on a granite pedestal), faces the Rathaus
-    {"kind": "statue", "osm": 257040514, "face": "rathaus", "stone": "#77746f", "steps": "#8c8983",
+    {"kind": "statue", "osm": 257040514, "built": 1865, "face": "rathaus", "stone": "#77746f", "steps": "#8c8983",
      "pedestal": 4.3, "figure": 3.0, "width": 2.1},
     # Renaissance box fountains beside the Rathaus: octagonal basin, column with a lion
     {"kind": "brunnen", "osm": 252301632},
     {"kind": "brunnen", "osm": 252301631},
     # Herzog-Ernst-I.-Denkmal on the Schlossplatz (1849, Schwanthaler): bronze on a light stone
     # pedestal, looking towards the Hofgarten (east); proportions from Coburg-Schloß-Ehrenburg.jpg
-    {"kind": "statue", "osm": 309791358, "face": (1.0, 0.0), "stone": "#cdc2aa", "steps": "#bdb29b",
+    {"kind": "statue", "osm": 309791358, "built": 1849, "face": (1.0, 0.0), "stone": "#cdc2aa", "steps": "#bdb29b",
      "pedestal": 4.6, "figure": 3.2, "width": 2.3},
     # Herzog-Ernst-II.-Denkmal at the top of the Schlossplatz (1899, Eberlein): 5.4 m bronze rider on a
     # 6 m pedestal clad in blue granite, facing down to the Schlossplatz (west)
-    {"kind": "rider", "osm": 310723868, "face": (-1.0, 0.0), "stone": "#5d6670", "steps": "#717880",
+    {"kind": "rider", "osm": 310723868, "built": 1899, "face": (-1.0, 0.0), "stone": "#5d6670", "steps": "#717880",
      "pedestal": 6.0, "figure": 5.4, "width": 3.4},
     # Prinz-Friedrich-Josias-Denkmal on the Theaterplatz (1904, August Sommer)
-    {"kind": "statue", "osm": 256703053, "face": (0.0, -1.0), "stone": "#8f8b84", "steps": "#a19d95",
+    {"kind": "statue", "osm": 256703053, "built": 1904, "face": (0.0, -1.0), "stone": "#8f8b84", "steps": "#a19d95",
      "pedestal": 3.6, "figure": 2.8, "width": 1.9},
 ]
 
@@ -1411,10 +1415,11 @@ def monument_details(parts, height_at, rathaus_fp):
         lon, lat, _ = nodes[m["osm"]]
         x, y = to_utm(lon, lat)
         g = float(height_at(x, y))
+        yr = m.get("built", 0)
         if m["kind"] in ("statue", "rider"):
-            _, stone = parts(m["stone"])
-            _, steps = parts(m["steps"])
-            _, bronze = parts("#4d5f55")
+            _, stone = parts(m["stone"], year=yr)
+            _, steps = parts(m["steps"], year=yr)
+            _, bronze = parts("#4d5f55", year=yr)
             if m["face"] == "rathaus":
                 f = np.array(rathaus_fp.centroid.coords[0]) - (x, y) if rathaus_fp is not None else np.array([0.0, -1.0])
             else:
@@ -1497,14 +1502,14 @@ class Landmarks:
         if height_at is not None and rathaus is not None and rathaus["ch"] is not None:
             buckets = {}
 
-            def parts(colour, win=0):
+            def parts(colour, win=0, year=0):
                 idx = pal(hexrgb(colour), win)
-                return idx, buckets.setdefault(idx, [])
+                return idx, buckets.setdefault((idx, year), [])
 
             monument_details(parts, height_at, rathaus["fp"])
-            for idx, tris in buckets.items():
+            for (idx, yr), tris in buckets.items():
                 if tris:
-                    out.append((rathaus["ch"], np.array(tris, dtype=np.float64).reshape(-1, 3), idx))
+                    out.append((rathaus["ch"], np.array(tris, dtype=np.float64).reshape(-1, 3), idx, yr))
             print(f"  monuments and fountains: {sum(len(t) for t in buckets.values())} detail triangles")
         for it in self.items:
             gen = DETAILS.get(it["key"])
@@ -1526,25 +1531,37 @@ class Landmarks:
             for idx, tris in buckets.items():
                 if tris:
                     verts = np.array(tris, dtype=np.float64).reshape(-1, 3)
-                    out.append((it["ch"], verts, idx))
+                    out.append((it["ch"], verts, idx, built(it)))
                     self.detail_tops[it["label"]] = max(self.detail_tops.get(it["label"], -1e9), float(verts[:, 2].max()))
             print(f"  landmark {it['key']}: {sum(len(t) for t in buckets.values())} detail triangles")
         return out
 
 
+def built(lm):
+    """Year a landmark's building went up (0 = before the earliest step of the time slider)."""
+    return int(lm.get("built", 0)) if lm else 0
+
+
 def labels(height_at, tops=None, detail_tops=None):
     """Label anchors. "t" is how far the highest roof (or tower cap) rises above the anchor, so the
-    map can put the sign just above the building instead of at a fixed height."""
+    map can put the sign just above the building instead of at a fixed height. "from": the year the
+    landmark exists from (time slider), left out when it was always there."""
     out = []
-    items = [(lm["label"], footprint(*lm["osm"])) for lm in LANDMARKS if lm["label"]] + [(n, footprint(*o)) for n, o in LABEL_ONLY]
-    for name, fp in items:
+    items = [(lm["label"], footprint(*lm["osm"]), lm.get("label_from", built(lm))) for lm in LANDMARKS if lm["label"]]
+    items += [(n, footprint(*o), y) for n, o, y in LABEL_ONLY]
+    for name, fp, year in items:
         if fp is not None:
-            out.append(_label(name, fp, height_at, "landmark", tops, (detail_tops or {}).get(name)))
+            lab = _label(name, fp, height_at, "landmark", tops, (detail_tops or {}).get(name))
+            if year:
+                lab["from"] = year
+            out.append(lab)
     nodes, ways, rels, utm = load_osm()
     for lon, lat, tags in nodes.values():
         if tags.get("railway") == "station" and tags.get("name", "").startswith("Coburg"):
             e, n = to_utm(lon, lat)
-            out.append(_label("Bahnhof " + tags["name"], Point(e, n), height_at, "landmark", tops))
+            lab = _label("Bahnhof " + tags["name"], Point(e, n), height_at, "landmark", tops)
+            lab["from"] = STATIONS_FROM.get(tags["name"], 1858)
+            out.append(lab)
     return out
 
 

@@ -22,6 +22,8 @@ export function linkFor(target) {
 export function resolveHash(app, raw) {
   const s = decodeURIComponent(raw.replace(/^#/, '')).toLowerCase().trim();
   if (!s) return null;
+  const era = s.match(/^(?:zeit|time)-(\d{4})$/);
+  if (era) return { kind: 'time', item: Number(era[1]) };
   if (s.startsWith('tour-')) {
     const tour = app.tours.find((x) => 'tour-' + x.id === s);
     return tour ? { kind: 'tour', item: tour } : null;
@@ -81,7 +83,7 @@ export function shareView(app, initial) {
         return o;
       };
       sel.append(opt({ kind: 'start' }, t('shareStart')));
-      if (target.kind === 'poi') sel.append(opt(target, target.name));
+      if (target.kind === 'poi' || target.kind === 'time') sel.append(opt(target, target.name));
       const gl = h('optgroup', { label: t('landmarks') });
       for (const lm of [...app.landmarks].sort((a, b) => lmName(a).localeCompare(lmName(b)))) gl.append(opt({ kind: 'lm', id: lm.id }, lmName(lm)));
       const gt = h('optgroup', { label: t('tours') });

@@ -431,5 +431,129 @@
    "lead": "Coburg-Neuses is an unstaffed halt in the district of Neuses, about two kilometres from the main station, on the line towards Bad Rodach.",
    "history": "Regional trains from Coburg to Bad Rodach stop here. For some years now there has also once again been a stop on this line in the neighbouring district of Beiersdorf."
   }
+ },
+ "Stadtmauer": {
+  "lead": "Bis ins frühe 19. Jahrhundert war die Altstadt von einer fast kreisrunden Mauer umgeben, bis zu 8 Meter hoch und 1,7 Meter dick, mit Wassergraben davor.",
+  "history": "Der Mauerring geht auf das frühe 13. Jahrhundert zurück und wurde vor allem in der ersten Hälfte des 16. Jahrhunderts ausgebaut. Im Süden kam eine äußere Mauer hinzu. Zwischen dem Ende des 18. Jahrhunderts und den 1830er Jahren wurde die Befestigung abgetragen, die Gräben wurden 1808 bis 1815 verfüllt. Ihr Verlauf steckt bis heute in Straßennamen wie Kleine Mauer, Mauer, Grabengasse und Untere Anlage. Die Linie in der Karte folgt Lehfeldts Beschreibung und ist vereinfacht.",
+  "sources": [
+   [
+    "Lehfeldt/Voss: Bau- und Kunstdenkmäler Thüringens, Heft XXXII (1906), Stadtbefestigung",
+    "https://digital.ub.uni-paderborn.de/download/pdf/8215490.pdf"
+   ],
+   [
+    "Bayerisches Landesamt für Denkmalpflege: Ensemble Altstadt Coburg",
+    "https://geodaten.bayern.de/denkmal_static_data/externe_denkmalliste/pdf/denkmalliste_merge_463000.pdf"
+   ]
+  ],
+  "en": {
+   "name": "Town wall",
+   "lead": "Until the early 19th century the old town was enclosed by an almost circular wall, up to 8 metres high and 1.7 metres thick, with a moat in front.",
+   "history": "The ring of walls dates back to the early 13th century and was mainly strengthened in the first half of the 16th century. In the south an outer wall was added. From the late 18th century into the 1830s the fortifications were pulled down, and the ditches were filled in between 1808 and 1815. Street names such as Kleine Mauer, Mauer, Grabengasse and Untere Anlage still trace its line. The line on the map follows Lehfeldt's description and is simplified."
+  }
+ },
+ "Steintor": {
+  "lead": "Das östliche Stadttor lag an der Steingasse, direkt an der Ehrenburg. Von ihm ist nichts erhalten.",
+  "history": "Das Steintor wurde 1598 neu gebaut und trug zu Anfang des 17. Jahrhunderts einen spitzen Helm mit Ecktürmchen. Nach einem Brand 1668 bekam es 1670 eine geschweifte Kuppel. Abgerissen wurde es zusammen mit den Nachbarhäusern 1834 (nach anderer Angabe 1812).",
+  "sources": [
+   [
+    "Lehfeldt/Voss: Bau- und Kunstdenkmäler Thüringens, Heft XXXII (1906), Stadtbefestigung",
+    "https://digital.ub.uni-paderborn.de/download/pdf/8215490.pdf"
+   ]
+  ],
+  "en": {
+   "name": "Steintor (Stone Gate)",
+   "lead": "The eastern town gate stood on Steingasse, right next to the Ehrenburg. Nothing of it survives.",
+   "history": "The Steintor was rebuilt in 1598 and in the early 17th century had a pointed spire with corner turrets. After a fire in 1668 it received a curved dome in 1670. It was demolished together with the neighbouring houses in 1834 (another source says 1812)."
+  }
+ },
+ "Inneres Ketschentor": {
+  "lead": "Das stattlichste der Coburger Tore stand am Nordrand des heutigen Albertsplatzes, wo die Ketschengasse die Altstadt verlässt.",
+  "history": "Es hatte eine gewölbte Durchfahrt, einen hohen Aufbau und ein halb abgewalmtes Satteldach. Vor dem Tor führte eine Zugbrücke über den Graben, flankiert von zwei runden Türmen, die oben durch einen Gang verbunden waren. 1791 wurde es abgerissen. Das äußere Ketschentor weiter südlich steht noch.",
+  "sources": [
+   [
+    "Lehfeldt/Voss: Bau- und Kunstdenkmäler Thüringens, Heft XXXII (1906), Stadtbefestigung",
+    "https://digital.ub.uni-paderborn.de/download/pdf/8215490.pdf"
+   ]
+  ],
+  "en": {
+   "name": "Inner Ketschentor (Ketschen Gate)",
+   "lead": "The grandest of Coburg's gates stood at the northern edge of today's Albertsplatz, where Ketschengasse leaves the old town.",
+   "history": "It had a vaulted passage, a tall upper structure and a half-hipped roof. In front of it a drawbridge crossed the moat, flanked by two round towers linked at the top by a gallery. It was demolished in 1791. The outer Ketschentor further south still stands."
+  }
+ },
+ "Hahntor": {
+  "lead": "Das Hahntor (auch Haintor) sicherte im Norden der Spitalvorstadt die Brücke über den Hahnfluss, dort wo Steinweg und Bürglaß zusammentreffen.",
+  "history": "Es wurde 1465 errichtet und deckte den Weg zum Rosenauer Ritterhaus und zur Heiligkreuzkirche. Zu Anfang des 17. Jahrhunderts hatte es einen hohen Helm, 1663 erhielt es eine geschweifte Kuppel. 1803 wurde es abgebrochen.",
+  "sources": [
+   [
+    "Lehfeldt/Voss: Bau- und Kunstdenkmäler Thüringens, Heft XXXII (1906), Stadtbefestigung",
+    "https://digital.ub.uni-paderborn.de/download/pdf/8215490.pdf"
+   ]
+  ],
+  "en": {
+   "name": "Hahntor (Hahn Gate)",
+   "lead": "The Hahntor guarded the bridge over the Hahn stream north of the Spital suburb, where Steinweg and Bürglaß meet.",
+   "history": "It was built in 1465 and covered the road to the Rosenau knights' house and the Heiligkreuz church. In the early 17th century it had a tall spire; in 1663 it received a curved dome. It was demolished in 1803."
+  }
+ },
+ "Kreuztor": {
+  "lead": "Ein kleines Tor mit Turm an der Heiligkreuzkirche, am nördlichen Ausgang der Vorstadt.",
+  "history": "Das Kreuztor ist auf Peter Isselburgs Stadtansicht von 1626 zu sehen. Sein Turm wurde 1821 abgerissen. Die Lage in der Karte ist ungefähr.",
+  "sources": [
+   [
+    "Lehfeldt/Voss: Bau- und Kunstdenkmäler Thüringens, Heft XXXII (1906), Stadtbefestigung",
+    "https://digital.ub.uni-paderborn.de/download/pdf/8215490.pdf"
+   ]
+  ],
+  "en": {
+   "name": "Kreuztor (Cross Gate)",
+   "lead": "A small gate with a tower by the Heiligkreuz church, at the northern exit of the suburb.",
+   "history": "The Kreuztor appears on Peter Isselburg's view of the town from 1626. Its tower was pulled down in 1821. Its position on the map is approximate."
+  }
+ },
+ "Äußeres Judentor": {
+  "lead": "Das äußere Tor der Judenvorstadt stand an der Judengasse, etwa beim heutigen Haus Nummer 50.",
+  "history": "Es hatte einen steinernen Turm mit Durchfahrt, ähnlich dem erhaltenen inneren Judentor, und um 1626 ein steiles Satteldach. Hier begann die äußere Befestigung, die im Süden über das äußere Ketschentor bis zum Steintor lief. 1859 wurde es abgerissen.",
+  "sources": [
+   [
+    "Lehfeldt/Voss: Bau- und Kunstdenkmäler Thüringens, Heft XXXII (1906), Stadtbefestigung",
+    "https://digital.ub.uni-paderborn.de/download/pdf/8215490.pdf"
+   ]
+  ],
+  "en": {
+   "name": "Outer Judentor (Jews' Gate)",
+   "lead": "The outer gate of the Juden suburb stood on Judengasse, roughly at today's number 50.",
+   "history": "It had a stone tower with a passage, similar to the surviving inner Judentor, and around 1626 a steep saddle roof. The outer fortification began here and ran south past the outer Ketschentor to the Steintor. It was demolished in 1859."
+  }
+ },
+ "Kiliansturm": {
+  "lead": "Ein starker runder Halbturm an der Stelle, wo die Stadtmauer am weitesten nach Westen vorsprang, beim heutigen Ernstplatz 3.",
+  "history": "Er hieß auch Hirtenturm, nach seiner späteren Nutzung. Der runde Vorbau des Hauses Ernstplatz 3 steht auf seinem erhaltenen Erdgeschoss.",
+  "sources": [
+   [
+    "Lehfeldt/Voss: Bau- und Kunstdenkmäler Thüringens, Heft XXXII (1906), Stadtbefestigung",
+    "https://digital.ub.uni-paderborn.de/download/pdf/8215490.pdf"
+   ]
+  ],
+  "en": {
+   "name": "Kiliansturm (Kilian's Tower)",
+   "lead": "A strong round half-tower where the town wall projected furthest to the west, at today's Ernstplatz 3.",
+   "history": "It was also called the Herdsmen's Tower after its later use. The round projection of the house at Ernstplatz 3 stands on its surviving ground floor."
+  }
+ },
+ "Bärenturm": {
+  "lead": "Ein starker Rundturm an der Südostecke der Mauer, hinter der Gymnasiumsgasse.",
+  "history": "Der Bärenturm war oben achteckig und mit einer geschweiften Kuppel gedeckt. Bis zur Mauerhöhe ist er im Garten hinter der Gymnasiumsgasse erhalten; die anschließende Mauer wurde 1829 abgebrochen.",
+  "sources": [
+   [
+    "Lehfeldt/Voss: Bau- und Kunstdenkmäler Thüringens, Heft XXXII (1906), Stadtbefestigung",
+    "https://digital.ub.uni-paderborn.de/download/pdf/8215490.pdf"
+   ]
+  ],
+  "en": {
+   "name": "Bärenturm (Bear Tower)",
+   "lead": "A strong round tower at the south-east corner of the wall, behind Gymnasiumsgasse.",
+   "history": "The Bear Tower was octagonal at the top and covered with a curved dome. It survives up to the height of the wall in the garden behind Gymnasiumsgasse; the adjoining wall was pulled down in 1829."
+  }
  }
 }

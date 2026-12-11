@@ -11,14 +11,34 @@ export async function fetchJSON(url) {
 }
 
 // ---------------------------------------------------------------- materials
+// Time slider: buildings carry the year they were built (aYear, 0 = always there); the shader moves
+// every vertex of a building that did not stand yet out of view, so nothing has to be reloaded.
+// One uniform object shared by all building materials and their shadow (depth) materials.
+export const timeUniform = { value: 9999 };
+const HIDE_LATER = `
+  if (aYear > uYear) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);`;
+
+export function makeBuildingDepthMaterial() {
+  const mat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uYear = timeUniform;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aYear;\nuniform float uYear;')
+      .replace('#include <project_vertex>', '#include <project_vertex>' + HIDE_LATER);
+  };
+  mat.customProgramCacheKey = () => 'building-depth-year-v1';
+  return mat;
+}
+
 export function makeBuildingMaterial() {
   // Real per-face normals (no derivative tricks) and window coordinates precomputed per vertex
   // as small numbers relative to each wall: stays stable on GPUs with low float precision.
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uYear = timeUniform;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 aWin;\nvarying vec3 vWin;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvWin = aWin;');
+      .replace('#include <common>', '#include <common>\nattribute vec3 aWin;\nvarying vec3 vWin;\nattribute float aYear;\nuniform float uYear;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWin = aWin;' + HIDE_LATER);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWin;\nuniform float uNight;')
       .replace(
@@ -124,6 +144,7 @@ export class World {
     this.queue = [];
     this.active = 0;
     this.buildingMat = makeBuildingMaterial();
+    this.buildingDepthMat = makeBuildingDepthMaterial();
     this.treeMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
     this.treeGeo = makeTreeGeometries();
     this.texLoader = new THREE.TextureLoader();
@@ -346,6 +367,8 @@ export class World {
     const nrm = new Float32Array(nt * 9);
     const col = new Float32Array(nt * 9);
     const win = new Float32Array(nt * 9);
+    const year = new Float32Array(nt * 3);
+    const Y = d.y;
     const P = d.p;
     for (let t = 0; t < nt; t++) {
       const a = idx[t * 3], b = idx[t * 3 + 1], c = idx[t * 3 + 2];
@@ -360,6 +383,7 @@ export class World {
       const pc = this.pal[d.c[a]];
       const o = t * 9;
       pos.set([ax, ay, az, bx, by, bz, cx, cy, cz], o);
+      if (Y) year.fill(Y[a], t * 3, t * 3 + 3);
       nrm.set([nx, ny, nz, nx, ny, nz, nx, ny, nz], o);
       for (let k = 0; k < 3; k++) { col[o + k * 3] = pc[0]; col[o + k * 3 + 1] = pc[1]; col[o + k * 3 + 2] = pc[2]; }
       if (pc[3] && Math.abs(ny) < 0.3) {
@@ -387,8 +411,10 @@ export class World {
     g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setAttribute('aWin', new THREE.BufferAttribute(win, 3));
+    g.setAttribute('aYear', new THREE.BufferAttribute(year, 1));
     g.computeBoundingSphere();
     const mesh = new THREE.Mesh(g, this.buildingMat);
+    mesh.customDepthMaterial = this.buildingDepthMat;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     return mesh;
