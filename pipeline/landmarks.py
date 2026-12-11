@@ -334,7 +334,7 @@ def erker(parts, x, y, z0, z1, r, body_col, face, cap_h=None, support=None, stor
         w = np.linalg.norm(b - a)
         for j in range(storeys):
             zb = z0 + j * h + h * 0.28
-            _face_quad(dark, (a + b) / 2, u, w * 0.28, zb, zb + h * 0.5, 0.05, nrm)
+            _face_quad(dark, (a + b) / 2, u, w * 0.28, zb, zb + h * 0.5, 0.14, nrm)
     tip = welsch_cap(slate, x, y, r, z1 + 0.05, cap_h or r * 3.2)
     lathe(gold, x, y, [(0.05, tip - 0.6), (0.22, tip - 0.35), (0.05, tip - 0.1)], 6)
 
@@ -943,7 +943,7 @@ def details_moriz(fp, sh, parts):
                 wl = np.linalg.norm(p1 - p0)
                 if k % 2 == 0:  # tall traceried belfry windows on the main faces
                     _arch(dark, (p0 + p1) / 2, uu, nn, wl * 0.42, (z1 - zs) * 0.62, zs + (z1 - zs) * 0.22, 0.05, True)
-                _face_quad(dark, (p0 + p1) / 2, uu, wl * 0.16, z2 + (z3 - z2) * 0.35, z2 + (z3 - z2) * 0.7, 0.05, nn)
+                _face_quad(dark, (p0 + p1) / 2, uu, wl * 0.16, z2 + (z3 - z2) * 0.35, z2 + (z3 - z2) * 0.7, 0.14, nn)
             # corner turrets on the shaft corners, each with a pinnacle
             for p in ring:
                 q = c + (p - c) * 0.86
@@ -1186,12 +1186,12 @@ def _walls(sh):
     return out
 
 
-def _beam(out, p, u, n, x0, z0, x1, z1, w):
+def _beam(out, p, u, n, x0, z0, x1, z1, w, off=0.2):
     """Straight beam in a facade plane from (x0, z0) to (x1, z1) (x along u from p), width w."""
     d = np.array([x1 - x0, z1 - z0])
     d /= max(np.linalg.norm(d), 1e-6)
     q = np.array([-d[1], d[0]]) * w / 2
-    o = np.asarray(p) + n * 0.05
+    o = np.asarray(p) + n * off  # clear of the wall and of quads below it (no z-fighting)
     pts = [(x0 - q[0], z0 - q[1]), (x1 - q[0], z1 - q[1]), (x1 + q[0], z1 + q[1]), (x0 + q[0], z0 + q[1])]
     v = [(*(o + u * x), z) for x, z in pts]
     _tri(out, v[0], v[1], v[2])
@@ -1222,7 +1222,7 @@ def fachwerk(parts, sh, front_pt, cfg=None):
         g0 = max(w["z0"], zg)
         ground_top = g0 + cfg.get("ground", 3.8)
         front = np.dot(w["n"], nf) > 0.9 and w["L"] > 8
-        _face_quad(stone, w["a"] + w["u"] * w["L"] / 2, w["u"], w["L"] / 2, w["z0"], ground_top, 0.04, w["n"])
+        _face_quad(stone, w["a"] + w["u"] * w["L"] / 2, w["u"], w["L"] / 2, w["z0"], ground_top, 0.12, w["n"])
         if top - ground_top < 2.0:
             continue
         n_post = max(2, int(round(w["L"] / 1.3)))
@@ -1250,14 +1250,14 @@ def fachwerk(parts, sh, front_pt, cfg=None):
                 elif z2 - z > 2.0:  # windows in the other panels
                     c = pa + w["u"] * (xs[j] + xs[j + 1]) / 2
                     hw = (xs[j + 1] - xs[j]) * 0.36
-                    _face_quad(frame, c, w["u"], hw + 0.1, z + 0.75, z + 2.15, 0.1, w["n"])
-                    _face_quad(glass, c, w["u"], hw, z + 0.85, z + 2.05, 0.16, w["n"])
+                    _face_quad(frame, c, w["u"], hw + 0.1, z + 0.75, z + 2.15, 0.14, w["n"])
+                    _face_quad(glass, c, w["u"], hw, z + 0.85, z + 2.05, 0.28, w["n"])
         # arcades on the street front
         if front:
             nb = cfg.get("arcades") or max(3, int(round(w["L"] / 4.0)))
             for j in range(nb):
                 c = w["a"] + w["u"] * w["L"] * (j + 0.5) / nb
-                _arch(dark, c, w["u"], w["n"], w["L"] / nb * 0.72, ground_top - g0 - 0.6, g0, 0.2, pointed=False, k=3)
+                _arch(dark, c, w["u"], w["n"], w["L"] / nb * 0.72, ground_top - g0 - 0.6, g0, 0.28, pointed=False, k=3)
 
 
 def gable_pinnacles(parts, sh, colour):
@@ -1383,6 +1383,25 @@ def portico(parts, sh, front_pt):
         balustrade(dark, p0, p1, zt + 0.35, h=1.0, step=0.5)
 
 
+_BLD = []
+
+
+def _party_wall(mid, nrm, gap=1.5):
+    """True if another OSM building stands right in front of this wall (UTM midpoint, outward normal)."""
+    if not _BLD:
+        nodes, ways, rels, utm = load_osm()
+        polys = []
+        for nds, tags in ways.values():
+            if "building" in tags:
+                c = way_coords(utm, nds)
+                if c is not None and len(c) >= 3:
+                    polys.append(Polygon(c).buffer(0))
+        _BLD.append((shapely.STRtree(polys), polys))
+    tree, polys = _BLD[0]
+    p = Point(*(np.asarray(mid) + np.asarray(nrm) * gap))
+    return any(polys[k].contains(p) for k in tree.query(p))
+
+
 def openings(parts, sh, cfg):
     """Window rows on every outer wall: one row per storey from the ground to the eaves line of the wall,
     evenly spaced, round-arched (Italianate / classicist fronts), pointed (neo-gothic) or square, each on a
@@ -1394,6 +1413,9 @@ def openings(parts, sh, cfg):
     shape = cfg.get("shape", "square")
     for w in _walls(sh):
         if w["L"] < 4.0:
+            continue
+        # wall against a neighbour: no windows (they would flicker in its wall)
+        if any(_party_wall(w["a"] + w["u"] * w["L"] * f, w["n"], gap) for f in (0.2, 0.5, 0.8) for gap in (0.6, 1.5)):
             continue
         r = w["ring"]
         t = (r[:, :2] - w["a"]) @ w["u"]
@@ -1615,7 +1637,7 @@ def zwerchhaus(parts, sh, spacing=10.0):
                     pinnacle(wall, q[0], q[1], z0, 0.35)
             pinnacle(wall, c[0], c[1], z + H + 2.7, 0.45)
             for sg in (-1, 1):  # windows
-                _face_quad(glass, c + w["u"] * sg * 1.0, w["u"], 0.45, z + 0.4, z + 2.2, 0.08, w["n"])
+                _face_quad(glass, c + w["u"] * sg * 1.0, w["u"], 0.45, z + 0.4, z + 2.2, 0.14, w["n"])
             # small saddle roof back into the main roof
             a = c - w["u"] * W / 2 - w["n"] * 0.5
             b = c + w["u"] * W / 2 - w["n"] * 0.5
