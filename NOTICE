@@ -1,0 +1,15 @@
+Mini-Coburg
+Copyright 2026 Tobias Wilhelm
+https://github.com/tobwil/lowpoly-coburg
+
+This product includes software developed by Tobias Wilhelm for Mini-Coburg.
+Any redistribution or derivative work must keep this NOTICE file and show
+the attribution "Tobias Wilhelm, Mini-Coburg" with a link to the project,
+as required by section 4(d) of the Apache License, Version 2.0.
+
+The texts, tour and children's texts, worksheets and preview images of
+Mini-Coburg are licensed separately under CC BY 4.0, see LICENSE-CONTENT.md.
+The narration voice and the audio recordings in web/public/audio/ are not
+licensed for reuse. Third-party data (Bayerische Vermessungsverwaltung,
+OpenStreetMap contributors, gtfs.de / DELFI e.V., Open-Meteo) remains under
+its own licences, listed in README.md.

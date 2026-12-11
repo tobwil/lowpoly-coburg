@@ -856,7 +856,7 @@ const aboutView = {
         h('p', { style: 'margin:0 0 6px', text: t('projectText') }),
         h('p', { style: 'margin:0' },
           h('a', { href: 'https://github.com/tobwil/lowpoly-coburg', target: '_blank', rel: 'noopener', text: t('sourceCode') }), ' · ',
-          h('a', { href: 'https://github.com/tobwil/lowpoly-coburg/blob/main/LICENSE', target: '_blank', rel: 'noopener', text: t('license') }), ' · ',
+          h('a', { href: 'https://github.com/tobwil/lowpoly-coburg#lizenz-impressum-datenschutz', target: '_blank', rel: 'noopener', text: t('license') }), ' · ',
           h('a', { href: 'impressum.html', text: t('imprint') }), ' · ',
           h('a', { href: 'datenschutz.html', text: t('privacyPolicy') }))),
     );
