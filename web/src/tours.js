@@ -105,7 +105,7 @@ export class TourPlayer {
     this.app.sheet.show(v, { root: !opts.push });
     this.tour = tour;
     this.finished = false;
-    track('Tour gestartet', { tour: tour.id, kinder: kidsActive(tour) ? 'ja' : 'nein' });
+    if (!opts.resume) track('Tour gestartet', { tour: tour.id, kinder: kidsActive(tour) ? 'ja' : 'nein' }); // not again after a reload
     this.go(i);
   }
 
