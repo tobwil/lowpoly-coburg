@@ -105,6 +105,10 @@ LABEL_ONLY = [
     ("Marktplatz", ("way", 23290009), 0),
     ("Hofgarten", ("relation", 5736706), 1680),
 ]
+# small landmarks (fountains, figures) on an OSM node: sign this far (m) above the ground, framed close up
+SMALL_LABELS = [
+    ("Gurken-Alex-Brunnen", 257040510, 1986, 4.5),
+]
 # Year each landmark was built ("built", hides its building before that in the time slider; sources in
 # landmark_texts.json). Earlier buildings on the same spot (the Franciscan friary before the Ehrenburg,
 # the first station before 1914) are not modelled. "label_from": the name only applies from then on.
@@ -1360,6 +1364,18 @@ MONUMENTS = [
     # Prinz-Friedrich-Josias-Denkmal on the Theaterplatz (1904, August Sommer)
     {"kind": "statue", "osm": 256703053, "built": 1904, "face": (0.0, -1.0), "stone": "#8f8b84", "steps": "#a19d95",
      "pedestal": 3.6, "figure": 2.8, "width": 1.9},
+    # Gurken-Alex-Brunnen in the Herrngasse (1986, column E. Ruggaber, bronze H. Kohler): tapering granite
+    # stock with three round basins at different heights, on top the small bronze street vendor Alexander
+    # Otto with his gherkin bucket (Gurken-Alex-Brunnen_Coburg_23072025.jpg)
+    {"kind": "gurken", "osm": 257040510, "built": 1986, "face": (0.0, -1.0)},
+    # Rückertbrunnen (column c. 1680): wide round sandstone basin with pilasters, column with St. Mauritius
+    {"kind": "saeule", "osm": 3946900937, "built": 1680, "basin": 2.5, "figure": "#6e6a62"},
+    # Sturmsbrunnen, upper Ketschengasse (1900): square stock with volutes and lion masks, small round bowl,
+    # lion with the town arms on a column
+    {"kind": "sturms", "osm": 564874967, "built": 1900, "face": (-1.0, 0.0)},
+    # Ketschentorbrunnen (Säumarktbrunnen, 1657 basin, classicist obelisk) in the lower Ketschengasse in
+    # front of no. 40 (not mapped in OSM: placed on the street beside the house's address node)
+    {"kind": "obelisk", "street_of": (3931455254, "Ketschengasse"), "built": 1657},
 ]
 
 
@@ -1405,18 +1421,141 @@ def _rider(bronze, x, y, f, z, h):
     lathe(bronze, x, y, [(h * 0.03, z + hb + h * 0.32), (h * 0.045, z + hb + h * 0.37), (0.0, z + hb + h * 0.42)], 6)
 
 
+def _on_street(node_id, street):
+    """Point on the named street closest to an address node (for fountains OSM does not map)."""
+    from shapely.ops import nearest_points
+    nodes, ways, rels, utm = load_osm()
+    if node_id not in nodes:
+        return None
+    lon, lat, _ = nodes[node_id]
+    p = Point(*to_utm(lon, lat))
+    best = None
+    for nds, tags in ways.values():
+        if tags.get("highway") and tags.get("name") == street:
+            co = way_coords(utm, nds)
+            if co is None or len(co) < 2:
+                continue
+            ln = shapely.LineString(co)
+            d = ln.distance(p)
+            if best is None or d < best[0]:
+                best = (d, nearest_points(ln, p)[0])
+    return (best[1].x, best[1].y) if best else None
+
+
+def _fountain_gurken(parts, m, x, y, g, yr):
+    """Tapering granite stock (about 1.9 m) with three round bowls at different heights, bronze figure
+    of about 1.1 m on top: stocky man in a jacket, bucket in the left hand, gherkin raised in the right."""
+    _, gran = parts("#9b968d", year=yr)
+    _, gran_d = parts("#85817a", year=yr)
+    _, water = parts("#5f7f8f", year=yr)
+    _, bronze = parts("#5d625c", year=yr)
+    f = np.array(m["face"], dtype=np.float64)
+    f /= np.linalg.norm(f)
+    side = np.array([-f[1], f[0]])
+    rot = math.atan2(f[1], f[0]) + math.pi / 4
+    prism(gran_d, ngon(x, y, 0.75, 4, rot), g - 0.8, g + 0.1, cap=True)
+    lathe(gran, x, y, [(0.62, g + 0.1), (0.5, g + 1.2), (0.42, g + 1.75)], 4, rot)
+    prism(gran, ngon(x, y, 0.62, 4, rot), g + 1.75, g + 1.9, cap=True)
+    for off, z, r in ((f * 0.55 + side * 0.1, g + 0.75, 0.5), (-side * 0.62 + f * 0.1, g + 1.05, 0.38),
+                      (side * 0.62 - f * 0.05, g + 1.2, 0.36)):
+        c = np.array([x, y]) + off
+        lathe(gran, c[0], c[1], [(r * 0.45, z - 0.35), (r, z - 0.05), (r, z + 0.1), (r * 0.85, z + 0.1)], 10)
+        prism(water, ngon(c[0], c[1], r * 0.85, 10), z - 0.02, z + 0.05, cap=True)
+    z = g + 1.9
+    c = np.array([x, y])
+    for s_ in (-1, 1):  # short legs
+        q = c + side * s_ * 0.1
+        prism(bronze, ngon(q[0], q[1], 0.07, 6), z, z + 0.45, cap=False)
+    lathe(bronze, x, y, [(0.2, z + 0.4), (0.24, z + 0.6), (0.22, z + 0.85), (0.12, z + 0.92)], 8)  # jacket
+    lathe(bronze, x, y, [(0.07, z + 0.92), (0.11, z + 0.98), (0.11, z + 1.08), (0.0, z + 1.14)], 6)  # head
+    b = c - side * 0.32  # bucket hanging from the left hand
+    lathe(bronze, b[0], b[1], [(0.1, z + 0.25), (0.14, z + 0.45), (0.0, z + 0.45)], 8)
+    obox(bronze, c + side * 0.18, side, f, 0.07, 0.0, 0.38, z + 0.75, z + 0.82)  # arm raised forward
+    q = c + side * 0.18 + f * 0.4
+    prism(bronze, ngon(q[0], q[1], 0.04, 4), z + 0.8, z + 0.95, cap=True)  # the gherkin
+
+
+def _fountain_saeule(parts, m, x, y, g, yr):
+    """Large round sandstone basin with pilasters, central column with capital and a standing figure."""
+    _, sand = parts("#b3aa98", year=yr)
+    _, sand_d = parts("#9d9584", year=yr)
+    _, water = parts("#5f7f8f", year=yr)
+    _, fig = parts(m.get("figure", "#6e6a62"), year=yr)
+    R = m.get("basin", 3.0)
+    n = 16
+    lathe(sand_d, x, y, [(R + 0.15, g - 1.0), (R + 0.15, g + 0.1), (R + 0.2, g + 0.1)], n)
+    prism(sand, ngon(x, y, R, n), g + 0.1, g + 0.85, cap=False)
+    lathe(sand, x, y, [(R, g + 0.85), (R + 0.12, g + 0.85), (R + 0.12, g + 1.0), (R - 0.25, g + 1.0)], n)
+    prism(water, ngon(x, y, R - 0.25, n), g + 0.1, g + 0.8, cap=True)
+    for k in range(8):  # pilasters
+        a = 2 * math.pi * k / 8
+        q = (x + math.cos(a) * (R + 0.05), y + math.sin(a) * (R + 0.05))
+        prism(sand_d, ngon(q[0], q[1], 0.16, 4, a + math.pi / 4), g + 0.1, g + 0.85, cap=False)
+    prism(sand_d, ngon(x, y, 0.5, 4, math.pi / 4), g + 0.8, g + 1.6, cap=True)
+    lathe(sand, x, y, [(0.34, g + 1.6), (0.3, g + 3.6), (0.42, g + 3.75), (0.42, g + 3.9)], 8)
+    _standing(fig, x, y, np.array([0.0, -1.0]), g + 3.9, 1.7)
+
+
+def _fountain_sturms(parts, m, x, y, g, yr):
+    """Square stock with volutes and lion masks, small round bowl in front, lion with arms on a column."""
+    _, sand = parts("#a39d90", year=yr)
+    _, sand_d = parts("#8d877b", year=yr)
+    _, water = parts("#5f7f8f", year=yr)
+    f = np.array(m["face"], dtype=np.float64)
+    f /= np.linalg.norm(f)
+    side = np.array([-f[1], f[0]])
+    c = np.array([x, y])
+    obox(sand_d, c, side, f, 1.6, -0.6, 0.6, g - 0.8, g + 0.15)
+    obox(sand, c, side, f, 0.85, -0.45, 0.45, g + 0.15, g + 2.0)
+    for s_ in (-1, 1):  # volutes either side
+        obox(sand, c + side * s_ * 0.55, side, f, 0.3, -0.35, 0.35, g + 0.15, g + 0.9)
+    obox(sand, c, side, f, 1.05, -0.55, 0.55, g + 2.0, g + 2.2)
+    b = c + f * 0.95
+    lathe(sand, b[0], b[1], [(0.3, g + 0.15), (0.6, g + 0.55), (0.6, g + 0.7), (0.5, g + 0.7)], 12)
+    prism(water, ngon(b[0], b[1], 0.5, 12), g + 0.55, g + 0.62, cap=True)
+    lathe(sand, x, y, [(0.22, g + 2.2), (0.18, g + 2.9), (0.28, g + 3.05)], 8)
+    obox(sand_d, c, side, f, 0.35, -0.3, 0.3, g + 3.05, g + 3.6)  # seated lion
+    lathe(sand_d, x, y, [(0.2, g + 3.6), (0.16, g + 3.85), (0.0, g + 3.95)], 6)
+    obox(sand, c + f * 0.3, side, f, 0.4, 0.0, 0.06, g + 3.1, g + 3.65)  # shield with the arms
+
+
+def _fountain_obelisk(parts, m, x, y, g, yr):
+    """Octagonal sandstone basin with a classicist obelisk on a moulded plinth in the middle."""
+    _, sand = parts("#a9a291", year=yr)
+    _, sand_d = parts("#948d7d", year=yr)
+    _, water = parts("#5f7f8f", year=yr)
+    lathe(sand_d, x, y, [(2.3, g - 1.0), (2.3, g + 0.1), (2.4, g + 0.1)], 8, math.pi / 8)
+    prism(sand, ngon(x, y, 2.2, 8, math.pi / 8), g + 0.1, g + 1.0, cap=False)
+    lathe(sand, x, y, [(2.2, g + 1.0), (2.3, g + 1.0), (2.3, g + 1.12), (1.95, g + 1.12)], 8, math.pi / 8)
+    prism(water, ngon(x, y, 1.95, 8, math.pi / 8), g + 0.1, g + 0.9, cap=True)
+    prism(sand_d, ngon(x, y, 0.75, 4, math.pi / 4), g + 0.85, g + 1.9, cap=True)
+    lathe(sand, x, y, [(0.6, g + 1.9), (0.5, g + 2.1), (0.42, g + 5.2), (0.0, g + 5.7)], 4, math.pi / 4)
+
+
+FOUNTAINS = {"gurken": _fountain_gurken, "saeule": _fountain_saeule, "sturms": _fountain_sturms,
+             "obelisk": _fountain_obelisk}
+
+
 def monument_details(parts, height_at, rathaus_fp):
     """[(utm x, y, palette index, triangles)] for the monuments and fountains in MONUMENTS."""
     nodes, ways, rels, utm = load_osm()
     out = []
     for m in MONUMENTS:
-        if m["osm"] not in nodes:
-            continue
-        lon, lat, _ = nodes[m["osm"]]
-        x, y = to_utm(lon, lat)
+        if "street_of" in m:
+            xy = _on_street(*m["street_of"])
+            if xy is None:
+                continue
+            x, y = xy
+        else:
+            if m["osm"] not in nodes:
+                continue
+            lon, lat, _ = nodes[m["osm"]]
+            x, y = to_utm(lon, lat)
         g = float(height_at(x, y))
         yr = m.get("built", 0)
-        if m["kind"] in ("statue", "rider"):
+        if m["kind"] in FOUNTAINS:
+            FOUNTAINS[m["kind"]](parts, m, x, y, g, yr)
+        elif m["kind"] in ("statue", "rider"):
             _, stone = parts(m["stone"], year=yr)
             _, steps = parts(m["steps"], year=yr)
             _, bronze = parts("#4d5f55", year=yr)
@@ -1556,6 +1695,16 @@ def labels(height_at, tops=None, detail_tops=None):
                 lab["from"] = year
             out.append(lab)
     nodes, ways, rels, utm = load_osm()
+    for name, nid, year, t in SMALL_LABELS:
+        if nid in nodes:
+            lon, lat, _ = nodes[nid]
+            e, n = to_utm(lon, lat)
+            lab = _label(name, Point(e, n), height_at, "landmark")
+            lab["t"] = t
+            lab["fit"] = [lab["x"], lab["z"], 6.0]
+            if year:
+                lab["from"] = year
+            out.append(lab)
     for lon, lat, tags in nodes.values():
         if tags.get("railway") == "station" and tags.get("name", "").startswith("Coburg"):
             e, n = to_utm(lon, lat)
