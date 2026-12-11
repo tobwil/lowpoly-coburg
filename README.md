@@ -20,6 +20,12 @@ Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gel
 - **Fahrzeugliste**: Ein Klick auf „Busse“ oder „Züge“ zeigt alle Fahrzeuge, die gerade unterwegs sind. Ein Eintrag fliegt zum Fahrzeug und folgt ihm, bis man die Karte verschiebt.
 - **Wetter und Tageszeit**: Optional (standardmäßig aus): Das aktuelle Wetter kommt von Open-Meteo (`/api/weather`, 10 Minuten im Cache): Regen, Schnee, Wolken, Nebel, Wind. Der Knopf „live“ bei „Sonne“ stellt Sonnenstand, Tag und Nacht passend zur Uhrzeit ein (standardmäßig aus, dann gilt der Regler).
 - **Wahrzeichen-Infos**: Ein Klick auf eine Beschriftung zeigt eine Kurzbeschreibung mit Geschichte und Quellen. Die Texte sind recherchiert und in eigenen Worten verfasst (`pipeline/landmark_texts.json`); sie werden mit der Karte ausgeliefert, nicht live geladen.
+- **Deutsch und Englisch**: Umschalter oben rechts (DE/EN). Die Sprache wird gemerkt und sonst aus der Browsersprache gewählt; `?lang=en` erzwingt Englisch. Alle Wahrzeichen-Texte, Touren und Bedienelemente gibt es in beiden Sprachen.
+- **Orte mit Filtern** („Orte“): Museen, Gastronomie, Hotels, Parkhäuser, Toiletten und Tourist-Info aus OpenStreetMap (`pipeline/poi.py`), mit Adresse, Öffnungszeiten samt „jetzt geöffnet/geschlossen“, Website, Telefon und Routenlink. Aktive Kategorien erscheinen als Symbole auf der Karte. Für Veste, Ehrenburg und Tourist-Information gibt es geprüfte Öffnungszeiten, Eintrittspreise und Ticket-Links (`pipeline/poi_extra.json`, Stand 11.12.2026). Die Angaben sollten vor jeder Saison geprüft werden.
+- **Geführte Touren** („Touren“): Altstadt, Auf Luthers Spuren, Die Herzöge, Coburg und das britische Königshaus (`pipeline/tours.json`). Die Kamera fliegt von Station zu Station. „Vorlesen“ spricht den Text mit der Sprachausgabe des Geräts, „Automatisch weiter“ spielt die Tour durch.
+- **Anreise**: Parkhäuser mit Stellplatzzahl, Bahn und Bus, Tourist-Information. Für freie Plätze in Echtzeit gibt es in Coburg derzeit keine offene Schnittstelle. Die Funktion `/api/parking` (`web/netlify/functions/parking.mts`) ist dafür vorbereitet: Sobald `PARKING_FEED_URL` in Netlify gesetzt ist, zeigt die Karte die freien Plätze automatisch an.
+- **Teilen und QR-Codes**: Jedes Wahrzeichen, jeder Ort und jede Tour hat einen eigenen Link, der direkt mit offener Infokarte startet, z. B. `#schloss-ehrenburg` (kurz `#ehrenburg`), `#veste-coburg`, `#tour-royals`, `#poi-tourist-information-coburg`. Der Teilen-Dialog zeigt den Link, einen QR-Code und lädt ihn als PNG mit Beschriftung herunter (für Schilder und Flyer).
+- **Bedienung auf allen Geräten**: Eine Leiste unten (Orte, Touren, Anreise) und ein Panel, das auf breiten Bildschirmen rechts und auf Tablets und Handys als Blatt von unten erscheint. Die Kamera rückt das gewählte Ziel in den freien Teil des Bildschirms.
 - **Optik**: Pixel-Look mit niedriger Renderauflösung und Kantenlinien, Schatten.
 
 ## Daten und Lizenzen
@@ -30,7 +36,8 @@ Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gel
 | Straßen, Flächen, Gewässer, Namen, Stadtgrenze | © OpenStreetMap-Mitwirkende | ODbL |
 | Fahrplan (fv_free, rv_free, nv_free) | gtfs.de / DELFI e.V. | CC BY 4.0 |
 | Wetter | Open-Meteo | CC BY 4.0 |
-| Texte zu Wahrzeichen | eigene Zusammenfassungen, Quellen je Text (v. a. Wikipedia) | – |
+| Texte zu Wahrzeichen und Touren | eigene Zusammenfassungen, Quellen je Text (v. a. Wikipedia) | – |
+| Orte (Museen, Gastronomie, …) | © OpenStreetMap-Mitwirkende, ergänzt um Angaben der offiziellen Seiten | ODbL |
 
 Die Rohdaten (etwa 1,4 GB) und die erzeugten Kacheln sind nicht im Repository. Beides lässt sich jederzeit neu erzeugen.
 
@@ -62,11 +69,19 @@ npx vite preview        # lokal ansehen
 - `pipeline/build.py`: LoD2 → Gebäude in zwei Detailstufen, OSM → Bodentexturen und Bäume
 - `pipeline/ring.py`: Umland (grobes Gelände, Abstand zur Stadtgrenze, Grenzlinie)
 - `pipeline/landmark_texts.json`: recherchierte Beschreibungen der Wahrzeichen mit Quellen
+- `pipeline/content.py`: Texte, Share-IDs, Touren und Orte; läuft am Ende von `build.py` und lässt sich nach Textänderungen allein ausführen (`python content.py`), ohne die Stadt neu zu bauen
+- `pipeline/poi.py`, `pipeline/poi_extra.json`: Orte aus OSM plus kuratierte Besucherdaten
+- `pipeline/tours.json`: Touren (Stationen verweisen auf Wahrzeichen, Texte DE/EN)
 - `pipeline/landmarks.py`: Farben, Zusatzgeometrie und Beschriftung der Wahrzeichen
 - `pipeline/transit.py`: GTFS-Fahrten im Stadtgebiet, Routing auf dem OSM-Netz, Sichtbarkeit innerhalb der Stadt
 - `web/src/world.js`: Streaming der 1-km-Kacheln und Detailstufen, Fenster-Shader
 - `web/src/transit.js`: Fahrzeuge nach Fahrplan, Wagenzüge folgen dem Weg
-- `web/src/main.js`: Szene, Pixel-Nachbearbeitung, Uhr, Beschriftungen, Bedienung
+- `web/src/main.js`: Szene, Pixel-Nachbearbeitung, Uhr, Beschriftungen, Kameraflüge, Verknüpfung der Ansichten
+- `web/src/i18n.js`: Oberflächentexte DE/EN
+- `web/src/sheet.js`: das eine Panel (Seitenpanel bzw. Blatt von unten) mit Zurück-Stapel
+- `web/src/places.js`, `web/src/oh.js`: Wahrzeichen- und Ortskarten, Filter, Anreise, Öffnungszeiten-Auswertung
+- `web/src/tours.js`: Tour-Player mit Sprachausgabe
+- `web/src/share.js`: Links, Hash-Auflösung, QR-Codes
 
 ## Tägliche Aktualisierung (GitHub Action → Netlify)
 
@@ -85,4 +100,6 @@ Ohne die Secrets baut die Action trotzdem und überspringt nur das Veröffentlic
 
 - Echtzeit gibt es nur, solange die Fahrt-IDs zum aktuellen gtfs.de-Stand passen. Ohne die tägliche Action passen sie nach etwa einer Woche nicht mehr, und die Karte fällt auf den Soll-Fahrplan zurück.
 - Der Echtzeit-Feed enthält nur Fahrten, für die gerade Meldungen vorliegen. Die übrigen fahren nach Plan.
+- Öffnungszeiten aus OSM sind so aktuell wie die OSM-Einträge. Die Auswertung „jetzt geöffnet“ versteht die üblichen Formen und berücksichtigt keine Feiertage.
+- Die Sprachausgabe der Touren hängt von den Stimmen ab, die auf dem Gerät installiert sind.
 - Die Gebäudefarben sind meist geschätzt. LoD2 enthält nur Formen, keine Farben.

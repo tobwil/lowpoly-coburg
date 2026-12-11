@@ -31,6 +31,15 @@ const WMO = {
   95: 'Gewitter', 96: 'Gewitter', 99: 'Gewitter',
 };
 
+const WMO_EN = {
+  0: 'clear', 1: 'mostly clear', 2: 'partly cloudy', 3: 'overcast', 45: 'fog', 48: 'freezing fog',
+  51: 'drizzle', 53: 'drizzle', 55: 'drizzle', 56: 'freezing drizzle', 57: 'freezing drizzle',
+  61: 'rain', 63: 'rain', 65: 'heavy rain', 66: 'freezing rain', 67: 'freezing rain',
+  71: 'snow', 73: 'snow', 75: 'heavy snow', 77: 'snow grains',
+  80: 'showers', 81: 'showers', 82: 'heavy showers', 85: 'snow showers', 86: 'snow showers',
+  95: 'thunderstorm', 96: 'thunderstorm', 99: 'thunderstorm',
+};
+
 const SKY_DAY = new THREE.Color('#9fc6dd');
 const SKY_GREY = new THREE.Color('#aeb6bc');
 const SKY_FOG = new THREE.Color('#c3c8cb');
@@ -105,10 +114,10 @@ export class Weather {
     }
   }
 
-  get summary() {
+  summary(lang = 'de') {
     const d = this.data;
     if (!d) return '';
-    return `${Math.round(d.temp)} °C ${WMO[d.code] ?? ''}`.trim();
+    return `${Math.round(d.temp)} °C ${(lang === 'en' ? WMO_EN : WMO)[d.code] ?? ''}`.trim();
   }
 
   /** Conditions in 0..1: cloud cover, rain, snow, fog. */

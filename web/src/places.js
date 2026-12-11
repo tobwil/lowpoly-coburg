@@ -1,0 +1,222 @@
+// Visitor views: landmark cards, points of interest with filters, getting here (parking, train, bus).
+import { t, pick, lang } from './i18n.js';
+import { h, paragraphs, extLink } from './sheet.js';
+import { isOpen, formatOh } from './oh.js';
+
+export const ICON = { museum: '🏛', food: '🍴', hotel: '🛏', parking: 'P', toilets: 'WC', info: 'i' };
+const COLOR = { museum: '#8a5a9e', food: '#c9772f', hotel: '#3f6f9f', parking: '#2f5f9f', toilets: '#4f7a43', info: '#b4513a' };
+
+export function lmName(lm) {
+  return (lang === 'en' && lm.info && lm.info.en && lm.info.en.n) || lm.name;
+}
+// short form for map labels: drop the explanatory gloss in brackets
+export function lmLabel(lm) {
+  return lmName(lm).replace(/\s*\(.*\)\s*$/, '');
+}
+
+function navLink(ll) {
+  return extLink(`https://www.google.com/maps/dir/?api=1&destination=${ll[0]},${ll[1]}`, '➜ ' + t('navigate'), 'btn');
+}
+
+function fmtDate(iso) {
+  const d = new Date(iso + 'T12:00:00Z');
+  return d.toLocaleDateString(lang === 'en' ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+function hoursBlock(p, now) {
+  const sec = h('div', { class: 'sec' });
+  const lines = p.hrs ? pick(p.hrs) : p.oh ? formatOh(p.oh, t) : null;
+  if (!lines && !p.ohu) return null;
+  const open = p.oh ? isOpen(p.oh, now) : null;
+  sec.append(h('h3', null, t('hours'), ' ', open === null ? null : h('span', { class: 'badge ' + (open ? 'open' : 'closed'), text: t(open ? 'openNow' : 'closedNow') })));
+  if (lines) sec.append(h('ul', { class: 'lines' }, lines.map((l) => h('li', { text: l }))));
+  if (!lines && p.ohu) sec.append(extLink(p.ohu, t('hours') + ' ↗'));
+  return sec;
+}
+
+/** Details of a point of interest */
+export function poiView(app, p) {
+  return {
+    key: 'poi',
+    item: p,
+    title: () => p.n,
+    share: () => ({ kind: 'poi', id: p.id, name: p.n }),
+    render(body) {
+      const now = app.berlinNow();
+      const kind = p.k ? t('k_' + p.k) : t('one_' + p.c);
+      const head = h('div', { class: 'sec' },
+        h('div', { class: 'muted' }, [ICON[p.c], kind, p.cu && p.cu.replace(/_/g, ' ').replace(/;/g, ', '), p.st && '★'.repeat(Math.min(5, +p.st || 0))].filter(Boolean).join(' · ')));
+      if (p.a) head.append(h('div', { text: p.a }));
+      body.append(head);
+      const hb = hoursBlock(p, now);
+      if (hb) body.append(hb);
+      if (p.price) body.append(h('div', { class: 'sec' }, h('h3', { text: t('prices') }), h('div', { text: pick(p.price) })));
+      if (p.c === 'parking') {
+        const live = app.parking.get(p);
+        const sec = h('div', { class: 'sec' });
+        if (p.cap) sec.append(h('div', { text: t('capacity', { n: p.cap }) }));
+        if (live) sec.append(h('div', null, h('span', { class: 'badge open', text: t('free', { n: live.free }) })));
+        else sec.append(h('div', { class: 'muted small', text: t('parkingNoLive') }));
+        if (p.fee) sec.append(h('div', { class: 'muted', text: p.fee === 'no' ? t('noFee') : t('fee') }));
+        body.append(sec);
+      }
+      const acts = h('div', { class: 'actions' });
+      if (p.t) acts.append(extLink(pick(p.t), t('tickets') + ' ↗', 'btn primary'));
+      if (p.w) acts.append(extLink(p.w, t('website') + ' ↗', 'btn'));
+      if (p.ph) acts.append(h('a', { class: 'btn', href: 'tel:' + p.ph.replace(/[^\d+]/g, ''), text: '☎ ' + p.ph }));
+      if (p.ll) acts.append(navLink(p.ll));
+      body.append(h('div', { class: 'sec' }, acts));
+      const extra = [];
+      if (p.wc) extra.push(p.wc === 'yes' ? t('wheelchair') : p.wc === 'limited' ? t('wcLimited') : p.wc === 'no' ? t('wcNo') : null);
+      if (p.op) extra.push(p.op);
+      const foot = h('div', { class: 'sec small muted' }, extra.filter(Boolean).join(' · '));
+      if (p.lm && app.lmByName.get(p.lm)) {
+        const lm = app.lmByName.get(p.lm);
+        foot.prepend(h('p', { style: 'margin:0 0 6px' }, h('button', { class: 'btn', on: { click: () => app.showLandmark(lm, { push: true }) }, text: t('moreAbout') })));
+      }
+      foot.append(h('div', { text: p.chk ? t('checked', { d: fmtDate(p.chk) }) : 'OpenStreetMap (ODbL)' }));
+      body.append(foot);
+    },
+  };
+}
+
+/** Landmark card: description, history, visit block (hours, tickets), sources */
+export function landmarkView(app, lm) {
+  return {
+    key: 'landmark',
+    item: lm,
+    title: () => lmName(lm),
+    share: () => ({ kind: 'lm', id: lm.id, name: lmName(lm) }),
+    render(body) {
+      const info = lm.info;
+      const loc = lang === 'en' && info && info.en ? info.en : info;
+      const prose = h('div', { class: 'sec prose' });
+      if (!(loc && loc.x)) prose.append(h('p', { text: t('noInfo') }));
+      else {
+        if (lang === 'en' && lmName(lm) !== lm.name) prose.append(h('p', { class: 'muted small', style: 'font-family:inherit', text: lm.name }));
+        prose.append(...paragraphs(loc.x));
+        if (loc.h) prose.append(h('h3', { style: 'font: bold 13px ui-monospace, monospace; color: var(--accent); margin: 0.9em 0 0.4em', text: t('history') }), ...paragraphs(loc.h));
+      }
+      body.append(prose);
+      const visit = app.pois.find((p) => p.lm === lm.name);
+      if (visit) {
+        const sec = h('div', { class: 'sec' }, h('h3', { text: t('visit') }));
+        const lines = visit.hrs ? pick(visit.hrs) : null;
+        if (lines) sec.append(h('ul', { class: 'lines' }, lines.map((l) => h('li', { text: l }))));
+        if (visit.price) sec.append(h('p', { style: 'margin:6px 0 0', text: pick(visit.price) }));
+        const acts = h('div', { class: 'actions', style: 'margin-top:8px' });
+        if (visit.t) acts.append(extLink(pick(visit.t), t('tickets') + ' ↗', 'btn primary'));
+        sec.append(acts);
+        if (visit.chk) sec.append(h('p', { class: 'small muted', style: 'margin:6px 0 0', text: t('checked', { d: fmtDate(visit.chk) }) }));
+        body.append(sec);
+      }
+      if (lm.ll) body.append(h('div', { class: 'sec' }, h('div', { class: 'actions' }, navLink(lm.ll))));
+      if (info && info.s && info.s.length) {
+        const src = h('div', { class: 'sec small muted' }, t('sources'));
+        info.s.forEach(([label, url], i) => src.append(i ? ' · ' : '', extLink(url, label)));
+        body.append(src);
+      }
+    },
+  };
+}
+
+/** Points of interest with category filters; active categories also show as icons on the map */
+export function placesView(app) {
+  return {
+    key: 'places',
+    title: () => t('places'),
+    render(body) {
+      const counts = {};
+      for (const p of app.pois) counts[p.c] = (counts[p.c] || 0) + 1;
+      const chips = h('div', { class: 'chips' });
+      for (const c of app.poiCats) {
+        chips.append(h('button', {
+          class: 'chip', 'aria-pressed': String(app.activeCats.has(c)),
+          on: { click: () => { app.toggleCat(c); app.sheet.render(); } },
+        }, h('span', { text: ICON[c], style: `color:${COLOR[c]}` }), t('cat_' + c), h('span', { class: 'n', text: counts[c] || 0 })));
+      }
+      body.append(h('div', { class: 'sec' }, h('p', { class: 'muted small', style: 'margin:0 0 8px', text: t('filterHint') }), chips));
+      const here = app.target();
+      const now = app.berlinNow();
+      const items = app.pois.filter((p) => app.activeCats.has(p.c))
+        .map((p) => ({ p, d: Math.hypot(p.x - here.x, p.z - here.z) }))
+        .sort((a, b) => a.d - b.d);
+      const ul = h('ul', { class: 'list' });
+      for (const { p, d } of items.slice(0, 200)) {
+        const open = p.oh ? isOpen(p.oh, now) : null;
+        const sub = [p.k ? t('k_' + p.k) : t('one_' + p.c), p.a, open === null ? null : t(open ? 'openNow' : 'closedNow')].filter(Boolean).join(' · ');
+        ul.append(h('li', null, h('button', { on: { click: () => app.showPoi(p, { push: true }) } },
+          h('span', { class: 'nm' }, ICON[p.c] + ' ' + p.n),
+          h('span', { class: 'rt', text: d < 1000 ? `${Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1)} km` }),
+          h('span', { class: 'sub', text: sub }))));
+      }
+      if (!items.length) ul.append(h('li', { class: 'empty', text: t('filterHint') }));
+      body.append(ul);
+    },
+  };
+}
+
+/** Getting here: car parks (with live free spaces once a feed exists), train, bus, tourist info */
+export function arrivalView(app) {
+  return {
+    key: 'arrival',
+    title: () => t('arrival'),
+    render(body) {
+      const garages = app.pois.filter((p) => p.c === 'parking');
+      const car = h('div', { class: 'sec' }, h('h3', { text: t('arrivalCar') }));
+      const stamp = app.parking.stamp();
+      car.append(h('p', { class: 'small muted', style: 'margin:0 0 6px', text: stamp ? t('parkingLive', { t: stamp }) : t('parkingNoLive') }));
+      body.append(car);
+      const ul = h('ul', { class: 'list' });
+      for (const p of garages.sort((a, b) => (+b.cap || 0) - (+a.cap || 0) || a.n.localeCompare(b.n))) {
+        const live = app.parking.get(p);
+        ul.append(h('li', null, h('button', { on: { click: () => app.showPoi(p, { push: true }) } },
+          h('span', { class: 'nm', text: 'P ' + p.n }),
+          h('span', { class: 'rt' + (live ? '' : ''), text: live ? t('free', { n: live.free }) : p.cap ? t('capacity', { n: p.cap }) : '' }))));
+      }
+      body.append(ul);
+      const hbf = app.lmByName.get('Bahnhof Coburg');
+      body.append(h('div', { class: 'sec' },
+        h('h3', { text: t('arrivalTrain') }),
+        h('p', { style: 'margin:0 0 8px', text: t('trainText') }),
+        h('p', { style: 'margin:0 0 8px', text: t('busText') }),
+        h('div', { class: 'actions' },
+          hbf && h('button', { class: 'btn', on: { click: () => app.showLandmark(hbf, { push: true }) }, text: t('station') }),
+          h('button', { class: 'btn', on: { click: () => app.openVehicles('train', true) }, text: t('trainsNow') }),
+          h('button', { class: 'btn', on: { click: () => app.openVehicles('bus', true) }, text: t('busesNow') }))));
+      const ti = app.pois.find((p) => p.id === 'tourist-information-coburg');
+      if (ti) {
+        body.append(h('div', { class: 'sec' }, h('h3', { text: t('arrivalInfo') }),
+          h('div', { class: 'actions' }, h('button', { class: 'btn', on: { click: () => app.showPoi(ti, { push: true }) }, text: 'i ' + ti.n }))));
+      }
+    },
+  };
+}
+
+export function poiColor(c) { return COLOR[c]; }
+
+/**
+ * Live parking occupancy. Reads /api/parking (Netlify function), which returns
+ * { t, garages: { <poi id or name>: { free, total } } } once a data feed is configured; until then it is empty.
+ */
+export class Parking {
+  constructor() { this.data = null; }
+  async poll() {
+    try {
+      const res = await fetch(new URL('api/parking', location.href), { cache: 'no-store' });
+      if (!res.ok || !(res.headers.get('content-type') || '').includes('json')) throw new Error(String(res.status));
+      const d = await res.json();
+      this.data = d && d.garages && Object.keys(d.garages).length ? d : null;
+      setTimeout(() => this.poll(), 120000);
+    } catch {
+      setTimeout(() => this.poll(), 900000);
+    }
+  }
+  get(p) {
+    if (!this.data) return null;
+    return this.data.garages[p.id] || this.data.garages[p.n] || null;
+  }
+  stamp() {
+    return this.data && this.data.t ? new Date(this.data.t * 1000).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+  }
+}

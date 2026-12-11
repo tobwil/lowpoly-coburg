@@ -620,12 +620,7 @@ def main():
 
 
     lm_labels = landmarks.labels(height_at)
-    # curated landmark descriptions (researched, own wording, with sources)
-    texts = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "landmark_texts.json")))
-    for lab in lm_labels:
-        t = texts.get(lab["name"])
-        if t:
-            lab["info"] = {"x": t["lead"], "h": t.get("history", ""), "s": t.get("sources", [])}
+    # landmark texts, tours and POIs are added by content.py (also run on its own after text edits)
     meta = {
         "crs": "EPSG:25832",
         "origin": [OX, OY, BASE_H],
@@ -648,6 +643,8 @@ def main():
     tot1 = sum(s["b1"] for s in stats.values())
     log(f"done: {nbuild} buildings, LOD0 {tot0} / LOD1 {tot1} triangles, "
         f"{sum(s['t'] for s in stats.values())} trees, {len(meta['labels'])} labels, {len(PAL.items)} colours")
+    import content
+    content.main()
 
 
 if __name__ == "__main__":
