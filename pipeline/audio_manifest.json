@@ -563,6 +563,18 @@
   "hash": "d90451dc87",
   "voice": "tobias_pitch"
  },
+ "lm-globe-coburg-de": {
+  "duration": 54.5,
+  "file": "lm-globe-coburg-de-fb0c009a86.mp3",
+  "hash": "fb0c009a86",
+  "voice": "tobias_pitch"
+ },
+ "lm-globe-coburg-en": {
+  "duration": 50.7,
+  "file": "lm-globe-coburg-en-0696486f05.mp3",
+  "hash": "0696486f05",
+  "voice": "tobias_pitch"
+ },
  "lm-gurken-alex-brunnen-de": {
   "duration": 38.8,
   "file": "lm-gurken-alex-brunnen-de-adbb615440.mp3",
@@ -684,9 +696,9 @@
   "voice": "tobias_pitch"
  },
  "lm-landestheater-de": {
-  "duration": 37.6,
-  "file": "lm-landestheater-de-f862affa7d.mp3",
-  "hash": "f862affa7d",
+  "duration": 39.4,
+  "file": "lm-landestheater-de-530c86c466.mp3",
+  "hash": "530c86c466",
   "voice": "tobias_pitch"
  },
  "lm-landestheater-en": {

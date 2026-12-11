@@ -123,6 +123,13 @@ LANDMARKS = [
     # Eichhof (photo): upper storey clad in grey slate, steep hip roof with dormers
     {"key": "eichhof", "built": 1676, "label": "Schloss Eichhof", "osm": ("way", 95071692), "wall": "#8f9399", "roof": "#7a4838",
      "openings": {"storey": 3.2, "spacing": 2.4, "trim": "#f1ede4"}, "dormers": True},
+    # Globe Coburg (Coburg-Globe-2023-11.jpg; de.wikipedia Globe_Coburg): round theatre of 2023, 36 m
+    # across and 18 m high, wrapped in vertical grey glulam slats on a steel frame with thin ring bands,
+    # a glazed foyer behind the slats above the entrance and a flat light concrete entrance block
+    {"key": "globe", "built": 2023, "label": "Globe Coburg", "osm": ("way", 1007650924), "wall": "#767a7f",
+     "roof": "#8e9195", "no_windows": True,
+     "drum": {"front": (639918.2, 5568024.1), "slat": "#a8abad", "glass": "#5f7a89", "portal": "#d2cfc9",
+              "portal_half": 24.0, "portal_depth": 4.6, "portal_h": 5.7, "glass_half": 26.0, "bands": (5.7, 9.6, 13.5)}},
 ]
 LABEL_ONLY = [
     ("Marktplatz", ("way", 23290009), 0),
@@ -1688,6 +1695,83 @@ def classic_front(parts, sh, front_pt, colour):
         lathe(stone, ap[0] + nrm[0] * 0.2, ap[1] + nrm[1] * 0.2, [(0.5, apex[2]), (0.35, apex[2] + 0.8), (0.0, apex[2] + 1.2)], 4)
 
 
+def _arc_band(out, c, r, a0, a1, z0, z1, step=math.radians(4)):
+    """Vertical band on a circle (centre c, radius r) from angle a0 to a1, facing out."""
+    n = max(1, int(math.ceil((a1 - a0) / step)))
+    for k in range(n):
+        t0, t1 = a0 + (a1 - a0) * k / n, a0 + (a1 - a0) * (k + 1) / n
+        p0 = (c[0] + r * math.cos(t0), c[1] + r * math.sin(t0))
+        p1 = (c[0] + r * math.cos(t1), c[1] + r * math.sin(t1))
+        _tri(out, (*p0, z0), (*p1, z0), (*p1, z1))
+        _tri(out, (*p0, z0), (*p1, z1), (*p0, z1))
+
+
+def _sector(out, c, r0, r1, a0, a1, z0, z1, step=math.radians(4)):
+    """Closed block shaped like a slice of a ring (top, outer and inner face, both ends)."""
+    n = max(1, int(math.ceil((a1 - a0) / step)))
+    ang = [a0 + (a1 - a0) * k / n for k in range(n + 1)]
+    pt = lambda r, t: (c[0] + r * math.cos(t), c[1] + r * math.sin(t))
+    for t0, t1 in zip(ang[:-1], ang[1:]):
+        o0, o1, i0, i1 = pt(r1, t0), pt(r1, t1), pt(r0, t0), pt(r0, t1)
+        _tri(out, (*o0, z0), (*o1, z0), (*o1, z1))
+        _tri(out, (*o0, z0), (*o1, z1), (*o0, z1))
+        _tri(out, (*i1, z0), (*i0, z0), (*i0, z1))
+        _tri(out, (*i1, z0), (*i0, z1), (*i1, z1))
+        _tri(out, (*i0, z1), (*o0, z1), (*o1, z1))
+        _tri(out, (*i0, z1), (*o1, z1), (*i1, z1))
+    for t, flip in ((a0, False), (a1, True)):
+        a, b = pt(r0, t), pt(r1, t)
+        if flip:
+            a, b = b, a
+        _tri(out, (*a, z0), (*a, z1), (*b, z1))
+        _tri(out, (*a, z0), (*b, z1), (*b, z0))
+
+
+def drum(parts, sh, cfg):
+    """Round building wrapped in vertical slats (Globe Coburg): slats on a frame in front of the wall,
+    thin ring bands, a glazed sector above the entrance and a curved entrance block. Centre and radius
+    are fitted to the LoD2 drum (the OSM outline is a few metres off)."""
+    _, slat = parts(cfg["slat"])
+    _, glass = parts(cfg["glass"])
+    _, portal = parts(cfg["portal"])
+    _, dark = parts("#3a4048")
+    top = sh.top
+    pts = sh.wall_pts[sh.wall_pts[:, 2] > top - 0.3][:, :2]
+    m = pts.mean(axis=0)
+    d = np.hypot(*(pts - m).T)
+    pts = pts[d > 0.6 * d.max()]  # the outer wall, not the ring roof around the open middle
+    A = np.c_[2 * pts, np.ones(len(pts))]
+    sol = np.linalg.lstsq(A, (pts ** 2).sum(axis=1), rcond=None)[0]
+    c = sol[:2]
+    R = float(math.sqrt(sol[2] + c @ c))
+    g = sh.ground
+    fx, fy = cfg["front"]
+    af = math.atan2(fy - c[1], fx - c[0])
+    ph = math.radians(cfg["portal_half"])
+    pz = g + cfg["portal_h"]
+    # entrance block (covers the LoD2 one), doors either side of the closed middle with the name
+    _sector(portal, c, R - 0.3, R + cfg["portal_depth"] + 0.15, af - ph - 0.01, af + ph + 0.01, g - 0.3, pz + 0.12)
+    ro = R + cfg["portal_depth"] + 0.27
+    for s0, s1 in ((-0.85, -0.25), (0.25, 0.85)):
+        _arc_band(glass, c, ro, af + ph * s0, af + ph * s1, g + 0.05, g + 4.2)
+    _arc_band(dark, c, ro + 0.01, af - ph * 0.17, af + ph * 0.17, g + 2.4, g + 2.8)  # lettering
+    # glazed foyer behind the slats, above the entrance
+    gh = math.radians(cfg["glass_half"])
+    _arc_band(glass, c, R + 0.12, af - gh, af + gh, pz + 0.2, top - 0.7)
+    # ring bands of the steel frame
+    for h in cfg["bands"]:
+        lathe(slat, c[0], c[1], [(R + 0.25, g + h - 0.08), (R + 0.95, g + h - 0.08), (R + 0.95, g + h + 0.08), (R + 0.25, g + h + 0.08)], 72)
+    # slats: about one per metre, standing a little above the roof edge
+    n = int(round(2 * math.pi * (R + 0.6) / 1.0))
+    for k in range(n):
+        t = 2 * math.pi * k / n
+        u = np.array([-math.sin(t), math.cos(t)])
+        v = np.array([math.cos(t), math.sin(t)])
+        off = abs((t - af + math.pi) % (2 * math.pi) - math.pi)
+        z0 = pz + 0.12 if off < ph + 0.02 else g + 0.3
+        obox(slat, c, u, v, 0.18, R + 0.45, R + 0.85, z0, top + 0.45)
+
+
 def details_features(fp, sh, parts, lm):
     if lm.get("zwerchhaus"):
         zwerchhaus(parts, sh)
@@ -1713,6 +1797,8 @@ def details_features(fp, sh, parts, lm):
             openings(parts, rest, lm["openings"])
     if lm.get("curtain_wall"):
         curtain_wall(parts, sh)
+    if lm.get("drum"):
+        drum(parts, sh, lm["drum"])
     if lm.get("dormers"):
         dormers(parts, sh)
     if lm.get("fachwerk"):
@@ -2382,6 +2468,7 @@ FRONT = {
     "Bahnhof Coburg": (639612.0, 5569728.0),  # Bahnhofsplatz, the station hall faces east
     "Münzmeisterhaus": "Ketschengasse",  # Ketschengasse 7, the half-timbered front with the oriel
     "Marktplatz": (640039.0, 5569260.0),  # from the Stadthaus side across the square to the Rathaus
+    "Globe Coburg": (639935.0, 5567985.0),  # the entrance block faces south-south-east (Coburg-Globe-2023-11.jpg)
 }
 STREETS = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "pedestrian"}
 
