@@ -167,8 +167,9 @@ function updateShadowCamera() {
 }
 
 // ---------------------------------------------------------------- simulated clock (Europe/Berlin)
+// the clock always shows the present: no fast-forward (the time slider covers history)
+let simShift = 0; // only for automated tests (__app.setSim)
 let simMs = Date.now();
-let speed = 1;
 let berlinOffset = 0;
 function refreshOffset() {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -187,16 +188,6 @@ function clockState() {
   const prev = new Date(local.getTime() - 86400000);
   return { sec, dow: local.getUTCDay(), today: ymd(local), yesterday: ymd(prev), local };
 }
-for (const b of document.querySelectorAll('#speed button')) {
-  b.addEventListener('click', () => {
-    speed = Number(b.dataset.s);
-    document.querySelectorAll('#speed button').forEach((x) => x.classList.toggle('on', x === b));
-  });
-}
-document.getElementById('now').addEventListener('click', () => {
-  simMs = Date.now();
-  refreshOffset();
-});
 const clockEl = document.getElementById('clock');
 const statusEl = document.getElementById('status');
 const vbtns = document.getElementById('vbtns');
@@ -224,7 +215,7 @@ async function pollRealtime() {
   }
 }
 // live delays only make sense while the clock shows (roughly) the present
-const isLiveTime = () => speed === 1 && Math.abs(simMs - Date.now()) < 20 * 60000;
+const isLiveTime = () => Math.abs(simMs - Date.now()) < 20 * 60000;
 
 // ---------------------------------------------------------------- labels and map markers
 const labelsEl = document.getElementById('labels');
@@ -442,7 +433,7 @@ const timer = new THREE.Timer();
 function frame() {
   timer.update();
   const dt = Math.min(timer.getDelta(), 0.1);
-  simMs += dt * 1000 * speed;
+  simMs = Date.now() + simShift;
   if (flight) stepFlight(dt);
   applyShift(dt);
   controls.update();
@@ -450,7 +441,7 @@ function frame() {
   if (weather) {
     sunMode.ms = simMs;
     weather.apply(sunMode, camDist, scene.fog);
-    weather.update(dt, camera.position, dt * speed);
+    weather.update(dt, camera.position, dt);
   }
   streamTimer -= dt;
   if (world && streamTimer <= 0) {
@@ -664,7 +655,7 @@ const app = {
 };
 const tours = new TourPlayer(app);
 // handle for debugging and automated tests
-window.__app = { camera, controls, sun, renderer, app, tours, get loc() { return loc; }, get world() { return world; }, get transit() { return transit; }, setSim: (ms) => { simMs = ms; refreshOffset(); } };
+window.__app = { camera, controls, sun, renderer, app, tours, get loc() { return loc; }, get world() { return world; }, get transit() { return transit; }, setSim: (ms) => { simShift = ms - Date.now(); simMs = ms; refreshOffset(); } };
 // Europe/Berlin offset for an arbitrary instant (opening hours use real time, not the simulated clock)
 function berlinOffsetAt(ms) {
   const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms));
