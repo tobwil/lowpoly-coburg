@@ -646,6 +646,40 @@ const app = {
     sheet.show(poiView(app, p), { root: !opts.push });
   },
   startTour(tour, i = 0, opts = {}) { tours.start(tour, i, opts); },
+  // the camera as a shareable view: what it looks at, distance, compass heading and pitch in degrees
+  currentView() {
+    const off = camera.position.clone().sub(controls.target);
+    const d = off.length();
+    return { x: controls.target.x, y: controls.target.y, z: controls.target.z, d, h: app.viewHeading(), p: THREE.MathUtils.radToDeg(Math.asin(off.y / d)), year: app.year };
+  },
+  showView(v) {
+    const y = v.year && v.year !== TODAY ? EPOCHS.reduce((a, b) => (Math.abs(b - v.year) < Math.abs(a - v.year) ? b : a)) : TODAY;
+    app.setYear(y);
+    const hd = THREE.MathUtils.degToRad(v.h), p = THREE.MathUtils.degToRad(THREE.MathUtils.clamp(v.p, 8, 89));
+    const d = THREE.MathUtils.clamp(v.d, controls.minDistance, controls.maxDistance);
+    const toT = new THREE.Vector3(v.x, v.y, v.z);
+    const toP = toT.clone().add(new THREE.Vector3(-Math.sin(hd) * Math.cos(p), Math.sin(p), Math.cos(hd) * Math.cos(p)).multiplyScalar(d));
+    const travel = controls.target.distanceTo(toT);
+    orbit(false);
+    flight = { t: 0, dur: 1.3 + Math.min(2.2, travel / 1800), arc: Math.min(900, travel * 0.22), orbit: false, fromT: controls.target.clone(), toT, fromP: camera.position.clone(), toP };
+  },
+  // a picture of the 3D view as it is on screen (map labels are HTML and not part of it)
+  snapshot() {
+    try {
+      renderer.setRenderTarget(rt);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      renderer.render(postScene, postCam);
+      const src = renderer.domElement;
+      const s = src.width < 1200 ? Math.ceil(1200 / src.width) : 1; // the pixel look renders small: scale up
+      const c = document.createElement('canvas');
+      c.width = src.width * s; c.height = src.height * s;
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = false; // keep the pixel look crisp
+      g.drawImage(src, 0, 0, c.width, c.height);
+      return c;
+    } catch (e) { console.warn('snapshot', e); return null; }
+  },
   showRoute(tour, i) {
     if (!route) return;
     if (!tour) { route.hide(); return; }
@@ -734,7 +768,8 @@ sheet.onChange(() => {
 function openHash() {
   const r = resolveHash(app, location.hash);
   if (!r) return;
-  if (r.kind === 'time') app.showTime(r.item);
+  if (r.kind === 'view') { sheet.close(); app.showView(r.item); }
+  else if (r.kind === 'time') app.showTime(r.item);
   else if (r.kind === 'lm') app.showLandmark(r.item);
   else if (r.kind === 'poi') app.showPoi(r.item);
   else if (r.kind === 'tour') app.startTour(r.item);
