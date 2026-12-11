@@ -32,6 +32,7 @@ from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
 from shapely.geometry import LineString, Polygon
 from shapely.strtree import STRtree
 
+import ages
 import altstadt
 import history
 import landmarks
@@ -247,6 +248,7 @@ def load_buildings(poly):
     seen = set()
     count = 0
     lm = landmarks.Landmarks()
+    age = ages.Ages()  # year built per building, for the time slider
     old = altstadt.Altstadt(load_osm()[0])
     glass_i, chimney_i = PAL(altstadt.hexrgb(altstadt.GLASS)), PAL(altstadt.hexrgb(altstadt.CHIMNEY))
     tops = []  # (x, y, highest roof point) per building, so labels can sit just above the roof
@@ -317,7 +319,11 @@ def load_buildings(poly):
             if override:
                 wall_c = override["wall"] or wall_c
                 roof_c = landmarks.roof_override(override, ground) or override["roof"] or roof_c
-            year = landmarks.built(override)
+            if override:
+                year = landmarks.built(override)
+            else:
+                fp0 = Polygon(pts[:, :2]).convex_hull if len(pts) >= 3 else None
+                year = age.year(cx, cy, fp0)
             win = 1 if (has_windows(function, height) and not (override and override.get("no_windows"))) else 0
             if old_town and has_windows(function, height):
                 win = a_style
@@ -328,7 +334,7 @@ def load_buildings(poly):
             # (landmarks.details_gate, landmarks.details_moriz)
             cut = landmarks.cuts(override, surfaces) if override else []
             # roofed structures (platform canopies, bus station, carports): roof slab on posts, not a block
-            if not override and function == "51009_1610" and canopy(lod0, ch, surfaces, zmin, roof_i):
+            if not override and function == "51009_1610" and canopy(lod0, ch, surfaces, zmin, roof_i, year):
                 surfaces = []
             # bridges (ALKIS 53001_1800) come as solid blocks down to the ground: deck and piers instead,
             # so the road, path or river below stays visible
@@ -358,7 +364,7 @@ def load_buildings(poly):
                 lm.collect(override, surfaces, ch)
             elif old_town and rtype != "1000":
                 for tv, pi in old.details(bid, surfaces, zroof_max, PAL(wall_c, 0), roof_i, glass_i, chimney_i, newell):
-                    lod0.add(ch, tv, pi)
+                    lod0.add(ch, tv, pi, year)
 
             for gr in ground:
                 if len(gr) >= 3:
@@ -372,7 +378,7 @@ def load_buildings(poly):
                         add_prism(lod1, ch, fp.simplify(1.2), zmin - SKIRT, zroof_mean, wall_i, roof_i, year)
             count += 1
         log(f"  {os.path.basename(path)}: {count - n_before} buildings ({time.time() - t:.0f}s)")
-    log(f"  {count} buildings inside the city")
+    log(f"  {count} buildings inside the city; building years: {age.stats}")
     log(f"  old town: {old.count}")
     extra = lm.details(PAL, height_at)
     for ch, tri_verts, pal_i, year in extra:
@@ -389,7 +395,7 @@ def load_buildings(poly):
 POST = "#7c7f84"
 
 
-def canopy(acc, ch, surfaces, zmin, roof_i):
+def canopy(acc, ch, surfaces, zmin, roof_i, year=0):
     """Open roofed structure: the LoD2 roof as a 0.35 m slab plus slim posts down to the ground (rows of
     posts along the long axis, two rows when wider than 6 m). False if the shape does not fit."""
     roofs = [r for k, r in surfaces if k == "RoofSurface"]
@@ -404,15 +410,15 @@ def canopy(acc, ch, surfaces, zmin, roof_i):
         if res is None:
             continue
         verts, tris = res
-        acc.add(ch, verts[tris.ravel()], roof_i)
+        acc.add(ch, verts[tris.ravel()], roof_i, year)
         under = verts.copy()
         under[:, 2] -= 0.35
-        acc.add(ch, under[tris[:, ::-1].ravel()], roof_i)
+        acc.add(ch, under[tris[:, ::-1].ravel()], roof_i, year)
         o = rings[0]
         for k in range(len(o)):  # slab edge
             p, q = o[k], o[(k + 1) % len(o)]
             pd, qd = p - [0, 0, 0.35], q - [0, 0, 0.35]
-            acc.add(ch, np.array([p, pd, qd, p, qd, q]), roof_i)
+            acc.add(ch, np.array([p, pd, qd, p, qd, q]), roof_i, year)
     rect = np.array(fp.minimum_rotated_rectangle.exterior.coords)[:-1]
     e0, e1 = rect[1] - rect[0], rect[2] - rect[1]
     if np.linalg.norm(e0) < np.linalg.norm(e1):
@@ -440,7 +446,7 @@ def canopy(acc, ch, surfaces, zmin, roof_i):
                 p, q = sq[k], sq[(k + 1) % 4]
                 a, b = [*p, zmin - SKIRT], [*q, zmin - SKIRT]
                 c, d = [*q, ztop], [*p, ztop]
-                acc.add(ch, np.array([a, b, c, a, c, d]), post_i)
+                acc.add(ch, np.array([a, b, c, a, c, d]), post_i, year)
     return True
 
 

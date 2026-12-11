@@ -1,7 +1,7 @@
 // Kindermodus: the tours told by Hannes, the (made-up) watchman of the Spitaltor, with a riddle and a badge per stop.
 // Texts come from pipeline/tours_kids.json (tour.kids, stop.kids). Badges are kept in localStorage only.
 import { t, pick, lang } from './i18n.js';
-import { h } from './sheet.js';
+import { h, ico } from './sheet.js';
 import { lmName } from './places.js';
 import { imageFile, sendImage, canShareFiles, linkFor } from './share.js';
 
@@ -65,18 +65,19 @@ export function riddleCard(app, tour, i, rerender) {
       on: { click: () => {
         if (right) { earn(tour, i); fresh = key; } else { wrong.add(n); tried.set(key, wrong); }
         rerender();
+        app.sheet.announce(right ? `${t('riddleRight')} ${k.badge}` : t('riddleWrong', { hint: k.hint }));
       } },
     }, a);
   }));
   const lastWrong = !solved && wrong.size > 0;
   return h('div', { class: 'sec riddle' },
-    h('h3', { text: '❓ ' + t('riddle') }),
+    h('h3', null, ico('❓'), ' ' + t('riddle')),
     h('p', { class: 'q', text: k.q }),
     answers,
-    lastWrong ? h('p', { class: 'hint', role: 'status', text: t('riddleWrong', { hint: k.hint }) }) : null,
-    solved ? h('div', { class: 'won', role: 'status' }, h('span', { text: t(isNew ? 'riddleRight' : 'badgeHave') }), badge) : null,
+    lastWrong ? h('p', { class: 'hint', text: t('riddleWrong', { hint: k.hint }) }) : null,
+    solved ? h('div', { class: 'won' }, h('span', { text: t(isNew ? 'riddleRight' : 'badgeHave') }), badge) : null,
     solved ? badgeShareBtn(tour, i) : null,
-    solved && allBadges(tour) ? h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: () => app.sheet.show(badgeBookView(app, tour)) } }, '📜 ' + t('certReady')) : null);
+    solved && allBadges(tour) ? h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: () => app.sheet.show(badgeBookView(app, tour)) } }, ico('📜'), ' ' + t('certReady')) : null);
 }
 
 /** "Mein Abzeichen-Heft": the badges of one tour, and the certificate once all are there */
@@ -96,26 +97,28 @@ export function badgeBookView(app, tour) {
         const have = hasBadge(tour, i);
         const lm = app.lmByName.get(stop.lm);
         return h('li', { class: have ? 'have' : '' },
-          h('button', { class: 'slot', title: lm ? lmName(lm) : stop.lm, on: { click: () => app.startTour(tour, i, { push: true }) } },
+          h('button', { class: 'slot', title: lm ? lmName(lm) : stop.lm,
+            'aria-label': t('badgeSlot', { i: i + 1, name: lm ? lmName(lm) : stop.lm, badge: have ? k.badge : t('badgeMissing') }),
+            on: { click: () => app.startTour(tour, i, { push: true }) } },
             h('span', { class: 'ico', 'aria-hidden': 'true', text: have ? stop.kids.icon : '?' }),
             h('span', { class: 'nm', text: have ? k.badge : t('badgeMissing') }),
             h('span', { class: 'no', text: String(i + 1) })));
       }));
       body.append(h('div', { class: 'sec' }, grid));
       if (allBadges(tour)) {
-        const name = h('input', { type: 'text', maxlength: '40', value: load(K_NAME) || '', placeholder: t('certAnon'), 'aria-label': t('certName'),
+        const name = h('input', { type: 'text', id: 'certName', maxlength: '40', value: load(K_NAME) || '', placeholder: t('certAnon'), autocomplete: 'given-name',
           on: { input: (e) => {
             save(K_NAME, e.target.value.trim() || null);
             clearTimeout(certTimer); certTimer = setTimeout(() => prepCert(tour, e.target.value), 300);
           } } });
         prepCert(tour, name.value);
         body.append(h('div', { class: 'sec' },
-          h('h3', { text: '📜 ' + t('certTitle') }),
-          h('label', { class: 'small muted', style: 'display:block;margin-bottom:4px', text: t('certName') }), name,
+          h('h3', null, ico('📜'), ' ' + t('certTitle')),
+          h('label', { for: 'certName', class: 'small muted', style: 'display:block;margin-bottom:4px', text: t('certName') }), name,
           h('div', { class: 'actions', style: 'margin-top:8px' },
             canShareFiles() ? h('button', { class: 'btn primary', on: { click: () => shareCert(tour, name.value) } }, t('certShare') + '…') : null,
-            h('button', { class: 'btn' + (canShareFiles() ? '' : ' primary'), on: { click: () => downloadCert(tour, name.value) } }, '⬇ ' + t('certDownload')),
-            h('button', { class: 'btn', on: { click: () => printCert(tour, name.value) } }, '🖨 ' + t('certPrint')))));
+            h('button', { class: 'btn' + (canShareFiles() ? '' : ' primary'), on: { click: () => downloadCert(tour, name.value) } }, ico('⬇'), ' ' + t('certDownload')),
+            h('button', { class: 'btn', on: { click: () => printCert(tour, name.value) } }, ico('🖨'), ' ' + t('certPrint')))));
       }
       if (badgeCount(tour) > 0) {
         body.append(h('div', { class: 'sec' }, h('button', { class: 'link small muted', on: { click: () => {
@@ -200,7 +203,7 @@ function badgeShareBtn(tour, i) {
   const files = canShareFiles();
   return h('button', { class: 'btn', style: 'margin-top:8px', on: { click: () => sendImage(badgePics.get(key), {
     title: 'Coburg · ' + pick(stop.kids).badge, text: t('badgeBrag', { b: pick(stop.kids).badge }), url: tourLink(tour),
-  }) } }, (files ? '' : '⬇ ') + t('badgeShare') + (files ? '…' : ''));
+  }) } }, files ? null : ico('⬇ '), t('badgeShare') + (files ? '…' : ''));
 }
 
 let certPic = null, certTimer = 0;

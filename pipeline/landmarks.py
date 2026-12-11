@@ -38,7 +38,9 @@ LANDMARKS = [
     # roofs, slate roof on the Fürstenbau, slate onion on the round Blauer Turm (LoD2: a low dome)
     {"key": "veste", "label": "Veste Coburg", "osm": ("way", 28077969), "wall": "#c8bca2", "roof": "#9c4d38",
      "roof_at": [((641230.0, 5569821.0), "#4f535b")],
-     "caps": [{"at": (641107.0, 5569850.0), "style": "onion_plain"}]},
+     "caps": [{"at": (641107.0, 5569850.0), "style": "onion_plain"}, {"at": (641224.2, 5569818.5), "style": "helm"},
+              {"at": (641120.5, 5569887.9), "style": "helm"}],
+     "openings": {"storey": 3.6, "spacing": 3.0, "min_top": 462.0, "trim": "#ddd1b8"}},
     # city gate towers: square shaft with a pointed-arch passage, (chamfered) octagonal clock storey,
     # slate "welsche Haube", open lantern, small cap and gilded ball. The LoD2 shell above the shaft is
     # replaced by a cleaner low-poly version measured from that shell (see details_gate).
@@ -56,10 +58,12 @@ LANDMARKS = [
     {"key": "arkaden", "built": 1843, "label": "Arkaden", "osm": ("way", 372704754), "wall": "#d5c5a2", "roof": "#c4b590",
      "no_windows": True, "wings": [372703238, 372703239]},
     # station building (1911-23, "late-baroque palace" style): light sandstone render, grey roofs
-    {"key": "bahnhof", "built": 1858, "label": None, "osm": ("way", 48659538), "wall": "#d9d1be", "roof": "#76726c"},
+    {"key": "bahnhof", "built": 1858, "label": None, "osm": ("way", 48659538), "wall": "#d9d1be", "roof": "#76726c",
+     "openings": {"storey": 5.0, "spacing": 3.2, "trim": "#e8e2d2"}},
     # neo-gothic castle: light walls, slate roofs, square clock tower with a tall onion dome and lantern
     {"key": "callenberg", "label": "Schloss Callenberg", "osm": ("node", 5362979095), "wall": "#ece7dc",
-     "roof": "#50545c", "caps": [{"at": (636996.3, 5571301.8), "style": "onion"}]},
+     "roof": "#50545c", "caps": [{"at": (636996.3, 5571301.8), "style": "onion"}],
+     "openings": {"storey": 3.8, "spacing": 2.6, "trim": "#f6f3ec"}},
     # ---- further landmarks: colours from the photos named, plus their most characteristic feature
     # Landestheater (LandestheaterCO.jpg): yellow sandstone, slate roof
     {"key": "theater", "built": 1837, "label": "Landestheater", "osm": ("way", 106392393), "wall": "#cfba92", "roof": "#5b5e66",
@@ -93,7 +97,7 @@ LANDMARKS = [
      "openings": {"storey": 3.8, "spacing": 2.6, "trim": "#f7f2e4"}},
     # Schloss Hohenfels (Coburg-Schloss-Hohenfels.jpg): Italianate villa in light sandstone, slate roofs
     {"key": "hohenfels", "built": 1837, "label": "Schloss Hohenfels", "osm": ("way", 366969978), "wall": "#d3c19e", "roof": "#585b62",
-     "openings": {"storey": 3.8, "spacing": 2.4, "shape": "round"}},
+     "openings": {"storey": 3.8, "spacing": 2.4, "shape": "round"}, "eave_balustrade": "#c9b791"},
     # Schloss Falkenegg (Coburg-Schloss-Falkenegg.jpg): red brick with sandstone trim, slate roofs
     {"key": "falkenegg", "built": 1847, "label": "Schloss Falkenegg", "osm": ("way", 276706516), "wall": "#b25c44", "roof": "#4c4f56",
      "openings": {"storey": 3.4, "spacing": 2.4, "shape": "pointed", "trim": "#dccbaa"}},
@@ -104,6 +108,10 @@ LANDMARKS = [
 LABEL_ONLY = [
     ("Marktplatz", ("way", 23290009), 0),
     ("Hofgarten", ("relation", 5736706), 1680),
+]
+# small landmarks (fountains, figures) on an OSM node: sign this far (m) above the ground, framed close up
+SMALL_LABELS = [
+    ("Gurken-Alex-Brunnen", 257040510, 1986, 4.5),
 ]
 # Year each landmark was built ("built", hides its building before that in the time slider; sources in
 # landmark_texts.json). Earlier buildings on the same spot (the Franciscan friary before the Ehrenburg,
@@ -823,6 +831,19 @@ def tower_haube(parts, poly, z, style):
     h = math.sqrt(poly.area) / 2
     rot = math.pi / 8
     lathe(light, c[0], c[1], [(h * 1.0, z - 0.5), (h * 1.12, z - 0.3), (h * 1.12, z + 0.1), (h * 0.98, z + 0.1)], 8, rot)
+    if style == "helm":  # Veste: steep red tiled spire (Spitzhelm) with four small dormers and a ball
+        _, red = parts("#a24a33")
+        H = h * 2 * 1.8
+        lathe(red, c[0], c[1], [(h * 1.08, z + 0.1), (h * 0.62, z + H * 0.4), (0.0, z + H)], 8, rot)
+        for k in range(4):
+            a = math.pi / 4 + math.pi / 2 * k
+            d = np.array([math.cos(a), math.sin(a)])
+            q = c + d * h * 0.85
+            obox(red, q, (-d[1], d[0]), d, h * 0.35, -h * 0.3, 0.0, z + H * 0.12, z + H * 0.22)
+            pyramid(red, [tuple(q + np.array([-d[1], d[0]]) * sgn * h * 0.175 + d * dd) for sgn, dd in
+                          ((-1, -h * 0.3), (1, -h * 0.3), (1, 0.0), (-1, 0.0))], z + H * 0.22, h * 0.2)
+        lathe(gold, c[0], c[1], [(0.05, z + H - 0.2), (0.22, z + H + 0.05), (0.05, z + H + 0.3), (0.0, z + H + 1.0)], 6)
+        return
     if style == "onion_plain":  # no lantern: onion, knob and needle
         H = h * 2 * 0.95
         lathe(slate, c[0], c[1], [(h * 0.98, z + 0.1), (h * 1.1, z + H * 0.2), (h * 1.0, z + H * 0.42), (h * 0.55, z + H * 0.68),
@@ -1320,7 +1341,7 @@ def openings(parts, sh, cfg):
         t = (r[:, :2] - w["a"]) @ w["u"]
         top = float(min(r[t < w["L"] * 0.1][:, 2].max(), r[t > w["L"] * 0.9][:, 2].max()))
         g0 = max(w["z0"], sh.ground - 0.5)
-        if top - g0 < 2.5:
+        if top - g0 < 2.5 or top < cfg.get("min_top", -1e9):
             continue
         nb = max(1, int(w["L"] // sp))
         z = g0 + 0.9
@@ -1386,7 +1407,26 @@ def dormers(parts, sh, spacing=4.5):
             _tri(wall, (*a, zt), top_f, (*b, zt))
 
 
+def eave_balustrade(parts, sh, colour):
+    """Stone balustrade with a cornice along the eaves of flat or low-pitched classicist roofs
+    (Hohenfels, Edinburgh) or the parapets of a neo-gothic castle (Callenberg)."""
+    _, col = parts(colour)
+    for w in _walls(sh):
+        if w["L"] < 4.0 or w["z1"] - w["z0"] < 5.0:
+            continue
+        r = w["ring"]
+        t = (r[:, :2] - w["a"]) @ w["u"]
+        top = float(min(r[t < w["L"] * 0.1][:, 2].max(), r[t > w["L"] * 0.9][:, 2].max()))
+        if top < sh.eave - 1.0:  # only along the main eaves, not on low annexes
+            continue
+        a, b = w["a"], w["a"] + w["u"] * w["L"]
+        obox(col, (a + b) / 2, w["u"], w["n"], w["L"] + 0.4, -0.1, 0.35, top - 0.35, top)  # cornice
+        balustrade(col, a + w["n"] * 0.15, b + w["n"] * 0.15, top, h=0.9, step=0.6)
+
+
 def details_features(fp, sh, parts, lm):
+    if lm.get("eave_balustrade"):
+        eave_balustrade(parts, sh, lm["eave_balustrade"])
     if lm.get("openings"):
         openings(parts, sh, lm["openings"])
     if lm.get("curtain_wall"):
@@ -1436,23 +1476,34 @@ def details_bahnhof(fp, sh, parts):
 # --------------------------------------------------------------------------- market square furniture
 MONUMENTS = [
     # Prinz-Albert-Denkmal (1865, bronze by W. Theed on a granite pedestal), faces the Rathaus
-    {"kind": "statue", "osm": 257040514, "built": 1865, "face": "rathaus", "stone": "#77746f", "steps": "#8c8983",
+    {"kind": "statue", "pose": "albert", "osm": 257040514, "built": 1865, "face": "rathaus", "stone": "#77746f", "steps": "#8c8983",
      "pedestal": 4.3, "figure": 3.0, "width": 2.1},
     # Renaissance box fountains beside the Rathaus: octagonal basin, column with a lion
     {"kind": "brunnen", "osm": 252301632},
     {"kind": "brunnen", "osm": 252301631},
     # Herzog-Ernst-I.-Denkmal on the Schlossplatz (1849, Schwanthaler): bronze on a light stone
     # pedestal, looking towards the Hofgarten (east); proportions from Coburg-Schloß-Ehrenburg.jpg
-    {"kind": "statue", "osm": 309791358, "built": 1849, "face": (1.0, 0.0), "stone": "#cdc2aa", "steps": "#bdb29b",
+    {"kind": "statue", "pose": "ernst1", "osm": 309791358, "built": 1849, "face": (1.0, 0.0), "stone": "#cdc2aa", "steps": "#bdb29b",
      "pedestal": 4.6, "figure": 3.2, "width": 2.3},
     # Herzog-Ernst-II.-Denkmal at the top of the Schlossplatz (1899, Eberlein): 5.4 m bronze rider on a
-    # 6 m granite pedestal, facing down to the Schlossplatz (west); colours from Coburg-Hofgarten-Reiterdenkmal.jpg
-    # (grey granite, green patina)
-    {"kind": "rider", "osm": 310723868, "built": 1899, "face": (-1.0, 0.0), "stone": "#86878a", "steps": "#9a9a96",
-     "bronze": "#55806f", "pedestal": 6.0, "figure": 5.4, "width": 3.0},
+    # 6 m pedestal clad in blue granite, facing down to the Schlossplatz (west)
+    {"kind": "rider", "osm": 310723868, "built": 1899, "face": (-1.0, 0.0), "stone": "#5d6670", "steps": "#717880",
+     "pedestal": 6.0, "figure": 5.4, "width": 3.4},
     # Prinz-Friedrich-Josias-Denkmal on the Theaterplatz (1904, August Sommer)
-    {"kind": "statue", "osm": 256703053, "built": 1904, "face": (0.0, -1.0), "stone": "#8f8b84", "steps": "#a19d95",
+    {"kind": "statue", "pose": "josias", "osm": 256703053, "built": 1904, "face": (0.0, -1.0), "stone": "#8f8b84", "steps": "#a19d95",
      "pedestal": 3.6, "figure": 2.8, "width": 1.9},
+    # Gurken-Alex-Brunnen in the Herrngasse (1986, column E. Ruggaber, bronze H. Kohler): tapering granite
+    # stock with three round basins at different heights, on top the small bronze street vendor Alexander
+    # Otto with his gherkin bucket (Gurken-Alex-Brunnen_Coburg_23072025.jpg)
+    {"kind": "gurken", "osm": 257040510, "built": 1986, "face": (0.0, -1.0)},
+    # Rückertbrunnen (column c. 1680): wide round sandstone basin with pilasters, column with St. Mauritius
+    {"kind": "saeule", "osm": 3946900937, "built": 1680, "basin": 2.5, "figure": "#6e6a62"},
+    # Sturmsbrunnen, upper Ketschengasse (1900): square stock with volutes and lion masks, small round bowl,
+    # lion with the town arms on a column
+    {"kind": "sturms", "osm": 564874967, "built": 1900, "face": (-1.0, 0.0)},
+    # Ketschentorbrunnen (Säumarktbrunnen, 1657 basin, classicist obelisk) in the lower Ketschengasse in
+    # front of no. 40 (not mapped in OSM: placed on the street beside the house's address node)
+    {"kind": "obelisk", "street_of": (3931455254, "Ketschengasse"), "built": 1657},
 ]
 
 
@@ -1466,101 +1517,377 @@ def _pedestal(stone, steps, x, y, rot, g, w, H):
     sq(w * 0.62, g + H * 0.9, g + H, stone)
 
 
-def _standing(bronze, x, y, f, z, h):
-    """Standing bronze figure of height h facing f: robe, cloak, torso, head, staff held forward."""
-    s = h / 3.0
-    lathe(bronze, x, y, [(0.55 * s, z), (0.5 * s, z + 0.3 * s), (0.42 * s, z + 1.3 * s), (0.36 * s, z + 1.5 * s)], 8)
-    lathe(bronze, x, y, [(0.36 * s, z + 1.5 * s), (0.42 * s, z + 2.2 * s), (0.3 * s, z + 2.45 * s), (0.14 * s, z + 2.5 * s)], 8)
-    lathe(bronze, x, y, [(0.14 * s, z + 2.5 * s), (0.17 * s, z + 2.65 * s), (0.16 * s, z + 2.95 * s), (0.0, z + 3.05 * s)], 6)
-    tip = np.array([x, y]) + f * 0.75 * s
-    prism(bronze, ngon(tip[0], tip[1], 0.06 * s, 4), z + 0.9 * s, z + 2.2 * s, cap=False)
+def _person(b, fr, pose):
+    """Standing bronze figure, height 1 in the frame's scale (fr.s = figure height in metres).
+    pose "albert": Garter robes, long cloak to the ground, right hand at the chest, left on the hilt.
+    pose "ernst1": uniform with a long cloak over the shoulders, right arm forward and down, left on
+    the sword. pose "josias": field marshal with tricorn and cloak, right arm stretched out pointing,
+    baton in the lowered left hand, legs apart (Coburg_Prinz_Josias_Denkmal.jpg)."""
+    wide = 0.07 if pose == "josias" else 0.05
+    for sd in (-1, 1):
+        fr.blob(b, (sd * wide, 0.03, 0.02), 0.035, 0.07, 0.025, 6, 3)  # shoes
+        fr.limb(b, (sd * wide, 0, 0.03), (sd * (wide - 0.005), 0.01, 0.28), 0.032, 0.04)  # lower leg / boot
+        fr.limb(b, (sd * (wide - 0.005), 0.01, 0.28), (sd * 0.045, 0, 0.5), 0.04, 0.05)  # thigh
+    fr.limb(b, (0, 0, 0.47), (0, 0, 0.62), 0.085, 0.08, 8)  # hips / coat skirt
+    fr.limb(b, (0, 0, 0.62), (0, 0, 0.82), 0.08, 0.1, 8)  # chest
+    fr.blob(b, (0, 0, 0.82), 0.13, 0.065, 0.035)  # shoulders
+    fr.limb(b, (0, 0, 0.84), (0, 0.005, 0.88), 0.028, 0.028)
+    fr.blob(b, (0, 0.01, 0.93), 0.052, 0.058, 0.065, 8, 4)  # head
+    if pose == "albert":  # robe to the ground and a wide cloak behind
+        fr.limb(b, (0, 0, 0.02), (0, 0, 0.5), 0.13, 0.09, 8)
+        fr.limb(b, (0, -0.05, 0.02), (0, -0.03, 0.82), 0.16, 0.12, 8)
+        fr.limb(b, (-0.12, 0, 0.8), (-0.12, 0.05, 0.62), 0.03, 0.028)
+        fr.limb(b, (-0.12, 0.05, 0.62), (-0.03, 0.1, 0.68), 0.028, 0.025)  # right hand at the chest
+        fr.limb(b, (0.12, 0, 0.8), (0.14, 0.02, 0.6), 0.03, 0.028)
+        fr.limb(b, (0.14, 0.02, 0.6), (0.12, 0.06, 0.48), 0.028, 0.025)
+        fr.limb(b, (0.12, 0.1, 0.52), (0.1, -0.1, 0.4), 0.012, 0.012, 4)  # sword hilt and scabbard
+    elif pose == "ernst1":
+        fr.limb(b, (0, -0.06, 0.08), (0, -0.03, 0.82), 0.15, 0.12, 8)  # long cloak
+        fr.limb(b, (-0.12, 0, 0.8), (-0.15, 0.06, 0.6), 0.03, 0.028)
+        fr.limb(b, (-0.15, 0.06, 0.6), (-0.16, 0.14, 0.5), 0.028, 0.025)
+        fr.limb(b, (0.12, 0, 0.8), (0.14, 0.0, 0.6), 0.03, 0.028)
+        fr.limb(b, (0.14, 0.0, 0.6), (0.12, 0.04, 0.48), 0.028, 0.025)
+        fr.limb(b, (0.11, 0.06, 0.5), (0.13, -0.08, 0.2), 0.012, 0.012, 4)  # sword
+    else:  # josias
+        fr.limb(b, (0.03, -0.07, 0.25), (0, -0.03, 0.82), 0.13, 0.11, 8)  # cloak blowing back
+        fr.limb(b, (-0.12, 0, 0.8), (-0.24, 0.1, 0.86), 0.03, 0.027)  # right arm pointing
+        fr.limb(b, (-0.24, 0.1, 0.86), (-0.35, 0.2, 0.92), 0.027, 0.022)
+        fr.limb(b, (-0.35, 0.2, 0.92), (-0.39, 0.24, 0.94), 0.012, 0.008, 4)  # finger
+        fr.limb(b, (0.12, 0, 0.8), (0.15, 0.02, 0.62), 0.03, 0.028)
+        fr.limb(b, (0.15, 0.02, 0.62), (0.16, 0.06, 0.48), 0.028, 0.025)
+        fr.limb(b, (0.16, 0.0, 0.47), (0.19, 0.16, 0.5), 0.014, 0.014, 4)  # baton
+        fr.limb(b, (0, 0.01, 0.985), (0, 0.01, 1.02), 0.1, 0.06, 3)  # tricorn
+        fr.limb(b, (0.02, 0.0, 1.0), (0.03, -0.01, 1.08), 0.01, 0.004, 4)  # plume
 
 
-def limb(out, p0, p1, r0, r1, n=6, cap=True):
-    """Tapered n-sided tube from 3D point p0 (radius r0) to p1 (radius r1), closed at both ends."""
-    p0, p1 = np.asarray(p0, dtype=np.float64), np.asarray(p1, dtype=np.float64)
-    ax = p1 - p0
-    L = float(np.linalg.norm(ax))
-    if L < 1e-6:
-        return
-    ax /= L
-    ref = np.array([0.0, 0.0, 1.0]) if abs(ax[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
-    u = np.cross(ax, ref)
-    u /= np.linalg.norm(u)
-    v = np.cross(ax, u)
-    ring = lambda c, r: [c + (u * math.cos(2 * math.pi * k / n) + v * math.sin(2 * math.pi * k / n)) * r for k in range(n)]
-    a, b = ring(p0, r0), ring(p1, r1)
-    for k in range(n):
-        k1 = (k + 1) % n
-        _tri(out, tuple(a[k]), tuple(a[k1]), tuple(b[k1]))
-        _tri(out, tuple(a[k]), tuple(b[k1]), tuple(b[k]))
-        if cap:
-            _tri(out, tuple(p0), tuple(a[k1]), tuple(a[k]))
-            _tri(out, tuple(p1), tuple(b[k]), tuple(b[k1]))
+def _standing(bronze, x, y, f, z, h, pose="ernst1"):
+    _person(bronze, _Frame(x, y, z, f, h), pose)
 
 
 def _rider(bronze, x, y, f, z, h):
-    """Equestrian bronze after Coburg-Hofgarten-Reiterdenkmal.jpg (Eberlein, 1899): the horse walks with
-    the near foreleg lifted high, head raised and turned slightly in, long tail; the duke sits upright in
-    cuirassier uniform with spiked helmet and a cloak over the shoulders. h = height to the helmet tip."""
-    s = h / 4.8
-    f = np.asarray(f, dtype=np.float64)
-    side = np.array([-f[1], f[0]])
-    P = lambda a, l, up: (*(np.array([x, y]) + f * a * s + side * l * s), z + up * s)
-    L = lambda p0, p1, r0, r1, n=6: limb(bronze, P(*p0), P(*p1), r0 * s, r1 * s, n)
-    # body: rump, barrel, chest
-    L((-1.55, 0, 2.3), (-0.9, 0, 2.35), 0.42, 0.5, 8)
-    L((-0.9, 0, 2.35), (0.6, 0, 2.3), 0.5, 0.5, 8)
-    L((0.6, 0, 2.3), (1.2, 0, 2.45), 0.5, 0.4, 8)
-    # neck and head (raised, nose forward and down)
-    L((1.0, 0, 2.5), (1.7, 0.03, 3.45), 0.4, 0.24)
-    L((1.62, 0.05, 3.6), (2.1, 0.08, 3.05), 0.21, 0.13)
-    L((1.7, 0.0, 3.3), (1.25, 0, 2.95), 0.08, 0.08, 4)  # mane line
-    for e in (-1, 1):
-        L((1.62, 0.05 + e * 0.1, 3.68), (1.55, 0.05 + e * 0.13, 3.98), 0.06, 0.02, 4)  # ears
-    # legs: off fore planted, near fore lifted (forearm forward, cannon hanging), hind legs in step
-    L((1.0, -0.27, 2.0), (1.05, -0.27, 1.05), 0.18, 0.11)
-    L((1.05, -0.27, 1.05), (1.08, -0.27, 0.05), 0.1, 0.09)
-    L((1.0, 0.27, 2.0), (1.6, 0.27, 1.4), 0.18, 0.11)
-    L((1.6, 0.27, 1.4), (1.55, 0.27, 0.75), 0.1, 0.09)
-    L((-1.3, -0.28, 2.1), (-1.6, -0.28, 1.0), 0.24, 0.11)
-    L((-1.6, -0.28, 1.0), (-1.45, -0.28, 0.05), 0.1, 0.09)
-    L((-1.25, 0.28, 2.1), (-1.25, 0.28, 1.0), 0.24, 0.11)
-    L((-1.25, 0.28, 1.0), (-0.95, 0.28, 0.05), 0.1, 0.09)
-    L((-1.6, 0, 2.55), (-1.9, 0, 1.25), 0.15, 0.1)  # tail
-    # saddle cloth
-    limb(bronze, P(-0.45, -0.52, 2.3), P(-0.45, 0.52, 2.3), 0.5 * s, 0.5 * s, 4)
-    # rider: legs along the flanks, torso, cloak, arms to the reins, head with spiked helmet
-    for e in (-1, 1):
-        L((-0.15, e * 0.42, 2.95), (0.25, e * 0.55, 2.3), 0.15, 0.12)
-        L((0.25, e * 0.55, 2.3), (0.12, e * 0.55, 1.55), 0.11, 0.09)
-        L((0.0, e * 0.3, 3.75), (0.3, e * 0.32, 3.3), 0.09, 0.08)
-        L((0.3, e * 0.32, 3.3), (0.55, e * 0.15, 3.15), 0.08, 0.07)
-    L((-0.15, 0, 2.95), (-0.05, 0, 3.85), 0.34, 0.27)
-    L((-0.3, 0, 2.85), (-0.15, 0, 3.85), 0.42, 0.33)  # cloak behind
-    L((-0.05, 0, 3.85), (-0.03, 0, 4.0), 0.12, 0.12)  # neck
-    L((-0.03, 0, 4.0), (-0.02, 0, 4.35), 0.17, 0.15)  # head
-    L((-0.02, 0, 4.33), (-0.02, 0, 4.48), 0.19, 0.13)  # helmet
-    L((-0.02, 0, 4.48), (-0.02, 0, 4.78), 0.04, 0.005, 4)  # spike
+    """Equestrian statue, total height h (Reiterdenkmal Ernst II.): horse at a calm walk with one
+    foreleg raised, head up, rider in uniform with helmet, reins in the left hand."""
+    fr = _Frame(x, y, z, f, h / 1.0)
+    # horse (all in fractions of h): barrel, chest, croup, neck, head, legs, tail
+    fr.blob(bronze, (0, 0.02, 0.42), 0.1, 0.27, 0.11, 10, 5)
+    fr.blob(bronze, (0, 0.22, 0.44), 0.095, 0.1, 0.11, 8, 4)
+    fr.blob(bronze, (0, -0.2, 0.45), 0.1, 0.1, 0.1, 8, 4)
+    fr.limb(bronze, (0, 0.27, 0.48), (0, 0.36, 0.68), 0.065, 0.045, 8)  # neck
+    fr.limb(bronze, (0, 0.35, 0.7), (0, 0.46, 0.6), 0.045, 0.028, 8)  # head
+    for sd in (-1, 1):
+        fr.limb(bronze, (sd * 0.02, 0.33, 0.73), (sd * 0.025, 0.31, 0.77), 0.012, 0.004, 4)  # ears
+    legs = [(-0.055, 0.2, None), (0.055, 0.22, "raised"), (-0.055, -0.2, None), (0.055, -0.22, None)]
+    for sd, fw, st in legs:
+        top = (sd, fw, 0.36)
+        if st == "raised":
+            knee = (sd, fw + 0.08, 0.24)
+            hoof = (sd, fw + 0.06, 0.15)
+        else:
+            knee = (sd, fw + (0.01 if fw > 0 else -0.03), 0.18)
+            hoof = (sd, fw, 0.01)
+        fr.limb(bronze, top, knee, 0.03, 0.022)
+        fr.limb(bronze, knee, hoof, 0.022, 0.02)
+        fr.blob(bronze, hoof, 0.022, 0.03, 0.015, 6, 3)
+    fr.limb(bronze, (0, -0.28, 0.48), (0, -0.34, 0.2), 0.03, 0.015, 6)  # tail
+    # rider
+    for sd in (-1, 1):
+        fr.limb(bronze, (sd * 0.07, -0.02, 0.55), (sd * 0.11, 0.06, 0.4), 0.035, 0.03)  # thighs over the flanks
+        fr.limb(bronze, (sd * 0.11, 0.06, 0.4), (sd * 0.11, 0.03, 0.26), 0.028, 0.024)  # boots
+    fr.limb(bronze, (0, -0.03, 0.55), (0, -0.02, 0.77), 0.06, 0.065, 8)  # torso
+    fr.blob(bronze, (0, -0.02, 0.77), 0.085, 0.045, 0.028)
+    fr.blob(bronze, (0, -0.01, 0.83), 0.034, 0.038, 0.042, 8, 4)  # head
+    fr.limb(bronze, (0, -0.01, 0.86), (0, -0.01, 0.91), 0.036, 0.006, 6)  # spiked helmet
+    fr.limb(bronze, (-0.075, -0.02, 0.76), (-0.1, 0.05, 0.62), 0.02, 0.017)  # right arm resting
+    fr.limb(bronze, (0.075, -0.02, 0.76), (0.07, 0.08, 0.64), 0.02, 0.017)  # left arm with the reins
+    fr.limb(bronze, (0.06, 0.1, 0.65), (0.0, 0.4, 0.63), 0.004, 0.004, 3)
 
 
-def _rider_pedestal(stone, steps, bronze, x, y, f, g, w, H):
-    """Rectangular granite pedestal, longer along the horse: two steps, base, die with bronze garlands
-    below and above, cornice, a bronze coat of arms on the front (Coburg-Hofgarten-Reiterdenkmal.jpg)."""
-    f = np.asarray(f, dtype=np.float64)
-    side = np.array([-f[1], f[0]])
-    c = (x, y)
-    box = lambda col, a, b, z0, z1: obox(col, c, side, f, 2 * b, -a, a, z0, z1)  # half length a, half width b
-    box(steps, 1.35 * w, 1.05 * w, g - 1.0, g + H * 0.05)
-    box(steps, 1.2 * w, 0.9 * w, g + H * 0.05, g + H * 0.1)
-    box(stone, 1.02 * w, 0.72 * w, g + H * 0.1, g + H * 0.26)
-    box(bronze, 0.95 * w, 0.62 * w, g + H * 0.26, g + H * 0.3)  # garland
-    box(stone, 0.9 * w, 0.56 * w, g + H * 0.3, g + H * 0.8)
-    box(bronze, 0.93 * w, 0.59 * w, g + H * 0.8, g + H * 0.85)  # garland
-    box(stone, 0.98 * w, 0.66 * w, g + H * 0.85, g + H)  # cornice
-    # coat of arms on the front face
-    fc = np.array(c) + f * 0.9 * w
-    obox(bronze, fc, side, f, 0.7 * w, 0.0, 0.18 * w, g + H * 0.45, g + H * 0.88)
+def _on_street(node_id, street):
+    """Point on the named street closest to an address node (for fountains OSM does not map)."""
+    from shapely.ops import nearest_points
+    nodes, ways, rels, utm = load_osm()
+    if node_id not in nodes:
+        return None
+    lon, lat, _ = nodes[node_id]
+    p = Point(*to_utm(lon, lat))
+    best = None
+    for nds, tags in ways.values():
+        if tags.get("highway") and tags.get("name") == street:
+            co = way_coords(utm, nds)
+            if co is None or len(co) < 2:
+                continue
+            ln = shapely.LineString(co)
+            d = ln.distance(p)
+            if best is None or d < best[0]:
+                best = (d, nearest_points(ln, p)[0])
+    return (best[1].x, best[1].y) if best else None
+
+
+def _limb(out, p0, p1, r0, r1, n=6):
+    """Frustum between two 3D points (arms, legs, handles), closed at both ends."""
+    p0, p1 = np.asarray(p0, dtype=np.float64), np.asarray(p1, dtype=np.float64)
+    a = p1 - p0
+    L = np.linalg.norm(a)
+    if L < 1e-6:
+        return
+    a /= L
+    t = np.array([1.0, 0.0, 0.0]) if abs(a[0]) < 0.9 else np.array([0.0, 1.0, 0.0])
+    u = np.cross(a, t)
+    u /= np.linalg.norm(u)
+    v = np.cross(a, u)
+    ang = [2 * math.pi * k / n for k in range(n)]
+    r0_ = [p0 + (u * math.cos(q) + v * math.sin(q)) * r0 for q in ang]
+    r1_ = [p1 + (u * math.cos(q) + v * math.sin(q)) * r1 for q in ang]
+    for k in range(n):
+        k2 = (k + 1) % n
+        _tri(out, r0_[k], r0_[k2], r1_[k2])
+        _tri(out, r0_[k], r1_[k2], r1_[k])
+        _tri(out, p0, r0_[k2], r0_[k])
+        _tri(out, p1, r1_[k], r1_[k2])
+
+
+def _blob(out, c, rx, ry, rz, n=8, m=4):
+    """Low-poly ellipsoid (heads, bellies, boots), axis-aligned in the frame of c's caller."""
+    c = np.asarray(c, dtype=np.float64)
+    rings = []
+    for i in range(1, m):
+        ph = math.pi * i / m
+        rings.append([c + np.array([rx * math.sin(ph) * math.cos(2 * math.pi * k / n),
+                                    ry * math.sin(ph) * math.sin(2 * math.pi * k / n), rz * math.cos(ph)])
+                      for k in range(n)])
+    top, bot = c + [0, 0, rz], c - [0, 0, rz]
+    for k in range(n):
+        k2 = (k + 1) % n
+        _tri(out, top, rings[0][k], rings[0][k2])
+        _tri(out, bot, rings[-1][k2], rings[-1][k])
+        for i in range(len(rings) - 1):
+            a, b = rings[i], rings[i + 1]
+            _tri(out, a[k], b[k], b[k2])
+            _tri(out, a[k], b[k2], a[k2])
+
+
+class _Frame:
+    """Figure-local coordinates: (side, forward, up) in metres, scaled, around a base point."""
+
+    def __init__(self, x, y, z, f, s=1.0):
+        self.o = np.array([x, y, z], dtype=np.float64)
+        f = np.asarray(f, dtype=np.float64)
+        f = f / np.linalg.norm(f)
+        self.f = np.array([f[0], f[1], 0.0])
+        self.l = np.array([-f[1], f[0], 0.0])  # the figure's left
+        self.s = s
+
+    def __call__(self, a, b, c):
+        return self.o + (self.l * a + self.f * b) * self.s + np.array([0, 0, c * self.s])
+
+    def blob(self, out, c, rx, ry, rz, n=8, m=4):
+        """Ellipsoid in the local frame: rx along the figure's side, ry forward, rz up."""
+        tmp = []
+        _blob(tmp, (0, 0, 0), rx * self.s, ry * self.s, rz * self.s, n, m)
+        cc = self(*c)
+        R = np.stack([self.l, self.f, [0, 0, 1.0]], axis=1)
+        for t in tmp:
+            _tri(out, *(cc + R @ np.asarray(v, dtype=np.float64) for v in t))
+
+    def limb(self, out, a, b, r0, r1, n=6):
+        _limb(out, self(*a), self(*b), r0 * self.s, r1 * self.s, n)
+
+
+def _gurken_alex(bronze, dark, fr):
+    """Bronze of the gherkin seller Alexander Otto, about 1.15 m: big bald head with round glasses,
+    open jacket over a waistcoat, trousers, heavy boots; the right hand carries the gherkin bucket,
+    the left is raised high and offers a gherkin."""
+    for sd in (-1, 1):
+        fr.blob(bronze, (sd * 0.09, 0.05, 0.05), 0.065, 0.12, 0.05)  # boots
+        fr.limb(bronze, (sd * 0.085, 0.0, 0.06), (sd * 0.09, 0.0, 0.46), 0.065, 0.08)  # trouser legs
+    fr.limb(bronze, (0, 0, 0.36), (0, 0, 0.86), 0.2, 0.16, 8)  # jacket, wide at the hem
+    fr.blob(bronze, (0, 0.06, 0.6), 0.16, 0.16, 0.19)  # belly under the waistcoat
+    for sd in (-1, 1):  # open lapels
+        fr.limb(bronze, (sd * 0.08, 0.17, 0.4), (sd * 0.09, 0.12, 0.84), 0.03, 0.03, 4)
+    fr.blob(bronze, (0, 0, 0.84), 0.2, 0.11, 0.06)  # shoulders
+    fr.limb(bronze, (0, 0, 0.86), (0, 0.01, 0.93), 0.05, 0.05)  # neck
+    fr.blob(bronze, (0, 0.01, 1.03), 0.1, 0.11, 0.125, 10, 5)  # large bald head
+    fr.blob(bronze, (0, 0.115, 1.01), 0.022, 0.03, 0.03, 6, 3)  # nose
+    for sd in (-1, 1):
+        fr.blob(bronze, (sd * 0.1, 0.0, 1.03), 0.02, 0.03, 0.04, 6, 3)  # ears
+        fr.limb(dark, (sd * 0.045, 0.1, 1.04), (sd * 0.045, 0.125, 1.04), 0.03, 0.03, 8)  # round glasses
+    fr.limb(dark, (-0.015, 0.12, 1.045), (0.015, 0.12, 1.045), 0.006, 0.006, 4)
+    # right arm hanging, bucket with handle
+    fr.limb(bronze, (-0.19, 0, 0.82), (-0.23, 0.02, 0.62), 0.05, 0.045)
+    fr.limb(bronze, (-0.23, 0.02, 0.62), (-0.24, 0.05, 0.46), 0.045, 0.04)
+    fr.blob(bronze, (-0.24, 0.05, 0.44), 0.03, 0.035, 0.035, 6, 3)
+    fr.limb(bronze, (-0.26, 0.06, 0.18), (-0.26, 0.06, 0.36), 0.1, 0.125, 10)  # bucket
+    fr.limb(dark, (-0.26, 0.06, 0.355), (-0.26, 0.06, 0.365), 0.115, 0.115, 10)  # contents
+    fr.limb(bronze, (-0.38, 0.06, 0.36), (-0.24, 0.05, 0.45), 0.008, 0.008, 4)  # handle
+    fr.limb(bronze, (-0.14, 0.06, 0.36), (-0.24, 0.05, 0.45), 0.008, 0.008, 4)
+    # left arm raised forward and up, hand holding the gherkin
+    fr.limb(bronze, (0.19, 0, 0.82), (0.29, 0.12, 0.84), 0.05, 0.045)
+    fr.limb(bronze, (0.29, 0.12, 0.84), (0.35, 0.2, 1.0), 0.045, 0.04)
+    fr.blob(bronze, (0.36, 0.21, 1.03), 0.035, 0.03, 0.04, 6, 3)
+    fr.limb(bronze, (0.36, 0.21, 1.04), (0.38, 0.25, 1.17), 0.028, 0.02)  # the gherkin
+
+
+def _fountain_gurken(parts, m, x, y, g, yr):
+    """Gurken-Alex-Brunnen (Gurken-Alex-Brunnen_Coburg_23072025.jpg): tapering square granite stock
+    with a round cover slab, one larger bowl in front and two smaller ones either side at other
+    heights, the bronze figure (about as tall as the stock) on top."""
+    _, gran = parts("#aaa59b", year=yr)
+    _, gran_d = parts("#8f8a81", year=yr)
+    _, water = parts("#5f7f8f", year=yr)
+    _, bronze = parts("#646b68", year=yr)
+    _, dark = parts("#2f3433", year=yr)
+    S = 1.35  # a little larger than life so it reads on the map
+    fr = _Frame(x, y, g, m["face"], S)
+    c = np.array([x, y])
+    rot = math.atan2(fr.f[1], fr.f[0]) + math.pi / 4
+    lathe(gran_d, x, y, [(1.0 * S, g - 0.8), (1.0 * S, g + 0.03), (0.0, g + 0.03)], 12)  # round paving ring
+    lathe(gran, x, y, [(0.36 * S, g), (0.3 * S, g + 1.15 * S), (0.0, g + 1.15 * S)], 4, rot)  # stock
+    zt = g + 1.15 * S
+    lathe(gran, x, y, [(0.45 * S, zt), (0.47 * S, zt + 0.05 * S), (0.47 * S, zt + 0.12 * S), (0.0, zt + 0.12 * S)], 12)
+    for (a, b, z, r) in ((0.0, 0.42, 0.55, 0.3), (-0.42, 0.05, 0.85, 0.22), (0.42, -0.02, 0.72, 0.22)):
+        q = fr(a, b, z)
+        lathe(gran, q[0], q[1], [(r * 0.5 * S, q[2] - 0.22 * S), (r * S, q[2] - 0.02 * S), (r * S, q[2] + 0.06 * S),
+                                 (r * 0.85 * S, q[2] + 0.06 * S), (0.0, q[2] - 0.02 * S)], 10)
+        prism(water, ngon(q[0], q[1], r * 0.84 * S, 10), q[2], q[2] + 0.045 * S, cap=True)
+        if b > 0.3:  # spout from the stock
+            fr.limb(gran_d, (a, 0.28, 0.95), (a, 0.36, 0.92), 0.03, 0.025, 4)
+    _gurken_alex(bronze, dark, _Frame(x, y, zt + 0.12 * S, m["face"], S))
+
+
+def _saint(bronze, fr):
+    """Standing armoured saint (St. Mauritius) with a sword in the right hand and the lion shield on
+    the left arm, about 1.7 m."""
+    for sd in (-1, 1):
+        fr.blob(bronze, (sd * 0.1, 0.04, 0.04), 0.07, 0.12, 0.05)
+        fr.limb(bronze, (sd * 0.1, 0, 0.05), (sd * 0.09, 0, 0.8), 0.07, 0.09)
+    fr.limb(bronze, (0, 0, 0.65), (0, 0, 0.95), 0.22, 0.17, 8)  # skirt of the armour
+    fr.limb(bronze, (0, 0, 0.95), (0, 0, 1.38), 0.17, 0.2, 8)  # breastplate
+    fr.blob(bronze, (0, 0, 1.38), 0.25, 0.13, 0.07)
+    fr.blob(bronze, (0, 0.01, 1.53), 0.1, 0.11, 0.12, 8, 4)  # head
+    fr.limb(bronze, (0, 0, 1.6), (0, 0, 1.68), 0.11, 0.06)  # helmet
+    fr.limb(bronze, (-0.24, 0, 1.36), (-0.3, 0.12, 1.08), 0.055, 0.05)  # right arm with sword
+    q = (-0.3, 0.16, 1.05)
+    fr.limb(bronze, (-0.3, 0.16, 0.3), q, 0.02, 0.02, 4)
+    fr.limb(bronze, (-0.4, 0.16, 1.05), (-0.2, 0.16, 1.05), 0.02, 0.02, 4)  # cross-guard
+    fr.limb(bronze, (0.24, 0, 1.36), (0.28, 0.14, 1.12), 0.055, 0.05)  # left arm
+    fr.limb(bronze, (0.3, 0.2, 0.75), (0.3, 0.24, 1.25), 0.2, 0.17, 8)  # shield (flat disc on edge)
+
+
+def _lion(stone, fr, shield=None):
+    """Seated heraldic lion holding a shield in front of it (fountain columns)."""
+    fr.blob(stone, (0, -0.08, 0.22), 0.18, 0.24, 0.2)  # haunches
+    fr.limb(stone, (0, -0.02, 0.25), (0, 0.06, 0.62), 0.15, 0.13, 8)  # upright body
+    fr.blob(stone, (0, 0.08, 0.7), 0.17, 0.15, 0.15, 8, 4)  # mane
+    fr.blob(stone, (0, 0.18, 0.72), 0.08, 0.08, 0.07, 6, 3)  # muzzle
+    for sd in (-1, 1):
+        fr.limb(stone, (sd * 0.09, 0.08, 0.5), (sd * 0.08, 0.22, 0.05), 0.045, 0.04)  # front legs
+    fr.limb(stone, (0.1, -0.25, 0.1), (0.2, -0.3, 0.45), 0.03, 0.02, 4)  # tail
+    if shield is not None:
+        fr.limb(shield, (0, 0.2, 0.42), (0, 0.27, 0.42), 0.17, 0.17, 6)  # shield, upright disc
+
+
+def _fountain_saeule(parts, m, x, y, g, yr):
+    """Rückertbrunnen (Coburg-Rueckertstr-Brunnen.jpg): low round sandstone basin with pilasters and
+    a moulded rim, central baluster column with carved block and capital, St. Mauritius on top."""
+    _, sand = parts("#b3aa98", year=yr)
+    _, sand_d = parts("#9d9584", year=yr)
+    _, water = parts("#5f7f8f", year=yr)
+    _, fig = parts(m.get("figure", "#6e6a62"), year=yr)
+    R = m.get("basin", 2.5)
+    n = 20
+    lathe(sand_d, x, y, [(R + 0.15, g - 1.0), (R + 0.15, g + 0.1), (R + 0.2, g + 0.1)], n)
+    lathe(sand, x, y, [(R + 0.05, g + 0.1), (R, g + 0.75), (R + 0.14, g + 0.85), (R + 0.14, g + 1.0),
+                       (R - 0.22, g + 1.0)], n)
+    prism(water, ngon(x, y, R - 0.22, n), g + 0.1, g + 0.85, cap=True)
+    for k in range(10):  # pilasters
+        a = 2 * math.pi * (k + 0.5) / 10
+        q = (x + math.cos(a) * (R + 0.04), y + math.sin(a) * (R + 0.04))
+        prism(sand_d, ngon(q[0], q[1], 0.17, 4, a + math.pi / 4), g + 0.1, g + 0.8, cap=False)
+    prism(sand_d, ngon(x, y, 0.55, 4, math.pi / 4), g + 0.8, g + 1.5, cap=True)  # foot block
+    lathe(sand, x, y, [(0.4, g + 1.5), (0.32, g + 1.8), (0.3, g + 2.4)], 8, math.pi / 8)
+    prism(sand_d, ngon(x, y, 0.45, 4, math.pi / 4), g + 2.4, g + 3.1, cap=True)  # carved block
+    lathe(sand, x, y, [(0.3, g + 3.1), (0.26, g + 3.6), (0.4, g + 3.8), (0.46, g + 3.95), (0.0, g + 3.95)], 8)
+    _saint(fig, _Frame(x, y, g + 3.95, (0.0, -1.0), 1.0))
+
+
+def _fountain_sturms(parts, m, x, y, g, yr):
+    """Sturmsbrunnen (Coburg-Ketschengasse13-Brunnen.jpg): square stock flanked by dolphin volutes with
+    lion masks, round bowl in front, slim column with a lion holding the town arms on top."""
+    _, sand = parts("#a39d90", year=yr)
+    _, sand_d = parts("#8d877b", year=yr)
+    _, water = parts("#5f7f8f", year=yr)
+    _, arms = parts("#b8ae96", year=yr)
+    fr = _Frame(x, y, g, m["face"], 1.0)
+    rot = math.atan2(fr.f[1], fr.f[0]) + math.pi / 4
+    prism(sand_d, ngon(x, y, 0.95 * math.sqrt(2), 4, rot), g - 0.8, g + 0.12, cap=True)
+    prism(sand, ngon(x, y, 0.45 * math.sqrt(2), 4, rot), g + 0.12, g + 1.9, cap=True)
+    lathe(sand, x, y, [(0.62, g + 1.9), (0.62, g + 2.05), (0.5, g + 2.1)], 4, rot)
+    for sd in (-1, 1):  # dolphin volutes
+        fr.blob(sand_d, (sd * 0.55, 0.05, 0.35), 0.16, 0.3, 0.22)
+        fr.limb(sand_d, (sd * 0.55, 0.2, 0.45), (sd * 0.5, 0.05, 0.9), 0.12, 0.06)
+    fr.blob(sand_d, (0, 0.46, 1.25), 0.17, 0.05, 0.17)  # lion mask with the spout
+    fr.limb(sand_d, (0, 0.48, 1.12), (0, 0.75, 0.95), 0.025, 0.02, 4)
+    q = fr(0, 0.95, 0)
+    lathe(sand, q[0], q[1], [(0.15, g + 0.12), (0.18, g + 0.35), (0.55, g + 0.65), (0.6, g + 0.8),
+                             (0.5, g + 0.8), (0.0, g + 0.7)], 12)
+    prism(water, ngon(q[0], q[1], 0.5, 12), g + 0.7, g + 0.76, cap=True)
+    lathe(sand, x, y, [(0.3, g + 2.1), (0.2, g + 2.25), (0.18, g + 2.9), (0.3, g + 3.0), (0.3, g + 3.1)], 8)
+    _lion(sand, _Frame(x, y, g + 3.1, m["face"], 1.0), arms)
+
+
+def _fountain_obelisk(parts, m, x, y, g, yr):
+    """Ketschentorbrunnen (Coburg-Saeumarktbrunnen.jpg): large octagonal sandstone basin with a
+    moulded rim, classicist obelisk on a square plinth with a lion-mask spout."""
+    _, sand = parts("#a9a291", year=yr)
+    _, sand_d = parts("#948d7d", year=yr)
+    _, water = parts("#5f7f8f", year=yr)
+    lathe(sand_d, x, y, [(2.3, g - 1.0), (2.3, g + 0.1), (2.4, g + 0.1)], 8, math.pi / 8)
+    lathe(sand, x, y, [(2.22, g + 0.1), (2.2, g + 0.85), (2.32, g + 0.95), (2.32, g + 1.1), (1.98, g + 1.1)], 8, math.pi / 8)
+    prism(water, ngon(x, y, 1.98, 8, math.pi / 8), g + 0.1, g + 0.9, cap=True)
+    prism(sand_d, ngon(x, y, 0.75, 4, math.pi / 4), g + 0.85, g + 1.5, cap=True)
+    lathe(sand, x, y, [(0.62, g + 1.5), (0.68, g + 1.6), (0.55, g + 1.75), (0.5, g + 2.0)], 4, math.pi / 4)
+    lathe(sand, x, y, [(0.42, g + 2.0), (0.3, g + 5.3), (0.0, g + 5.8)], 4, math.pi / 4)
+    fr = _Frame(x, y, g, (0.0, -1.0), 1.0)
+    fr.blob(sand_d, (0, 0.4, 2.4), 0.16, 0.06, 0.16)  # lion mask
+    fr.limb(sand_d, (0, 0.44, 2.3), (0, 0.9, 1.0), 0.025, 0.02, 4)  # water jet
+
+
+FOUNTAINS = {"gurken": _fountain_gurken, "saeule": _fountain_saeule, "sturms": _fountain_sturms,
+             "obelisk": _fountain_obelisk}
+
+
+def _markt_brunnen(parts, x, y, g, m):
+    """Renaissance box fountains on the Marktplatz (Coburg-Marktplatz-Brunnen-W/O.jpg): tall octagonal
+    sandstone trough with framed panels and corner pilasters under a heavy rim, a baluster stock with
+    rings, a slim column and the heraldic lion with the town shield on top; spout pipe to the trough."""
+    _, sand = parts("#c3bcae")
+    _, sand_d = parts("#a9a193")
+    _, water = parts("#5f7f8f")
+    _, metal = parts("#3c3f40")
+    R, rot = 2.1, math.pi / 8
+    lathe(sand_d, x, y, [(R + 0.15, g - 1.0), (R + 0.15, g + 0.12), (R + 0.22, g + 0.12)], 8, rot)
+    lathe(sand, x, y, [(R, g + 0.12), (R, g + 1.0), (R + 0.12, g + 1.08), (R + 0.12, g + 1.22), (R - 0.2, g + 1.22)], 8, rot)
+    prism(water, ngon(x, y, R - 0.2, 8, rot), g + 0.12, g + 1.1, cap=True)
+    for k in range(8):
+        a0, a1 = rot + 2 * math.pi * k / 8, rot + 2 * math.pi * (k + 1) / 8
+        p0 = np.array([x + R * math.cos(a0), y + R * math.sin(a0)])
+        p1 = np.array([x + R * math.cos(a1), y + R * math.sin(a1)])
+        u = (p1 - p0) / np.linalg.norm(p1 - p0)
+        n = np.array([u[1], -u[0]])
+        if np.dot((p0 + p1) / 2 - (x, y), n) < 0:
+            n = -n
+        L = float(np.linalg.norm(p1 - p0))
+        _face_quad(sand_d, (p0 + p1) / 2, u, L * 0.32, g + 0.35, g + 0.85, 0.04, n)  # framed panel
+        prism(sand_d, ngon(p0[0], p0[1], 0.13, 4, a0 + math.pi / 4), g + 0.12, g + 1.0, cap=False)  # pilaster
+    prism(sand_d, ngon(x, y, 0.42, 4, math.pi / 4), g + 1.0, g + 1.6, cap=True)
+    lathe(sand, x, y, [(0.3, g + 1.6), (0.36, g + 1.75), (0.22, g + 2.0), (0.32, g + 2.35), (0.36, g + 2.6),
+                       (0.2, g + 2.9), (0.17, g + 3.6), (0.28, g + 3.75), (0.3, g + 3.85), (0.0, g + 3.85)], 10)
+    for k in range(4):  # spout pipes
+        a = math.pi / 2 * k + math.pi / 4
+        _limb(metal, (x + 0.3 * math.cos(a), y + 0.3 * math.sin(a), g + 1.45),
+              (x + 0.95 * math.cos(a), y + 0.95 * math.sin(a), g + 1.35), 0.03, 0.03, 4)
+    _, arms = parts("#d2c9b5")
+    _lion(sand, _Frame(x, y, g + 3.85, (0.0, -1.0), 1.0), arms)
 
 
 def monument_details(parts, height_at, rathaus_fp):
@@ -1568,41 +1895,37 @@ def monument_details(parts, height_at, rathaus_fp):
     nodes, ways, rels, utm = load_osm()
     out = []
     for m in MONUMENTS:
-        if m["osm"] not in nodes:
-            continue
-        lon, lat, _ = nodes[m["osm"]]
-        x, y = to_utm(lon, lat)
+        if "street_of" in m:
+            xy = _on_street(*m["street_of"])
+            if xy is None:
+                continue
+            x, y = xy
+        else:
+            if m["osm"] not in nodes:
+                continue
+            lon, lat, _ = nodes[m["osm"]]
+            x, y = to_utm(lon, lat)
         g = float(height_at(x, y))
         yr = m.get("built", 0)
-        if m["kind"] in ("statue", "rider"):
+        if m["kind"] in FOUNTAINS:
+            FOUNTAINS[m["kind"]](parts, m, x, y, g, yr)
+        elif m["kind"] in ("statue", "rider"):
             _, stone = parts(m["stone"], year=yr)
             _, steps = parts(m["steps"], year=yr)
-            _, bronze = parts(m.get("bronze", "#4d5f55"), year=yr)
+            _, bronze = parts("#4d5f55", year=yr)
             if m["face"] == "rathaus":
                 f = np.array(rathaus_fp.centroid.coords[0]) - (x, y) if rathaus_fp is not None else np.array([0.0, -1.0])
             else:
                 f = np.array(m["face"], dtype=np.float64)
             f /= np.linalg.norm(f)
             rot = math.atan2(f[1], f[0]) + math.pi / 4
+            _pedestal(stone, steps, x, y, rot, g, m["width"], m["pedestal"])
             if m["kind"] == "statue":
-                _pedestal(stone, steps, x, y, rot, g, m["width"], m["pedestal"])
-                _standing(bronze, x, y, f, g + m["pedestal"], m["figure"])
+                _standing(bronze, x, y, f, g + m["pedestal"], m["figure"], m.get("pose", "ernst1"))
             else:
-                _rider_pedestal(stone, steps, bronze, x, y, f, g, m["width"], m["pedestal"])
                 _rider(bronze, x, y, f, g + m["pedestal"], m["figure"])
         else:
-            _, sand = parts("#b9b2a5")
-            _, sand_d = parts("#a39b8d")
-            _, water = parts("#5f7f8f")
-            lathe(sand_d, x, y, [(2.1, g - 1.0), (2.1, g + 0.15), (2.2, g + 0.15)], 8, math.pi / 8)  # plinth
-            r8 = ngon(x, y, 2.0, 8, math.pi / 8)
-            prism(sand, r8, g + 0.15, g + 1.05, cap=False)
-            lathe(sand, x, y, [(2.0, g + 1.05), (2.12, g + 1.05), (2.12, g + 1.2), (1.8, g + 1.2)], 8, math.pi / 8)
-            prism(water, ngon(x, y, 1.8, 8, math.pi / 8), g + 0.15, g + 0.95, cap=True)
-            lathe(sand, x, y, [(0.42, g + 0.95), (0.42, g + 1.6), (0.3, g + 2.1), (0.36, g + 2.6), (0.24, g + 3.0),
-                               (0.34, g + 3.2), (0.34, g + 3.35)], 8)
-            prism(sand_d, ngon(x, y, 0.3, 6), g + 3.35, g + 4.2, cap=True)  # lion with shield
-            lathe(sand_d, x, y, [(0.26, g + 4.2), (0.2, g + 4.5), (0.0, g + 4.6)], 6)
+            _markt_brunnen(parts, x, y, g, m)
         out.append((x, y))
     return out
 
@@ -1715,6 +2038,16 @@ def labels(height_at, tops=None, detail_tops=None):
                 lab["from"] = year
             out.append(lab)
     nodes, ways, rels, utm = load_osm()
+    for name, nid, year, t in SMALL_LABELS:
+        if nid in nodes:
+            lon, lat, _ = nodes[nid]
+            e, n = to_utm(lon, lat)
+            lab = _label(name, Point(e, n), height_at, "landmark")
+            lab["t"] = t
+            lab["fit"] = [lab["x"], lab["z"], 6.0]
+            if year:
+                lab["from"] = year
+            out.append(lab)
     for lon, lat, tags in nodes.values():
         if tags.get("railway") == "station" and tags.get("name", "").startswith("Coburg"):
             e, n = to_utm(lon, lat)

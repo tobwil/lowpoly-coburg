@@ -555,5 +555,24 @@
    "lead": "A strong round tower at the south-east corner of the wall, behind Gymnasiumsgasse.",
    "history": "The Bear Tower was octagonal at the top and covered with a curved dome. It survives up to the height of the wall in the garden behind Gymnasiumsgasse; the adjoining wall was pulled down in 1829."
   }
+ },
+ "Gurken-Alex-Brunnen": {
+  "lead": "Der kleine Trinkwasserbrunnen in der Herrngasse erinnert an eine Coburger Stadtfigur: den Straßenhändler „Gurken-Alex“.",
+  "history": "Alexander Otto (1884–1960) zog als fliegender Händler mit seinen Eimern voller eingelegter Gurken über Feste und durch die Wirtshäuser und wurde so stadtbekannt. Die Faschingsgesellschaft Narhalla Coburg sammelte Spenden für ein Denkmal, das am 18. April 1986 eingeweiht wurde. Den Brunnenstock aus Granit mit drei versetzten Schalen entwarf Egon Ruggaber, die Bronzefigur mit Gurkeneimer schuf Hans Kohler. Im Sockel liegen die Zeitung vom Einweihungstag und die Festreden.",
+  "sources": [
+   [
+    "Coburg Marketing: Gurken-Alex-Brunnen",
+    "https://www.coburgmarketing.de/poi/gurken-alex-brunnen"
+   ],
+   [
+    "Wikipedia: Liste Coburger Brunnen",
+    "https://de.wikipedia.org/wiki/Liste_Coburger_Brunnen"
+   ]
+  ],
+  "en": {
+   "name": "Gurken-Alex Fountain",
+   "lead": "This small drinking fountain in Herrngasse remembers a Coburg character: the street vendor known as “Gurken-Alex” (Gherkin Alex).",
+   "history": "Alexander Otto (1884–1960) went from fair to fair and from inn to inn with his buckets of pickled gherkins, and everyone in town knew him. The carnival society Narhalla Coburg collected donations for a memorial, which was unveiled on 18 April 1986. Egon Ruggaber designed the granite column with its three staggered basins, and Hans Kohler made the bronze figure with the gherkin bucket. The newspaper from the day of the unveiling and the speeches are sealed inside the base."
+  }
  }
 }
