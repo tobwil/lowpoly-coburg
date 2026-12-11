@@ -260,3 +260,80 @@ def paving(img):
     a[m] = pat[m]
     from PIL import Image
     return Image.fromarray(a)
+
+
+# ---------------------------------------------------------------------- Marktplatz
+# The Marktplatz (OSM way 23290009) is not one even cobble surface. After the Bavarian orthophoto
+# (DOP40, Bayerische Vermessungsverwaltung, CC BY 4.0) and photos of the re-laid paving (granite and
+# basalt, old stones re-used): a light field of grey granite cobbles crossed by a diagonal grid of
+# darker rows, two dark bands from corner to corner of the field that cross at the Prinz-Albert-Denkmal,
+# a dark band all round the field, and a round slab plaza with water jets around the monument.
+MARKT = "#bdbab3"  # marker colour of the square in the ground image, replaced by markt_paving()
+# corners of the light field (N at the Spitalgasse, E at the Herrngasse, S and W along the Rathaus); the
+# bands run from each corner to the monument, a band of MARKT_BAND runs round the field, and beyond it, along
+# the house fronts, the paving is light again
+MARKT_FIELD = [(640030.5, 5569226.5), (640068.0, 5569213.0), (640047.0, 5569158.0), (640001.7, 5569178.2)]
+MARKT_CENTER = (640037.3, 5569197.4)  # Prinz-Albert-Denkmal (OSM node 257040514)
+MARKT_BAND = 6.0  # width of the two crossing bands (m)
+MARKT_RING = 7.5  # radius of the slab plaza around the monument (m)
+MARKT_GRID = 3.4  # spacing of the darker rows in the light field (m)
+MARKT_FIELD_TONES = [(198, 195, 188), (205, 202, 195), (191, 188, 181), (201, 199, 193)]
+MARKT_ROW = (171, 168, 162)
+MARKT_DARK_TONES = [(152, 150, 146), (160, 158, 153), (145, 143, 139), (156, 153, 148)]
+MARKT_RING_TONES = [(212, 208, 200), (207, 203, 195)]
+MARKT_RING_EDGE = (150, 148, 144)
+
+
+def _seg_dist(px, py, a, b):
+    ax, ay = a
+    dx, dy = b[0] - ax, b[1] - ay
+    t = np.clip(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+    return np.hypot(px - ax - t * dx, py - ay - t * dy)
+
+
+def markt_pattern(e, n, ix, iy):
+    """RGB per ground pixel of the Marktplatz. e, n: UTM centres; ix, iy: global pixel indices (stone noise)."""
+    T, R, B, L = MARKT_FIELD
+    field = shapely.contains_xy(Polygon(MARKT_FIELD), e, n)
+    # the bands run from each corner of the field to the monument (the ring hides the slight kink there)
+    cx, cy = MARKT_CENTER
+    band = np.zeros(e.shape, dtype=bool)
+    for corner in MARKT_FIELD:
+        band |= _seg_dist(e, n, corner, MARKT_CENTER) < MARKT_BAND / 2
+    # rows of darker stones parallel to the two bands, i.e. a grid of slightly skewed squares
+    rows = np.zeros(e.shape, dtype=bool)
+    for a, b in ((T, B), (L, R)):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        ln = math.hypot(dx, dy)
+        off = ((e - cx) * -dy + (n - cy) * dx) / ln  # distance across this direction
+        rows |= np.mod(off + MARKT_GRID / 2, MARKT_GRID) < 0.5
+    r = np.hypot(e - cx, n - cy)
+    hsh = ((ix.astype(np.int64) * 73856093) ^ (iy.astype(np.int64) * 19349663)) & 0xFFFF
+    out = np.array(MARKT_DARK_TONES, dtype=np.uint8)[hsh % 4]
+    edge = ~shapely.contains_xy(Polygon(MARKT_FIELD).buffer(MARKT_BAND, join_style="mitre"), e, n)
+    out[edge] = np.array(MARKT_FIELD_TONES, dtype=np.uint8)[hsh[edge] % 4]
+    light = field & ~band
+    out[light] = np.array(MARKT_FIELD_TONES, dtype=np.uint8)[hsh[light] % 4]
+    out[light & rows] = MARKT_ROW
+    ring = r < MARKT_RING
+    out[ring] = np.array(MARKT_RING_TONES, dtype=np.uint8)[hsh[ring] % 2]
+    out[(r >= MARKT_RING - 0.55) & ring] = MARKT_RING_EDGE
+    out[(np.abs(r - 5.4) < 0.25)] = MARKT_RING_EDGE  # the circle of water jets
+    return out
+
+
+def markt_paving(img, big, e0, n0, size_m):
+    """Replace the MARKT marker (judged on the supersampled image `big`) by the square's pattern."""
+    key = np.array(hexrgb(MARKT), dtype=np.uint8)
+    from PIL import Image
+    cov = Image.fromarray((np.all(np.asarray(big) == key, axis=2) * 255).astype(np.uint8))
+    cov = np.asarray(cov.resize(img.size, Image.Resampling.BOX)) >= 128
+    if not cov.any():
+        return img
+    a = np.asarray(img).copy()
+    rr, cc = np.nonzero(cov)
+    ps = size_m / img.size[0]
+    e = e0 + (cc + 0.5) * ps
+    n = n0 + size_m - (rr + 0.5) * ps
+    a[rr, cc] = markt_pattern(e, n, np.floor(e / ps), np.floor(n / ps))
+    return Image.fromarray(a)
