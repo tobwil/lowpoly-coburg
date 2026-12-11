@@ -4,12 +4,11 @@ import { World, fetchJSON, timeUniform } from './world.js';
 import { Transit } from './transit.js';
 import { Weather } from './weather.js';
 import { t, lang, setLang, onLang, applyStatic } from './i18n.js';
-import { Sheet, h } from './sheet.js';
+import { Sheet, h, ico } from './sheet.js';
 import { ICON, poiColor, lmLabel, landmarkView, landmarksView, poiView, placesView, Parking } from './places.js';
 import { TourPlayer, toursListView } from './tours.js';
-import { shareView, hashFor, resolveHash } from './share.js';
+import { hashFor, resolveHash } from './share.js';
 import { Locator } from './locate.js';
-import { TourRoute } from './route.js';
 import { History, TODAY, EPOCHS, existsIn, timeView, tt } from './timetravel.js';
 
 applyStatic();
@@ -55,7 +54,7 @@ scene.add(sun, sun.target);
 // The scene renders into a low-resolution target; a full-screen pass adds depth outlines
 // and the canvas is upscaled with nearest-neighbour filtering (CSS image-rendering: pixelated).
 let pixelSize = 1; // pixel look is optional
-let route = null; // walking route of the open tour (created with the world)
+let route = null; // walking route of the open tour (loaded with the first tour, see app.showRoute)
 const rt = new THREE.WebGLRenderTarget(1, 1, {
   type: THREE.HalfFloatType,
   minFilter: THREE.NearestFilter,
@@ -632,7 +631,7 @@ function vehiclesView(mode) {
           on: { click: () => startFollow(a.trip) },
         },
         h('span', { class: 'nm', text: d.name }),
-        h('span', { class: 'hd', text: '→ ' + d.head }),
+        h('span', { class: 'hd' }, ico('→ '), d.head),
         h('span', { class: 'rt' + (d.live && d.delay > 2 ? ' late' : ''), text: statusText(d) }));
         ul.append(h('li', null, b));
       }
@@ -697,6 +696,28 @@ function updateFollow(dt) {
 canvas.addEventListener('pointermove', (ev) => {
   if (follow && downAt && (ev.buttons & 1) && Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 6) stopFollow();
 });
+
+// ---------------------------------------------------------------- parts loaded later
+// The share sheet (with the QR code library) and the tour route (three's fat-line addons) are not
+// needed for the first picture, so they come as separate files: fetched shortly after the start and
+// at the latest when first used. After a new deploy an open page may ask for files that are gone;
+// then it reloads once to get the current version.
+const lazy = {};
+function lazyPart(load) {
+  let p = null;
+  return () => (p ||= load().then((m) => {
+    try { sessionStorage.removeItem('coburg-reloaded'); } catch { /* storage unavailable */ }
+    Object.assign(lazy, m);
+  }).catch((e) => {
+    p = null;
+    try {
+      if (!sessionStorage.getItem('coburg-reloaded')) { sessionStorage.setItem('coburg-reloaded', '1'); location.reload(); }
+    } catch { /* storage unavailable */ }
+    throw e;
+  }));
+}
+const loadShareSheet = lazyPart(() => import('./share-sheet.js'));
+const loadRoute = lazyPart(() => import('./route.js'));
 
 // ---------------------------------------------------------------- visitor features: sheet, places, tours, share, settings
 const sheet = new Sheet();
@@ -790,13 +811,19 @@ const app = {
     } catch (e) { console.warn('snapshot', e); return null; }
   },
   showRoute(tour, i) {
-    if (!route) return;
-    if (!tour) { route.hide(); return; }
-    const stopY = (k) => { const lm = tour.stops[k] && app.lmByName.get(tour.stops[k].lm); return lm ? lm.y : 0; };
-    route.show(tour, i, stopY);
+    routeWant = tour ? [tour, i] : null;
+    if (route) { applyRoute(); return; }
+    if (tour && world) loadRoute().then(() => { route ||= new lazy.TourRoute(scene, world); resize(); applyRoute(); }).catch((e) => console.warn('route', e));
   },
 };
 const tours = new TourPlayer(app);
+let routeWant = null; // the last tour and stop asked for while the route code was still loading
+function applyRoute() {
+  if (!routeWant) { route.hide(); return; }
+  const [tour, i] = routeWant;
+  const stopY = (k) => { const lm = tour.stops[k] && app.lmByName.get(tour.stops[k].lm); return lm ? lm.y : 0; };
+  route.show(tour, i, stopY);
+}
 // handle for debugging and automated tests
 window.__app = { camera, controls, sun, renderer, app, tours, get loc() { return loc; }, get world() { return world; }, get transit() { return transit; }, setSim: (ms) => { simShift = ms - Date.now(); simMs = ms; refreshOffset(); } };
 // Europe/Berlin offset for an arbitrary instant (opening hours use real time, not the simulated clock)
@@ -841,9 +868,10 @@ document.getElementById('creditBtn').addEventListener('click', () => sheet.show(
 document.getElementById('btnShare').addEventListener('click', () => {
   if (sheet.root && sheet.root.key === 'share') return sheet.close();
   const cur = sheet.current;
-  sheet.show(shareView(app, cur && cur.share ? cur.share() : null), { root: !cur || !cur.share });
+  const target = cur && cur.share ? cur.share() : null;
+  loadShareSheet().then(() => sheet.show(lazy.shareView(app, target), { root: !cur || !cur.share })).catch((e) => console.warn('share', e));
 });
-sheet.onShare = (target) => sheet.show(shareView(app, target));
+sheet.onShare = (target) => loadShareSheet().then(() => sheet.show(lazy.shareView(app, target))).catch((e) => console.warn('share', e));
 const dockViews = { places: () => placesView(app), tours: () => toursListView(app), time: () => timeView(app) };
 for (const b of document.querySelectorAll('#dock button[data-view]')) {
   b.addEventListener('click', () => {
@@ -991,7 +1019,6 @@ async function main() {
   const progress = document.getElementById('progress');
   meta = await fetchJSON(BASE + 'meta.json');
   world = new World(scene, renderer, meta, BASE);
-  route = new TourRoute(scene, world);
   historyLayer = new History(scene);
   const historyP = historyLayer.load(BASE + 'history.json').catch((e) => console.warn('history', e));
   resize();
@@ -1026,6 +1053,8 @@ async function main() {
   parking.poll();
   document.getElementById('loading').classList.add('done');
   openHash();
+  // fetch the parts that are left out of the start bundle once the map is up, so they are there when tapped
+  setTimeout(() => { loadRoute().catch(() => {}); loadShareSheet().catch(() => {}); }, 1500);
 }
 
 main().catch((err) => {

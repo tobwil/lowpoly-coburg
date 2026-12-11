@@ -10,16 +10,18 @@ export const ERA_TEXT = {
       lead: 'Eine kleine Stadt mit rund 2.000 Einwohnern, ganz von Mauer und Graben umschlossen. Vier Tore führen hinein, vor jedem liegt eine Vorstadt. 1530 wohnt Martin Luther ein halbes Jahr auf der Veste, während in Augsburg der Reichstag tagt.',
       items: ['Innere Stadtmauer mit Graben, im Süden eine zweite, äußere Mauer',
         'Steintor, Inneres Ketschentor, Äußeres Judentor, Hahntor und Kreuztor stehen noch',
-        'Noch nicht gebaut: Ehrenburg (dort steht das Franziskanerkloster), Stadthaus, Casimirianum, Zeughaus, Hofgarten'],
+        'Noch nicht gebaut: Ehrenburg (dort steht das Franziskanerkloster), Stadthaus, Casimirianum, Zeughaus, Hofgarten',
+        'Rundherum Felder; Ketschendorf, Neuses, Cortendorf und die anderen Orte sind eigene Dörfer'],
     },
     en: {
       title: 'Coburg around 1530',
       lead: 'A small town of about 2,000 people, fully enclosed by wall and moat. Four gates lead in, each with a suburb in front. In 1530 Martin Luther lives at the Veste for half a year while the Imperial Diet meets in Augsburg.',
       items: ['Inner town wall with moat, and a second, outer wall in the south',
         'Steintor, inner Ketschentor, outer Judentor, Hahntor and Kreuztor still stand',
-        'Not built yet: the Ehrenburg (the Franciscan friary stands there), Stadthaus, Casimirianum, Zeughaus, Hofgarten'],
+        'Not built yet: the Ehrenburg (the Franciscan friary stands there), Stadthaus, Casimirianum, Zeughaus, Hofgarten',
+        'Fields all around; Ketschendorf, Neuses, Cortendorf and the other places are separate villages'],
     },
-    src: ['lehfeldt', 'denkmal', 'veste', 'coburg'],
+    src: ['lehfeldt', 'denkmal', 'liste', 'veste', 'coburg'],
   },
   1700: {
     de: {
@@ -36,7 +38,7 @@ export const ERA_TEXT = {
         'Hofgarten as a walled terraced garden',
         'Walls, moats and all gates as around 1530'],
     },
-    src: ['lehfeldt', 'denkmal', 'hofgarten', 'coburg'],
+    src: ['lehfeldt', 'denkmal', 'liste', 'hofgarten', 'coburg'],
   },
   1900: {
     de: {
@@ -44,6 +46,7 @@ export const ERA_TEXT = {
       lead: 'Die Befestigung ist verschwunden: Zwischen 1791 und 1859 fielen die meisten Tore, an Stelle der Gräben liegen Grünanlagen und der Schlossplatz. Die Ehrenburg hat ihre neugotische Fassade, es gibt das Hoftheater und seit 1858 die Eisenbahn. Gut 20.000 Menschen leben in der Stadt, die eng mit dem britischen Königshaus verwandt ist.',
       items: ['Erhalten sind nur Spitaltor, Judentor und das äußere Ketschentor',
         'Neu: Schlossplatz mit Arkaden, Landestheater, Reithalle, Palais Edinburgh, Bahnhof',
+        'Die Stadt wächst nach Westen zum Bahnhof und entlang der Ausfallstraßen',
         'Ketschendorf, Cortendorf, Neuses und Wüstenahorn gehören erst ab 1934 zur Stadt'],
     },
     en: {
@@ -51,9 +54,10 @@ export const ERA_TEXT = {
       lead: 'The fortifications have gone: most gates fell between 1791 and 1859, and parks and the Schlossplatz have replaced the moats. The Ehrenburg has its neo-Gothic front, there is the court theatre and, since 1858, the railway. Some 20,000 people live in the town, which is closely related to the British royal family.',
       items: ['Only the Spitaltor, the Judentor and the outer Ketschentor survive',
         'New: Schlossplatz with the Arkaden, Landestheater, Reithalle, Palais Edinburgh, station',
+        'The town grows west towards the station and along the main roads',
         'Ketschendorf, Cortendorf, Neuses and Wüstenahorn only join the town in 1934'],
     },
-    src: ['lehfeldt', 'denkmal', 'coburg'],
+    src: ['lehfeldt', 'denkmal', 'liste', 'coburg'],
   },
   [TODAY]: {
     de: { title: 'Coburg heute', lead: 'Die Stadt, wie sie heute ist, mit Bussen und Zügen nach Fahrplan.', items: [] },
