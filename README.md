@@ -6,7 +6,7 @@ Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gel
 
 ## Was drin ist
 
-- **Stadtgebiet**: alle 48 km² innerhalb der Stadtgrenze (OSM-Relation 62717), entlang der Grenze ausgeschnitten wie ein Modell auf einer Platte.
+- **Stadtgebiet**: alle 48 km² innerhalb der Stadtgrenze (OSM-Relation 62717). Rundherum läuft ein 1,5 km breites Umland ohne 3D-Häuser weiter, entsättigt wie eine Landkarte, das nach außen in den Himmel verblasst. Eine gestrichelte Linie markiert die Stadtgrenze.
 - **Gebäude**: rund 27.600 LoD2-Gebäude mit echten Dachformen. Fassaden- und Dachfarben stammen aus OSM-Tags, wo welche eingetragen sind. Sonst wählt die Pipeline sie aus einer Palette. Fenster zeichnet ein Shader (nur auf Wohn-, Gewerbe- und öffentlichen Gebäuden).
 - **Zwei Detailstufen**: In der Nähe werden die LoD2-Dächer geladen, weiter weg vereinfachte Klötze. Beim Gelände ist es nah ein 10-m-Raster mit 1-m-Bodentextur, fern ein 20-m-Raster mit einer Übersichtstextur. Fern werden nur 25 % der Bäume gezeichnet.
 - **Wahrzeichen**:
@@ -18,8 +18,8 @@ Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gel
 - **Busse und Züge**: Stadtbus, Regionalbusse, RB/RE und ICE aus den gtfs.de-Feeds, für die nächsten 8 Tage mit den echten Fahrt-IDs. Die Wege zwischen den Halten werden über das OSM-Straßen- bzw. Gleisnetz geroutet. Die Uhr läuft in Echtzeit (Europe/Berlin) oder im Zeitraffer. Ein Klick auf ein Fahrzeug zeigt Linie, Ziel und Verspätung.
 - **Echtzeit**: Die Netlify-Funktion `/api/realtime` (`web/netlify/functions/realtime.mts`) liest den bundesweiten GTFS-Realtime-Feed von gtfs.de, filtert ihn auf die Coburger Fahrten (`data/rt-ids.json`) und liefert die Verspätungen. Das CDN hält die Antwort eine Minute, daher wird der Feed höchstens etwa einmal pro Minute geladen. Die App verschiebt die Fahrzeuge um die gemeldeten Verspätungen und blendet ausgefallene Fahrten aus. Ohne die Funktion (z. B. als reine statische Seite) läuft sie nach Soll-Fahrplan.
 - **Fahrzeugliste**: Ein Klick auf „Busse“ oder „Züge“ zeigt alle Fahrzeuge, die gerade unterwegs sind. Ein Eintrag fliegt zum Fahrzeug und folgt ihm, bis man die Karte verschiebt.
-- **Wetter und Tageszeit**: Das aktuelle Wetter kommt von Open-Meteo (`/api/weather`, 10 Minuten im Cache): Regen, Schnee, Wolken, Nebel, Wind. Die Sonne steht wie in Coburg zur angezeigten Uhrzeit. Nachts wird es dunkel und Fenster leuchten. Der Knopf „echt“ schaltet auf manuellen Sonnenstand um.
-- **Wahrzeichen-Infos**: Ein Klick auf eine Beschriftung zeigt die Einleitung des Wikipedia-Artikels mit Link (CC BY-SA 4.0). Die Texte kommen aus dem Build (`pipeline/landmark_info.py`) oder live über `/api/wiki`, die nur Artikel aus der Karte ausliefert.
+- **Wetter und Tageszeit**: Optional (standardmäßig aus): Das aktuelle Wetter kommt von Open-Meteo (`/api/weather`, 10 Minuten im Cache): Regen, Schnee, Wolken, Nebel, Wind. Der Knopf „live“ bei „Sonne“ stellt Sonnenstand, Tag und Nacht passend zur Uhrzeit ein (standardmäßig aus, dann gilt der Regler).
+- **Wahrzeichen-Infos**: Ein Klick auf eine Beschriftung zeigt eine Kurzbeschreibung mit Geschichte und Quellen. Die Texte sind recherchiert und in eigenen Worten verfasst (`pipeline/landmark_texts.json`); sie werden mit der Karte ausgeliefert, nicht live geladen.
 - **Optik**: Pixel-Look mit niedriger Renderauflösung und Kantenlinien, Schatten.
 
 ## Daten und Lizenzen
@@ -30,7 +30,7 @@ Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gel
 | Straßen, Flächen, Gewässer, Namen, Stadtgrenze | © OpenStreetMap-Mitwirkende | ODbL |
 | Fahrplan (fv_free, rv_free, nv_free) | gtfs.de / DELFI e.V. | CC BY 4.0 |
 | Wetter | Open-Meteo | CC BY 4.0 |
-| Texte zu Wahrzeichen | Wikipedia | CC BY-SA 4.0 |
+| Texte zu Wahrzeichen | eigene Zusammenfassungen, Quellen je Text (v. a. Wikipedia) | – |
 
 Die Rohdaten (etwa 1,4 GB) und die erzeugten Kacheln sind nicht im Repository. Beides lässt sich jederzeit neu erzeugen.
 
@@ -59,7 +59,9 @@ npx vite preview        # lokal ansehen
 
 - `pipeline/geo.py`: Gebiet, Kachelraster, Koordinaten (EPSG:25832, Szenen-Ursprung in der Altstadt)
 - `pipeline/terrain.py`: DGM1-Kacheln → 10-m-Raster und Zellmaske innerhalb der Stadtgrenze
-- `pipeline/build.py`: LoD2 → Gebäude in zwei Detailstufen, OSM → Bodentexturen und Bäume, Diorama-Rand
+- `pipeline/build.py`: LoD2 → Gebäude in zwei Detailstufen, OSM → Bodentexturen und Bäume
+- `pipeline/ring.py`: Umland (grobes Gelände, Abstand zur Stadtgrenze, Grenzlinie)
+- `pipeline/landmark_texts.json`: recherchierte Beschreibungen der Wahrzeichen mit Quellen
 - `pipeline/landmarks.py`: Farben, Zusatzgeometrie und Beschriftung der Wahrzeichen
 - `pipeline/transit.py`: GTFS-Fahrten im Stadtgebiet, Routing auf dem OSM-Netz, Sichtbarkeit innerhalb der Stadt
 - `web/src/world.js`: Streaming der 1-km-Kacheln und Detailstufen, Fenster-Shader

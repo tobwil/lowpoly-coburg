@@ -107,7 +107,8 @@ export class World {
     this.overview.channel = 1;
     this.overview.anisotropy = this.maxAniso;
     this.overviewMat = new THREE.MeshLambertMaterial({ map: this.overview, flatShading: true });
-    this.scene.add(this.makeSkirt(await fetchJSON(base + 'skirt.json')));
+    const ring = await fetchJSON(base + 'ring.json');
+    this.scene.add(this.makeRing(ring), this.makeBoundaryLine(ring.boundary));
 
     const keys = Object.keys(meta.chunks);
     let done = 0;
@@ -156,7 +157,8 @@ export class World {
     const nv = n + 1;
     const [E0, N0] = meta.bounds;
     const [OX, OY] = meta.origin;
-    const [W, H] = this.size;
+    const [RE0, RN0, RE1, RN1] = meta.outer;
+    const RW = RE1 - RE0, RH = RN1 - RN0;
     const e0 = E0 + ch.i * meta.chunk;
     const nTop = N0 + (ch.j + 1) * meta.chunk;
     const h = ch.data.h;
@@ -171,7 +173,7 @@ export class World {
       const nn = nTop - r * meta.step;
       pos.push(e - OX, h[r * nv + c] * 0.1 - drop, -(nn - OY));
       uv.push(c / n, 1 - r / n);
-      uv1.push((e - E0) / W, (nn - N0) / H);
+      uv1.push((e - RE0) / RW, (nn - RN0) / RH);
       vmap.set(k, id);
       return id;
     };
@@ -212,24 +214,75 @@ export class World {
     return g;
   }
 
-  makeSkirt(edges) {
-    const bottom = this.meta.skirtBottom;
-    const pos = [], col = [];
-    const top = new THREE.Color('#6b5240'), low = new THREE.Color('#33261e');
-    for (let k = 0; k < edges.length; k += 6) {
-      const x0 = edges[k] * 0.1, z0 = edges[k + 1] * 0.1, y0 = edges[k + 2] * 0.1;
-      const x1 = edges[k + 3] * 0.1, z1 = edges[k + 4] * 0.1, y1 = edges[k + 5] * 0.1;
-      pos.push(x0, y0, z0, x0, bottom, z0, x1, y1, z1, x1, y1, z1, x0, bottom, z0, x1, bottom, z1);
-      for (const y of [y0, bottom, y1, y1, bottom, bottom]) {
-        const c = y === bottom ? low : top;
-        col.push(c.r, c.g, c.b);
+  // surrounding land: coarse terrain, desaturated like a map and fading into the sky at its edge
+  makeRing(r) {
+    const { meta } = this;
+    const [OX, OY] = meta.origin;
+    const [RE0, RN0, RE1, RN1] = meta.outer;
+    const RW = RE1 - RE0, RH = RN1 - RN0;
+    const cells = decodeRLE(r.m, (r.w - 1) * (r.h - 1));
+    const pos = [], uv1 = [], out = [], idx = [];
+    const vmap = new Int32Array(r.w * r.h).fill(-1);
+    const vert = (j, i) => {
+      const k = j * r.w + i;
+      if (vmap[k] >= 0) return vmap[k];
+      const e = r.e0 + i * r.step, n = r.n1 - j * r.step;
+      vmap[k] = pos.length / 3;
+      pos.push(e - OX, r.hm[k] * 0.1, -(n - OY));
+      uv1.push((e - RE0) / RW, (n - RN0) / RH);
+      out.push(r.d[k] / 250);
+      return vmap[k];
+    };
+    for (let j = 0; j < r.h - 1; j++) {
+      for (let i = 0; i < r.w - 1; i++) {
+        if (!cells[j * (r.w - 1) + i]) continue;
+        const a = vert(j, i), b = vert(j, i + 1), c = vert(j + 1, i), d = vert(j + 1, i + 1);
+        if ((i + j) % 2) idx.push(a, c, b, b, c, d);
+        else idx.push(a, c, d, a, d, b);
       }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setAttribute('uv1', new THREE.Float32BufferAttribute(uv1, 2));
+    g.setAttribute('aOut', new THREE.Float32BufferAttribute(out, 1));
+    g.setIndex(idx);
     g.computeBoundingSphere();
-    return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+    const mat = new THREE.MeshLambertMaterial({ map: this.overview, flatShading: true });
+    mat.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute float aOut;\nvarying float vOut;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvOut = aOut;');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vOut;')
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          // muted, lighter "map" colours outside the city
+          float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * 0.75 + 0.22, 0.55 * smoothstep(0.0, 0.04, vOut));`,
+        )
+        .replace(
+          '#include <fog_fragment>',
+          `#include <fog_fragment>
+          #ifdef USE_FOG
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(0.3, 0.97, vOut));
+          #endif`,
+        );
+    };
+    mat.customProgramCacheKey = () => 'ring-v1';
+    const mesh = new THREE.Mesh(g, mat);
+    mesh.receiveShadow = true;
+    return mesh;
+  }
+
+  // dashed line along the city boundary
+  makeBoundaryLine(b) {
+    const pts = [];
+    for (let k = 0; k < b.length; k += 3) pts.push(new THREE.Vector3(b[k] * 0.1, b[k + 2] * 0.1, b[k + 1] * 0.1));
+    const g = new THREE.BufferGeometry().setFromPoints(pts);
+    const line = new THREE.Line(g, new THREE.LineDashedMaterial({ color: '#fbf6ec', dashSize: 18, gapSize: 12, transparent: true, opacity: 0.85 }));
+    line.computeLineDistances();
+    return line;
   }
 
   buildingMesh(d) {

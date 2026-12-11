@@ -1,4 +1,6 @@
 * { box-sizing: border-box; }
+/* the page has its own light look: keep native controls light even when the viewer is in dark mode */
+:root { color-scheme: light; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #9fc6dd; }
 body { font: 13px/1.35 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #2b2622; }
 
@@ -80,12 +82,14 @@ button.link:hover, button.link[aria-expanded="true"] { color: #b4513a; }
 #controls .check { display: flex; gap: 4px; align-items: center; }
 .seg { display: inline-flex; border: 2px solid #2b2622; }
 .seg button, #now {
-  border: 0; background: #fbf6ec; padding: 2px 8px; cursor: pointer; min-height: 26px;
+  border: 0; background: #fbf6ec; color: #2b2622; padding: 2px 8px; cursor: pointer; min-height: 26px;
 }
+#controls select { color: #2b2622; background: #fbf6ec; border: 2px solid #2b2622; padding: 1px 4px; }
+#controls input[type=checkbox] { accent-color: #b4513a; }
 .seg button + button { border-left: 2px solid #2b2622; }
 .seg button.on { background: #b4513a; color: #fbf6ec; }
 #now, #sunReal { border: 2px solid #2b2622; }
-#sunReal { font: inherit; background: #fbf6ec; padding: 2px 8px; cursor: pointer; min-height: 26px; }
+#sunReal { font: inherit; background: #fbf6ec; color: #2b2622; padding: 2px 8px; cursor: pointer; min-height: 26px; }
 #sunReal[aria-pressed="true"] { background: #b4513a; color: #fbf6ec; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #b4513a; outline-offset: 2px; }
 
@@ -112,6 +116,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 }
 .label.place::after { display: none; }
 .label.place:hover { background: none; color: #b4513a; }
+.label.place.out { color: #7d746a; font-size: 11px; }
 .label.hidden { display: none; }
 
 #tip {
@@ -132,5 +137,5 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   #controls { top: auto; bottom: 14px; left: 14px; right: 14px; }
   #controls input[type=range] { width: 120px; }
   #info { top: auto; bottom: 136px; right: 14px; left: 14px; width: auto; max-height: 45vh; }
-  #attribution { bottom: 136px; left: 14px; right: 14px; font-size: 10px; max-width: none; padding: 4px 8px; }
+  #attribution { top: 88px; bottom: auto; left: 14px; right: 14px; font-size: 9px; max-width: none; padding: 3px 8px; }
 }

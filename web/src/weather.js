@@ -114,7 +114,7 @@ export class Weather {
   /** Conditions in 0..1: cloud cover, rain, snow, fog. */
   conditions() {
     const d = this.data;
-    if (!d || this.enabled === false) return { cloud: 0.15, rain: 0, snow: 0, fog: 0, wind: 8, windDir: 240 };
+    if (!d || this.enabled === false) return { cloud: 0, rain: 0, snow: 0, fog: 0, wind: 8, windDir: 240 };
     const code = d.code;
     const snowy = d.snow > 0 || [71, 73, 75, 77, 85, 86].includes(code);
     const wet = d.rain > 0 || (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;

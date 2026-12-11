@@ -41,20 +41,20 @@
     </div>
     <div class="row">
       <label class="lbl" for="sun">Sonne</label>
-      <input id="sun" type="range" min="0" max="100" value="30" />
-      <button id="sunReal" aria-pressed="true" title="Sonnenstand und Tageszeit passend zur angezeigten Uhrzeit">echt</button>
+      <input id="sun" type="range" min="0" max="100" value="42" />
+      <button id="sunReal" aria-pressed="false" title="Sonnenstand, Tag und Nacht passend zur angezeigten Uhrzeit">live</button>
     </div>
     <div class="row">
       <label class="lbl" for="pixel">Pixel</label>
       <select id="pixel">
-        <option value="1">aus</option>
-        <option value="2" selected>2×</option>
+        <option value="1" selected>aus</option>
+        <option value="2">2×</option>
         <option value="3">3×</option>
         <option value="4">4×</option>
       </select>
       <label class="check"><input id="showLabels" type="checkbox" checked /> Namen</label>
       <label class="check"><input id="showTraffic" type="checkbox" checked /> Verkehr</label>
-      <label class="check"><input id="showWeather" type="checkbox" checked /> Wetter</label>
+      <label class="check"><input id="showWeather" type="checkbox" /> Live-Wetter</label>
     </div>
   </div>
 

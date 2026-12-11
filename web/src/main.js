@@ -43,7 +43,7 @@ scene.add(sun, sun.target);
 // ---------------------------------------------------------------- pixel post-processing
 // The scene renders into a low-resolution target; a full-screen pass adds depth outlines
 // and the canvas is upscaled with nearest-neighbour filtering (CSS image-rendering: pixelated).
-let pixelSize = 2;
+let pixelSize = 1; // pixel look is optional
 const rt = new THREE.WebGLRenderTarget(1, 1, {
   type: THREE.HalfFloatType,
   minFilter: THREE.NearestFilter,
@@ -58,6 +58,7 @@ const post = new THREE.ShaderMaterial({
     near: { value: camera.near },
     far: { value: camera.far },
     edge: { value: 1 },
+    sky: { value: new THREE.Color() },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -66,6 +67,7 @@ const post = new THREE.ShaderMaterial({
     uniform sampler2D tColor, tDepth;
     uniform vec2 texel;
     uniform float near, far, edge;
+    uniform vec3 sky;
     varying vec2 vUv;
     float lin(vec2 uv) {
       float z = texture2D(tDepth, uv).x;
@@ -81,6 +83,8 @@ const post = new THREE.ShaderMaterial({
       diff += max(lin(vUv - vec2(0.0, texel.y)) - d, 0.0);
       float th = 1.2 + d * 0.035;
       float e = smoothstep(th, th * 1.6, diff);
+      // no outline where the ground has already faded into the sky (edge of the surroundings)
+      e *= smoothstep(0.02, 0.08, distance(c, sky));
       c *= 1.0 - edge * e * 0.42;
       gl_FragColor = vec4(c, 1.0);
       #include <colorspace_fragment>
@@ -113,7 +117,7 @@ document.getElementById('pixel').addEventListener('change', (e) => {
 
 // ---------------------------------------------------------------- sun
 // sun: real position for the shown time (default) or the manual slider
-const sunMode = { real: true, t: 0.3, ms: 0 };
+const sunMode = { real: false, t: 0.42, ms: 0 }; // live day/night is opt-in
 const sunReal = document.getElementById('sunReal');
 sun.userData.dir = new THREE.Vector3(0.4, 0.7, 0.6).normalize();
 document.getElementById('sun').addEventListener('input', (e) => {
@@ -212,7 +216,7 @@ const labels = [];
 function addLabels(list) {
   for (const lm of list) {
     const el = document.createElement('div');
-    el.className = 'label' + (lm.kind === 'place' ? ' place' : '');
+    el.className = 'label' + (lm.kind === 'place' ? ' place' : '') + (lm.out ? ' out' : '');
     el.textContent = lm.name;
     const pos = new THREE.Vector3(lm.x, lm.y + (lm.kind === 'place' ? 12 : 40), lm.z);
     el.addEventListener('click', () => {
@@ -228,7 +232,6 @@ const infoEl = document.getElementById('info');
 const infoTitle = document.getElementById('infoTitle');
 const infoText = document.getElementById('infoText');
 const infoSrc = document.getElementById('infoSrc');
-const wikiCache = new Map();
 let infoFor = null;
 function paragraphs(text) {
   return text.split(/\n+/).filter((t) => t.trim()).map((t) => {
@@ -239,45 +242,35 @@ function paragraphs(text) {
 }
 function fillInfo(lm, w) {
   infoText.replaceChildren();
+  infoSrc.replaceChildren();
   if (!(w && w.x)) {
-    infoText.textContent = lm.wiki ? 'Keine Beschreibung erreichbar.' : 'Zu diesem Ort ist noch keine Beschreibung hinterlegt.';
-  } else {
-    infoText.append(...paragraphs(w.x));
-    if (w.h) {
-      const h = document.createElement('h3');
-      h.textContent = 'Geschichte';
-      infoText.append(h, ...paragraphs(w.h));
-    }
+    infoText.textContent = 'Zu diesem Ort ist noch keine Beschreibung hinterlegt.';
+    return;
+  }
+  infoText.append(...paragraphs(w.x));
+  if (w.h) {
+    const h = document.createElement('h3');
+    h.textContent = 'Geschichte';
+    infoText.append(h, ...paragraphs(w.h));
   }
   infoText.scrollTop = 0;
-  infoSrc.replaceChildren();
-  if (w && w.u) {
-    const a = document.createElement('a');
-    a.href = w.u;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.textContent = 'Weiterlesen auf Wikipedia';
-    infoSrc.append(a, ' · Text: Wikipedia, CC BY-SA 4.0');
+  if (w.s && w.s.length) {
+    infoSrc.append('Quellen: ');
+    w.s.forEach(([label, url], i) => {
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = label;
+      infoSrc.append(i ? ' · ' : '', a);
+    });
   }
 }
-async function showInfo(lm) {
+function showInfo(lm) {
   infoFor = lm;
   infoTitle.textContent = lm.name;
   infoEl.classList.remove('hidden');
-  if (!lm.wiki) return fillInfo(lm, lm.info || null);
-  if (wikiCache.has(lm.wiki)) return fillInfo(lm, wikiCache.get(lm.wiki));
-  infoText.textContent = 'Lade Beschreibung…';
-  infoSrc.replaceChildren();
-  let w = null;
-  try {
-    const res = await fetch(new URL('api/wiki?t=' + encodeURIComponent(lm.wiki), location.href));
-    if (res.ok && (res.headers.get('content-type') || '').includes('json')) w = await res.json();
-  } catch {
-    // static hosting without the function
-  }
-  if (w && w.x) wikiCache.set(lm.wiki, w);
-  else w = lm.info || null; // no function (static hosting): text baked in at build time
-  if (infoFor === lm) fillInfo(lm, w);
+  fillInfo(lm, lm.info);
 }
 document.getElementById('infoClose').addEventListener('click', () => { infoEl.classList.add('hidden'); infoFor = null; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && infoFor) { infoEl.classList.add('hidden'); infoFor = null; } });
@@ -369,8 +362,17 @@ canvas.addEventListener('pointerup', (ev) => {
   if (!downAt || Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 6) return;
   showTip(ev, pick(ev));
 });
+let weatherPolling = false;
+function enableWeather(on) {
+  if (!weather) return;
+  weather.enabled = on;
+  if (on && !weatherPolling) {
+    weatherPolling = true;
+    weather.poll(location.href);
+  }
+}
 document.getElementById('showWeather').addEventListener('change', (e) => {
-  if (weather) weather.enabled = e.target.checked;
+  enableWeather(e.target.checked);
   try { localStorage.setItem('coburg-weather', e.target.checked ? '1' : '0'); } catch { /* storage unavailable */ }
 });
 document.getElementById('showTraffic').addEventListener('change', (e) => {
@@ -429,6 +431,7 @@ function frame() {
   if (transit) transit.update(cs.today, cs.yesterday, cs.sec, rtState === 'live' && isLiveTime());
   updateFollow(dt);
   updateShadowCamera();
+  post.uniforms.sky.value.copy(scene.background);
   renderer.setRenderTarget(rt);
   renderer.render(scene, camera);
   renderer.setRenderTarget(null);
@@ -563,13 +566,12 @@ async function main() {
   document.getElementById('attribution').textContent = meta.attribution + ' · Wetter: Open-Meteo (CC BY 4.0)';
   world = new World(scene, renderer, meta, BASE);
   weather = new Weather(scene, sun, hemi, renderer, world.buildingMat);
+  // live weather is opt-in; fetched only once someone switches it on
+  weather.enabled = false;
   try {
-    if (localStorage.getItem('coburg-weather') === '0') {
-      weather.enabled = false;
-      document.getElementById('showWeather').checked = false;
-    }
+    if (localStorage.getItem('coburg-weather') === '1') document.getElementById('showWeather').checked = true;
   } catch { /* storage unavailable */ }
-  weather.poll(location.href);
+  if (document.getElementById('showWeather').checked) enableWeather(true);
   frame();
   const transitP = fetchJSON(BASE + 'transit.json').then((d) => { transit = new Transit(scene, d); });
   await world.init((f) => { progress.textContent = Math.round(f * 100) + '%'; });

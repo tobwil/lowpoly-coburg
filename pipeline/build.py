@@ -7,8 +7,8 @@ Inputs (data/raw, see fetch_data.py):
 
 Output (web/public/data):
   meta.json            area, chunk list, palette, labels
-  skirt.json           earth walls along the city boundary
-  overview.png         whole-city ground texture (8 m/px) for far chunks
+  ring.json            surrounding land ("Umland") around the city, see ring.py
+  overview.png         ground texture (8 m/px) of city + surroundings, for far chunks and the ring
   chunks/c_i_j.json    always loaded: terrain heights, cell mask, trees, LOD1 buildings
   chunks/b_i_j.json    near only: LOD0 buildings (LoD2 roofs)
   chunks/g_i_j.png     near only: ground texture (~1 m/px)
@@ -30,9 +30,9 @@ from PIL import Image, ImageColor, ImageDraw
 from shapely.geometry import Polygon
 from shapely.strtree import STRtree
 
-import landmark_info
 import landmarks
-from geo import (BASE_H, CHUNK, E0, E1, N0, N1, NCX, NCY, OUT, OX, OY, RAW, WORK, TERRAIN_STEP as STEP,
+import ring
+from geo import (BASE_H, CHUNK, E0, E1, N0, N1, NCX, NCY, OUT, OX, OY, RAW, RING, WORK, TERRAIN_STEP as STEP,
                  boundary_polygon, to_utm, utm_box)
 from osm import assemble_rings, load_osm, way_coords
 from terrain import height_at, terrain
@@ -438,12 +438,14 @@ def ground_features():
                 for x, y in (px[0], px[-1]):
                     d.ellipse([x - r, y - r, x + r, y + r], fill=colr)
         add([c], fn)
-    # building footprints only for the tree mask
+    # building footprints: flat shapes on the ground (seen in the surroundings, where there are
+    # no 3D buildings) and holes in the tree mask
     for refs, tags in ways.values():
         if "building" in tags and refs[0] == refs[-1]:
             c = way_coords(utm, refs)
             if c is not None and len(c) >= 3:
                 def fn(d, dm, tf, scale, c=c):
+                    d.polygon(tf(c), fill="#c7bdae")
                     if dm is not None:
                         dm.polygon(tf(c), fill=0)
                 add([c], fn)
@@ -537,10 +539,16 @@ def labels(poly):
         if tags.get("place") in ("suburb", "quarter", "village", "hamlet", "neighbourhood", "isolated_dwelling") \
                 and tags.get("name"):
             e, n = to_utm(lon, lat)
-            if shapely.contains_xy(poly, e, n) and tags["place"] not in ("isolated_dwelling",):
+            if tags["place"] == "isolated_dwelling":
+                continue
+            inside = bool(shapely.contains_xy(poly, e, n))
+            if inside or (tags["place"] in ("village", "town", "suburb") and poly.distance(shapely.points(e, n)) < RING):
                 y = float(height_at(e, n)) - BASE_H
-                out.append({"name": tags["name"], "x": round(e - OX, 1), "y": round(y, 1), "z": round(-(n - OY), 1),
-                            "kind": "place"})
+                lab = {"name": tags["name"], "x": round(e - OX, 1), "y": round(y, 1), "z": round(-(n - OY), 1),
+                       "kind": "place"}
+                if not inside:
+                    lab["out"] = 1  # neighbouring places, drawn fainter
+                out.append(lab)
     return out
 
 
@@ -561,7 +569,11 @@ def main():
     feats = ground_features()
     ftree = STRtree([utm_box(*b) for b, _ in feats])
     W, H = E1 - E0, N1 - N0
-    ov, _ = render_ground(feats, ftree, E0, N0, (W, H), (W // OVERVIEW_M_PER_PX, H // OVERVIEW_M_PER_PX), False)
+    ring_data, (RE0, RN0, RE1, RN1) = ring.build()
+    with open(os.path.join(OUT, "ring.json"), "w") as f:
+        json.dump(ring_data, f, separators=(",", ":"))
+    ov, _ = render_ground(feats, ftree, RE0, RN0, (RE1 - RE0, RN1 - RN0),
+                          ((RE1 - RE0) // OVERVIEW_M_PER_PX, (RN1 - RN0) // OVERVIEW_M_PER_PX), False)
     ov.quantize(colors=96, method=Image.Quantize.MEDIANCUT).convert("RGB").save(os.path.join(OUT, "overview.png"), optimize=True)
 
     per = CHUNK // STEP
@@ -606,30 +618,25 @@ def main():
         log(f"  chunk {i},{j}: lod0 {stats[f'{i}_{j}']['b0']} lod1 {stats[f'{i}_{j}']['b1']} trees {len(trees)}"
             f" ({time.time() - t:.0f}s)")
 
-    with open(os.path.join(OUT, "skirt.json"), "w") as f:
-        json.dump(skirt_edges(grid, mask), f, separators=(",", ":"))
 
     lm_labels = landmarks.labels(height_at)
-    wiki_path = os.path.join(WORK, "wiki.json")
-    wiki = json.load(open(wiki_path)) if os.path.exists(wiki_path) else {}
-    titles = {**landmark_info.WIKI, **landmark_info.osm_titles()}
+    # curated landmark descriptions (researched, own wording, with sources)
+    texts = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "landmark_texts.json")))
     for lab in lm_labels:
-        if lab["name"] in titles:
-            lab["wiki"] = titles[lab["name"]]  # fetched at runtime via /api/wiki if no text is baked in
-        w = wiki.get(lab["name"])
-        if w and w.get("text"):
-            lab["info"] = {"t": w["title"], "x": w["text"], "u": w["url"]}
+        t = texts.get(lab["name"])
+        if t:
+            lab["info"] = {"x": t["lead"], "h": t.get("history", ""), "s": t.get("sources", [])}
     meta = {
         "crs": "EPSG:25832",
         "origin": [OX, OY, BASE_H],
         "bounds": [E0, N0, E1, N1],
+        "outer": [RE0, RN0, RE1, RN1],
         "chunk": CHUNK,
         "nx": NCX,
         "ny": NCY,
         "step": STEP,
         "chunks": stats,
         "palette": PAL.items,
-        "skirtBottom": SKIRT_BOTTOM,
         "labels": lm_labels + labels(poly),
         "buildings": nbuild,
         "attribution": "Geodaten: © Bayerische Vermessungsverwaltung (CC BY 4.0) · Karte: © OpenStreetMap-Mitwirkende (ODbL)"
