@@ -3,6 +3,7 @@
 import { t, pick, lang } from './i18n.js';
 import { h } from './sheet.js';
 import { lmName } from './places.js';
+import { imageFile, sendImage, canShareFiles, linkFor } from './share.js';
 
 const K_ON = 'coburg-kids', K_BADGES = 'coburg-badges', K_NAME = 'coburg-kidname';
 
@@ -74,6 +75,7 @@ export function riddleCard(app, tour, i, rerender) {
     answers,
     lastWrong ? h('p', { class: 'hint', role: 'status', text: t('riddleWrong', { hint: k.hint }) }) : null,
     solved ? h('div', { class: 'won', role: 'status' }, h('span', { text: t(isNew ? 'riddleRight' : 'badgeHave') }), badge) : null,
+    solved ? badgeShareBtn(tour, i) : null,
     solved && allBadges(tour) ? h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: () => app.sheet.show(badgeBookView(app, tour)) } }, '📜 ' + t('certReady')) : null);
 }
 
@@ -102,12 +104,17 @@ export function badgeBookView(app, tour) {
       body.append(h('div', { class: 'sec' }, grid));
       if (allBadges(tour)) {
         const name = h('input', { type: 'text', maxlength: '40', value: load(K_NAME) || '', placeholder: t('certAnon'), 'aria-label': t('certName'),
-          on: { input: (e) => save(K_NAME, e.target.value.trim() || null) } });
+          on: { input: (e) => {
+            save(K_NAME, e.target.value.trim() || null);
+            clearTimeout(certTimer); certTimer = setTimeout(() => prepCert(tour, e.target.value), 300);
+          } } });
+        prepCert(tour, name.value);
         body.append(h('div', { class: 'sec' },
           h('h3', { text: '📜 ' + t('certTitle') }),
           h('label', { class: 'small muted', style: 'display:block;margin-bottom:4px', text: t('certName') }), name,
           h('div', { class: 'actions', style: 'margin-top:8px' },
-            h('button', { class: 'btn primary', on: { click: () => downloadCert(tour, name.value) } }, '⬇ ' + t('certDownload')),
+            canShareFiles() ? h('button', { class: 'btn primary', on: { click: () => shareCert(tour, name.value) } }, t('certShare') + '…') : null,
+            h('button', { class: 'btn' + (canShareFiles() ? '' : ' primary'), on: { click: () => downloadCert(tour, name.value) } }, '⬇ ' + t('certDownload')),
             h('button', { class: 'btn', on: { click: () => printCert(tour, name.value) } }, '🖨 ' + t('certPrint')))));
       }
       if (badgeCount(tour) > 0) {
@@ -152,6 +159,59 @@ function certCanvas(tour, name) {
   g.fillText(t('certSign'), W - 180, 950);
   g.beginPath(); g.moveTo(W - 560, 975); g.lineTo(W - 180, 975); g.stroke();
   return c;
+}
+
+// ---------------------------------------------------------------- sharing badges and the certificate (only when the child taps it)
+const tourLink = (tour) => linkFor({ kind: 'tour', id: 'tour-' + tour.id });
+
+function badgeCanvas(tour, stop) {
+  const W = 1080;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = W;
+  const g = c.getContext('2d');
+  const ink = '#2b2622', accent = '#b4513a', paper = '#fbf6ec';
+  const serif = 'Georgia, "Times New Roman", serif';
+  g.fillStyle = paper; g.fillRect(0, 0, W, W);
+  g.strokeStyle = ink; g.lineWidth = 10; g.strokeRect(36, 36, W - 72, W - 72);
+  g.strokeStyle = accent; g.lineWidth = 3; g.strokeRect(58, 58, W - 116, W - 116);
+  g.textAlign = 'center';
+  g.fillStyle = ink; g.font = `34px ${serif}`;
+  g.fillText(t('badgeOf'), W / 2, 170, W - 200);
+  g.font = `bold 44px ${serif}`;
+  g.fillText('„' + pick(tour.kids).title + '“', W / 2, 230, W - 200);
+  g.beginPath(); g.arc(W / 2, 520, 200, 0, Math.PI * 2);
+  g.fillStyle = '#f3e2c4'; g.fill(); g.lineWidth = 12; g.strokeStyle = accent; g.stroke();
+  g.font = '190px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  g.textBaseline = 'middle'; g.fillStyle = ink;
+  g.fillText(stop.kids.icon, W / 2, 530);
+  g.textBaseline = 'alphabetic';
+  g.fillStyle = accent; g.font = `bold 72px ${serif}`;
+  g.fillText(pick(stop.kids).badge, W / 2, 830, W - 200);
+  g.fillStyle = '#6b6258'; g.font = `30px ${serif}`;
+  g.fillText(t('certSign') + ' · Coburg', W / 2, 920, W - 200);
+  return c;
+}
+
+const badgePics = new Map();
+function badgeShareBtn(tour, i) {
+  const stop = tour.stops[i];
+  const key = `${tour.id}/${i}/${lang}`;
+  if (!badgePics.has(key)) badgePics.set(key, imageFile(badgeCanvas(tour, stop), (lang === 'en' ? 'badge' : 'abzeichen') + '.png'));
+  const files = canShareFiles();
+  return h('button', { class: 'btn', style: 'margin-top:8px', on: { click: () => sendImage(badgePics.get(key), {
+    title: 'Coburg · ' + pick(stop.kids).badge, text: t('badgeBrag', { b: pick(stop.kids).badge }), url: tourLink(tour),
+  }) } }, (files ? '' : '⬇ ') + t('badgeShare') + (files ? '…' : ''));
+}
+
+let certPic = null, certTimer = 0;
+function prepCert(tour, name) {
+  certPic = imageFile(certCanvas(tour, name.trim()), (lang === 'en' ? 'watchman-certificate' : 'tuermer-urkunde') + '.png');
+  certPic.for = name.trim();
+}
+function shareCert(tour, name) {
+  clearTimeout(certTimer);
+  if (!certPic || certPic.for !== name.trim()) prepCert(tour, name);
+  sendImage(certPic, { title: t('certTitle'), text: t('certBrag', { tour: pick(tour.kids).title }), url: tourLink(tour) });
 }
 
 function downloadCert(tour, name) {

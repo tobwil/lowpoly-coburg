@@ -17,6 +17,7 @@
     <li>Keine Cookies, kein Tracking, keine Analyse- oder Werbedienste, keine Benutzerkonten.</li>
     <li>Die Seite lädt keine Inhalte von fremden Servern. Fahrplan-, Echtzeit- und Wetterdaten holt der eigene Server ab; dein Browser spricht nur mit dieser Seite.</li>
     <li>Dein Standort bleibt auf deinem Gerät und wird nicht übertragen.</li>
+    <li>Teilen läuft über dein Gerät: keine Like- oder Teilen-Knöpfe von Facebook, X und Co., keine Zähler, keine Tracking-Parameter in Links.</li>
     <li>Personenbezogen ist nur, was beim Abruf jeder Website technisch anfällt (z.&nbsp;B. deine IP-Adresse beim Hoster).</li>
   </ul>
 
@@ -45,7 +46,7 @@
   <p>Verspätungen, Wetter und (sofern verfügbar) freie Parkplätze lädt die Karte über eigene Serverfunktionen dieser Seite (<code>/api/realtime</code>, <code>/api/weather</code>, <code>/api/parking</code>). Diese holen die Daten selbst bei gtfs.de bzw. Open-Meteo ab und speichern sie kurz zwischen. Dabei werden keine Daten über dich an diese Anbieter weitergegeben; sie sehen nur den Server dieser Seite. Live-Wetter ist standardmäßig ausgeschaltet.</p>
 
   <h2>4. Speicherung auf deinem Gerät</h2>
-  <p>Die Seite setzt keine Cookies. Sie merkt sich im lokalen Speicher deines Browsers (<code>localStorage</code>) nur zwei Einstellungen: die gewählte Sprache (<code>coburg-lang</code>) und ob Live-Wetter eingeschaltet ist (<code>coburg-weather</code>). Diese Werte verlassen dein Gerät nicht. Die Speicherung ist für die von dir gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit über die Einstellungen deines Browsers löschen.</p>
+  <p>Die Seite setzt keine Cookies. Sie merkt sich im lokalen Speicher deines Browsers (<code>localStorage</code>) nur Einstellungen und Spielstände: die gewählte Sprache (<code>coburg-lang</code>), ob Live-Wetter eingeschaltet ist (<code>coburg-weather</code>), ob der Kindermodus an ist (<code>coburg-kids</code>), die gesammelten Abzeichen (<code>coburg-badges</code>) und den Namen, der auf der Urkunde stehen soll, falls einer eingegeben wurde (<code>coburg-kidname</code>). Diese Werte verlassen dein Gerät nicht. Die Speicherung ist für die von dir gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit über die Einstellungen deines Browsers löschen.</p>
 
   <h2>5. Standort und Kompass</h2>
   <p>Wenn du auf „Standort“ tippst, fragt dein Browser um Erlaubnis, deine Position und gegebenenfalls die Blickrichtung (Kompass) zu nutzen. Nur mit dieser Erlaubnis werden die Daten verwendet, und zwar ausschließlich auf deinem Gerät: für den Positionsmarker, die Drohnenansicht, Entfernungen und das Vorlesen bei Ankunft an einer Tour-Station. Die Position wird weder an mich noch an Dritte übertragen und nicht gespeichert. Die Erlaubnis kannst du in deinem Browser jederzeit widerrufen.</p>
@@ -54,19 +55,23 @@
   <h2>6. Vorlesen der Touren</h2>
   <p>Die Sprachaufnahmen der Touren werden von dieser Seite geladen. Gibt es für einen Text keine Aufnahme, nutzt die Karte die Sprachausgabe deines Geräts. Je nach Browser und gewählter Stimme kann der Browserhersteller dafür den vorzulesenden Tourtext an eigene Server senden; dabei geht es nur um den Text der Tour, nicht um Angaben zu deiner Person. Die Aufnahmen wurden vorab mit HeyGen erzeugt; beim Abspielen findet keine Verbindung zu HeyGen statt.</p>
 
-  <h2>7. Links zu anderen Seiten</h2>
-  <p>Die Karte verlinkt auf andere Websites, etwa Routen in Google Maps, Websites von Museen, Hotels und Gastronomie, Ticketshops, Wikipedia oder GitHub. Eine Verbindung zu diesen Anbietern entsteht erst, wenn du einen Link anklickst. Ab dann gelten deren Datenschutzbestimmungen.</p>
+  <h2>7. Teilen</h2>
+  <p>Über „Teilen“ kannst du einen Link, einen QR-Code oder ein Bild der Kartenansicht weitergeben, im Kindermodus auch Abzeichen und Urkunde. Bild, Abzeichen und Urkunde entstehen auf deinem Gerät. Die Karte überträgt dabei nichts an mich oder an Dritte: Sie übergibt Link oder Bild nur an das Teilen-Menü deines Geräts, an die Zwischenablage oder als Download. Wohin du es von dort schickst, entscheidest du; dann gelten die Datenschutzbestimmungen der App, die du dafür wählst. Auf der Urkunde steht nur dann ein Name, wenn du einen eingibst.</p>
+  <p>Geteilte Links zu Wahrzeichen, Touren, Epochen und Orten führen über eine kleine Vorschauseite (<code>/s/…</code>), die sofort zur Karte weiterleitet. Sie enthält Titel, Kurztext und Vorschaubild, damit Messenger und soziale Netzwerke eine Vorschau anzeigen können. Ruft ein Messenger oder dein Gerät diese Vorschau ab, fallen bei Netlify die üblichen technischen Zugriffsdaten an (siehe Abschnitt 2). Die Links enthalten keine Kennungen oder Tracking-Parameter, und es gibt keine eingebundenen Knöpfe oder Skripte sozialer Netzwerke.</p>
 
-  <h2>8. Kontakt per E-Mail</h2>
+  <h2>8. Links zu anderen Seiten</h2>
+  <p>Die Karte verlinkt auf andere Websites, etwa Routen in Google Maps, Websites von Museen, Ticketshops, Wikipedia oder GitHub. Eine Verbindung zu diesen Anbietern entsteht erst, wenn du einen Link anklickst. Ab dann gelten deren Datenschutzbestimmungen.</p>
+
+  <h2>9. Kontakt per E-Mail</h2>
   <p>Wenn du mir eine E-Mail schreibst, verarbeite ich deine Adresse und deine Nachricht, um dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO). Ich lösche die Daten, wenn die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>
 
-  <h2>9. Deine Rechte</h2>
+  <h2>10. Deine Rechte</h2>
   <p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21). Eine formlose E-Mail an die oben genannte Adresse genügt.</p>
   <p>Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel beim Bayerischen Landesamt für Datenschutzaufsicht, Promenade 18, 91522 Ansbach, <a href="https://www.lda.bayern.de">www.lda.bayern.de</a>.</p>
 
   <div class="en">
     <h2>Privacy in brief (English)</h2>
-    <p>No cookies, no tracking, no analytics. The site is hosted by Netlify, which processes technical access data such as your IP address to deliver the pages (Art. 6(1)(f) GDPR; Netlify is certified under the EU-U.S. Data Privacy Framework). Timetable, real-time and weather data are fetched by this site's own server, so no data about you reaches those providers. Your language choice and the live-weather setting are kept in your browser's local storage only. Your location is used only on your device, with your permission, and is never sent or stored. Contact and requests regarding your rights: <a href="mailto:tobias@wilhelm.digital">tobias@wilhelm.digital</a>.</p>
+    <p>No cookies, no tracking, no analytics. The site is hosted by Netlify, which processes technical access data such as your IP address to deliver the pages (Art. 6(1)(f) GDPR; Netlify is certified under the EU-U.S. Data Privacy Framework). Timetable, real-time and weather data are fetched by this site's own server, so no data about you reaches those providers. Your settings (language, live weather, kids mode) and the kids' badges are kept in your browser's local storage only. Sharing a link, picture, badge or certificate goes through your device's share menu, clipboard or a download; the map sends nothing to me or to third parties, and there are no social media buttons, counters or tracking parameters. Your location is used only on your device, with your permission, and is never sent or stored. Contact and requests regarding your rights: <a href="mailto:tobias@wilhelm.digital">tobias@wilhelm.digital</a>.</p>
   </div>
 </main>
 </body>
