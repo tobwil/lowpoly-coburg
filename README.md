@@ -1,8 +1,10 @@
-# lowpoly-coburg
+# Mini-Coburg
+
+**Die Stadt in 3D entdecken.** (Repository: `lowpoly-coburg`)
 
 **Live:** https://coburg-lowpoly.netlify.app (mit Echtzeit-Verspätungen)
 
-Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gelände und Boden kommen aus offenen Daten. Busse und Züge fahren nach Fahrplan durch die Stadt. Die Idee stammt von der Low-Poly-Karte von Helsinki (helsinki.catjam.fi).
+Mini-Coburg ist eine Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gelände und Boden kommen aus offenen Daten. Busse und Züge fahren nach Fahrplan durch die Stadt. Die Idee stammt von der Low-Poly-Karte von Helsinki (helsinki.catjam.fi).
 
 ## Was drin ist
 

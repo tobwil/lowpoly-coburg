@@ -82,6 +82,10 @@ def main():
                 if m and os.path.exists(os.path.join(audio_dir, m["file"])):
                     stop.setdefault("audio", {})[lang] = {"f": "audio/tours/" + m["file"], "d": m["duration"]}
                     n_audio += 1
+                m = manifest.get(f"{tour['id']}-k{i:02d}-{lang}")
+                if "kids" in stop and m and os.path.exists(os.path.join(audio_dir, m["file"])):
+                    stop["kids"].setdefault("audio", {})[lang] = {"f": "audio/tours/" + m["file"], "d": m["duration"]}
+                    n_audio += 1
     print("tour audio files:", n_audio)
     tourpaths.add_paths(tours, meta["labels"])
     with open(os.path.join(OUT, "tours.json"), "w", encoding="utf-8") as f:
