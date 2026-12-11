@@ -31,9 +31,13 @@ LANDMARKS = [
      "wall": "#b5a991", "roof": "#b05a3e",
      "towers": [{"at": (640135.8, 5569090.2), "height": 72.0}, {"at": (640133.7, 5569072.0), "height": 42.0}]},
     {"key": "rathaus", "label": "Rathaus", "osm": ("way", 359569707),
-     "wall": "#d3dae4", "roof": "#7a4a3d"},
+     "wall": "#d3dae4", "roof": "#7a4a3d",
+     # Baroque front (Coburg-Rathaus.jpg): tall windows in white sandstone surrounds, three storeys
+     "openings": {"storey": 4.2, "spacing": 2.9, "trim": "#f3efe6"}},
     {"key": "stadthaus", "built": 1597, "label": "Stadthaus", "osm": ("way", 39224062),
-     "wall": "#f1ede6", "roof": "#43464d"},
+     "wall": "#f1ede6", "roof": "#43464d",
+     # Renaissance front (Coburg-Stadthaus.jpg): paired windows in red-painted sandstone frames
+     "openings": {"storey": 4.9, "spacing": 2.9, "trim": "#b5473b"}},
     # Veste (Veste_Coburg_Luftbild-20240811-RM-163947.jpg): weathered grey-beige sandstone, red-brown tile
     # roofs, slate roof on the Fürstenbau, slate onion on the round Blauer Turm (LoD2: a low dome)
     {"key": "veste", "label": "Veste Coburg", "osm": ("way", 28077969), "wall": "#cdb892", "roof": "#a9553b",
@@ -116,7 +120,8 @@ LANDMARKS = [
      "openings": {"storey": 3.4, "spacing": 2.4, "shape": "pointed", "trim": "#dccbaa"},
      "tower_crown": ("crenel", "#d6c6a4", (638628.5, 5570822.8, 3.4))},
     # Schloss Eichhof (Coburg-Schloss-Eichhof1.jpg): light render and slate cladding, brown tile hip roof
-    {"key": "eichhof", "built": 1676, "label": "Schloss Eichhof", "osm": ("way", 95071692), "wall": "#cfc6b0", "roof": "#7a4838",
+    # Eichhof (photo): upper storey clad in grey slate, steep hip roof with dormers
+    {"key": "eichhof", "built": 1676, "label": "Schloss Eichhof", "osm": ("way", 95071692), "wall": "#8f9399", "roof": "#7a4838",
      "openings": {"storey": 3.2, "spacing": 2.4, "trim": "#f1ede4"}, "dormers": True},
 ]
 LABEL_ONLY = [
