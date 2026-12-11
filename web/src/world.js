@@ -193,8 +193,12 @@ export class World {
     const fr = (N0 + (j + 1) * meta.chunk - n) / meta.step;
     const c = Math.min(nv - 2, Math.floor(fc)), r = Math.min(nv - 2, Math.floor(fr));
     const tx = fc - c, ty = fr - r, h = ch.data.h;
-    const a = h[r * nv + c], b = h[r * nv + c + 1], cc = h[(r + 1) * nv + c], d = h[(r + 1) * nv + c + 1];
-    return ((a * (1 - tx) + b * tx) * (1 - ty) + (cc * (1 - tx) + d * tx) * ty) * 0.1;
+    const a = h[r * nv + c], b = h[r * nv + c + 1], d = h[(r + 1) * nv + c], f = h[(r + 1) * nv + c + 1];
+    // same triangles as terrainGeometry (near mesh), so markers sit exactly on the ground
+    let v;
+    if ((r + c) % 2) v = tx + ty <= 1 ? a + (b - a) * tx + (d - a) * ty : f + (d - f) * (1 - tx) + (b - f) * (1 - ty);
+    else v = ty >= tx ? a + (d - a) * ty + (f - d) * tx : a + (b - a) * tx + (f - b) * ty;
+    return v * 0.1;
   }
 
   chunkCenter(i, j) {
@@ -499,7 +503,6 @@ export class World {
           .then((tex) => {
             tex.colorSpace = THREE.SRGBColorSpace;
             tex.anisotropy = this.maxAniso;
-            tex.magFilter = THREE.NearestFilter;
             ch.tex = tex;
             ch.texState = 'ready';
             ch.nearMat = new THREE.MeshLambertMaterial({ map: tex, flatShading: true });
