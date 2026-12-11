@@ -252,6 +252,7 @@ def load_buildings(poly):
     old = altstadt.Altstadt(load_osm()[0])
     glass_i, chimney_i = PAL(altstadt.hexrgb(altstadt.GLASS)), PAL(altstadt.hexrgb(altstadt.CHIMNEY))
     tops = []  # (x, y, highest roof point) per building, so labels can sit just above the roof
+    walls = []  # (footprint xy, highest roof point) per building: what stands between a camera and a landmark
     keepout = defaultdict(list)  # chunk -> polygons (UTM xy) where no tree may stand
 
     def keep(xy):
@@ -296,6 +297,7 @@ def load_buildings(poly):
             zroof_mean = float(np.mean(np.concatenate(roof_z))) if roof_z else zmin + 3
             height = zroof_max - zmin
             tops.append((cx, cy, float(zroof_max)))
+            walls.append((max(ground, key=len)[:, :2] if ground else pts[:, :2], float(zroof_max)))
 
             # colours: landmark override > OSM tags > deterministic palette
             if height < 3.2 or function.startswith("51009"):
@@ -389,7 +391,7 @@ def load_buildings(poly):
         area = np.abs(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0])
         for tri in t[area > 0.02]:
             keep(tri)
-    return lod0, lod1, count, (np.array(tops).reshape(-1, 3), lm.detail_tops), keepout
+    return lod0, lod1, count, (np.array(tops).reshape(-1, 3), lm.detail_tops, walls), keepout
 
 
 POST = "#7c7f84"
