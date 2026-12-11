@@ -13,6 +13,7 @@ Output (web/public/data):
   chunks/b_i_j.json    near only: LOD0 buildings (LoD2 roofs)
   chunks/g_i_j.png     near only: ground texture (~1 m/px)
 """
+import colorsys
 import glob
 import json
 import os
@@ -81,16 +82,38 @@ def pick(palette, key, salt):
     return hexrgb(palette[zlib.crc32((key + salt).encode()) % len(palette)])
 
 
-def osm_colour(v):
+# OSM colour words are pure web colours ("blue" = #0000ff). Real facades and roofs are paint and clay,
+# so common words map to a muted tone that fits the palettes above.
+WALL_WORDS = {
+    "white": "#f3efe6", "beige": "#e9d7b5", "cream": "#efe5cf", "yellow": "#ecd592", "orange": "#e8c39a",
+    "red": "#d9a690", "pink": "#e7c4bb", "brown": "#bfa58a", "tan": "#dcc7a3", "green": "#c4cfb6",
+    "blue": "#c3cdd6", "lightblue": "#ccd6de", "grey": "#d3d1cc", "gray": "#d3d1cc", "silver": "#d3d8d4",
+    "black": "#7c7a78", "purple": "#d2c6cc",
+}
+ROOF_WORDS = {
+    "red": "#b4513a", "brown": "#7a4f3f", "black": "#4d4f55", "grey": "#6f6e6c", "gray": "#6f6e6c",
+    "darkgrey": "#5c616b", "darkgray": "#5c616b", "silver": "#9a968f", "green": "#6f8f78", "white": "#d8d6d1",
+    "orange": "#bf603e", "blue": "#5f6b7a",
+}
+# allowed saturation / lightness (HLS) for colours not in the tables, e.g. hex codes
+WALL_LIMITS = dict(s=0.35, l=(0.62, 0.90))
+ROOF_LIMITS = dict(s=0.30, l=(0.25, 0.55))
+
+
+def osm_colour(v, words, limits):
     if not v:
         return None
+    v = v.strip().lower().replace(" ", "").replace("_", "")
+    if v in words:
+        return hexrgb(words[v])
     try:
-        c = ImageColor.getrgb(v.strip().replace(" ", ""))
+        c = ImageColor.getrgb(v)
     except ValueError:
         return None
-    # soften: tags like "blue" or "yellow" are pure colours, pull them well towards the base palette
-    base = np.array([214, 200, 178])
-    return [int(x) for x in (np.array(c[:3]) * 0.45 + base * 0.55)]
+    h, l, s = colorsys.rgb_to_hls(*(x / 255 for x in c[:3]))
+    lo, hi = limits["l"]
+    r, g, b = colorsys.hls_to_rgb(h, min(max(l, lo), hi), min(s, limits["s"]))
+    return [round(x * 255) for x in (r, g, b)]
 
 
 # --------------------------------------------------------------------------- geometry helpers
@@ -176,8 +199,8 @@ def osm_building_colours():
     for refs, tags in ways.values():
         if "building" not in tags or refs[0] != refs[-1]:
             continue
-        wall = osm_colour(tags.get("building:colour"))
-        roof = osm_colour(tags.get("roof:colour"))
+        wall = osm_colour(tags.get("building:colour"), WALL_WORDS, WALL_LIMITS)
+        roof = osm_colour(tags.get("roof:colour"), ROOF_WORDS, ROOF_LIMITS)
         if not wall and not roof:
             continue
         c = way_coords(utm, refs)
