@@ -169,6 +169,55 @@ function releaseArrays(g) {
   if (g.index) g.index.onUpload(dropAfterUpload);
 }
 
+// heights of the buildings on a grid over one chunk, for keeping the camera out of them (main.js):
+// one byte per cell, metres above the grid's base, rounded up; 0 = no building
+function roofGrid(P, idx, x0, z0, size, cell) {
+  const n = Math.ceil(size / cell);
+  const g = new Uint8Array(n * n);
+  let ymin = Infinity;
+  for (let k = 1; k < P.length; k += 3) if (P[k] < ymin) ymin = P[k];
+  if (!isFinite(ymin)) return null;
+  const base = Math.floor(ymin * 0.1) - 1;
+  const put = (x, z, y) => {
+    const c = Math.floor((x - x0) / cell), r = Math.floor((z - z0) / cell);
+    if (c < 0 || r < 0 || c >= n || r >= n) return;
+    const v = Math.min(255, Math.max(1, Math.ceil(y - base)));
+    if (v > g[r * n + c]) g[r * n + c] = v;
+  };
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+    const ax = P[a] * 0.1, ay = P[a + 1] * 0.1, az = P[a + 2] * 0.1;
+    const bx = P[b] * 0.1, by = P[b + 1] * 0.1, bz = P[b + 2] * 0.1;
+    const cx = P[c] * 0.1, cy = P[c + 1] * 0.1, cz = P[c + 2] * 0.1;
+    const top = Math.max(ay, by, cy);
+    const ux = bx - ax, uz = bz - az, vx = cx - ax, vz = cz - az;
+    const det = ux * vz - uz * vx;
+    // every corner and the edges count (walls are lines seen from above)
+    for (const [px, py, pz, qx, qy, qz] of [[ax, ay, az, bx, by, bz], [bx, by, bz, cx, cy, cz], [cx, cy, cz, ax, ay, az]]) {
+      const steps = Math.max(1, Math.ceil(Math.hypot(qx - px, qz - pz) / (cell * 0.5)));
+      // a vertical edge (x/z the same at both ends) stands for its top
+      const flat = steps === 1 && Math.hypot(qx - px, qz - pz) < 0.01;
+      for (let s = 0; s <= steps; s++) put(px + (qx - px) * s / steps, pz + (qz - pz) * s / steps, flat ? Math.max(py, qy) : py + (qy - py) * s / steps);
+    }
+    if (Math.abs(det) < 1e-6) continue;
+    // the inside: cell centres in the triangle, at the height of its plane there
+    const c0 = Math.max(0, Math.floor((Math.min(ax, bx, cx) - x0) / cell)), c1 = Math.min(n - 1, Math.floor((Math.max(ax, bx, cx) - x0) / cell));
+    const r0 = Math.max(0, Math.floor((Math.min(az, bz, cz) - z0) / cell)), r1 = Math.min(n - 1, Math.floor((Math.max(az, bz, cz) - z0) / cell));
+    for (let r = r0; r <= r1; r++) {
+      const pz = z0 + (r + 0.5) * cell - az;
+      for (let cc = c0; cc <= c1; cc++) {
+        const px = x0 + (cc + 0.5) * cell - ax;
+        const l1 = (px * vz - pz * vx) / det, l2 = (ux * pz - uz * px) / det;
+        if (l1 < -0.01 || l2 < -0.01 || l1 + l2 > 1.01) continue;
+        const y = Math.min(top, ay + (by - ay) * l1 + (cy - ay) * l2);
+        const v = Math.min(255, Math.max(1, Math.ceil(y - base)));
+        if (v > g[r * n + cc]) g[r * n + cc] = v;
+      }
+    }
+  }
+  return { g, n, x0, z0, cell, base };
+}
+
 // ---------------------------------------------------------------- world
 export class World {
   /**
@@ -284,6 +333,39 @@ export class World {
     return v * 0.1;
   }
 
+  roofGridFor(ch, d, cell) {
+    const [E0, N0] = this.meta.bounds;
+    const [OX, OY] = this.meta.origin;
+    const c = this.meta.chunk;
+    return roofGrid(d.p, d.i, E0 + ch.i * c - OX, OY - (N0 + (ch.j + 1) * c), c, cell);
+  }
+
+  /**
+   * highest building (scene y) within r metres of scene x/z, -Infinity where there is none.
+   * Uses the buildings that are drawn there: the detailed ones near the camera, else the simple ones.
+   */
+  roofAt(x, z, r = 0) {
+    const { meta } = this;
+    const [E0, N0] = meta.bounds;
+    const [OX, OY] = meta.origin;
+    let top = -Infinity;
+    for (const [dx, dz] of r ? [[0, 0], [-r, -r], [r, -r], [-r, r], [r, r]] : [[0, 0]]) {
+      const e = x + dx + OX, n = OY - z - dz;
+      const ch = this.chunks.get(`${Math.floor((e - E0) / meta.chunk)}_${Math.floor((n - N0) / meta.chunk)}`);
+      if (!ch) continue;
+      const R = ch.lod0 && ch.lod0.visible && ch.roof0 ? ch.roof0 : ch.roof1;
+      if (!R) continue;
+      // all cells of the square around x/z that fall into this chunk
+      const c0 = Math.max(0, Math.floor((x - r - R.x0) / R.cell)), c1 = Math.min(R.n - 1, Math.floor((x + r - R.x0) / R.cell));
+      const r0 = Math.max(0, Math.floor((z - r - R.z0) / R.cell)), r1 = Math.min(R.n - 1, Math.floor((z + r - R.z0) / R.cell));
+      for (let rr = r0; rr <= r1; rr++) for (let cc = c0; cc <= c1; cc++) {
+        const v = R.g[rr * R.n + cc];
+        if (v && R.base + v > top) top = R.base + v;
+      }
+    }
+    return top;
+  }
+
   chunkCenter(i, j) {
     const [E0, N0] = this.meta.bounds;
     const [OX, OY] = this.meta.origin;
@@ -304,6 +386,7 @@ export class World {
     this.scene.add(ch.terrainFar);
     if (data.b) {
       ch.lod1 = this.buildingMesh(data.b);
+      ch.roof1 = this.roofGridFor(ch, data.b, 4);
       this.scene.add(ch.lod1);
     }
     ch.trees = this.treeMeshes(data.t);
@@ -659,6 +742,7 @@ export class World {
   dropDetail(ch) {
     ch.gen++; // answers still on the way for this chunk are thrown away
     if (ch.lod0) { this.scene.remove(ch.lod0); ch.lod0.geometry.dispose(); ch.lod0 = null; }
+    ch.roof0 = null;
     if (ch.terrainNear) {
       this.scene.remove(ch.terrainNear);
       ch.terrainNear.geometry.dispose();
@@ -716,6 +800,7 @@ export class World {
           .then((d) => {
             if (ch.gen !== gen) return;
             ch.lod0 = this.buildingMesh(d);
+            ch.roof0 = this.roofGridFor(ch, d, 2);
             ch.lod0State = 'ready';
             this.scene.add(ch.lod0);
             this.applyLOD(ch);
