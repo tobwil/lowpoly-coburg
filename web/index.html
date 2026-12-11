@@ -17,6 +17,10 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="claude:search" content="Mini-Coburg: interaktive 3D-Low-Poly-Karte der ganzen Stadt Coburg als Diorama für Besucher, auf Deutsch und Englisch: Altstadt, Veste, Schloss Ehrenburg und alle Stadtteile aus offenen Gebäude- und Geländedaten. Wahrzeichen mit Geschichte, Orte mit Filtern (Museen, Parkhäuser, Toiletten, Tourist-Info) und Öffnungszeiten, geführte Rundgänge als Kamerafahrt mit Vorlesefunktion (Altstadt, Luther, Herzöge, britisches Königshaus), Anreise mit Bahn, Bus und Auto, teilbare Links mit QR-Code. Busse und Züge fahren nach Fahrplan, optional Live-Wetter und Tag und Nacht." />
   <link rel="stylesheet" href="/src/style.css" />
+  <!-- start data: fetched while the script loads instead of after it (see World.init in src/world.js) -->
+  <link rel="preload" href="./data/meta.json" as="fetch" crossorigin="anonymous" />
+  <link rel="preload" href="./data/overview.png" as="image" crossorigin="anonymous" />
+  <link rel="preload" href="./data/ring.json" as="fetch" crossorigin="anonymous" />
 </head>
 <body>
   <canvas id="view"></canvas>
