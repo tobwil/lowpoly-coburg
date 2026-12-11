@@ -1348,21 +1348,21 @@ def details_bahnhof(fp, sh, parts):
 # --------------------------------------------------------------------------- market square furniture
 MONUMENTS = [
     # Prinz-Albert-Denkmal (1865, bronze by W. Theed on a granite pedestal), faces the Rathaus
-    {"kind": "statue", "osm": 257040514, "built": 1865, "face": "rathaus", "stone": "#77746f", "steps": "#8c8983",
+    {"kind": "statue", "pose": "albert", "osm": 257040514, "built": 1865, "face": "rathaus", "stone": "#77746f", "steps": "#8c8983",
      "pedestal": 4.3, "figure": 3.0, "width": 2.1},
     # Renaissance box fountains beside the Rathaus: octagonal basin, column with a lion
     {"kind": "brunnen", "osm": 252301632},
     {"kind": "brunnen", "osm": 252301631},
     # Herzog-Ernst-I.-Denkmal on the Schlossplatz (1849, Schwanthaler): bronze on a light stone
     # pedestal, looking towards the Hofgarten (east); proportions from Coburg-Schloß-Ehrenburg.jpg
-    {"kind": "statue", "osm": 309791358, "built": 1849, "face": (1.0, 0.0), "stone": "#cdc2aa", "steps": "#bdb29b",
+    {"kind": "statue", "pose": "ernst1", "osm": 309791358, "built": 1849, "face": (1.0, 0.0), "stone": "#cdc2aa", "steps": "#bdb29b",
      "pedestal": 4.6, "figure": 3.2, "width": 2.3},
     # Herzog-Ernst-II.-Denkmal at the top of the Schlossplatz (1899, Eberlein): 5.4 m bronze rider on a
     # 6 m pedestal clad in blue granite, facing down to the Schlossplatz (west)
     {"kind": "rider", "osm": 310723868, "built": 1899, "face": (-1.0, 0.0), "stone": "#5d6670", "steps": "#717880",
      "pedestal": 6.0, "figure": 5.4, "width": 3.4},
     # Prinz-Friedrich-Josias-Denkmal on the Theaterplatz (1904, August Sommer)
-    {"kind": "statue", "osm": 256703053, "built": 1904, "face": (0.0, -1.0), "stone": "#8f8b84", "steps": "#a19d95",
+    {"kind": "statue", "pose": "josias", "osm": 256703053, "built": 1904, "face": (0.0, -1.0), "stone": "#8f8b84", "steps": "#a19d95",
      "pedestal": 3.6, "figure": 2.8, "width": 1.9},
     # Gurken-Alex-Brunnen in the Herrngasse (1986, column E. Ruggaber, bronze H. Kohler): tapering granite
     # stock with three round basins at different heights, on top the small bronze street vendor Alexander
@@ -1389,36 +1389,89 @@ def _pedestal(stone, steps, x, y, rot, g, w, H):
     sq(w * 0.62, g + H * 0.9, g + H, stone)
 
 
-def _standing(bronze, x, y, f, z, h):
-    """Standing bronze figure of height h facing f: robe, cloak, torso, head, staff held forward."""
-    s = h / 3.0
-    lathe(bronze, x, y, [(0.55 * s, z), (0.5 * s, z + 0.3 * s), (0.42 * s, z + 1.3 * s), (0.36 * s, z + 1.5 * s)], 8)
-    lathe(bronze, x, y, [(0.36 * s, z + 1.5 * s), (0.42 * s, z + 2.2 * s), (0.3 * s, z + 2.45 * s), (0.14 * s, z + 2.5 * s)], 8)
-    lathe(bronze, x, y, [(0.14 * s, z + 2.5 * s), (0.17 * s, z + 2.65 * s), (0.16 * s, z + 2.95 * s), (0.0, z + 3.05 * s)], 6)
-    tip = np.array([x, y]) + f * 0.75 * s
-    prism(bronze, ngon(tip[0], tip[1], 0.06 * s, 4), z + 0.9 * s, z + 2.2 * s, cap=False)
+def _person(b, fr, pose):
+    """Standing bronze figure, height 1 in the frame's scale (fr.s = figure height in metres).
+    pose "albert": Garter robes, long cloak to the ground, right hand at the chest, left on the hilt.
+    pose "ernst1": uniform with a long cloak over the shoulders, right arm forward and down, left on
+    the sword. pose "josias": field marshal with tricorn and cloak, right arm stretched out pointing,
+    baton in the lowered left hand, legs apart (Coburg_Prinz_Josias_Denkmal.jpg)."""
+    wide = 0.07 if pose == "josias" else 0.05
+    for sd in (-1, 1):
+        fr.blob(b, (sd * wide, 0.03, 0.02), 0.035, 0.07, 0.025, 6, 3)  # shoes
+        fr.limb(b, (sd * wide, 0, 0.03), (sd * (wide - 0.005), 0.01, 0.28), 0.032, 0.04)  # lower leg / boot
+        fr.limb(b, (sd * (wide - 0.005), 0.01, 0.28), (sd * 0.045, 0, 0.5), 0.04, 0.05)  # thigh
+    fr.limb(b, (0, 0, 0.47), (0, 0, 0.62), 0.085, 0.08, 8)  # hips / coat skirt
+    fr.limb(b, (0, 0, 0.62), (0, 0, 0.82), 0.08, 0.1, 8)  # chest
+    fr.blob(b, (0, 0, 0.82), 0.13, 0.065, 0.035)  # shoulders
+    fr.limb(b, (0, 0, 0.84), (0, 0.005, 0.88), 0.028, 0.028)
+    fr.blob(b, (0, 0.01, 0.93), 0.052, 0.058, 0.065, 8, 4)  # head
+    if pose == "albert":  # robe to the ground and a wide cloak behind
+        fr.limb(b, (0, 0, 0.02), (0, 0, 0.5), 0.13, 0.09, 8)
+        fr.limb(b, (0, -0.05, 0.02), (0, -0.03, 0.82), 0.16, 0.12, 8)
+        fr.limb(b, (-0.12, 0, 0.8), (-0.12, 0.05, 0.62), 0.03, 0.028)
+        fr.limb(b, (-0.12, 0.05, 0.62), (-0.03, 0.1, 0.68), 0.028, 0.025)  # right hand at the chest
+        fr.limb(b, (0.12, 0, 0.8), (0.14, 0.02, 0.6), 0.03, 0.028)
+        fr.limb(b, (0.14, 0.02, 0.6), (0.12, 0.06, 0.48), 0.028, 0.025)
+        fr.limb(b, (0.12, 0.1, 0.52), (0.1, -0.1, 0.4), 0.012, 0.012, 4)  # sword hilt and scabbard
+    elif pose == "ernst1":
+        fr.limb(b, (0, -0.06, 0.08), (0, -0.03, 0.82), 0.15, 0.12, 8)  # long cloak
+        fr.limb(b, (-0.12, 0, 0.8), (-0.15, 0.06, 0.6), 0.03, 0.028)
+        fr.limb(b, (-0.15, 0.06, 0.6), (-0.16, 0.14, 0.5), 0.028, 0.025)
+        fr.limb(b, (0.12, 0, 0.8), (0.14, 0.0, 0.6), 0.03, 0.028)
+        fr.limb(b, (0.14, 0.0, 0.6), (0.12, 0.04, 0.48), 0.028, 0.025)
+        fr.limb(b, (0.11, 0.06, 0.5), (0.13, -0.08, 0.2), 0.012, 0.012, 4)  # sword
+    else:  # josias
+        fr.limb(b, (0.03, -0.07, 0.25), (0, -0.03, 0.82), 0.13, 0.11, 8)  # cloak blowing back
+        fr.limb(b, (-0.12, 0, 0.8), (-0.24, 0.1, 0.86), 0.03, 0.027)  # right arm pointing
+        fr.limb(b, (-0.24, 0.1, 0.86), (-0.35, 0.2, 0.92), 0.027, 0.022)
+        fr.limb(b, (-0.35, 0.2, 0.92), (-0.39, 0.24, 0.94), 0.012, 0.008, 4)  # finger
+        fr.limb(b, (0.12, 0, 0.8), (0.15, 0.02, 0.62), 0.03, 0.028)
+        fr.limb(b, (0.15, 0.02, 0.62), (0.16, 0.06, 0.48), 0.028, 0.025)
+        fr.limb(b, (0.16, 0.0, 0.47), (0.19, 0.16, 0.5), 0.014, 0.014, 4)  # baton
+        fr.limb(b, (0, 0.01, 0.985), (0, 0.01, 1.02), 0.1, 0.06, 3)  # tricorn
+        fr.limb(b, (0.02, 0.0, 1.0), (0.03, -0.01, 1.08), 0.01, 0.004, 4)  # plume
+
+
+def _standing(bronze, x, y, f, z, h, pose="ernst1"):
+    _person(bronze, _Frame(x, y, z, f, h), pose)
 
 
 def _rider(bronze, x, y, f, z, h):
-    """Equestrian bronze of height h facing f: horse body, legs, neck and head, rider on top."""
-    side = np.array([-f[1], f[0]])
-    L = h * 0.55  # horse length
-    hb = h * 0.42  # height of the horse's back
-    leg = h * 0.27
-    for along in (-L * 0.36, L * 0.36):  # legs
-        for s_ in (-1, 1):
-            p = np.array([x, y]) + f * along + side * s_ * h * 0.07
-            prism(bronze, ngon(p[0], p[1], h * 0.035, 4, math.pi / 4), z, z + leg + 0.1, cap=False)
-    c = np.array([x, y])
-    obox(bronze, c, side, f, h * 0.22, -L / 2, L / 2, z + leg, z + hb, top=True)  # barrel
-    # neck rising to the head, tail
-    obox(bronze, c + f * L * 0.42, side, f, h * 0.13, 0.0, L * 0.16, z + hb - 0.2 * h * 0.1, z + hb + h * 0.2, top=True)
-    obox(bronze, c + f * L * 0.5, side, f, h * 0.1, 0.0, L * 0.24, z + hb + h * 0.1, z + hb + h * 0.2, top=True)
-    obox(bronze, c - f * L * 0.5, side, f, h * 0.05, -L * 0.08, 0.0, z + leg * 0.7, z + hb, top=True)
-    # rider: legs astride, torso, head
-    obox(bronze, c, side, f, h * 0.3, -h * 0.06, h * 0.08, z + hb - h * 0.14, z + hb + 0.05, top=True)
-    lathe(bronze, x, y, [(h * 0.09, z + hb), (h * 0.1, z + hb + h * 0.25), (h * 0.06, z + hb + h * 0.32)], 8)
-    lathe(bronze, x, y, [(h * 0.03, z + hb + h * 0.32), (h * 0.045, z + hb + h * 0.37), (0.0, z + hb + h * 0.42)], 6)
+    """Equestrian statue, total height h (Reiterdenkmal Ernst II.): horse at a calm walk with one
+    foreleg raised, head up, rider in uniform with helmet, reins in the left hand."""
+    fr = _Frame(x, y, z, f, h / 1.0)
+    # horse (all in fractions of h): barrel, chest, croup, neck, head, legs, tail
+    fr.blob(bronze, (0, 0.02, 0.42), 0.1, 0.27, 0.11, 10, 5)
+    fr.blob(bronze, (0, 0.22, 0.44), 0.095, 0.1, 0.11, 8, 4)
+    fr.blob(bronze, (0, -0.2, 0.45), 0.1, 0.1, 0.1, 8, 4)
+    fr.limb(bronze, (0, 0.27, 0.48), (0, 0.36, 0.68), 0.065, 0.045, 8)  # neck
+    fr.limb(bronze, (0, 0.35, 0.7), (0, 0.46, 0.6), 0.045, 0.028, 8)  # head
+    for sd in (-1, 1):
+        fr.limb(bronze, (sd * 0.02, 0.33, 0.73), (sd * 0.025, 0.31, 0.77), 0.012, 0.004, 4)  # ears
+    legs = [(-0.055, 0.2, None), (0.055, 0.22, "raised"), (-0.055, -0.2, None), (0.055, -0.22, None)]
+    for sd, fw, st in legs:
+        top = (sd, fw, 0.36)
+        if st == "raised":
+            knee = (sd, fw + 0.08, 0.24)
+            hoof = (sd, fw + 0.06, 0.15)
+        else:
+            knee = (sd, fw + (0.01 if fw > 0 else -0.03), 0.18)
+            hoof = (sd, fw, 0.01)
+        fr.limb(bronze, top, knee, 0.03, 0.022)
+        fr.limb(bronze, knee, hoof, 0.022, 0.02)
+        fr.blob(bronze, hoof, 0.022, 0.03, 0.015, 6, 3)
+    fr.limb(bronze, (0, -0.28, 0.48), (0, -0.34, 0.2), 0.03, 0.015, 6)  # tail
+    # rider
+    for sd in (-1, 1):
+        fr.limb(bronze, (sd * 0.07, -0.02, 0.55), (sd * 0.11, 0.06, 0.4), 0.035, 0.03)  # thighs over the flanks
+        fr.limb(bronze, (sd * 0.11, 0.06, 0.4), (sd * 0.11, 0.03, 0.26), 0.028, 0.024)  # boots
+    fr.limb(bronze, (0, -0.03, 0.55), (0, -0.02, 0.77), 0.06, 0.065, 8)  # torso
+    fr.blob(bronze, (0, -0.02, 0.77), 0.085, 0.045, 0.028)
+    fr.blob(bronze, (0, -0.01, 0.83), 0.034, 0.038, 0.042, 8, 4)  # head
+    fr.limb(bronze, (0, -0.01, 0.86), (0, -0.01, 0.91), 0.036, 0.006, 6)  # spiked helmet
+    fr.limb(bronze, (-0.075, -0.02, 0.76), (-0.1, 0.05, 0.62), 0.02, 0.017)  # right arm resting
+    fr.limb(bronze, (0.075, -0.02, 0.76), (0.07, 0.08, 0.64), 0.02, 0.017)  # left arm with the reins
+    fr.limb(bronze, (0.06, 0.1, 0.65), (0.0, 0.4, 0.63), 0.004, 0.004, 3)
 
 
 def _on_street(node_id, street):
@@ -1675,6 +1728,40 @@ FOUNTAINS = {"gurken": _fountain_gurken, "saeule": _fountain_saeule, "sturms": _
              "obelisk": _fountain_obelisk}
 
 
+def _markt_brunnen(parts, x, y, g, m):
+    """Renaissance box fountains on the Marktplatz (Coburg-Marktplatz-Brunnen-W/O.jpg): tall octagonal
+    sandstone trough with framed panels and corner pilasters under a heavy rim, a baluster stock with
+    rings, a slim column and the heraldic lion with the town shield on top; spout pipe to the trough."""
+    _, sand = parts("#c3bcae")
+    _, sand_d = parts("#a9a193")
+    _, water = parts("#5f7f8f")
+    _, metal = parts("#3c3f40")
+    R, rot = 2.1, math.pi / 8
+    lathe(sand_d, x, y, [(R + 0.15, g - 1.0), (R + 0.15, g + 0.12), (R + 0.22, g + 0.12)], 8, rot)
+    lathe(sand, x, y, [(R, g + 0.12), (R, g + 1.0), (R + 0.12, g + 1.08), (R + 0.12, g + 1.22), (R - 0.2, g + 1.22)], 8, rot)
+    prism(water, ngon(x, y, R - 0.2, 8, rot), g + 0.12, g + 1.1, cap=True)
+    for k in range(8):
+        a0, a1 = rot + 2 * math.pi * k / 8, rot + 2 * math.pi * (k + 1) / 8
+        p0 = np.array([x + R * math.cos(a0), y + R * math.sin(a0)])
+        p1 = np.array([x + R * math.cos(a1), y + R * math.sin(a1)])
+        u = (p1 - p0) / np.linalg.norm(p1 - p0)
+        n = np.array([u[1], -u[0]])
+        if np.dot((p0 + p1) / 2 - (x, y), n) < 0:
+            n = -n
+        L = float(np.linalg.norm(p1 - p0))
+        _face_quad(sand_d, (p0 + p1) / 2, u, L * 0.32, g + 0.35, g + 0.85, 0.04, n)  # framed panel
+        prism(sand_d, ngon(p0[0], p0[1], 0.13, 4, a0 + math.pi / 4), g + 0.12, g + 1.0, cap=False)  # pilaster
+    prism(sand_d, ngon(x, y, 0.42, 4, math.pi / 4), g + 1.0, g + 1.6, cap=True)
+    lathe(sand, x, y, [(0.3, g + 1.6), (0.36, g + 1.75), (0.22, g + 2.0), (0.32, g + 2.35), (0.36, g + 2.6),
+                       (0.2, g + 2.9), (0.17, g + 3.6), (0.28, g + 3.75), (0.3, g + 3.85), (0.0, g + 3.85)], 10)
+    for k in range(4):  # spout pipes
+        a = math.pi / 2 * k + math.pi / 4
+        _limb(metal, (x + 0.3 * math.cos(a), y + 0.3 * math.sin(a), g + 1.45),
+              (x + 0.95 * math.cos(a), y + 0.95 * math.sin(a), g + 1.35), 0.03, 0.03, 4)
+    _, arms = parts("#d2c9b5")
+    _lion(sand, _Frame(x, y, g + 3.85, (0.0, -1.0), 1.0), arms)
+
+
 def monument_details(parts, height_at, rathaus_fp):
     """[(utm x, y, palette index, triangles)] for the monuments and fountains in MONUMENTS."""
     nodes, ways, rels, utm = load_osm()
@@ -1706,22 +1793,11 @@ def monument_details(parts, height_at, rathaus_fp):
             rot = math.atan2(f[1], f[0]) + math.pi / 4
             _pedestal(stone, steps, x, y, rot, g, m["width"], m["pedestal"])
             if m["kind"] == "statue":
-                _standing(bronze, x, y, f, g + m["pedestal"], m["figure"])
+                _standing(bronze, x, y, f, g + m["pedestal"], m["figure"], m.get("pose", "ernst1"))
             else:
                 _rider(bronze, x, y, f, g + m["pedestal"], m["figure"])
         else:
-            _, sand = parts("#b9b2a5")
-            _, sand_d = parts("#a39b8d")
-            _, water = parts("#5f7f8f")
-            lathe(sand_d, x, y, [(2.1, g - 1.0), (2.1, g + 0.15), (2.2, g + 0.15)], 8, math.pi / 8)  # plinth
-            r8 = ngon(x, y, 2.0, 8, math.pi / 8)
-            prism(sand, r8, g + 0.15, g + 1.05, cap=False)
-            lathe(sand, x, y, [(2.0, g + 1.05), (2.12, g + 1.05), (2.12, g + 1.2), (1.8, g + 1.2)], 8, math.pi / 8)
-            prism(water, ngon(x, y, 1.8, 8, math.pi / 8), g + 0.15, g + 0.95, cap=True)
-            lathe(sand, x, y, [(0.42, g + 0.95), (0.42, g + 1.6), (0.3, g + 2.1), (0.36, g + 2.6), (0.24, g + 3.0),
-                               (0.34, g + 3.2), (0.34, g + 3.35)], 8)
-            prism(sand_d, ngon(x, y, 0.3, 6), g + 3.35, g + 4.2, cap=True)  # lion with shield
-            lathe(sand_d, x, y, [(0.26, g + 4.2), (0.2, g + 4.5), (0.0, g + 4.6)], 6)
+            _markt_brunnen(parts, x, y, g, m)
         out.append((x, y))
     return out
 
