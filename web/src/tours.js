@@ -2,6 +2,7 @@
 import { t, pick, lang } from './i18n.js';
 import { h } from './sheet.js';
 import { lmName } from './places.js';
+import { kidsOn, setKidsOn, kidsActive, kidsSpeech, riddleCard, badgeBookView, badgeCount, badgeTotal } from './kids.js';
 
 const AUDIO_BASE = import.meta.env.BASE_URL;
 const speech = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
@@ -32,8 +33,16 @@ export function toursListView(app) {
     title: () => t('tours'),
     render(body) {
       body.append(h('div', { class: 'sec muted small', text: t('toursIntro') }));
+      if (app.tours.some((x) => x.kids)) {
+        body.append(h('div', { class: 'sec kidsswitch' },
+          h('label', { class: 'check', style: 'display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:bold' },
+            h('input', { type: 'checkbox', checked: kidsOn(), on: { change: (e) => { setKidsOn(e.target.checked); app.sheet.render(); } } }),
+            '🧒 ' + t('kidsMode')),
+          h('div', { class: 'muted small', style: 'margin-top:2px', text: t('kidsModeHint') })));
+      }
       for (const tour of app.tours) {
-        const tx = pick(tour);
+        const kids = kidsActive(tour);
+        const tx = kids ? pick(tour.kids) : pick(tour);
         const km = walkKm(tour);
         const n = tour.stops.length;
         // the stops themselves; a click starts the tour right there
@@ -47,7 +56,10 @@ export function toursListView(app) {
           stops,
           h('div', { class: 'actions' },
             h('button', { class: 'btn primary', on: { click: () => app.startTour(tour, 0, { push: true }) }, text: '▶ ' + t('tourStart') }),
-            h('span', { class: 'muted', style: 'align-self:center', text: km ? t('tourWalk', { n, d: km }) : t('tourStops', { n }) }))));
+            h('span', { class: 'muted', style: 'align-self:center', text: km ? t('tourWalk', { n, d: km }) : t('tourStops', { n }) })),
+          kids ? h('div', { class: 'actions', style: 'margin-top:8px' },
+            h('button', { class: 'btn', on: { click: () => app.sheet.show(badgeBookView(app, tour)) } }, '🏅 ' + t('badges')),
+            h('span', { class: 'muted', style: 'align-self:center', text: t('badgeCount', { n: badgeCount(tour), m: badgeTotal(tour) }) })) : null));
       }
     },
   };
@@ -72,7 +84,7 @@ export class TourPlayer {
     const self = this;
     return {
       key: 'tour',
-      title: () => pick(tour).title,
+      title: () => (kidsActive(tour) ? pick(tour.kids) : pick(tour)).title,
       share: () => ({ kind: 'tour', id: 'tour-' + tour.id, name: pick(tour).title }),
       render(body) { self.render(body); },
       onClose() { self.stop(); },
@@ -115,14 +127,16 @@ export class TourPlayer {
     const lm = this.app.lmByName.get(stop.lm);
     const n = tour.stops.length;
     const last = this.i === n - 1;
-    body.append(h('div', { class: 'sec' },
+    const kids = kidsActive(tour) && stop.kids;
+    body.append(h('div', { class: 'sec' + (kids ? ' kids' : '') },
       h('div', { class: 'tourhead' },
         h('h3', { style: 'margin:0;font-size:15px;color:var(--ink)', text: lm ? lmName(lm) : stop.lm }),
         h('span', { class: 'muted small', text: t('stopOf', { i: this.i + 1, n }) })),
       h('div', { class: 'progress' }, h('div', { style: `width:${((this.i + 1) / n) * 100}%` })),
       lm ? this.distance(lm) : null,
-      h('div', { class: 'prose' }, h('p', { text: pick(stop) })),
-      last ? h('p', { class: 'muted', style: 'margin:10px 0 0', text: t('tourDone') }) : null));
+      kids ? h('div', { class: 'narrator small', text: '🔭 ' + t('kidsNarrator') }) : null,
+      h('div', { class: 'prose' }, h('p', { text: this.text(stop) })),
+      last && !kids ? h('p', { class: 'muted', style: 'margin:10px 0 0', text: t('tourDone') }) : null));
     const nav = h('div', { class: 'tournav' },
       h('button', { class: 'btn', disabled: this.i === 0, on: { click: () => this.go(this.i - 1) } }, '‹ ' + t('prev')),
       this.canSpeak(stop) ? h('button', { class: 'btn', 'aria-pressed': String(this.speaking), on: { click: () => this.toggleSpeech() } }, this.speaking ? '❚❚ ' + t('pause') : '🔊 ' + t('listen') + this.durLabel(stop)) : h('span'),
@@ -134,10 +148,11 @@ export class TourPlayer {
       loc && loc.hasFix && this.canSpeak(stop) ? h('label', { class: 'check', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' },
         h('input', { type: 'checkbox', checked: this.onSite, on: { change: (e) => { this.onSite = e.target.checked; } } }),
         t('onSite')) : null,
-      h('label', { class: 'check', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' },
+      kids ? null : h('label', { class: 'check', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' },
         h('input', { type: 'checkbox', checked: this.auto, on: { change: (e) => { this.auto = e.target.checked; if (this.auto && !this.speaking) this.speakOrWait(); if (!this.auto) clearTimeout(this.timer); } } }),
         t('autoplay')),
       lm ? h('button', { class: 'btn', style: 'margin-left:auto', on: { click: () => this.app.showLandmark(lm, { push: true, keepCamera: true }) }, text: t('moreAbout') }) : null);
+    if (kids) body.append(riddleCard(this.app, tour, this.i, () => this.app.sheet.render()));
     body.append(h('div', { class: 'sec' }, nav, opts));
     if (this.recording(stop)) body.append(h('div', { class: 'sec small muted', text: t('voiceCredit') }));
   }
@@ -174,7 +189,10 @@ export class TourPlayer {
     if (this.onSite && this.canSpeak(this.tour.stops[best]) && !this.speaking) this.speak();
   }
 
-  recording(stop) { return stop.audio && stop.audio[lang]; }
+  /** the story for a stop: the kids version when the kids mode is on */
+  text(stop) { return kidsActive(this.tour) && stop.kids ? pick(stop.kids).text : pick(stop); }
+  // the recordings are of the grown-up texts; the kids version uses the device voice for now
+  recording(stop) { return !(kidsActive(this.tour) && stop.kids) && stop.audio && stop.audio[lang]; }
   canSpeak(stop) { return !!(this.recording(stop) || speech); }
   durLabel(stop) {
     const r = this.recording(stop);
@@ -186,11 +204,11 @@ export class TourPlayer {
   speakOrWait() {
     clearTimeout(this.timer);
     if (this.canSpeak(this.tour.stops[this.i])) this.speak();
-    else this.timer = setTimeout(() => this.advance(), Math.max(9000, pick(this.tour.stops[this.i]).length * 70));
+    else this.timer = setTimeout(() => this.advance(), Math.max(9000, this.text(this.tour.stops[this.i]).length * 70));
   }
 
   advance() {
-    if (!this.tour || !this.auto) return;
+    if (!this.tour || !this.auto || kidsActive(this.tour)) return; // kids solve the riddle first
     if (this.i < this.tour.stops.length - 1) this.go(this.i + 1);
   }
 
@@ -221,7 +239,7 @@ export class TourPlayer {
     if (!speech) return;
     speech.cancel();
     const lm = this.app.lmByName.get(stop.lm);
-    const u = new SpeechSynthesisUtterance(`${lm ? lmName(lm).replace(/[()]/g, ',') : stop.lm}. ${pick(stop)}`);
+    const u = new SpeechSynthesisUtterance(`${lm ? lmName(lm).replace(/[()]/g, ',') : stop.lm}. ${kidsActive(this.tour) && stop.kids ? kidsSpeech(stop) : pick(stop)}`);
     u.lang = lang === 'en' ? 'en-GB' : 'de-DE';
     const v = voiceFor(lang);
     if (v) u.voice = v;

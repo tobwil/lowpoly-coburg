@@ -1,0 +1,170 @@
+// Kindermodus: the tours told by Hannes, the (made-up) watchman of the Spitaltor, with a riddle and a badge per stop.
+// Texts come from pipeline/tours_kids.json (tour.kids, stop.kids). Badges are kept in localStorage only.
+import { t, pick, lang } from './i18n.js';
+import { h } from './sheet.js';
+import { lmName } from './places.js';
+
+const K_ON = 'coburg-kids', K_BADGES = 'coburg-badges', K_NAME = 'coburg-kidname';
+
+function load(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function save(key, v) { try { if (v === null) localStorage.removeItem(key); else localStorage.setItem(key, v); } catch { /* storage unavailable */ } }
+
+let on = load(K_ON) === '1';
+// read again each time, so another tab (or a reset) is picked up
+function readBadges() { try { return JSON.parse(load(K_BADGES) || '{}') || {}; } catch { return {}; } }
+const tried = new Map(); // "tour/i" → Set of wrong answers (this visit only)
+let fresh = ''; // "tour/i" of a badge earned just now (pop animation once)
+
+export function kidsOn() { return on; }
+export function setKidsOn(v) { on = !!v; save(K_ON, on ? '1' : null); }
+/** the tour is shown in its kids version */
+export function kidsActive(tour) { return on && !!(tour && tour.kids); }
+
+function got(tour) { return readBadges()[tour.id] || {}; }
+export function hasBadge(tour, i) { return !!got(tour)[i]; }
+export function badgeCount(tour) { return tour.stops.filter((s, i) => s.kids && hasBadge(tour, i)).length; }
+export function badgeTotal(tour) { return tour.stops.filter((s) => s.kids).length; }
+export function allBadges(tour) { return badgeTotal(tour) > 0 && badgeCount(tour) === badgeTotal(tour); }
+
+function earn(tour, i) {
+  const all = readBadges();
+  all[tour.id] = { ...(all[tour.id] || {}), [i]: new Date().toISOString().slice(0, 10) };
+  save(K_BADGES, JSON.stringify(all));
+}
+
+function resetBadges(tour) {
+  const all = readBadges();
+  delete all[tour.id];
+  save(K_BADGES, JSON.stringify(all));
+  for (const k of [...tried.keys()]) if (k.startsWith(tour.id + '/')) tried.delete(k);
+}
+
+/** text read aloud / shown for a stop in kids mode: the story, then the riddle */
+export function kidsSpeech(stop) {
+  const k = pick(stop.kids);
+  return `${k.text} ${t('riddle')}: ${k.q}`;
+}
+
+/** the riddle card under the story; rerender() redraws the sheet */
+export function riddleCard(app, tour, i, rerender) {
+  const stop = tour.stops[i];
+  const k = pick(stop.kids);
+  const key = `${tour.id}/${i}`;
+  const solved = hasBadge(tour, i);
+  const wrong = tried.get(key) || new Set();
+  const isNew = fresh === key;
+  if (isNew) fresh = '';
+  const badge = h('div', { class: 'kbadge' + (isNew ? ' pop' : '') },
+    h('span', { class: 'ico', 'aria-hidden': 'true', text: stop.kids.icon }), h('b', { text: k.badge }));
+  const answers = h('div', { class: 'answers' }, ...k.a.map((a, n) => {
+    const right = n === stop.kids.ok;
+    const cls = solved && right ? 'btn answer right' : wrong.has(n) ? 'btn answer wrong' : 'btn answer';
+    return h('button', {
+      class: cls, disabled: solved || wrong.has(n),
+      on: { click: () => {
+        if (right) { earn(tour, i); fresh = key; } else { wrong.add(n); tried.set(key, wrong); }
+        rerender();
+      } },
+    }, a);
+  }));
+  const lastWrong = !solved && wrong.size > 0;
+  return h('div', { class: 'sec riddle' },
+    h('h3', { text: '❓ ' + t('riddle') }),
+    h('p', { class: 'q', text: k.q }),
+    answers,
+    lastWrong ? h('p', { class: 'hint', role: 'status', text: t('riddleWrong', { hint: k.hint }) }) : null,
+    solved ? h('div', { class: 'won', role: 'status' }, h('span', { text: t(isNew ? 'riddleRight' : 'badgeHave') }), badge) : null,
+    solved && allBadges(tour) ? h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: () => app.sheet.show(badgeBookView(app, tour)) } }, '📜 ' + t('certReady')) : null);
+}
+
+/** "Mein Abzeichen-Heft": the badges of one tour, and the certificate once all are there */
+export function badgeBookView(app, tour) {
+  return {
+    key: 'badges',
+    title: () => t('badges'),
+    render(body) {
+      const kt = pick(tour.kids);
+      body.append(h('div', { class: 'sec' },
+        h('h3', { style: 'font-size:14px', text: kt.title }),
+        h('p', { class: 'muted small', style: 'margin:0 0 8px', text: t('badgesIntro') }),
+        h('div', { class: 'muted', text: t('badgeCount', { n: badgeCount(tour), m: badgeTotal(tour) }) })));
+      const grid = h('ol', { class: 'badgegrid' }, ...tour.stops.map((stop, i) => {
+        if (!stop.kids) return null;
+        const k = pick(stop.kids);
+        const have = hasBadge(tour, i);
+        const lm = app.lmByName.get(stop.lm);
+        return h('li', { class: have ? 'have' : '' },
+          h('button', { class: 'slot', title: lm ? lmName(lm) : stop.lm, on: { click: () => app.startTour(tour, i, { push: true }) } },
+            h('span', { class: 'ico', 'aria-hidden': 'true', text: have ? stop.kids.icon : '?' }),
+            h('span', { class: 'nm', text: have ? k.badge : t('badgeMissing') }),
+            h('span', { class: 'no', text: String(i + 1) })));
+      }));
+      body.append(h('div', { class: 'sec' }, grid));
+      if (allBadges(tour)) {
+        const name = h('input', { type: 'text', maxlength: '40', value: load(K_NAME) || '', placeholder: t('certAnon'), 'aria-label': t('certName'),
+          on: { input: (e) => save(K_NAME, e.target.value.trim() || null) } });
+        body.append(h('div', { class: 'sec' },
+          h('h3', { text: '📜 ' + t('certTitle') }),
+          h('label', { class: 'small muted', style: 'display:block;margin-bottom:4px', text: t('certName') }), name,
+          h('div', { class: 'actions', style: 'margin-top:8px' },
+            h('button', { class: 'btn primary', on: { click: () => downloadCert(tour, name.value) } }, '⬇ ' + t('certDownload')),
+            h('button', { class: 'btn', on: { click: () => printCert(tour, name.value) } }, '🖨 ' + t('certPrint')))));
+      }
+      if (badgeCount(tour) > 0) {
+        body.append(h('div', { class: 'sec' }, h('button', { class: 'link small muted', on: { click: () => {
+          if (confirm(t('badgesResetAsk'))) { resetBadges(tour); app.sheet.render(); }
+        } } }, t('badgesReset'))));
+      }
+    },
+  };
+}
+
+// ---------------------------------------------------------------- certificate (drawn on a canvas, nothing leaves the device)
+function certCanvas(tour, name) {
+  const W = 1600, H = 1130;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const ink = '#2b2622', accent = '#b4513a', paper = '#fbf6ec';
+  g.fillStyle = paper; g.fillRect(0, 0, W, H);
+  g.strokeStyle = ink; g.lineWidth = 10; g.strokeRect(40, 40, W - 80, H - 80);
+  g.strokeStyle = accent; g.lineWidth = 3; g.strokeRect(62, 62, W - 124, H - 124);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const serif = 'Georgia, "Times New Roman", serif';
+  g.fillStyle = accent; g.font = `bold 92px ${serif}`;
+  g.fillText(t('certTitle'), W / 2, 220);
+  g.fillStyle = ink; g.font = `34px ${serif}`;
+  g.fillText(t('certBy'), W / 2, 320);
+  g.font = `bold 78px ${serif}`;
+  g.fillText(name || t('certAnon'), W / 2, 450, W - 240);
+  g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); g.moveTo(360, 478); g.lineTo(W - 360, 478); g.stroke();
+  g.font = `40px ${serif}`;
+  g.fillText(t('certDid', { tour: pick(tour.kids).title }), W / 2, 570, W - 240);
+  g.fillText(t('certAll', { n: badgeTotal(tour) }), W / 2, 630);
+  const icons = tour.stops.filter((s) => s.kids).map((s) => s.kids.icon);
+  g.font = '64px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  const step = Math.min(120, (W - 300) / icons.length);
+  icons.forEach((ic, k) => g.fillText(ic, W / 2 + (k - (icons.length - 1) / 2) * step, 780));
+  const date = new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+  g.font = `32px ${serif}`; g.textAlign = 'left';
+  g.fillText('Coburg, ' + date, 180, 960);
+  g.textAlign = 'right'; g.font = `italic 44px ${serif}`;
+  g.fillText(t('certSign'), W - 180, 950);
+  g.beginPath(); g.moveTo(W - 560, 975); g.lineTo(W - 180, 975); g.stroke();
+  return c;
+}
+
+function downloadCert(tour, name) {
+  const a = document.createElement('a');
+  a.href = certCanvas(tour, name.trim()).toDataURL('image/png');
+  a.download = (lang === 'en' ? 'watchman-certificate' : 'tuermer-urkunde') + '.png';
+  document.body.append(a); a.click(); a.remove();
+}
+
+function printCert(tour, name) {
+  const url = certCanvas(tour, name.trim()).toDataURL('image/png');
+  const w = window.open('', '_blank');
+  if (!w) return downloadCert(tour, name);
+  w.document.write(`<!doctype html><title>${t('certTitle')}</title><style>@page{size:A4 landscape;margin:10mm}body{margin:0}img{width:100%}</style><img src="${url}" onload="setTimeout(()=>print(),50)">`);
+  w.document.close();
+}
