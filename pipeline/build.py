@@ -282,15 +282,19 @@ def load_buildings(poly):
             override = lm.match(cx, cy)
             if override:
                 wall_c = override["wall"] or wall_c
-                roof_c = override["roof"] or roof_c
+                roof_c = landmarks.roof_override(override, ground) or override["roof"] or roof_c
             win = 1 if (has_windows(function, height) and not (override and override.get("no_windows"))) else 0
             wall_i = PAL(wall_c, win)
             roof_i = PAL(roof_c, 0)
 
-            # city gates: the shell above the shaft is rebuilt as low-poly detail (landmarks.details_gate)
-            cut = landmarks.shaft_top(surfaces) if override and override.get("gate") else None
+            # city gates and church towers: the shell above the shaft is rebuilt as low-poly detail
+            # (landmarks.details_gate, landmarks.details_moriz)
+            cut = landmarks.cuts(override, surfaces) if override else []
+            # roofed structures (platform canopies, bus station, carports): roof slab on posts, not a block
+            if not override and function == "51009_1610" and canopy(lod0, ch, surfaces, zmin, roof_i):
+                surfaces = []
             for kind, rings in surfaces:
-                if cut is not None and rings[0][:, 2].min() > cut + (0.1 if kind == "RoofSurface" else -0.3):
+                if cut and landmarks.is_cut(kind, rings[0], cut):
                     continue
                 if kind == "WallSurface":
                     rings = [r.copy() for r in rings]
@@ -303,9 +307,6 @@ def load_buildings(poly):
                 idx = wall_i
                 if kind == "RoofSurface":
                     idx = roof_i
-                    hi = override.get("roof_high") if override else None
-                    if hi and rings[0][:, 2].min() > zmin + hi[0]:
-                        idx = PAL(landmarks.hexrgb(hi[1]), 0)
                 lod0.add(ch, verts[tris.ravel()], idx)
             if override:
                 lm.collect(override, surfaces, ch)
@@ -320,11 +321,69 @@ def load_buildings(poly):
             count += 1
         log(f"  {os.path.basename(path)}: {count - n_before} buildings ({time.time() - t:.0f}s)")
     log(f"  {count} buildings inside the city")
-    extra = lm.details(PAL)
+    extra = lm.details(PAL, height_at)
     for ch, tri_verts, pal_i in extra:
         lod0.add(ch, tri_verts, pal_i)
         lod1.add(ch, tri_verts, pal_i)
     return lod0, lod1, count, (np.array(tops).reshape(-1, 3), lm.detail_tops)
+
+
+POST = "#7c7f84"
+
+
+def canopy(acc, ch, surfaces, zmin, roof_i):
+    """Open roofed structure: the LoD2 roof as a 0.35 m slab plus slim posts down to the ground (rows of
+    posts along the long axis, two rows when wider than 6 m). False if the shape does not fit."""
+    roofs = [r for k, r in surfaces if k == "RoofSurface"]
+    if not roofs:
+        return False
+    fp = shapely.union_all([Polygon(r[0][:, :2]).buffer(0) for r in roofs if len(r[0]) >= 3])
+    zlow = min(float(r[0][:, 2].min()) for r in roofs)
+    if fp.is_empty or fp.area < 20 or zlow - zmin < 2.2:
+        return False
+    for rings in roofs:
+        res = triangulate(rings)
+        if res is None:
+            continue
+        verts, tris = res
+        acc.add(ch, verts[tris.ravel()], roof_i)
+        under = verts.copy()
+        under[:, 2] -= 0.35
+        acc.add(ch, under[tris[:, ::-1].ravel()], roof_i)
+        o = rings[0]
+        for k in range(len(o)):  # slab edge
+            p, q = o[k], o[(k + 1) % len(o)]
+            pd, qd = p - [0, 0, 0.35], q - [0, 0, 0.35]
+            acc.add(ch, np.array([p, pd, qd, p, qd, q]), roof_i)
+    rect = np.array(fp.minimum_rotated_rectangle.exterior.coords)[:-1]
+    e0, e1 = rect[1] - rect[0], rect[2] - rect[1]
+    if np.linalg.norm(e0) < np.linalg.norm(e1):
+        rect = np.roll(rect, -1, axis=0)
+        e0, e1 = e1, e0
+    L, W = np.linalg.norm(e0), np.linalg.norm(e1)
+    u, v = e0 / L, e1 / W
+    rows = [W / 2] if W <= 6 else [1.2, W - 1.2]
+    n = max(1, int(round((L - 2) / 9.0)))
+    post_i = PAL(hexrgb(POST), 0)
+    for r in rows:
+        for j in range(n + 1):
+            x, y = rect[0] + u * (1.0 + (L - 2) * j / n) + v * r
+            if not fp.buffer(-0.2).contains(shapely.points(x, y)):
+                continue
+            ztop = zlow - 0.35
+            for rings in roofs:  # height of the roof slab above the post
+                if Polygon(rings[0][:, :2]).buffer(0).contains(shapely.points(x, y)):
+                    o = rings[0]
+                    nrm = newell(o)
+                    if abs(nrm[2]) > 1e-3:
+                        ztop = float(o[0, 2] - (nrm[0] * (x - o[0, 0]) + nrm[1] * (y - o[0, 1])) / nrm[2]) - 0.35
+            sq = np.array([[x - 0.15, y - 0.15], [x + 0.15, y - 0.15], [x + 0.15, y + 0.15], [x - 0.15, y + 0.15]])
+            for k in range(4):
+                p, q = sq[k], sq[(k + 1) % 4]
+                a, b = [*p, zmin - SKIRT], [*q, zmin - SKIRT]
+                c, d = [*q, ztop], [*p, ztop]
+                acc.add(ch, np.array([a, b, c, a, c, d]), post_i)
+    return True
 
 
 def add_prism(acc, ch, fp, z0, z1, wall_i, roof_i):

@@ -9,12 +9,16 @@ Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gel
 - **Stadtgebiet**: alle 48 km² innerhalb der Stadtgrenze (OSM-Relation 62717). Rundherum läuft ein 1,5 km breites Umland ohne 3D-Häuser weiter, entsättigt wie eine Landkarte, das nach außen in den Himmel verblasst. Eine gestrichelte Linie markiert die Stadtgrenze.
 - **Gebäude**: rund 27.600 LoD2-Gebäude mit echten Dachformen. Fassaden- und Dachfarben stammen aus OSM-Tags, wo welche eingetragen sind. Sonst wählt die Pipeline sie aus einer Palette. Fenster zeichnet ein Shader (nur auf Wohn-, Gewerbe- und öffentlichen Gebäuden).
 - **Zwei Detailstufen**: In der Nähe werden die LoD2-Dächer geladen, weiter weg vereinfachte Klötze. Beim Gelände ist es nah ein 10-m-Raster mit 1-m-Bodentextur, fern ein 20-m-Raster mit einer Übersichtstextur. Fern werden nur 25 % der Bäume gezeichnet.
-- **Wahrzeichen**:
-  - Ehrenburg, St. Moriz, Rathaus, Stadthaus, Veste, Spitaltor, Judentor, Ketschentor und Schloss Callenberg bekommen Farben nach Referenzfotos.
-  - Ehrenburg bekommt dazu Ziertürmchen.
-  - Das Rathaus bekommt den Coburger Erker und eine Kupferhaube auf dem Dachreiter.
-  - Das Stadthaus bekommt seine beiden Eckerker.
-  - Die drei Stadttore bekommen welsche Hauben mit Laterne, Callenberg eine Zwiebelhaube.
+- **Wahrzeichen**: Farben und Formen nach Referenzfotos (Wikimedia Commons) und Maßen aus Wikipedia (`pipeline/landmarks.py`). Wo die LoD2-Hülle eine grobe Turmspitze hat, wird sie oberhalb des Schafts weggelassen und neu gebaut.
+  - Marktplatz: Prinz-Albert-Denkmal (Granitsockel mit Bronzefigur) und die beiden Renaissance-Brunnen am Rathaus.
+  - Rathaus: Dreiecksgiebel mit vergoldetem Relief und Uhr, roter Coburger Erker auf der Ostecke, helle Laterne mit Kupferhaube auf dem Dachreiter.
+  - Stadthaus: die beiden roten Eckerker mit welschen Hauben (der östliche auf einer Säule), Fialen auf den Zwerchgiebeln.
+  - St. Moriz: Nordturm (72 m) mit Achteck, Ecktürmchen, Glockengeschoss, Galerie, Turmstube, welscher Haube, doppelter Laterne und Kupferspitze; Südturm (42 m) mit Schieferhaube. Sandstein und Ziegeldach nach Luftbild.
+  - Ehrenburg: Fialen an den Ecken und entlang der Front zum Schlossplatz, welsche Haube mit Laterne auf dem Hauptturm.
+  - Veste: Sandsteinfarbe, einheitliche Ziegeldächer, Schieferdach auf dem Fürstenbau, Zwiebelhaube auf dem Blauen Turm.
+  - Schloss Callenberg: hohe Zwiebelhaube mit Laterne auf dem Uhrturm (statt der LoD2-Pyramide).
+  - Stadttore: Durchfahrt, Uhrgeschoss, welsche Haube und Laterne.
+  - Bahnhof: Farben nach Foto, Bahnhofsuhr. Bahnsteigdächer und andere Überdachungen (LoD2-Funktion 51009_1610, z. B. auch am ZOB) stehen als Dach auf Stützen statt als massiver Block.
 - **Busse und Züge**: Stadtbus, Regionalbusse, RB/RE und ICE aus den gtfs.de-Feeds, für die nächsten 8 Tage mit den echten Fahrt-IDs. Die Wege zwischen den Halten werden über das OSM-Straßen- bzw. Gleisnetz geroutet. Die Uhr läuft in Echtzeit (Europe/Berlin) oder im Zeitraffer. Ein Klick auf ein Fahrzeug zeigt Linie, Ziel und Verspätung.
 - **Echtzeit**: Die Netlify-Funktion `/api/realtime` (`web/netlify/functions/realtime.mts`) liest den bundesweiten GTFS-Realtime-Feed von gtfs.de, filtert ihn auf die Coburger Fahrten (`data/rt-ids.json`) und liefert die Verspätungen. Das CDN hält die Antwort eine Minute, daher wird der Feed höchstens etwa einmal pro Minute geladen. Die App verschiebt die Fahrzeuge um die gemeldeten Verspätungen und blendet ausgefallene Fahrten aus. Ohne die Funktion (z. B. als reine statische Seite) läuft sie nach Soll-Fahrplan.
 - **Fahrzeugliste**: Ein Klick auf „Busse“ oder „Züge“ zeigt alle Fahrzeuge, die gerade unterwegs sind. Ein Eintrag fliegt zum Fahrzeug und folgt ihm, bis man die Karte verschiebt.
