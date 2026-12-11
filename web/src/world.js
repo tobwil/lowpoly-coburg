@@ -173,7 +173,10 @@ export class World {
     this.overview.channel = 1;
     this.overview.anisotropy = this.maxAniso;
     this.overviewMat = addFloodlight(new THREE.MeshLambertMaterial({ map: this.overview, flatShading: true }), true);
+    // the loading bar: the overview picture and the ring around the town count for a fifth, the near chunks for the rest
+    onProgress(0.12);
     const ring = await fetchJSON(base + 'ring.json');
+    onProgress(0.2);
     this.scene.add(this.makeRing(ring), this.makeBoundaryLine(ring.boundary));
 
     const keys = Object.keys(meta.chunks);
@@ -195,7 +198,7 @@ export class World {
       const data = await fetchJSON(base + `chunks/c_${key}.json`);
       this.addChunk(key, i, j, data);
       if (near.has(key)) {
-        onProgress((near.size - --nearLeft) / near.size);
+        onProgress(0.2 + 0.8 * (near.size - --nearLeft) / near.size);
         if (!nearLeft) { this.hold = false; this.pump(); nearDone(); }
       }
     };

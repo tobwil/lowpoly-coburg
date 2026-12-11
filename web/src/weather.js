@@ -40,11 +40,18 @@ const WMO_EN = {
   95: 'thunderstorm', 96: 'thunderstorm', 99: 'thunderstorm',
 };
 
-const SKY_DAY = new THREE.Color('#9fc6dd');
-const SKY_GREY = new THREE.Color('#aeb6bc');
-const SKY_FOG = new THREE.Color('#c3c8cb');
-const SKY_DUSK = new THREE.Color('#e3a77f');
-const SKY_NIGHT = new THREE.Color('#121a29');
+// The sky is a gradient (drawn in the post pass of main.js): the horizon colour is also the fog colour, so
+// distant hills fade into it; the zenith colour is the top of the sky. Day: a soft haze over a calm blue.
+const SKY_DAY = new THREE.Color('#c9dbe0');
+const SKY_GREY = new THREE.Color('#bfc5c8');
+const SKY_FOG = new THREE.Color('#c9cdcf');
+const SKY_DUSK = new THREE.Color('#efb488');
+const SKY_NIGHT = new THREE.Color('#1b2436');
+const ZEN_DAY = new THREE.Color('#6d9cc4');
+const ZEN_GREY = new THREE.Color('#98a2ab');
+const ZEN_DUSK = new THREE.Color('#7b87b0');
+const ZEN_NIGHT = new THREE.Color('#070b17');
+export { SKY_DAY, ZEN_DAY };
 const SUN_DAY = new THREE.Color('#fff3dc');
 const SUN_LOW = new THREE.Color('#ffb36b');
 const MOON = new THREE.Color('#a9bde0');
@@ -60,7 +67,8 @@ export class Weather {
     this.buildingMat = buildingMat;
     this.data = null; // last /api/weather answer
     this.enabled = true; // "Wetter" switch: off = always a fair day
-    this.sky = new THREE.Color();
+    this.sky = new THREE.Color(); // horizon (and fog)
+    this.zenith = new THREE.Color(); // top of the sky
     this.night = 0;
     this._dir = new THREE.Vector3();
     // precipitation: rain streaks (line segments) and snow flakes (points), kept around the view target
@@ -197,13 +205,15 @@ export class Weather {
     const dusk = 1 - THREE.MathUtils.smoothstep(sinEl, 0.0, 0.1);
     this.sky.lerp(SKY_DUSK, dusk * day * (1 - overcast) * 0.4);
     this.sky.lerp(SKY_NIGHT, 1 - day);
+    this.zenith.copy(ZEN_DAY).lerp(ZEN_GREY, overcast).lerp(SKY_FOG, c.fog * 0.8);
+    this.zenith.lerp(ZEN_DUSK, dusk * day * (1 - overcast) * 0.5);
+    this.zenith.lerp(ZEN_NIGHT, 1 - day);
     this.scene.background = this.sky;
     fog.color.copy(this.sky);
     const thick = Math.max(c.fog, overcast * 0.35, c.rain * 0.5, c.snow * 0.7);
     fog.near = THREE.MathUtils.lerp(1800 + camDist * 0.9, 150 + camDist * 0.2, thick);
     fog.far = THREE.MathUtils.lerp(7000 + camDist * 2.2, 1400 + camDist * 1.2, thick);
     this.renderer.setClearColor(this.sky);
-    document.body.style.background = '#' + this.sky.getHexString();
 
     // lit windows at night
     if (this.buildingMat.userData.shader) this.buildingMat.userData.shader.uniforms.uNight.value = this.night;

@@ -77,6 +77,16 @@ const STR = {
     dirs: ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'],
     weekdays: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
     days: { Mo: 'Mo', Tu: 'Di', We: 'Mi', Th: 'Do', Fr: 'Fr', Sa: 'Sa', Su: 'So', PH: 'Feiertag' }, offWord: 'geschlossen',
+    // start page (welcome.js) and loading screen
+    wTitle: 'Coburg im Kleinen entdecken', wSub: 'die Stadt in 3D entdecken',
+    wLead: 'Ganz Coburg als 3D-Modell zum Drehen und Zoomen: die Veste, Schloss Ehrenburg, die Altstadt und alle Stadtteile. Kostenlos im Browser, ohne Anmeldung.',
+    wExplore: 'Stadt erkunden', wExploreText: 'Wahrzeichen antippen, Geschichte lesen oder anhören. Mit der Zeitreise siehst du Coburg um 1530, 1700 und 1900.', wExploreGo: 'Zur Karte',
+    wAudio: 'Audio-Touren', wAudioText: 'Vier Rundgänge zum Anhören: Altstadt, Luther, die Herzöge und das britische Königshaus. Vor Ort führt dich dein Standort, daheim fliegt die Kamera mit.', wAudioGo: 'Touren ansehen',
+    wKids: 'Kinder-Rätsel', wKidsTag: 'für Kinder', wKidsText: 'Türmer Hannes vom Spitaltor erzählt. An jeder Station wartet ein Rätsel, für jede Lösung gibt es ein Abzeichen und am Ende eine Urkunde.', wKidsGo: 'Rätsel starten',
+    wMore: 'Außerdem: Museen, Parken, Toiletten und Tourist-Info mit Öffnungszeiten, Anreise mit Bahn und Bus, Busse und Züge nach Fahrplan.',
+    wOpen: 'Karte öffnen', wLoadingBg: 'Die Karte lädt schon im Hintergrund: {p}', wReady: 'Die Karte ist bereit.',
+    wHeroAlt: 'Die Coburger Altstadt als 3D-Modell, dahinter die Veste auf ihrem Berg', wHome: 'Startseite zeigen',
+    wFeatures: 'Was du hier machen kannst',
   },
   en: {
     title: 'Mini-Coburg – explore the town in 3D',
@@ -155,6 +165,15 @@ const STR = {
     dirs: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
     weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     days: { Mo: 'Mon', Tu: 'Tue', We: 'Wed', Th: 'Thu', Fr: 'Fri', Sa: 'Sat', Su: 'Sun', PH: 'public holidays' }, offWord: 'closed',
+    wTitle: 'Discover Coburg in miniature', wSub: 'explore the town in 3D',
+    wLead: 'All of Coburg as a 3D model to turn and zoom: the Veste fortress, Ehrenburg Palace, the old town and every district. Free in your browser, no sign-up.',
+    wExplore: 'Explore the town', wExploreText: 'Tap a landmark to read or hear its story. Time travel shows Coburg around 1530, 1700 and 1900.', wExploreGo: 'Go to the map',
+    wAudio: 'Audio tours', wAudioText: 'Four walks to listen to: the old town, Luther, the dukes and the British royal family. On site your location guides you, at home the camera flies along.', wAudioGo: 'See the tours',
+    wKids: 'Riddles for kids', wKidsTag: 'for kids', wKidsText: 'Hannes, the watchman of the Spitaltor, tells the story. Every stop has a riddle, every answer earns a badge, and a certificate waits at the end.', wKidsGo: 'Start the riddles',
+    wMore: 'Also: museums, parking, toilets and tourist information with opening hours, getting here by train and bus, buses and trains by timetable.',
+    wOpen: 'Open the map', wLoadingBg: 'The map is already loading in the background: {p}', wReady: 'The map is ready.',
+    wHeroAlt: 'Coburg old town as a 3D model, with the Veste fortress on its hill behind', wHome: 'Show the start page',
+    wFeatures: 'What you can do here',
   },
 };
 

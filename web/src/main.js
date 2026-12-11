@@ -4,7 +4,7 @@ import { TouchGestures } from './touch.js';
 import { World, fetchJSON, timeUniform } from './world.js';
 import { Floodlights } from './floodlight.js';
 import { Transit } from './transit.js';
-import { Weather } from './weather.js';
+import { Weather, SKY_DAY, ZEN_DAY } from './weather.js';
 import { t, lang, setLang, onLang, applyStatic } from './i18n.js';
 import { Sheet, h, ico } from './sheet.js';
 import { ICON, poiColor, lmLabel, landmarkView, landmarksView, poiView, placesView, Parking, LandmarkVoice } from './places.js';
@@ -13,13 +13,15 @@ import { hashFor, resolveHash } from './share.js';
 import { Locator } from './locate.js';
 import { History, TODAY, EPOCHS, existsIn, timeView, tt } from './timetravel.js';
 import { Hints } from './hints.js';
+import { Welcome } from './welcome.js';
+import { setKidsOn } from './kids.js';
 
 applyStatic();
 document.title = t('title');
 
 const BASE = import.meta.env.BASE_URL + 'data/';
 const START_RADIUS = 1500; // m around the start view that must be loaded before the loading screen goes
-const SKY = new THREE.Color('#9fc6dd');
+const SKY = SKY_DAY.clone();
 
 // ---------------------------------------------------------------- renderer & scene
 const canvas = document.getElementById('view');
@@ -74,6 +76,10 @@ const post = new THREE.ShaderMaterial({
     far: { value: camera.far },
     edge: { value: 1 },
     sky: { value: new THREE.Color() },
+    skyTop: { value: ZEN_DAY.clone() },
+    // to find the direction of a sky pixel: how high above the horizon it is sets its colour
+    invProj: { value: camera.projectionMatrixInverse },
+    camWorld: { value: camera.matrixWorld },
     sepia: { value: 0 },
   },
   vertexShader: /* glsl */ `
@@ -83,7 +89,8 @@ const post = new THREE.ShaderMaterial({
     uniform sampler2D tColor, tDepth;
     uniform vec2 texel;
     uniform float near, far, edge, sepia;
-    uniform vec3 sky;
+    uniform vec3 sky, skyTop;
+    uniform mat4 invProj, camWorld;
     varying vec2 vUv;
     float lin(vec2 uv) {
       float z = texture2D(tDepth, uv).x;
@@ -91,6 +98,14 @@ const post = new THREE.ShaderMaterial({
     }
     void main() {
       vec3 c = texture2D(tColor, vUv).rgb;
+      // sky (nothing drawn there): a soft gradient from the hazy horizon (= fog colour) up to the zenith.
+      // Rain and snow drawn over the sky keep their difference to the flat background colour.
+      if (texture2D(tDepth, vUv).x > 0.999999) {
+        vec4 v = invProj * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
+        vec3 dir = normalize(mat3(camWorld) * (v.xyz / v.w));
+        float up = smoothstep(-0.04, 0.17, dir.y);
+        c = mix(sky, skyTop, up) + (c - sky);
+      }
       float d = lin(vUv);
       float diff = 0.0;
       diff += max(lin(vUv + vec2(texel.x, 0.0)) - d, 0.0);
@@ -638,6 +653,7 @@ const floods = new Floodlights(); // landmarks lit at night
 let streamTimer = 0;
 let clockTimer = 0;
 const timer = new THREE.Timer();
+let lastWelcomeDraw = 0;
 function frame() {
   timer.update();
   const dt = Math.min(timer.getDelta(), 0.1);
@@ -699,14 +715,20 @@ function frame() {
   }
   updateShadowCamera();
   post.uniforms.sky.value.copy(scene.background);
+  if (weather) post.uniforms.skyTop.value.copy(weather.zenith);
   // ease the engraving tone in and out when the era changes
   post.uniforms.sepia.value += ((app.year === TODAY ? 0 : 0.55) - post.uniforms.sepia.value) * Math.min(1, dt * 4);
-  renderer.setRenderTarget(rt);
-  renderer.render(scene, camera);
-  renderer.setRenderTarget(null);
-  renderer.render(postScene, postCam);
-  updateLabels();
-  updateCompass();
+  // behind the start page the map only needs a picture now and then (shaders ready, tiles uploaded)
+  const nowMs = performance.now();
+  if (!welcome.isOpen || nowMs - lastWelcomeDraw > 500) {
+    lastWelcomeDraw = nowMs;
+    renderer.setRenderTarget(rt);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    renderer.render(postScene, postCam);
+    updateLabels();
+    updateCompass();
+  }
   requestAnimationFrame(frame);
 }
 
@@ -965,6 +987,7 @@ const aboutView = {
     body.append(
       h('div', { class: 'sec prose' }, h('p', { text: t('aboutText') })),
       // the credit line of the map folds into this menu on phones: sources, imprint and privacy right at the top
+      h('div', { class: 'sec' }, h('button', { class: 'btn', on: { click: () => { sheet.close(); welcome.open(); } }, text: t('wHome') })),
       h('div', { class: 'sec small legal' },
         h('button', { class: 'link', on: { click: () => document.getElementById('aboutData').scrollIntoView({ block: 'start', behavior: 'smooth' }) }, text: t('dataTitle') }), ' · ',
         h('a', { href: 'impressum.html', text: t('imprint') }), ' · ',
@@ -1042,7 +1065,7 @@ sheet.onChange(() => {
   if (!cur || (cur.key !== 'landmark' && cur.key !== 'poi' && cur.key !== 'tour' && cur.key !== 'share')) select(null);
   if (cur && cur.item && (cur.key === 'landmark' || cur.key === 'poi')) select(cur.item);
   setHash(cur && cur.share && cur.key !== 'share' ? hashFor(cur.share()) : '');
-  if (!cur) hints.next(); // symbols on the map for the first time: what they mean
+  if (!cur && introLater) { introLater = false; hints.intro(); } else if (!cur) hints.next(); // symbols on the map for the first time: what they mean
 });
 
 function openHash() {
@@ -1156,9 +1179,44 @@ function updateGuide() {
   guide.visible = true;
 }
 
+// ---------------------------------------------------------------- start page and loading screen
+const loadingEl = document.getElementById('loading');
+const progressEl = document.getElementById('progress');
+const barEl = document.getElementById('bar');
+const barBox = barEl.parentElement;
+let mapReady = false;
+let startGo = null; // what the visitor chose on the start page, done once the map is there
+let introLater = false;
+function setProgress(f) {
+  const p = Math.round(f * 100);
+  progressEl.textContent = p + ' %';
+  barEl.style.width = p + '%';
+  barBox.setAttribute('aria-valuenow', String(p));
+  welcome.setProgress(f);
+}
+const welcome = new Welcome((go) => {
+  startGo = go;
+  if (mapReady) mapShown();
+  else loadingEl.focus({ preventScroll: true }); // the loading screen is what is left: let it be read
+});
+if (Welcome.wanted()) welcome.open();
+// the map is visible: the choice from the start page, then the one-time hints
+function mapShown() {
+  const go = startGo;
+  startGo = null;
+  if (go === 'tours' || go === 'kids') {
+    setKidsOn(go === 'kids');
+    sheet.show(toursListView(app), { root: true });
+    introLater = true; // how to move the map: once the tour list is closed, not on top of it
+  } else if (go === 'map' && (loadingEl.contains(document.activeElement) || document.activeElement === document.body)) {
+    canvas.focus({ preventScroll: true });
+  }
+  if (!introLater) hints.intro();
+  collapseCredit();
+}
+
 async function main() {
   resize();
-  const progress = document.getElementById('progress');
   meta = await fetchJSON(BASE + 'meta.json');
   world = new World(scene, renderer, meta, BASE);
   historyLayer = new History(scene);
@@ -1177,7 +1235,7 @@ async function main() {
   ]);
   // The loading screen waits only for the city around the start view (about 3 of 11 MB); the
   // outer chunks, the near detail, buses and trains and the time-travel walls follow behind it.
-  const allP = world.init((f) => { progress.textContent = Math.round(f * 100) + '%'; }, () => controls.target, START_RADIUS);
+  const allP = world.init(setProgress, () => controls.target, START_RADIUS);
   await Promise.race([world.nearReady, allP]);
   app.landmarks = meta.labels.filter((l) => l.kind !== 'place');
   for (const lm of app.landmarks) app.lmByName.set(lm.name, lm);
@@ -1191,10 +1249,12 @@ async function main() {
   app.tours = tourList;
   addPoiMarkers(app.pois);
   setupLocator();
-  document.getElementById('loading').classList.add('done');
+  setProgress(1);
+  mapReady = true;
+  welcome.setProgress(1, true);
+  loadingEl.classList.add('done');
   openHash();
-  hints.intro();
-  collapseCredit();
+  if (!welcome.isOpen) mapShown();
   parking.poll();
   const historyP = historyLayer.load(BASE + 'history.json').catch((e) => console.warn('history', e));
   fetchJSON(BASE + 'transit.json')
@@ -1207,5 +1267,6 @@ async function main() {
 
 main().catch((err) => {
   console.error(err);
-  document.getElementById('loading').replaceChildren(h('div', { text: t('loadError') + err.message }));
+  loadingEl.replaceChildren(h('p', { class: 'err', role: 'alert', text: t('loadError') + err.message }));
+  welcome.close();
 });
