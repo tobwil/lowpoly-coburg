@@ -1,8 +1,8 @@
-# Lizenz für die Inhalte von Mini-Coburg
+# Lizenz für die Inhalte von MiniCoburg
 
 Der **Quellcode** steht unter der Apache License 2.0 (siehe [LICENSE](LICENSE) und [NOTICE](NOTICE)).
 
-Die **Inhalte** von Mini-Coburg stehen unter der
+Die **Inhalte** von MiniCoburg stehen unter der
 [Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.de).
 Rechtsverbindlich ist der [Lizenztext](https://creativecommons.org/licenses/by/4.0/legalcode.de).
 
@@ -17,7 +17,7 @@ Rechtsverbindlich ist der [Lizenztext](https://creativecommons.org/licenses/by/4
 
 Bei jeder Nutzung, Bearbeitung oder Weitergabe muss so genannt werden:
 
-> Tobias Wilhelm, Mini-Coburg – https://github.com/tobwil/lowpoly-coburg – CC BY 4.0
+> Tobias Wilhelm, MiniCoburg – https://github.com/tobwil/lowpoly-coburg – CC BY 4.0
 
 Dazu gehört ein Hinweis, ob die Inhalte verändert wurden.
 

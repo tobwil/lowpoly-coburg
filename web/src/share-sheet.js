@@ -39,7 +39,7 @@ const eraName = (y) => pick(ERA_TEXT[y]).title;
 
 // what a messenger will show for the link: picture, title and a line of text (the share page's Open Graph tags)
 function previewCard(app, target) {
-  let title = 'Mini-Coburg', text = t('shareCardText'), img = 'start';
+  let title = 'MiniCoburg', text = t('shareCardText'), img = 'start';
   const cut = (s) => { s = String(s || ''); return s.length > 120 ? s.slice(0, s.lastIndexOf(' ', 120)) + ' …' : s; };
   if (target.kind === 'lm') {
     const lm = app.landmarks.find((x) => x.id === target.id);
@@ -115,7 +115,7 @@ export function shareView(app, initial) {
       });
       const send = navigator.share ? h('button', {
         class: 'btn primary', text: t('shareSend'),
-        on: { click: () => navigator.share({ title: label ? 'Mini-Coburg · ' + label : 'Mini-Coburg', url }).catch(() => {}) },
+        on: { click: () => navigator.share({ title: label ? 'MiniCoburg · ' + label : 'MiniCoburg', url }).catch(() => {}) },
       }) : null;
       const sec1 = h('div', { class: 'sec' }, h('label', { for: 'shareTarget', class: 'muted', style: 'display:block;margin-bottom:4px', text: t('shareWhat') }), sel);
       const sec2 = h('div', { class: 'sec' },
@@ -137,7 +137,7 @@ export function shareView(app, initial) {
           thumb,
           h('div', { class: 'actions', style: 'margin-top:8px' }, h('button', {
             class: 'btn',
-            on: { click: () => sendImage(pic, { title: 'Mini-Coburg', url: linkFor(here) }) },
+            on: { click: () => sendImage(pic, { title: 'MiniCoburg', url: linkFor(here) }) },
           }, files ? null : ico('⬇ '), t(files ? 'picShare' : 'picSave')))));
       }
 
@@ -149,7 +149,7 @@ export function shareView(app, initial) {
       const dl = h('button', { class: 'btn' }, ico('⬇ '), t('qrDownload'));
       dl.addEventListener('click', () => {
         const big = document.createElement('canvas');
-        drawQR(big, url, { scale: 16, caption: label ? 'Mini-Coburg · ' + label : 'Mini-Coburg' });
+        drawQR(big, url, { scale: 16, caption: label ? 'MiniCoburg · ' + label : 'MiniCoburg' });
         const a = document.createElement('a');
         a.download = `coburg-qr-${target.kind === 'view' ? 'ansicht' : hashFor(target) || 'start'}.png`;
         a.href = big.toDataURL('image/png');

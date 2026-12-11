@@ -1,16 +1,41 @@
 // Start page: shown once, before the map, to first-time visitors who come without a link to a place.
-// It says what the map offers (explore, audio tours, kids' riddles) while the map loads behind it, so
-// there is no extra wait. Returning visitors and shared links (#…, /s/… pages) go straight to the map;
-// "Über" has a button to show it again.
+// A short story in five chapters (landmarks, time travel, audio tours, kids, day and night), each with
+// pictures rendered from the map itself, while the map loads behind it. Returning visitors and shared
+// links (#…, /s/… pages) go straight to the map; "Über" has a button to show it again.
 import { t, lang, setLang, onLang } from './i18n.js';
 import { h } from './sheet.js';
+import { VESTE_SVG, WORDMARK } from './logo.js';
 
 const SEEN = 'coburg-welcome';
-const IMG = import.meta.env.BASE_URL + 'welcome/'; // the start picture, rendered from the map itself (Altstadt, Veste behind)
+const BASE = import.meta.env.BASE_URL;
+const IMG = BASE + 'welcome/'; // rendered from the map (web/public/welcome, see /startseite in the notes)
 const seen = () => {
   try { return localStorage.getItem(SEEN) === '1' || localStorage.getItem('coburg-intro') === '1'; } catch { return false; }
 };
 const remember = () => { try { localStorage.setItem(SEEN, '1'); } catch { /* storage unavailable */ } };
+
+// the landmark gallery: picture welcome/g-<id>.webp, tap → the map flies there
+const GALLERY = [
+  ['veste-coburg', 'Veste Coburg', 'Veste Coburg'],
+  ['schloss-ehrenburg', 'Schloss Ehrenburg', 'Ehrenburg Palace'],
+  ['marktplatz', 'Marktplatz', 'Market Square'],
+  ['rathaus', 'Rathaus', 'Town Hall'],
+  ['st-moriz', 'St. Moriz', 'St Moriz Church'],
+  ['landestheater', 'Landestheater', 'Landestheater'],
+  ['spitaltor', 'Spitaltor', 'Spitaltor Gate'],
+  ['arkaden', 'Arkaden', 'Arcades'],
+  ['schloss-callenberg', 'Schloss Callenberg', 'Callenberg Castle'],
+];
+const TOURS = [
+  ['Altstadt-Rundgang', 'Old Town Walk', 11], ['Auf Luthers Spuren', "In Luther's Footsteps", 5],
+  ['Die Herzöge', 'The Dukes', 9], ['Coburg und das britische Königshaus', 'Coburg and the British Royal Family', 8],
+];
+const BADGES = ['🌭', '🔭', '👑', '🛡️', '🗝️', '🏰', '🐎', '🔔', '⚔️', '🚂'];
+// listening samples: the first stop of the old town walk, grown-up and Hannes' version
+const SAMPLE = {
+  tour: { de: 'audio/tours/altstadt-00-de-f5ab299ea0.mp3', en: 'audio/tours/altstadt-00-en-2865a51c8e.mp3' },
+  kids: { de: 'audio/tours/altstadt-k00-de-3e5a22dc84.mp3', en: 'audio/tours/altstadt-k00-en-f52220e4d6.mp3' },
+};
 
 const svg = (d) => {
   const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -19,21 +44,21 @@ const svg = (d) => {
   el.innerHTML = d;
   return el;
 };
-const ICONS = {
-  explore: '<path d="M3 21h18M5 21v-9l2-1.5L9 12v2h2V8.5l1-1.5 1 1.5V14h2v-2l2-1.5 2 1.5v9"/><path d="M10.5 21v-3.5h3V21M12 7V3l2.5 1L12 5"/>',
-  audio: '<path d="M4 18v-5a8 8 0 0 1 16 0v5"/><path d="M4 15h3.5v6H4zM16.5 15H20v6h-3.5z"/>',
-  kids: '<circle cx="12" cy="9" r="6"/><path d="M12 5.6l1.1 2.2 2.4.3-1.8 1.6.5 2.4L12 10.9l-2.2 1.2.5-2.4-1.8-1.6 2.4-.3z"/><path d="M8.5 14l-2 7 3-1.5 1.5 2.5 1-5.5M15.5 14l2 7-3-1.5-1.5 2.5-1-5.5"/>',
-};
+const PLAY = '<path d="M8 5.5v13l10-6.5z" fill="currentColor"/>';
+const PAUSE = '<path d="M8 5.5v13M16 5.5v13" stroke-width="3"/>';
+const html = (s) => { const d = document.createElement('div'); d.innerHTML = s; return d.firstElementChild; };
 
 export class Welcome {
-  /** onGo(what): the visitor chose 'map', 'tours' or 'kids' */
+  /** onGo(what): 'map', 'tours', 'kids', 'time' or 'lm:<id>' */
   constructor(onGo) {
     this.onGo = onGo;
     this.el = null;
     this.progress = 0;
     this.ready = false;
     this.isOpen = false;
-    onLang(() => { if (this.isOpen) this.render(); });
+    this.audio = null;
+    this.playing = null;
+    onLang(() => { if (this.isOpen) { this.stopAudio(); this.render(); } });
   }
 
   /** first visit, no link to a place: show the start page */
@@ -61,6 +86,7 @@ export class Welcome {
   close() {
     if (!this.isOpen) return;
     this.isOpen = false;
+    this.stopAudio();
     remember();
     for (const el of document.body.children) el.inert = false;
     this.el.classList.remove('show');
@@ -85,34 +111,110 @@ export class Welcome {
     return this.ready ? t('wReady') : t('wLoadingBg', { p: Math.round(this.progress * 100) + ' %' });
   }
 
+  // ---------------------------------------------------------------- listening samples
+  stopAudio() {
+    if (this.audio) this.audio.pause();
+    this.playing = null;
+    if (this.el) for (const b of this.el.querySelectorAll('.wplay')) this.playState(b, false);
+  }
+
+  playState(btn, on) {
+    btn.setAttribute('aria-pressed', String(on));
+    btn.querySelector('svg').innerHTML = on ? PAUSE : PLAY;
+  }
+
+  toggleAudio(key, btn) {
+    const was = this.playing;
+    this.stopAudio();
+    if (was === key) return;
+    if (!this.audio) {
+      this.audio = new Audio();
+      this.audio.addEventListener('ended', () => this.stopAudio());
+    }
+    this.audio.src = BASE + SAMPLE[key][lang];
+    this.audio.play().catch(() => this.stopAudio());
+    this.playing = key;
+    this.playState(btn, true);
+  }
+
+  // ---------------------------------------------------------------- page
   render() {
     const langFocused = !!(document.activeElement && document.activeElement.classList.contains('wlang'));
     const other = lang === 'de' ? 'en' : 'de';
-    const tile = (key, icon, title, text, go, extra) => {
-      const id = 'w-' + key;
-      return h('li', null, h('button', { class: 'wtile ' + icon, 'aria-labelledby': id + 'T', 'aria-describedby': id + 'D', on: { click: () => this.go(key) } },
-        h('span', { class: 'wico' }, svg(ICONS[icon])),
-        h('span', { class: 'wtxt' },
-          h('span', { class: 'wtt', id: id + 'T' }, title, extra || null),
-          h('span', { class: 'wtd', id: id + 'D', text }),
-          h('span', { class: 'wcta', 'aria-hidden': 'true' }, go, ' →'))));
+    const en = lang === 'en';
+    const img = (src, alt, extra = {}) => h('img', { src: IMG + src, alt, loading: 'lazy', decoding: 'async', ...extra });
+    const chapter = (n, cls, kicker, title, text, ...more) => h('section', { class: 'wch ' + cls, 'aria-labelledby': 'wc' + n },
+      h('div', { class: 'wctext' },
+        h('p', { class: 'wkick' }, h('span', { class: 'wn', text: String(n).padStart(2, '0') }), kicker),
+        h('h2', { id: 'wc' + n, text: title }),
+        h('p', { class: 'wx', text })),
+      ...more);
+    const goBtn = (label, what) => h('button', { class: 'btn wbtn', on: { click: () => this.go(what) } }, label, h('span', { 'aria-hidden': 'true', text: ' →' }));
+    const playBtn = (key, label) => {
+      const b = h('button', { class: 'btn wbtn wplay', 'aria-pressed': 'false', on: { click: () => this.toggleAudio(key, b) } }, svg(PLAY), label);
+      return b;
     };
-    this.el.replaceChildren(h('div', { class: 'wwrap' },
-      h('header', { class: 'whead' },
-        h('p', { class: 'wlogo' }, 'Mini-Coburg ', h('span', { text: '3D' })),
+
+    // time travel: 1530 over today, the slider uncovers it
+    const cmp = h('div', { class: 'wcmp', style: '--pos: 55%' },
+      img('zeit-heute.webp', t('c2AltNow'), { width: '960', height: '640' }),
+      h('div', { class: 'wold' }, img('zeit-1530.webp', t('c2Alt'), { width: '960', height: '640' })),
+      h('span', { class: 'wyr l', 'aria-hidden': 'true', text: '1530' }),
+      h('span', { class: 'wyr r', 'aria-hidden': 'true', text: t('c2Now') }),
+      h('span', { class: 'wknob', 'aria-hidden': 'true' }));
+    cmp.append(h('input', { type: 'range', min: '0', max: '100', value: '55', 'aria-label': t('c2Slider'),
+      on: { input: (e) => cmp.style.setProperty('--pos', e.target.value + '%') } }));
+
+    this.el.replaceChildren(h('div', { class: 'wpage' },
+      // ------------------------------------------------ opening picture with the title over the sky
+      h('header', { class: 'wtop' },
+        h('div', { class: 'wbrand' }, html(VESTE_SVG), html(WORDMARK)),
         h('button', { class: 'wlang', lang: other, 'aria-label': t('langLabel'), title: t('langLabel'), on: { click: () => setLang(other) }, text: t('langShort') })),
       h('div', { class: 'whero' },
-        h('img', { src: IMG + 'hero-1600.webp', srcset: `${IMG}hero-800.webp 800w, ${IMG}hero-1200.webp 1200w, ${IMG}hero-1600.webp 1600w`, sizes: '(min-width: 1180px) 1100px, 100vw',
-          width: '1600', height: '900', alt: t('wHeroAlt'), decoding: 'async', fetchpriority: 'high' })),
-      h('div', { class: 'wintro' },
-        h('h1', { id: 'wTitle', tabindex: '-1', text: t('wTitle') }),
-        h('p', { class: 'wlead', text: t('wLead') })),
-      h('h2', { class: 'sr-only', text: t('wFeatures') }),
-      h('ul', { class: 'wtiles' },
-        tile('map', 'explore', t('wExplore'), t('wExploreText'), t('wExploreGo')),
-        tile('tours', 'audio', t('wAudio'), t('wAudioText'), t('wAudioGo')),
-        tile('kids', 'kids', t('wKids'), t('wKidsText'), t('wKidsGo'), h('span', { class: 'wtag', 'aria-hidden': 'true', text: t('wKidsTag') }))),
-      h('p', { class: 'wmore', text: t('wMore') }),
+        h('picture', null,
+          h('source', { media: '(min-width: 760px)', srcset: `${IMG}veste-breit-1000.webp 1000w, ${IMG}veste-breit-1600.webp 1600w`, sizes: '100vw' }),
+          h('img', { src: IMG + 'veste-hoch.webp', alt: t('wHeroAlt'), width: '900', height: '1500', fetchpriority: 'high', decoding: 'async' })),
+        h('div', { class: 'whtext' },
+          h('p', { class: 'wkick', text: t('wKicker') }),
+          h('h1', { id: 'wTitle', tabindex: '-1', text: t('wTitle') }),
+          h('p', { class: 'wlead', text: t('wLead') })),
+        h('p', { class: 'wcue', 'aria-hidden': 'true' }, t('wScroll'), ' ↓')),
+
+      // ------------------------------------------------ 01 landmarks
+      chapter(1, 'c1', t('c1K'), t('c1T'), t('c1X'),
+        h('ul', { class: 'wgal', 'aria-label': t('c1K') },
+          GALLERY.map(([id, de, enName]) => {
+            const name = en ? enName : de;
+            return h('li', null, h('button', { class: 'wcard', 'aria-label': t('c1Card', { name }), on: { click: () => this.go('lm:' + id) } },
+              img(`g-${id}.webp`, '', { width: '600', height: '450' }),
+              h('span', { class: 'wcname', 'aria-hidden': 'true', text: name })));
+          })),
+        h('p', { class: 'wswipe', 'aria-hidden': 'true', text: t('c1Swipe') + ' →' })),
+
+      // ------------------------------------------------ 02 time travel
+      chapter(2, 'c2 split', t('c2K'), t('c2T'), t('c2X'), h('div', { class: 'wmedia' }, cmp, h('div', { class: 'wacts' }, goBtn(t('c2Go'), 'time')))),
+
+      // ------------------------------------------------ 03 audio tours
+      chapter(3, 'c3 split rev', t('c3K'), t('c3T'), t('c3X'),
+        h('div', { class: 'wmedia' },
+          h('ol', { class: 'wtours' }, TOURS.map(([de, enT, n]) => h('li', null, h('span', { class: 'wtn', text: en ? enT : de }), h('span', { class: 'wts', text: t('c3Stops', { n }) })))),
+          h('div', { class: 'wacts' }, playBtn('tour', t('c3Play')), goBtn(t('c3Go'), 'tours')))),
+
+      // ------------------------------------------------ 04 kids
+      chapter(4, 'c4 split', t('c4K'), t('c4T'), t('c4X'),
+        h('div', { class: 'wmedia' },
+          h('div', { class: 'wbadges', 'aria-hidden': 'true' }, BADGES.map((b) => h('span', { text: b }))),
+          h('div', { class: 'wacts' }, playBtn('kids', t('c4Play')), goBtn(t('c4Go'), 'kids')))),
+
+      // ------------------------------------------------ 05 day and night
+      chapter(5, 'c5', t('c5K'), t('c5T'), t('c5X'),
+        h('div', { class: 'wnight' }, img('nacht.webp', t('c5Alt'), { width: '1100', height: '733' }))),
+
+      // ------------------------------------------------ the end: open the map
+      h('section', { class: 'wend', 'aria-labelledby': 'wEnd' },
+        html(VESTE_SVG),
+        h('h2', { id: 'wEnd', text: t('wEnd') }),
+        h('p', { class: 'wx', text: t('wMore') })),
       h('div', { class: 'wgo' },
         h('button', { class: 'btn primary wopen', on: { click: () => this.go('map') } }, t('wOpen'), h('span', { 'aria-hidden': 'true', text: ' →' })),
         h('p', { class: 'wstate', id: 'wState', text: this.stateText() })),

@@ -684,7 +684,7 @@ function frame() {
     clockTimer = 0.25;
     const hh = String(cs.local.getUTCHours()).padStart(2, '0');
     const mm = String(cs.local.getUTCMinutes()).padStart(2, '0');
-    // phones show one line, "Mini-Coburg · 19:52 · 3 °C 🌧": the weekday and the weather word hide there (style.css)
+    // phones show one line, "MiniCoburg · 19:52 · 3 °C 🌧": the weekday and the weather word hide there (style.css)
     setText(clockWd, t('weekdays')[cs.dow] + ' ');
     setText(clockHm, `${hh}:${mm}`);
     if (weather) {
@@ -1210,6 +1210,12 @@ function mapShown() {
     setKidsOn(go === 'kids');
     sheet.show(toursListView(app), { root: true });
     introLater = true; // how to move the map: once the tour list is closed, not on top of it
+  } else if (go === 'time') {
+    app.showTime(1530);
+    introLater = true;
+  } else if (go && go.startsWith('lm:')) {
+    const lm = app.landmarks.find((l) => l.id === go.slice(3));
+    if (lm) { app.showLandmark(lm); introLater = true; }
   } else if (go === 'map' && (loadingEl.contains(document.activeElement) || document.activeElement === document.body)) {
     canvas.focus({ preventScroll: true });
   }
