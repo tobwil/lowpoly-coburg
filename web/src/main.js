@@ -15,6 +15,7 @@ applyStatic();
 document.title = t('title');
 
 const BASE = import.meta.env.BASE_URL + 'data/';
+const START_RADIUS = 1500; // m around the start view that must be loaded before the loading screen goes
 const SKY = new THREE.Color('#9fc6dd');
 
 // ---------------------------------------------------------------- renderer & scene
@@ -1028,7 +1029,6 @@ async function main() {
   meta = await fetchJSON(BASE + 'meta.json');
   world = new World(scene, renderer, meta, BASE);
   historyLayer = new History(scene);
-  const historyP = historyLayer.load(BASE + 'history.json').catch((e) => console.warn('history', e));
   resize();
   weather = new Weather(scene, sun, hemi, renderer, world.buildingMat);
   // live weather is opt-in; fetched only once someone switches it on
@@ -1038,12 +1038,14 @@ async function main() {
   } catch { /* storage unavailable */ }
   if (document.getElementById('showWeather').checked) enableWeather(true);
   frame();
-  const transitP = fetchJSON(BASE + 'transit.json').then((d) => { transit = new Transit(scene, d); });
   const extrasP = Promise.all([
     fetchJSON(BASE + 'poi.json').catch(() => ({ cats: [], items: [] })),
     fetchJSON(BASE + 'tours.json').catch(() => []),
   ]);
-  await world.init((f) => { progress.textContent = Math.round(f * 100) + '%'; });
+  // The loading screen waits only for the city around the start view (about 3 of 11 MB); the
+  // outer chunks, the near detail, buses and trains and the time-travel walls follow behind it.
+  const allP = world.init((f) => { progress.textContent = Math.round(f * 100) + '%'; }, () => controls.target, START_RADIUS);
+  await Promise.race([world.nearReady, allP]);
   app.landmarks = meta.labels.filter((l) => l.kind !== 'place');
   for (const lm of app.landmarks) app.lmByName.set(lm.name, lm);
   addLandmarkLabels(meta.labels);
@@ -1054,15 +1056,16 @@ async function main() {
   app.tours = tourList;
   addPoiMarkers(app.pois);
   setupLocator();
-  await transitP;
-  applyTraffic();
-  await historyP;
-  pollRealtime();
-  parking.poll();
   document.getElementById('loading').classList.add('done');
   openHash();
+  parking.poll();
+  const historyP = historyLayer.load(BASE + 'history.json').catch((e) => console.warn('history', e));
+  fetchJSON(BASE + 'transit.json')
+    .then((d) => { transit = new Transit(scene, d); applyTraffic(); pollRealtime(); })
+    .catch((e) => console.warn('transit', e));
   // fetch the parts that are left out of the start bundle once the map is up, so they are there when tapped
   setTimeout(() => { loadRoute().catch(() => {}); loadShareSheet().catch(() => {}); }, 1500);
+  await Promise.all([allP.catch((e) => console.warn('chunks', e)), historyP]);
 }
 
 main().catch((err) => {
