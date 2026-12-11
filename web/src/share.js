@@ -3,7 +3,7 @@
 // Everything runs on the device: no social plugins, no counters, no tracking parameters.
 import qrcode from 'qrcode-generator';
 import { t, lang, pick } from './i18n.js';
-import { h } from './sheet.js';
+import { h, ico } from './sheet.js';
 import { lmName } from './places.js';
 import { TODAY, EPOCHS, ERA_TEXT } from './eras.js';
 
@@ -234,14 +234,14 @@ export function shareView(app, initial) {
           h('p', { class: 'muted small', style: 'margin:0 0 6px', text: t('sharePicHint') }),
           thumb,
           h('div', { class: 'actions', style: 'margin-top:8px' }, h('button', {
-            class: 'btn', text: (files ? '' : '⬇ ') + t(files ? 'picShare' : 'picSave'),
+            class: 'btn',
             on: { click: () => sendImage(pic, { title: 'Mini-Coburg', url: linkFor(here) }) },
-          }))));
+          }, files ? null : ico('⬇ '), t(files ? 'picShare' : 'picSave')))));
       }
 
       const canvas = h('canvas', { class: 'qr', role: 'img', 'aria-label': 'QR ' + url });
       drawQR(canvas, url, { scale: 4 });
-      const dl = h('button', { class: 'btn', text: '⬇ ' + t('qrDownload') });
+      const dl = h('button', { class: 'btn' }, ico('⬇ '), t('qrDownload'));
       dl.addEventListener('click', () => {
         const big = document.createElement('canvas');
         drawQR(big, url, { scale: 16, caption: label ? 'Mini-Coburg · ' + label : 'Mini-Coburg' });
