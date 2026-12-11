@@ -29,6 +29,24 @@ def landmark_info(lab, texts):
     lab["info"] = info
 
 
+def add_kids(tours, kids):
+    """Kinderfassung (tours_kids.json): per tour a title/intro and, per stop, text, riddle and badge."""
+    for tour in tours:
+        k = kids.get(tour["id"])
+        if not k:
+            continue
+        if len(k["stops"]) != len(tour["stops"]):
+            raise SystemExit(f"tours_kids {tour['id']}: {len(k['stops'])} stops, tour has {len(tour['stops'])}")
+        tour["kids"] = {"de": k["de"], "en": k["en"]}
+        for stop, ks in zip(tour["stops"], k["stops"]):
+            if ks["lm"] != stop["lm"]:
+                raise SystemExit(f"tours_kids {tour['id']}: {ks['lm']} where the tour has {stop['lm']}")
+            for lang in ("de", "en"):
+                if not 0 <= ks["ok"] < len(ks[lang]["a"]):
+                    raise SystemExit(f"tours_kids {tour['id']} {ks['lm']}: answer index out of range")
+            stop["kids"] = {"icon": ks["icon"], "ok": ks["ok"], "de": ks["de"], "en": ks["en"]}
+
+
 def main():
     meta_path = os.path.join(OUT, "meta.json")
     with open(meta_path, encoding="utf-8") as f:
@@ -47,6 +65,7 @@ def main():
         json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
 
     tours = load("tours.json")["tours"]
+    add_kids(tours, load("tours_kids.json")["tours"])
     for tour in tours:
         for stop in tour["stops"]:
             if stop["lm"] not in names:

@@ -164,6 +164,34 @@ button.icon:hover { color: var(--accent); }
 .tournav { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; }
 .tournav .btn { justify-content: center; }
 
+/* kids mode (Türmer Hannes): riddle, badges, badge book */
+.kidsswitch { background: #fff4d6; }
+.narrator { color: var(--accent); font-weight: bold; margin: -2px 0 6px; }
+.sec.kids .prose { font-size: 17px; line-height: 1.55; }
+.riddle { background: #fff4d6; }
+.riddle .q { font-family: Georgia, "Times New Roman", serif; font-size: 16px; font-weight: bold; margin: 0 0 8px; }
+.answers { display: grid; gap: 6px; }
+.btn.answer { justify-content: flex-start; text-align: left; min-height: 40px; font-size: 14px; }
+.btn.answer.wrong { text-decoration: line-through; opacity: 0.5; }
+.btn.answer.right, .btn.answer.right:disabled { background: #4f7a43; color: var(--paper); opacity: 1; }
+.riddle .hint { margin: 8px 0 0; color: var(--accent); font-weight: bold; }
+.riddle .won { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-weight: bold; }
+.kbadge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 6px; border: 2px solid var(--ink); background: var(--paper); box-shadow: 3px 3px 0 var(--ink); }
+.kbadge .ico, .badgegrid .ico { font-size: 28px; line-height: 1; }
+.kbadge.pop { animation: kpop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes kpop { from { transform: scale(0.2) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .kbadge.pop { animation: none; } }
+.badgegrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.badgegrid .slot { position: relative; width: 100%; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 8px 4px; border: 2px dashed var(--line); background: var(--paper); cursor: pointer; text-align: center; }
+.badgegrid .slot .ico { color: var(--line); font-weight: bold; }
+.badgegrid .slot .nm { font-size: 11px; color: var(--muted); }
+.badgegrid .slot .no { position: absolute; top: 3px; left: 6px; font-size: 10px; color: var(--muted); }
+.badgegrid .have .slot { border: 2px solid var(--ink); background: #fff4d6; box-shadow: 2px 2px 0 var(--ink); }
+.badgegrid .have .slot .nm { color: var(--ink); font-weight: bold; }
+.badgegrid input, .sec input[type="text"] { font: inherit; }
+.sec input[type="text"] { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 2px solid var(--ink); background: var(--paper); }
+
 /* share */
 .sharebox { display: flex; gap: 6px; }
 .sharebox input { flex: 1; min-width: 0; font: inherit; border: 2px solid var(--ink); padding: 4px 6px; background: #fff; color: var(--ink); }

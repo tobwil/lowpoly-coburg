@@ -1,0 +1,314 @@
+{
+ "_about": "Kinderfassung der Touren (8 bis 11 Jahre), erzählt von Türmer Hannes vom Spitaltor (erfundene Figur). Pro Station: kurzer Text, ein Rätsel mit drei Antworten (ok = Index der richtigen), Tipp und Abzeichen. Stationen in derselben Reihenfolge wie in tours.json. Nur Fakten aus den Stationstexten verwenden.",
+ "tours": {
+  "altstadt": {
+   "de": {
+    "title": "Altstadt mit Türmer Hannes",
+    "intro": "Hannes, der Türmer vom Spitaltor, zeigt dir seine Stadt. An jeder Station wartet ein Rätsel. Für jede richtige Antwort bekommst du ein Abzeichen."
+   },
+   "en": {
+    "title": "Old Town with Hannes the Watchman",
+    "intro": "Hannes, the watchman of the Spitaltor, shows you his town. A riddle is waiting at every stop. For every right answer you get a badge."
+   },
+   "stops": [
+    {
+     "lm": "Marktplatz",
+     "icon": "🌭",
+     "ok": 0,
+     "de": {
+      "text": "Hallo, ich bin Hannes, der Türmer vom Spitaltor! Von meinem Turm aus sehe ich die ganze Stadt. Komm mit, ich zeige sie dir. Wir stehen auf dem Marktplatz. Hier trafen sich vor langer Zeit Händler aus vielen Ländern. Sie kamen mit Pferdewagen voller Waren. Siehst du den Mann auf dem hohen Sockel? Das ist Prinz Albert. Er wurde in Coburg geboren und hat die englische Königin Victoria geheiratet. Und riechst du das? Bratwurst! Die wird hier über etwas ganz Besonderem gegrillt.",
+      "q": "Worüber wird die Coburger Bratwurst gegrillt?",
+      "a": [
+       "Kiefernzapfen",
+       "Holzkohle",
+       "Tannenzweige"
+      ],
+      "hint": "Es fällt im Wald von Nadelbäumen herunter und ist ganz schuppig.",
+      "badge": "Bratwurst-Kenner"
+     },
+     "en": {
+      "text": "Hello, I'm Hannes, the watchman of the Spitaltor! From my tower I can see the whole town. Come along, I'll show it to you. We are standing on the Market Square. Long ago, traders from many countries met here. They came with horse carts full of goods. Can you see the man up on the tall pedestal? That is Prince Albert. He was born in Coburg and married Queen Victoria of England. And can you smell that? Sausages! Here they are grilled over something very special.",
+      "q": "What is the Coburg bratwurst grilled over?",
+      "a": [
+       "Pine cones",
+       "Charcoal",
+       "Fir branches"
+      ],
+      "hint": "It falls from evergreen trees in the forest and is covered in scales.",
+      "badge": "Bratwurst Expert"
+     }
+    },
+    {
+     "lm": "Judentor",
+     "icon": "🚪",
+     "ok": 1,
+     "de": {
+      "text": "Jetzt sind wir am Judentor. Es ist wohl das älteste Stadttor von Coburg, fast 800 Jahre alt. Früher hatte die Stadt eine Mauer rundherum. Nur durch die Tore kam man hinein und hinaus. Vor diesem Tor wohnten vor langer Zeit jüdische Familien. Darum heißt es Judentor. Vor etwa 90 Jahren wollten die Nationalsozialisten, dass man die Juden vergisst. Sie gaben dem Tor einen anderen Namen. Nach dem Krieg bekam es seinen alten Namen zurück. So erinnern wir uns bis heute.",
+      "q": "Wie viele alte Stadttore gibt es in Coburg heute noch?",
+      "a": [
+       "Zwei",
+       "Drei",
+       "Fünf"
+      ],
+      "hint": "Das Judentor ist eins davon. Die anderen heißen Spitaltor und Ketschentor.",
+      "badge": "Torwächter"
+     },
+     "en": {
+      "text": "Now we are at the Judentor, the Jews' Gate. It is probably the oldest town gate in Coburg, almost 800 years old. In the old days a wall ran all around the town. You could only get in and out through the gates. Long ago, Jewish families lived just outside this gate. That is why it is called the Judentor. About 90 years ago the Nazis wanted people to forget the Jews. They gave the gate a different name. After the war it got its old name back. That way we still remember today.",
+      "q": "How many old town gates does Coburg still have?",
+      "a": [
+       "Two",
+       "Three",
+       "Five"
+      ],
+      "hint": "The Judentor is one of them. The others are the Spitaltor and the Ketschentor.",
+      "badge": "Gate Keeper"
+     }
+    },
+    {
+     "lm": "Spitaltor",
+     "icon": "🔭",
+     "ok": 2,
+     "de": {
+      "text": "Das hier ist mein Zuhause! Ganz oben im Turm wohnte der Türmer mit seiner Familie. Tag und Nacht schaute er über die Dächer. Er hielt Ausschau nach Feuer und nach Feinden. Damals waren viele Häuser aus Holz, und ein Feuer war sehr gefährlich. Einmal brannte sogar der Turm selbst. Danach baute man ihn aus Stein wieder auf, mit einer geschwungenen Haube obendrauf. Den Namen hat das Tor vom Spital. Dort wurden Kranke, Alte und Reisende versorgt. Schau mal nach oben!",
+      "q": "Wie viele Ecken hat der Aufsatz oben auf dem Turm?",
+      "a": [
+       "Vier",
+       "Sechs",
+       "Acht"
+      ],
+      "hint": "Zähl die Seiten oben am Turm. Auf der Karte kannst du dich drumherum drehen.",
+      "badge": "Türmer-Fernrohr"
+     },
+     "en": {
+      "text": "This is my home! Right at the top of the tower lived the watchman and his family. Day and night he looked out over the roofs. He kept watch for fire and for enemies. Back then many houses were made of wood, and a fire was very dangerous. Once the tower itself caught fire. Afterwards it was rebuilt in stone, with a curved cap on top. The gate is named after the Spital, a hospital. Sick people, old people and travellers were looked after there. Look up!",
+      "q": "How many corners does the top part of the tower have?",
+      "a": [
+       "Four",
+       "Six",
+       "Eight"
+      ],
+      "hint": "Count the sides at the top of the tower. On the map you can turn all the way around it.",
+      "badge": "Watchman's Spyglass"
+     }
+    },
+    {
+     "lm": "Landestheater",
+     "icon": "🎭",
+     "ok": 0,
+     "de": {
+      "text": "Jetzt sind wir am Schlossplatz. Das große Haus vor dir ist das Landestheater. Ein Herzog ließ es vor fast 200 Jahren bauen. Sein Sohn, Herzog Ernst der Zweite, liebte Musik über alles. Er schrieb sogar selbst Opern. Das sind Theaterstücke, in denen gesungen wird. Seine Opern wurden genau hier aufgeführt. Auch heute gibt es in diesem Haus Oper, Theater und Ballett. Warst du schon einmal im Theater?",
+      "q": "Was hat Herzog Ernst II. selbst geschrieben?",
+      "a": [
+       "Opern",
+       "Kochbücher",
+       "Märchen"
+      ],
+      "hint": "Es hat mit Musik und Gesang zu tun.",
+      "badge": "Theatermaske"
+     },
+     "en": {
+      "text": "Now we are on Schlossplatz, the Palace Square. The big building in front of you is the Landestheater, the theatre. A duke had it built almost 200 years ago. His son, Duke Ernst the Second, loved music more than anything. He even wrote operas himself. Those are plays in which people sing. His operas were performed right here. Today there is still opera, theatre and ballet in this building. Have you ever been to the theatre?",
+      "q": "What did Duke Ernst II write himself?",
+      "a": [
+       "Operas",
+       "Cookbooks",
+       "Fairy tales"
+      ],
+      "hint": "It has to do with music and singing.",
+      "badge": "Theatre Mask"
+     }
+    },
+    {
+     "lm": "Schloss Ehrenburg",
+     "icon": "👑",
+     "ok": 0,
+     "de": {
+      "text": "Das helle Schloss mit den vielen Türmchen ist die Ehrenburg. Hier wohnten die Herzöge von Coburg. Früher lebten sie oben auf der Burg. Doch dort oben war es zugig. Vor fast 500 Jahren hatte Herzog Johann Ernst genug davon. Er zog mit seinem ganzen Hof hinunter in die Stadt. Später wohnte hier sogar die englische Königin Victoria, wenn sie Coburg besuchte. Drinnen gibt es prächtige Säle. Die kannst du dir bei einer Führung ansehen.",
+      "q": "Warum zog der Herzog von der Burg hinunter in die Stadt?",
+      "a": [
+       "Die Burg war ihm zu zugig",
+       "Die Burg war abgebrannt",
+       "Er hatte Angst vor Gespenstern"
+      ],
+      "hint": "Denk an den Wind, der oben auf dem Berg pfeift.",
+      "badge": "Herzogskrone"
+     },
+     "en": {
+      "text": "The bright palace with all the little towers is the Ehrenburg. The dukes of Coburg lived here. Before that they lived up in the castle. But it was draughty up there. Almost 500 years ago Duke Johann Ernst had had enough. He moved down into the town with his whole court. Later even Queen Victoria of England stayed here when she visited Coburg. Inside there are splendid halls. You can see them on a guided tour.",
+      "q": "Why did the duke move down from the castle into the town?",
+      "a": [
+       "The castle was too draughty",
+       "The castle had burnt down",
+       "He was afraid of ghosts"
+      ],
+      "hint": "Think of the wind whistling on top of the hill.",
+      "badge": "Duke's Crown"
+     }
+    },
+    {
+     "lm": "St. Moriz",
+     "icon": "🛡️",
+     "ok": 1,
+     "de": {
+      "text": "Hier steht St. Moriz, die älteste Kirche der Stadt. Schau dir die beiden Türme an! Fällt dir etwas auf? Der eine Turm wurde nie fertig gebaut. Im anderen gibt es oben eine Stube für einen Türmer, so wie bei mir. In dieser Kirche hat Martin Luther gepredigt, vor fast 500 Jahren. Der Schutzheilige der Kirche heißt Mauritius. Er ist auch der Schutzheilige der ganzen Stadt. Seinen Kopf findest du sogar im Coburger Wappen.",
+      "q": "Sind die beiden Kirchtürme gleich hoch?",
+      "a": [
+       "Ja, genau gleich",
+       "Nein, einer ist höher",
+       "Es gibt nur einen Turm"
+      ],
+      "hint": "Ein Turm wurde nie fertig gebaut. Was heißt das für seine Höhe?",
+      "badge": "Stadtwappen"
+     },
+     "en": {
+      "text": "Here is St. Moriz, the oldest church in town. Look at its two towers! Do you notice something? One tower was never finished. The other one has a little room at the top for a watchman, just like mine. Martin Luther preached in this church, almost 500 years ago. The church's patron saint is called Maurice. He is the patron saint of the whole town too. You can even find his head on Coburg's coat of arms.",
+      "q": "Are the two church towers the same height?",
+      "a": [
+       "Yes, exactly the same",
+       "No, one is taller",
+       "There is only one tower"
+      ],
+      "hint": "One tower was never finished. What does that mean for its height?",
+      "badge": "Town Coat of Arms"
+     }
+    },
+    {
+     "lm": "Gymnasium Casimirianum",
+     "icon": "📜",
+     "ok": 1,
+     "de": {
+      "text": "Gleich nebenan steht eine sehr alte Schule: das Casimirianum. Herzog Johann Casimir hat sie vor über 400 Jahren gegründet. Damals konnten nur wenige Kinder lange zur Schule gehen. Hier aber sollten auch kluge Kinder aus armen Familien lernen dürfen, und zwar kostenlos. Das war etwas ganz Besonderes. Schau dir das prächtige Eingangstor an. Und weißt du was? Die Schule gibt es heute noch. Dort lernen bis heute Kinder.",
+      "q": "Wer durfte hier kostenlos lernen?",
+      "a": [
+       "Nur die Kinder des Herzogs",
+       "Kluge Kinder aus armen Familien",
+       "Niemand, die Schule war teuer"
+      ],
+      "hint": "Das Besondere an dieser Schule war, dass Geld keine Rolle spielen sollte.",
+      "badge": "Schulrolle"
+     },
+     "en": {
+      "text": "Right next door is a very old school: the Casimirianum. Duke Johann Casimir founded it more than 400 years ago. Back then only a few children could stay at school for long. But here, clever children from poor families were allowed to learn too, and for free. That was something very special. Take a look at the splendid entrance. And guess what? The school still exists. Children still learn there today.",
+      "q": "Who was allowed to learn here for free?",
+      "a": [
+       "Only the duke's children",
+       "Clever children from poor families",
+       "Nobody, the school was expensive"
+      ],
+      "hint": "What was special about this school was that money should not matter.",
+      "badge": "School Scroll"
+     }
+    },
+    {
+     "lm": "Münzmeisterhaus",
+     "icon": "🪙",
+     "ok": 1,
+     "de": {
+      "text": "Wir sind in der Ketschengasse. Dieses Haus ist fast 600 Jahre alt. Hier wohnte der Münzmeister. Er hatte eine wichtige Aufgabe: Er stellte Geld für die Landesherren her, nämlich Münzen. Unten ist das Haus aus dicken Steinen gebaut. Oben siehst du Fachwerk aus Holzbalken. Unten öffnen sich Bögen zur Gasse. Darunter standen die Leute trocken, wenn es regnete. Zähl mal die Bögen!",
+      "q": "Wie viele Bögen hat das Erdgeschoss?",
+      "a": [
+       "Vier",
+       "Sechs",
+       "Zehn"
+      ],
+      "hint": "Zähl die runden Öffnungen ganz unten am Haus.",
+      "badge": "Goldmünze"
+     },
+     "en": {
+      "text": "We are in Ketschengasse. This house is almost 600 years old. The mint master lived here. He had an important job: he made money for the rulers of the land, in the form of coins. The bottom of the house is built from thick stones. Above it you see timber framing made of wooden beams. At the bottom, arches open onto the lane. People could stand under them and stay dry when it rained. Count the arches!",
+      "q": "How many arches does the ground floor have?",
+      "a": [
+       "Four",
+       "Six",
+       "Ten"
+      ],
+      "hint": "Count the round openings at the very bottom of the house.",
+      "badge": "Gold Coin"
+     }
+    },
+    {
+     "lm": "Ketschentor",
+     "icon": "🗝️",
+     "ok": 2,
+     "de": {
+      "text": "Das Ketschentor bewachte den Süden der Stadt. Durch dieses Tor fuhren früher die Pferdewagen hinaus nach Nürnberg. Der Turm ist ungefähr 700 Jahre alt. Seitdem wurde immer wieder an ihm gebaut. Zuerst bekam er seine steinerne Haube, später die Seitenflügel. Und der große runde Bogen, durch den heute die Autos fahren? Der ist der jüngste Teil. Er wurde erst vor etwa 70 Jahren gebaut.",
+      "q": "Welcher Teil des Ketschentors ist der jüngste?",
+      "a": [
+       "Der Turm",
+       "Die steinerne Haube",
+       "Der große Bogen für die Autos"
+      ],
+      "hint": "Vor 700 Jahren gab es noch keine Autos.",
+      "badge": "Torschlüssel"
+     },
+     "en": {
+      "text": "The Ketschentor guarded the south of the town. In the old days, horse carts drove out through this gate towards Nuremberg. The tower is about 700 years old. Since then people have kept building on it. First it got its stone cap, later the side wings. And the big round arch that cars drive through today? That is the youngest part. It was only built about 70 years ago.",
+      "q": "Which part of the Ketschentor is the youngest?",
+      "a": [
+       "The tower",
+       "The stone cap",
+       "The big arch for the cars"
+      ],
+      "hint": "There were no cars 700 years ago.",
+      "badge": "Gate Key"
+     }
+    },
+    {
+     "lm": "Hofgarten",
+     "icon": "🌳",
+     "ok": 0,
+     "de": {
+      "text": "Vom Schlossplatz geht es hinauf in den Hofgarten. Vor etwa 350 Jahren ließ Herzog Albrecht hier einen Garten anlegen. Damals war alles streng und gerade, wie mit dem Lineal gezogen. Rundherum stand eine hohe Mauer. Später machte man daraus einen Park mit geschwungenen Wegen und großen Bäumen. So sieht er heute noch aus. Die zwei kleinen Gartenhäuser, die Pavillons, sind die ältesten Gebäude im Park. Jetzt geht es bergauf! Bis zur Burg brauchst du etwa eine halbe Stunde.",
+      "q": "Wie sah der Garten zuerst aus?",
+      "a": [
+       "Streng und gerade, wie mit dem Lineal",
+       "Mit geschwungenen Wegen und großen Bäumen",
+       "Wie ein wilder Wald"
+      ],
+      "hint": "Die geschwungenen Wege kamen erst später.",
+      "badge": "Gartenblatt"
+     },
+     "en": {
+      "text": "From the Palace Square we climb up into the Hofgarten, the court garden. About 350 years ago Duke Albrecht had a garden laid out here. Back then everything was strict and straight, as if drawn with a ruler. A high wall ran all around it. Later it was turned into a park with curving paths and big trees. That is how it still looks today. The two little garden houses, the pavilions, are the oldest buildings in the park. Now we go uphill! It takes about half an hour to reach the castle.",
+      "q": "What did the garden look like at first?",
+      "a": [
+       "Strict and straight, as if drawn with a ruler",
+       "With curving paths and big trees",
+       "Like a wild forest"
+      ],
+      "hint": "The curving paths only came later.",
+      "badge": "Garden Leaf"
+     }
+    },
+    {
+     "lm": "Veste Coburg",
+     "icon": "🏰",
+     "ok": 0,
+     "de": {
+      "text": "Geschafft! Wir sind ganz oben auf der Veste. Sie ist eine der größten Burgen in Deutschland. Weil sie so hoch über der Stadt thront, hat sie einen besonderen Spitznamen. Vor fast 500 Jahren wohnte hier Martin Luther ein halbes Jahr lang. Mit Waffen hat niemand die Burg je erobert. Nur einmal wurde sie mit einem gefälschten Brief überlistet. Schau dich um: Bis wohin kannst du sehen? Danke, dass du mit mir gegangen bist!",
+      "q": "Wie nennt man die Veste wegen ihrer Lage?",
+      "a": [
+       "Fränkische Krone",
+       "Bayerischer Hut",
+       "Coburger Zipfelmütze"
+      ],
+      "hint": "Sie sitzt oben auf dem Berg wie etwas, das ein König auf dem Kopf trägt.",
+      "badge": "Burgfräulein/Burgherr"
+     },
+     "en": {
+      "text": "We made it! We are right at the top, at the Veste, the fortress. It is one of the biggest castles in Germany. Because it sits so high above the town, it has a special nickname. Almost 500 years ago Martin Luther lived here for half a year. Nobody ever conquered the castle by fighting. Only once was it tricked, with a fake letter. Look around: how far can you see? Thank you for walking with me!",
+      "q": "What is the fortress called because of where it sits?",
+      "a": [
+       "The Crown of Franconia",
+       "The Bavarian Hat",
+       "The Coburg Bobble Hat"
+      ],
+      "hint": "It sits on top of the hill like something a king wears on his head.",
+      "badge": "Lady or Lord of the Castle"
+     }
+    }
+   ]
+  }
+ }
+}
