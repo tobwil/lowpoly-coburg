@@ -2488,12 +2488,16 @@ def _open_view(e, n, ground, walls, face=None, reach=45.0):
 
 
 OPEN_T = 8.0  # squares and parks: the sign floats this far above the ground
+TOP_SLACK = 3.0  # m: roofs this close to the highest one are as good a place for the sign
 
 
-def roof_top(geom, tops, detail_top=None):
-    """Highest roof point (x, y, z in UTM) of the buildings standing on a footprint, or None for open
-    spaces (squares, parks) where buildings cover only a small part of the area. detail_top: highest
-    point of the added landmark details (tower caps, pinnacles)."""
+def roof_top(geom, tops, detail_top=None, near_xy=None):
+    """Where a sign stands on a landmark: (x, y, z in UTM) of its highest roof point, or None for open
+    spaces (squares, parks) where buildings cover only a small part of the area. tops: per building
+    centre x, y, highest roof z and its x, y; detail_top: highest point of the added details (tower
+    caps, pinnacles). Roofs within TOP_SLACK of the highest count as high enough, and of those the one
+    nearest to near_xy wins, so a long flat building keeps its sign in the middle while a church gets
+    it on its tower."""
     if tops is None or not len(tops):
         return None
     area = geom.buffer(3.0) if geom.geom_type != "Point" else geom.buffer(25.0)
@@ -2502,8 +2506,14 @@ def roof_top(geom, tops, detail_top=None):
     inside = near[shapely.contains_xy(area, near[:, 0], near[:, 1])] if len(near) else near
     if not len(inside) or geom.area > 40000:
         return None
-    top = tuple(float(v) for v in inside[inside[:, 2].argmax()])
-    return detail_top if detail_top is not None and detail_top[2] > top[2] else top
+    cands = [(float(r[3]), float(r[4]), float(r[2])) for r in inside]
+    if detail_top is not None:
+        cands.append(detail_top)
+    zmax = max(c[2] for c in cands)
+    high = [c for c in cands if c[2] >= zmax - TOP_SLACK]
+    if near_xy is None:
+        return max(high, key=lambda c: c[2])
+    return min(high, key=lambda c: math.hypot(c[0] - near_xy[0], c[1] - near_xy[1]))
 
 
 def _label(name, geom, height_at, kind, tops=None, detail_top=None):
@@ -2516,7 +2526,7 @@ def _label(name, geom, height_at, kind, tops=None, detail_top=None):
         fc = shapely.minimum_bounding_circle(geom).centroid
         lab["fit"] = [round(fc.x - OX, 1), round(-(fc.y - OY), 1), round(float(shapely.minimum_bounding_radius(geom)), 1)]
     if tops is not None:
-        top = roof_top(geom, tops, detail_top)
+        top = roof_top(geom, tops, detail_top, (e, n))
         lab["t"] = round(max(top[2] - ground, 2.0), 1) if top is not None else OPEN_T
         # The sign stands on the highest point (a church tower, a castle keep), not at "x"/"z" somewhere
         # in the footprint: at the height of a 72 m tower but above the nave it hung in the empty sky.

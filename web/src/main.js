@@ -252,9 +252,9 @@ function addLandmarkLabels(list) {
       addLabel(lm.name, new THREE.Vector3(lm.x, lm.y + 12, lm.z), 'place', 'place' + (lm.out ? ' out' : ''),
         () => flyTo(lm, 700));
     } else {
-      // "t": height of the highest roof point (or tower cap) above the anchor; the sign sits just above
+      // "t": height of the highest roof point (or tower cap) above the anchor; the stem ends 1 m above
       // it, at "tx"/"tz" where that point is (the tower of a church, not the middle of its nave)
-      const lift = lm.t != null ? lm.t + 3 : 40;
+      const lift = lm.t != null ? lm.t + 1 : 40;
       lm.label = addLabel(lmLabel(lm), new THREE.Vector3(lm.tx ?? lm.x, lm.y + lift, lm.tz ?? lm.z), 'landmark', '',
         () => app.showLandmark(lm), { lm });
     }

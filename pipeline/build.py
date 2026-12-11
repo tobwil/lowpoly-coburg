@@ -242,6 +242,31 @@ def has_windows(function, height):
     return False
 
 
+def sign_spot(roofs, cx, cy, flat):
+    """Where a sign stands on a building (x, y, z): on its highest part (the tower of a church, not the
+    middle of the nave), and there in the middle of the ridge or the flat roof rather than at one end of
+    it. roofs: LoD2 roof polygons (rings of x, y, z)."""
+    if not roofs:
+        return float(cx), float(cy), float(flat)
+    pts = np.vstack([r[0] for r in roofs])
+    zmax = float(pts[:, 2].max())
+    hi = pts[pts[:, 2] >= zmax - 0.5]
+    mx, my = hi[:, :2].mean(0)
+    # the middle of the highest points, if a roof there is (nearly) as high: two ends of one ridge, the
+    # corners of a flat roof; not the gap between two towers
+    for r in roofs:
+        ring = r[0]
+        if ring[:, 2].max() < zmax - 0.5 or len(ring) < 3 or not Polygon(ring[:, :2]).buffer(0.3).contains(shapely.Point(mx, my)):
+            continue
+        a = np.c_[ring[:, 0], ring[:, 1], np.ones(len(ring))]
+        k, *_ = np.linalg.lstsq(a, ring[:, 2], rcond=None)
+        z = float(k[0] * mx + k[1] * my + k[2])
+        if z >= zmax - 1.0:
+            return float(mx), float(my), min(z, zmax)
+    i = int(np.argmin(np.hypot(hi[:, 0] - mx, hi[:, 1] - my)))
+    return float(hi[i, 0]), float(hi[i, 1]), float(hi[i, 2])
+
+
 def load_buildings(poly):
     tree, opolys, ocols = osm_building_colours()
     lod0, lod1 = MeshAcc(), MeshAcc()
@@ -251,7 +276,7 @@ def load_buildings(poly):
     age = ages.Ages()  # year built per building, for the time slider
     old = altstadt.Altstadt(load_osm()[0])
     glass_i, chimney_i = PAL(altstadt.hexrgb(altstadt.GLASS)), PAL(altstadt.hexrgb(altstadt.CHIMNEY))
-    tops = []  # (x, y, z) of the highest roof point per building, so a sign can stand right on top of it
+    tops = []  # per building: centre x, y, highest roof point z and where it is (x, y), for the signs
     walls = []  # (footprint xy, highest roof point) per building: what stands between a camera and a landmark
     keepout = defaultdict(list)  # chunk -> polygons (UTM xy) where no tree may stand
 
@@ -296,10 +321,8 @@ def load_buildings(poly):
             zroof_max = max(z.max() for z in roof_z) if roof_z else zmin + 3
             zroof_mean = float(np.mean(np.concatenate(roof_z))) if roof_z else zmin + 3
             height = zroof_max - zmin
-            # where the roof is highest (a tower on a church, not the middle of the nave): the sign stands there
-            roof_pts = np.vstack([r[0] for k, r in surfaces if k == "RoofSurface"]) if roof_z else None
-            tx, ty = roof_pts[roof_pts[:, 2].argmax(), :2] if roof_pts is not None else (cx, cy)
-            tops.append((float(tx), float(ty), float(zroof_max)))
+            tx, ty, tz = sign_spot([r for k, r in surfaces if k == "RoofSurface"], cx, cy, zmin + 3)
+            tops.append((cx, cy, tz, tx, ty))
             walls.append((max(ground, key=len)[:, :2] if ground else pts[:, :2], float(zroof_max)))
 
             # colours: landmark override > OSM tags > deterministic palette
@@ -394,7 +417,7 @@ def load_buildings(poly):
         area = np.abs(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0])
         for tri in t[area > 0.02]:
             keep(tri)
-    return lod0, lod1, count, (np.array(tops).reshape(-1, 3), lm.detail_tops, walls), keepout
+    return lod0, lod1, count, (np.array(tops).reshape(-1, 5), lm.detail_tops, walls), keepout
 
 
 POST = "#7c7f84"
