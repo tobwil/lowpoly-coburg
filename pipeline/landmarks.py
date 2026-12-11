@@ -2235,6 +2235,14 @@ def labels(height_at, tops=None, detail_tops=None, walls=None):
                 view = front_view(name, fp, osm, nodes, ways, utm)
                 if view is not None:
                     lab["view"] = view
+                    if walls and fp.geom_type == "Polygon" and lab.get("fit", [0, 0, 99])[2] < 40:
+                        # houses in lanes: a little along the lane if the house across it hides the front
+                        g = float(height_at(fp.centroid.x, fp.centroid.y))
+                        opts = [(front_pitch(fp, view + math.radians(o), g, lab.get("t", 12.0), walls), o)
+                                for o in range(-60, 61, 15)]
+                        pitch, o = min(opts, key=lambda po: po[0] + 0.3 * math.radians(abs(po[1])))
+                        lab["view"] = round(math.atan2(math.sin(view + math.radians(o)), math.cos(view + math.radians(o))), 3)
+                        lab["pitch"] = pitch
             if year:
                 lab["from"] = year
             out.append(lab)
@@ -2279,6 +2287,7 @@ FRONT = {
     "Veste Coburg": MARKT,               # the side the town sees
     "Schloss Callenberg": (637018.0, 5570900.0),  # from the south, towards Coburg
     "Bahnhof Coburg": (639612.0, 5569728.0),  # Bahnhofsplatz, the station hall faces east
+    "Münzmeisterhaus": "Ketschengasse",  # Ketschengasse 7, the half-timbered front with the oriel
     "Marktplatz": (640039.0, 5569260.0),  # from the Stadthaus side across the square to the Rathaus
 }
 STREETS = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "pedestrian"}
@@ -2289,38 +2298,94 @@ def _scene_az(de, dn):
     return round(math.atan2(de, -dn), 3)
 
 
-def front_view(name, fp, osm, nodes, ways, utm):
+def _nearest_street(fp, ways, utm, name=None, reach=600.0):
+    """Point on the nearest street to a footprint (UTM), and how far it is: any proper street (not a
+    footpath, service road or railway), or only the ways with this name (squares and lanes too)."""
+    c = fp.centroid
+    best = None
+    for nds, tags in ways.values():
+        if name is not None:
+            if tags.get("name") != name or "highway" not in tags:
+                continue
+        elif tags.get("highway") not in STREETS:
+            continue
+        if not nds or nds[0] not in utm:
+            continue
+        x, y = utm[nds[0]]
+        if abs(x - c.x) > reach or abs(y - c.y) > reach:
+            continue
+        cc = way_coords(utm, nds)
+        if cc is None or len(cc) < 2:
+            continue
+        line = LineString(cc)
+        d = line.distance(fp)
+        if best is None or d < best[0]:
+            best = (d, line)
+    if best is None:
+        return None, None
+    q = best[1].interpolate(best[1].project(c))
+    return (q.x, q.y), best[0]
+
+
+def front_view(name, fp, osm, nodes, ways, utm, street=None):
+    """Compass heading (scene azimuth) from which the camera sees the main front. In this order: a
+    standpoint or street from FRONT, the OSM main entrance, the street of the address (OSM addr:street,
+    or the one given), other OSM entrances, the nearest street."""
     c = fp.centroid
     target = FRONT.get(name)
-    if target is None and osm is not None and osm[0] == "way" and osm[1] in ways:
+    if isinstance(target, str):
+        target, _ = _nearest_street(fp, ways, utm, target)
+    tags = {}
+    ent = []
+    if osm is not None and osm[0] == "way" and osm[1] in ways:
+        tags = ways[osm[1]][1]
         ent = [nodes[nd] for nd in ways[osm[1]][0] if nd in nodes and nodes[nd][2].get("entrance")]
-        main = [x for x in ent if x[2].get("entrance") == "main"] or ent
-        if main:
-            pts = np.array([to_utm(lon, lat) for lon, lat, _ in main])
-            target = tuple(pts.mean(0))
-    if target is None:  # nearest proper street (not a footpath, service road or railway)
-        best = None
-        for nds, tags in ways.values():
-            if tags.get("highway") not in STREETS or not nds or nds[0] not in utm:
-                continue
-            x, y = utm[nds[0]]
-            if abs(x - c.x) > 600 or abs(y - c.y) > 600:
-                continue
-            cc = way_coords(utm, nds)
-            if cc is None or len(cc) < 2:
-                continue
-            line = LineString(cc)
-            d = line.distance(fp)
-            if best is None or d < best[0]:
-                best = (d, line)
-        if best is None:
-            return None
-        q = best[1].interpolate(best[1].project(c))
-        target = (q.x, q.y)
+    main = [x for x in ent if x[2].get("entrance") == "main"]
+    if target is None and main:
+        target = tuple(np.array([to_utm(lon, lat) for lon, lat, _ in main]).mean(0))
+    street = street or tags.get("addr:street")
+    if target is None and street:
+        q, d = _nearest_street(fp, ways, utm, street)
+        if q is not None and d < 40.0:  # "Park 6" is an address, not the lane in front of the door
+            target = q
+    if target is None and ent:
+        target = tuple(np.array([to_utm(lon, lat) for lon, lat, _ in ent]).mean(0))
+    if target is None:
+        target, _ = _nearest_street(fp, ways, utm)
+    if target is None:
+        return None
     de, dn = target[0] - c.x, target[1] - c.y
     if math.hypot(de, dn) < 1.0:
         return None
     return _scene_az(de, dn)
+
+
+def front_pitch(fp, view, ground, t, walls, reach=80.0):
+    """Elevation angle at which the camera, looking from "view", sees the front of a house over the
+    row of houses across the lane: from where the view passes the opposite roofs it still reaches the
+    middle of the front. Wide squares give a low angle, narrow lanes a steeper one."""
+    de, dn = math.sin(view), -math.cos(view)
+    c = fp.centroid
+    ring = np.asarray(fp.exterior.coords)
+    s0 = float(((ring[:, 0] - c.x) * de + (ring[:, 1] - c.y) * dn).max())  # the front, along the view
+    half = min(max(math.sqrt(fp.area) / 2, 4.0), 15.0)
+    lane = LineString([(c.x + de * (s0 + 0.5), c.y + dn * (s0 + 0.5)),
+                       (c.x + de * (s0 + reach), c.y + dn * (s0 + reach))]).buffer(half, cap_style="flat")
+    x0, y0, x1, y1 = lane.bounds
+    mid = 0.4 * min(t, 20.0)
+    pitch = 0.45
+    for xy, top in walls:
+        if xy[:, 0].max() < x0 or xy[:, 0].min() > x1 or xy[:, 1].max() < y0 or xy[:, 1].min() > y1 or len(xy) < 3:
+            continue
+        poly = Polygon(xy).buffer(0)
+        if poly.is_empty or not poly.intersects(lane) or poly.intersection(fp).area > 0.3 * poly.area:
+            continue
+        cut = np.asarray(poly.intersection(lane).envelope.exterior.coords) if poly.intersection(lane).area > 0.5 else None
+        if cut is None:
+            continue
+        d = float(((cut[:, 0] - c.x) * de + (cut[:, 1] - c.y) * dn).min()) - s0
+        pitch = max(pitch, math.atan2(top - ground - mid, max(d, 2.0)))
+    return round(min(pitch, 0.85), 3)
 
 
 def _open_view(e, n, ground, walls, face=None, reach=45.0):
