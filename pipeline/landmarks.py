@@ -12,7 +12,7 @@ import math
 
 import numpy as np
 import shapely
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 from geo import BASE_H, OX, OY, to_utm
 from osm import assemble_rings, load_osm, way_coords
@@ -2217,20 +2217,27 @@ def built(lm):
     return int(lm.get("built", 0)) if lm else 0
 
 
-def labels(height_at, tops=None, detail_tops=None):
+def labels(height_at, tops=None, detail_tops=None, walls=None):
     """Label anchors. "t" is how far the highest roof (or tower cap) rises above the anchor, so the
     map can put the sign just above the building instead of at a fixed height. "from": the year the
-    landmark exists from (time slider), left out when it was always there."""
+    landmark exists from (time slider), left out when it was always there. "view": the compass
+    direction (scene azimuth, radians) the camera looks from when the landmark is clicked, so that
+    it shows the main front with the entrance."""
     out = []
-    items = [(lm["label"], footprint(*lm["osm"]), lm.get("label_from", built(lm))) for lm in LANDMARKS if lm["label"]]
-    items += [(n, footprint(*o), y) for n, o, y in LABEL_ONLY]
-    for name, fp, year in items:
+    nodes, ways, rels, utm = load_osm()
+    items = [(lm["label"], lm["osm"], lm.get("label_from", built(lm))) for lm in LANDMARKS if lm["label"]]
+    items += [(n, o, y) for n, o, y in LABEL_ONLY]
+    for name, osm, year in items:
+        fp = footprint(*osm)
         if fp is not None:
             lab = _label(name, fp, height_at, "landmark", tops, (detail_tops or {}).get(name))
+            if name in FRONT or name not in {n for n, _, _ in LABEL_ONLY}:  # parks: keep the heading
+                view = front_view(name, fp, osm, nodes, ways, utm)
+                if view is not None:
+                    lab["view"] = view
             if year:
                 lab["from"] = year
             out.append(lab)
-    nodes, ways, rels, utm = load_osm()
     for name, nid, year, t in SMALL_LABELS:
         if nid in nodes:
             lon, lat, _ = nodes[nid]
@@ -2238,16 +2245,110 @@ def labels(height_at, tops=None, detail_tops=None):
             lab = _label(name, Point(e, n), height_at, "landmark")
             lab["t"] = t
             lab["fit"] = [lab["x"], lab["z"], 6.0]
+            # framed close up and from low down: from the front of the figure, or the most open side of the lane
+            mon = next((m for m in MONUMENTS if m.get("osm") == nid), {})
+            face = mon.get("face") if isinstance(mon.get("face"), tuple) else None
+            lab["small"] = True
+            lab["view"], lab["pitch"] = _open_view(e, n, float(height_at(e, n)), walls, face)
             if year:
                 lab["from"] = year
             out.append(lab)
     for lon, lat, tags in nodes.values():
         if tags.get("railway") == "station" and tags.get("name", "").startswith("Coburg"):
             e, n = to_utm(lon, lat)
-            lab = _label("Bahnhof " + tags["name"], Point(e, n), height_at, "landmark", tops)
+            name = "Bahnhof " + tags["name"]
+            lab = _label(name, Point(e, n), height_at, "landmark", tops)
             lab["from"] = STATIONS_FROM.get(tags["name"], 1858)
+            view = front_view(name, Point(e, n), None, nodes, ways, utm)
+            if view is not None:
+                lab["view"] = view
             out.append(lab)
     return out
+
+
+# Where people stand to see a landmark's main front (UTM east, north): squares, the street in front of
+# a gate on the town side, the forecourt of a station. Others: the OSM main entrance, else the street.
+MARKT = (640039.0, 5569194.5)
+SCHLOSSPLATZ = (640262.0, 5569267.0)
+FRONT = {
+    "Schloss Ehrenburg": SCHLOSSPLATZ,     # north wing with the gate faces the Schlossplatz
+    "Rathaus": MARKT, "Stadthaus": MARKT,
+    "Landestheater": SCHLOSSPLATZ, "Palais Edinburgh": SCHLOSSPLATZ, "Arkaden": SCHLOSSPLATZ,
+    "Spitaltor": MARKT, "Judentor": MARKT, "Ketschentor": MARKT,  # seen from the old town
+    "Gymnasium Casimirianum": (640100.0, 5568990.0),  # from the south of the Kirchhof, the tower of St. Moriz to the side
+    "Veste Coburg": MARKT,               # the side the town sees
+    "Schloss Callenberg": (637018.0, 5570900.0),  # from the south, towards Coburg
+    "Bahnhof Coburg": (639612.0, 5569728.0),  # Bahnhofsplatz, the station hall faces east
+    "Marktplatz": (640039.0, 5569260.0),  # from the Stadthaus side across the square to the Rathaus
+}
+STREETS = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "pedestrian"}
+
+
+def _scene_az(de, dn):
+    """Map camera azimuth for a camera standing in direction (de, dn) (UTM) of what it looks at."""
+    return round(math.atan2(de, -dn), 3)
+
+
+def front_view(name, fp, osm, nodes, ways, utm):
+    c = fp.centroid
+    target = FRONT.get(name)
+    if target is None and osm is not None and osm[0] == "way" and osm[1] in ways:
+        ent = [nodes[nd] for nd in ways[osm[1]][0] if nd in nodes and nodes[nd][2].get("entrance")]
+        main = [x for x in ent if x[2].get("entrance") == "main"] or ent
+        if main:
+            pts = np.array([to_utm(lon, lat) for lon, lat, _ in main])
+            target = tuple(pts.mean(0))
+    if target is None:  # nearest proper street (not a footpath, service road or railway)
+        best = None
+        for nds, tags in ways.values():
+            if tags.get("highway") not in STREETS or not nds or nds[0] not in utm:
+                continue
+            x, y = utm[nds[0]]
+            if abs(x - c.x) > 600 or abs(y - c.y) > 600:
+                continue
+            cc = way_coords(utm, nds)
+            if cc is None or len(cc) < 2:
+                continue
+            line = LineString(cc)
+            d = line.distance(fp)
+            if best is None or d < best[0]:
+                best = (d, line)
+        if best is None:
+            return None
+        q = best[1].interpolate(best[1].project(c))
+        target = (q.x, q.y)
+    de, dn = target[0] - c.x, target[1] - c.y
+    if math.hypot(de, dn) < 1.0:
+        return None
+    return _scene_az(de, dn)
+
+
+def _open_view(e, n, ground, walls, face=None, reach=45.0):
+    """How the map's camera frames a small landmark between the houses: the compass direction (scene
+    azimuth) and the elevation angle at which the view passes over the first house in a 5 m wide
+    lane. Lower angles win; in front of the figure (face, UTM east/north) counts extra."""
+    near = []
+    for xy, top in walls or []:
+        if np.abs(xy[:, 0] - e).min() < reach + 30 and np.abs(xy[:, 1] - n).min() < reach + 30 and len(xy) >= 3:
+            poly = Polygon(xy).buffer(0)
+            if not poly.is_empty and poly.distance(Point(e, n)) < reach:
+                near.append((poly, top - ground))
+    here = Point(e, n)
+    best = None
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        de, dn = math.sin(a), -math.cos(a)  # scene azimuth a: camera at x = sin a, z = cos a, and north is -z
+        lane = LineString([(e + 1.5 * de, n + 1.5 * dn), (e + reach * de, n + reach * dn)]).buffer(2.5, cap_style="flat")
+        pitch = 0.35
+        for poly, h in near:
+            if poly.intersects(lane):
+                d = max(here.distance(poly.intersection(lane)), 1.5)
+                pitch = max(pitch, math.atan2(h + 1.5 - 2.0, d))  # over the roof, seen from 2 m up the landmark
+        front = (de * face[0] + dn * face[1]) if face else 0.0
+        score = pitch - 0.12 * front
+        if best is None or score < best[0]:
+            best = (score, a, pitch)
+    return round(best[1], 3), round(min(best[2], 1.1), 3)
 
 
 OPEN_T = 8.0  # squares and parks: the sign floats this far above the ground
