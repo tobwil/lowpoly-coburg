@@ -81,10 +81,14 @@ LANDMARKS = [
      "dachreiter": True},
     # Bürglaß-Schlösschen (Coburg-Buerglass-Schloss.jpg): yellow, red tiles, balcony on four white columns
     {"key": "buerglass", "label_from": 1794, "label": "Bürglaß-Schlösschen", "osm": ("way", 254993676), "wall": "#e0bc62",
-     "roof": "#ad4632", "portico": True},
+     "roof": "#ad4632", "portico": True, "dormers": True,
+     # white-framed windows on the yellow render (two storeys), three dormers on the roof
+     "openings": {"storey": 3.9, "spacing": 3.0, "trim": "#f4f1ea"}},
     # Casimirianum (Coburg-Casimirianum.jpg): ochre sandstone, tile roof, Renaissance gables with pinnacles
     {"key": "casimir", "built": 1601, "label": "Gymnasium Casimirianum", "osm": ("way", 23696949), "wall": "#c9aa7c",
-     "roof": "#94493a", "gable_pinnacles": "#d9c6a0"},
+     "roof": "#94493a", "gable_pinnacles": "#d9c6a0",
+     # three storeys of paired cross windows in dark frames on light sandstone surrounds
+     "openings": {"storey": 4.2, "spacing": 3.3, "trim": "#e0cfa8", "glass": "#26292f"}},
     # Palais Edinburgh (Edinburgh-Palais.jpg): light sandstone, slate roof
     {"key": "edinburgh", "built": 1845, "label": "Palais Edinburgh", "osm": ("way", 28279152), "wall": "#dccfb4", "roof": "#56595f",
      "openings": {"storey": 4.0, "spacing": 2.7}},
@@ -95,8 +99,11 @@ LANDMARKS = [
     {"key": "reithalle", "built": 1852, "label": "Reithalle", "osm": ("way", 28315970), "wall": "#ab9a7e", "roof": "#5a5d64",
      "turrets": (640290.0, 5569280.0)},
     # Münzmeisterhaus (Coburg-Ketschengasse7.jpg): sandstone arcade ground floor, timber frame above
+    # three storeys: red sandstone ground floor with six round arches to the lane, two jutting
+    # half-timbered storeys with rows of windows, steep tile roof with dormers
     {"key": "muenz", "label": "Münzmeisterhaus", "osm": ("way", 90531828), "wall": "#f2eee4", "roof": "#8e4a38",
-     "fachwerk": True, "no_windows": True},
+     "fachwerk": {"stone": "#9a7a62", "arcades": 6, "storey": 3.0, "jetty": 0.25, "ground": 4.2},
+     "front_street": "Ketschengasse", "no_windows": True},
     # Naturkundemuseum (Hofgartenmai_34.jpg): cream render, red tile roofs
     {"key": "natur", "built": 1912, "label": "Naturkundemuseum", "osm": ("way", 28315237), "wall": "#efe6c9", "roof": "#b2503a",
      "openings": {"storey": 3.8, "spacing": 2.6, "trim": "#f7f2e4"},
@@ -1186,15 +1193,20 @@ def _beam(out, p, u, n, x0, z0, x1, z1, w):
     _tri(out, v[0], v[2], v[3])
 
 
-def fachwerk(parts, sh, front_pt):
-    """Timber frame on the upper floors (dark posts, rails, St. Andrew's crosses) over a sandstone ground
-    floor; on the street front the ground floor opens in round-arched arcades (Lauben)."""
-    _, wood = parts("#4a3428")
-    _, stone = parts("#b3a184")
+def fachwerk(parts, sh, front_pt, cfg=None):
+    """Timber frame on the upper floors (dark posts, rails, St. Andrew's crosses, windows with light
+    frames between the posts) over a sandstone ground floor; on the street front the ground floor opens
+    in round-arched arcades (Lauben) and each upper storey juts out a little over the one below.
+    cfg (dict, optional): "stone" colour, "arcades" count on the front, "storey" height, "jetty" (m)."""
+    cfg = cfg if isinstance(cfg, dict) else {}
+    _, wood = parts("#3f2c22")
+    _, stone = parts(cfg.get("stone", "#b3a184"))
     _, dark = parts("#2f2b27")
+    _, glass = parts("#2c2f36")
+    _, frame = parts("#efe9dc")
     a, b, uf, nf = shell_front(sh, toward=front_pt)
     zg = sh.ground
-    storey = 2.9
+    storey = cfg.get("storey", 2.9)
     for w in _walls(sh):
         if w["L"] < 3.0:
             continue
@@ -1203,29 +1215,44 @@ def fachwerk(parts, sh, front_pt):
         ends = [r[t < w["L"] * 0.1][:, 2].max(), r[t > w["L"] * 0.9][:, 2].max()]
         top = float(min(ends))  # eaves line of this wall (a gable's triangle above stays plain)
         g0 = max(w["z0"], zg)
-        ground_top = g0 + 3.8
+        ground_top = g0 + cfg.get("ground", 3.8)
+        front = np.dot(w["n"], nf) > 0.9 and w["L"] > 8
         _face_quad(stone, w["a"] + w["u"] * w["L"] / 2, w["u"], w["L"] / 2, w["z0"], ground_top, 0.04, w["n"])
         if top - ground_top < 2.0:
             continue
         n_post = max(2, int(round(w["L"] / 1.3)))
         xs = np.linspace(0.1, w["L"] - 0.1, n_post + 1)
         zs = list(np.arange(ground_top, top - 0.5, storey)) + [top - 0.15]
-        for z in zs:
-            _beam(wood, w["a"], w["u"], w["n"], 0.0, z, w["L"], z, 0.24)
-        for x in xs:
-            _beam(wood, w["a"], w["u"], w["n"], x, ground_top, x, top - 0.15, 0.18)
+        jet = cfg.get("jetty", 0.0) if front else 0.0
         for k, z in enumerate(zs[:-1]):
+            off = jet * (k + 1)  # the storey's frame stands this far out from the wall
+            if off > 0:  # the jutting storey: a light infill slab with a dark sill beam below
+                obox(frame, w["a"] + w["u"] * w["L"] / 2, w["u"], w["n"], w["L"], 0.0, off, z, min(zs[k + 1], top - 0.15))
+                _beam(wood, w["a"] + w["n"] * off, w["u"], w["n"], 0.0, z + 0.1, w["L"], z + 0.1, 0.32)
+        for k, z in enumerate(zs):
+            off = jet * (k + 1 if k < len(zs) - 1 else k)
+            pa = w["a"] + w["n"] * off
+            _beam(wood, pa, w["u"], w["n"], 0.0, z, w["L"], z, 0.24)
+            if k == len(zs) - 1:
+                continue
             z2 = min(zs[k + 1], top - 0.15)
+            for x in xs:
+                _beam(wood, pa, w["u"], w["n"], x, z, x, z2, 0.18)
             for j in range(len(xs) - 1):
                 if (j + k) % 3 == 1:  # Andreaskreuz in every third panel
-                    _beam(wood, w["a"], w["u"], w["n"], xs[j], z, xs[j + 1], z2, 0.14)
-                    _beam(wood, w["a"], w["u"], w["n"], xs[j], z2, xs[j + 1], z, 0.14)
+                    _beam(wood, pa, w["u"], w["n"], xs[j], z, xs[j + 1], z2, 0.14)
+                    _beam(wood, pa, w["u"], w["n"], xs[j], z2, xs[j + 1], z, 0.14)
+                elif z2 - z > 2.0:  # windows in the other panels
+                    c = pa + w["u"] * (xs[j] + xs[j + 1]) / 2
+                    hw = (xs[j + 1] - xs[j]) * 0.36
+                    _face_quad(frame, c, w["u"], hw + 0.1, z + 0.75, z + 2.15, 0.1, w["n"])
+                    _face_quad(glass, c, w["u"], hw, z + 0.85, z + 2.05, 0.16, w["n"])
         # arcades on the street front
-        if abs(np.dot(w["n"], nf)) > 0.9 and np.dot(w["n"], nf) > 0 and w["L"] > 8:
-            nb = max(3, int(round(w["L"] / 4.0)))
+        if front:
+            nb = cfg.get("arcades") or max(3, int(round(w["L"] / 4.0)))
             for j in range(nb):
                 c = w["a"] + w["u"] * w["L"] * (j + 0.5) / nb
-                _arch(dark, c, w["u"], w["n"], w["L"] / nb * 0.72, 3.3, g0, 0.2, pointed=False, k=3)
+                _arch(dark, c, w["u"], w["n"], w["L"] / nb * 0.72, ground_top - g0 - 0.6, g0, 0.2, pointed=False, k=3)
 
 
 def gable_pinnacles(parts, sh, colour):
@@ -1281,6 +1308,25 @@ def front_turrets(parts, sh, toward):
     # screen wall between the turrets with merlons
     zt = top - 0.4
     obox(wall, (p0 + p1) / 2 + n * 0.1, u, n, L - 2 * r, -0.9, 0.0, g - 1.0, zt)
+    # front (Coburg-Schlossplatz3.jpg): pointed portal on a stepped frame, three lancets and a roundel above
+    _, dark = parts("#2b2a2c")
+    _, trim = parts("#c7b796")
+    mid = (p0 + p1) / 2 + n * 0.1
+    h = zt - g
+    _arch(trim, mid, u, n, 4.2, min(6.2, h * 0.38), g, 0.06, pointed=True, k=4)
+    _arch(dark, mid, u, n, 3.2, min(5.4, h * 0.33), g, 0.14, pointed=True, k=4)
+    zw = g + h * 0.5
+    for dx in (-1.25, 0.0, 1.25):
+        _arch(trim, mid + u * dx, u, n, 1.05, h * 0.2 + 0.3, zw - 0.15, 0.06, pointed=True, k=3)
+        _arch(dark, mid + u * dx, u, n, 0.75, h * 0.2, zw, 0.14, pointed=True, k=3)
+    zr = g + h * 0.4
+    for ring_r, col, off in ((0.95, trim, 0.06), (0.7, dark, 0.14)):
+        pts = [mid + u * math.cos(2 * math.pi * k / 10) * ring_r for k in range(10)]
+        zs = [zr + math.sin(2 * math.pi * k / 10) * ring_r for k in range(10)]
+        for k in range(10):
+            a1, a2 = pts[k] + n * off, pts[(k + 1) % 10] + n * off
+            _tri(col, (*(mid + n * off), zr), (*a1, zs[k]), (*a2, zs[(k + 1) % 10]))
+            _tri(col, (*(mid + n * off), zr), (*a2, zs[(k + 1) % 10]), (*a1, zs[k]))
     k = int((L - 2 * r) // 1.4)
     for j in range(k):
         if j % 2 == 0:
@@ -1643,7 +1689,9 @@ def details_features(fp, sh, parts, lm):
     if lm.get("dormers"):
         dormers(parts, sh)
     if lm.get("fachwerk"):
-        fachwerk(parts, sh, street_point(fp))
+        front = lm.get("front_street")
+        fp_front = _nearest_street(fp, load_osm()[1], load_osm()[3], front)[0] if front else None
+        fachwerk(parts, sh, fp_front or street_point(fp), lm["fachwerk"])
     if lm.get("gable_pinnacles"):
         gable_pinnacles(parts, sh, lm["gable_pinnacles"])
     if lm.get("turrets"):
