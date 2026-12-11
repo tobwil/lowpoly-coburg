@@ -1,6 +1,7 @@
 // Kindermodus: the tours told by Hannes, the (made-up) watchman of the Spitaltor, with a riddle and a badge per stop.
 // Texts come from pipeline/tours_kids.json (tour.kids, stop.kids). Badges are kept in localStorage only.
 import { t, pick, lang } from './i18n.js';
+import { track } from './analytics.js';
 import { h, ico } from './sheet.js';
 import { lmName } from './places.js';
 import { imageFile, sendImage, canShareFiles, linkFor } from './share.js';
@@ -63,7 +64,7 @@ export function riddleCard(app, tour, i, rerender) {
     return h('button', {
       class: cls, disabled: solved || wrong.has(n),
       on: { click: () => {
-        if (right) { earn(tour, i); fresh = key; } else { wrong.add(n); tried.set(key, wrong); }
+        if (right) { earn(tour, i); fresh = key; track('Abzeichen', { tour: tour.id, station: String(i + 1) }); } else { wrong.add(n); tried.set(key, wrong); }
         rerender();
         app.sheet.announce(right ? `${t('riddleRight')} ${k.badge}` : t('riddleWrong', { hint: k.hint }));
       } },
@@ -201,9 +202,10 @@ function badgeShareBtn(tour, i) {
   const key = `${tour.id}/${i}/${lang}`;
   if (!badgePics.has(key)) badgePics.set(key, imageFile(badgeCanvas(tour, stop), (lang === 'en' ? 'badge' : 'abzeichen') + '.png'));
   const files = canShareFiles();
-  return h('button', { class: 'btn', style: 'margin-top:8px', on: { click: () => sendImage(badgePics.get(key), {
-    title: 'Coburg · ' + pick(stop.kids).badge, text: t('badgeBrag', { b: pick(stop.kids).badge }), url: tourLink(tour),
-  }) } }, files ? null : ico('⬇ '), t('badgeShare') + (files ? '…' : ''));
+  return h('button', { class: 'btn', style: 'margin-top:8px', on: { click: () => {
+    track('Teilen', { wie: 'Abzeichen', was: 'tour-' + tour.id });
+    sendImage(badgePics.get(key), { title: 'Coburg · ' + pick(stop.kids).badge, text: t('badgeBrag', { b: pick(stop.kids).badge }), url: tourLink(tour) });
+  } } }, files ? null : ico('⬇ '), t('badgeShare') + (files ? '…' : ''));
 }
 
 let certPic = null, certTimer = 0;
@@ -212,12 +214,14 @@ function prepCert(tour, name) {
   certPic.for = name.trim();
 }
 function shareCert(tour, name) {
+  track('Urkunde', { art: 'teilen', tour: tour.id }); // never the name
   clearTimeout(certTimer);
   if (!certPic || certPic.for !== name.trim()) prepCert(tour, name);
   sendImage(certPic, { title: t('certTitle'), text: t('certBrag', { tour: pick(tour.kids).title }), url: tourLink(tour) });
 }
 
-function downloadCert(tour, name) {
+function downloadCert(tour, name, counted) {
+  if (!counted) track('Urkunde', { art: 'laden', tour: tour.id });
   const a = document.createElement('a');
   a.href = certCanvas(tour, name.trim()).toDataURL('image/png');
   a.download = (lang === 'en' ? 'watchman-certificate' : 'tuermer-urkunde') + '.png';
@@ -225,9 +229,10 @@ function downloadCert(tour, name) {
 }
 
 function printCert(tour, name) {
+  track('Urkunde', { art: 'drucken', tour: tour.id });
   const url = certCanvas(tour, name.trim()).toDataURL('image/png');
   const w = window.open('', '_blank');
-  if (!w) return downloadCert(tour, name);
+  if (!w) return downloadCert(tour, name, true);
   w.document.write(`<!doctype html><title>${t('certTitle')}</title><style>@page{size:A4 landscape;margin:10mm}body{margin:0}img{width:100%}</style><img src="${url}" onload="setTimeout(()=>print(),50)">`);
   w.document.close();
 }

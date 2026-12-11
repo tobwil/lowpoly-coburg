@@ -1,4 +1,5 @@
 // Visitor views: landmark cards, points of interest with filters and a getting-here section (parking, train, bus).
+import { track } from './analytics.js';
 import { t, pick, lang } from './i18n.js';
 import { h, ico, paragraphs, extLink } from './sheet.js';
 import { existsIn } from './timetravel.js';
@@ -114,6 +115,7 @@ export class LandmarkVoice {
       this.lang = lang;
     }
     if (this.app.tourPlayer) this.app.tourPlayer.pauseSpeech();
+    if (!this.audio.currentTime || this.audio.ended) track('Vorlesen', { was: 'Wahrzeichen', id: lm.id });
     this.playing = true;
     this.audio.play().catch(() => { this.playing = false; this.redraw(); });
     this.redraw();
@@ -215,7 +217,7 @@ export function placesView(app) {
         const found = search(app, q);
         const ul = h('ul', { class: 'list' });
         for (const r of found.slice(0, 40)) {
-          ul.append(h('li', null, h('button', { on: { click: r.go } },
+          ul.append(h('li', null, h('button', { on: { click: () => { track('Suche', { ziel: r.id }); r.go(); } } }, // the chosen result, never the typed text
             h('span', { class: 'nm' }, r.icon ? ico(r.icon + ' ') : null, r.name),
             h('span', { class: 'rt', text: r.kind }),
             r.sub ? h('span', { class: 'sub', text: r.sub }) : null)));
@@ -292,20 +294,20 @@ function search(app, q) {
   for (const lm of app.landmarks) {
     if (!existsIn(lm, app.year)) continue;
     const s = score(lm.name, lmName(lm));
-    if (s >= 0) out.push({ s, name: lmName(lm), kind: t('one_landmark'), go: () => app.showLandmark(lm, { push: true }) });
+    if (s >= 0) out.push({ s, name: lmName(lm), kind: t('one_landmark'), id: 'Wahrzeichen ' + lm.id, go: () => app.showLandmark(lm, { push: true }) });
   }
   for (const p of app.pois) {
     const s = score(p.n, p.a);
-    if (s >= 0) out.push({ s: s - 0.5, name: p.n, icon: ICON[p.c], kind: t('one_' + p.c), sub: p.a, go: () => app.showPoi(p, { push: true }) });
+    if (s >= 0) out.push({ s: s - 0.5, name: p.n, icon: ICON[p.c], kind: t('one_' + p.c), sub: p.a, id: 'Ort ' + p.id, go: () => app.showPoi(p, { push: true }) });
   }
   for (const tour of app.tours) {
     const tx = pick(tour);
     const s = score(tx.title, tour.de && tour.de.title, tour.en && tour.en.title);
-    if (s >= 0) out.push({ s, name: tx.title, kind: t('one_tour'), go: () => app.startTour(tour, 0, { push: true }) });
+    if (s >= 0) out.push({ s, name: tx.title, kind: t('one_tour'), id: 'Tour ' + tour.id, go: () => app.startTour(tour, 0, { push: true }) });
   }
   for (const pl of app.districts || []) {
     const s = score(pl.name);
-    if (s >= 0) out.push({ s: s - 1, name: pl.name, kind: t('one_district'), go: () => { app.sheet.close(); app.flyTo(pl, 700); } });
+    if (s >= 0) out.push({ s: s - 1, name: pl.name, kind: t('one_district'), id: 'Stadtteil ' + pl.name, go: () => { app.sheet.close(); app.flyTo(pl, 700); } });
   }
   return out.sort((a, b) => b.s - a.s || a.name.localeCompare(b.name, 'de'));
 }

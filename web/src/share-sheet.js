@@ -3,6 +3,7 @@
 import qrcode from 'qrcode-generator';
 import { t, lang, pick } from './i18n.js';
 import { h, ico } from './sheet.js';
+import { track } from './analytics.js';
 import { lmName } from './places.js';
 import { TODAY, EPOCHS, ERA_TEXT } from './eras.js';
 import { root, hashFor, linkFor, imageFile, canShareFiles, sendImage, captionBar } from './share.js';
@@ -108,14 +109,16 @@ export function shareView(app, initial) {
       const files = canShareFiles();
       const card = previewCard(app, target);
       const copyBtn = h('button', { class: 'btn' + (navigator.share ? '' : ' primary'), text: t('copy') });
+      const was = target.kind === 'view' || target.kind === 'start' ? target.kind : target.id; // which target, never the camera position
       copyBtn.addEventListener('click', async () => {
+        track('Teilen', { wie: 'Link kopiert', was });
         try { await navigator.clipboard.writeText(url); } catch { qr.open = true; input.focus(); input.select(); return; } // no clipboard: show the link to copy by hand
         copyBtn.textContent = t('copied');
         setTimeout(() => { copyBtn.textContent = t('copy'); }, 1600);
       });
       const send = navigator.share ? h('button', {
         class: 'btn primary', text: t('shareSend'),
-        on: { click: () => navigator.share({ title: label ? 'MiniCoburg · ' + label : 'MiniCoburg', url }).catch(() => {}) },
+        on: { click: () => { track('Teilen', { wie: 'Senden', was }); navigator.share({ title: label ? 'MiniCoburg · ' + label : 'MiniCoburg', url }).catch(() => {}); } },
       }) : null;
       const sec1 = h('div', { class: 'sec' }, h('label', { for: 'shareTarget', class: 'muted', style: 'display:block;margin-bottom:4px', text: t('shareWhat') }), sel);
       const sec2 = h('div', { class: 'sec' },
@@ -137,7 +140,7 @@ export function shareView(app, initial) {
           thumb,
           h('div', { class: 'actions', style: 'margin-top:8px' }, h('button', {
             class: 'btn',
-            on: { click: () => sendImage(pic, { title: 'MiniCoburg', url: linkFor(here) }) },
+            on: { click: () => { track('Teilen', { wie: 'Bild', was: 'view' }); sendImage(pic, { title: 'MiniCoburg', url: linkFor(here) }); } },
           }, files ? null : ico('⬇ '), t(files ? 'picShare' : 'picSave')))));
       }
 
@@ -148,6 +151,7 @@ export function shareView(app, initial) {
       drawQR(canvas, url, { scale: 4 });
       const dl = h('button', { class: 'btn' }, ico('⬇ '), t('qrDownload'));
       dl.addEventListener('click', () => {
+        track('Teilen', { wie: 'QR-Code', was });
         const big = document.createElement('canvas');
         drawQR(big, url, { scale: 16, caption: label ? 'MiniCoburg · ' + label : 'MiniCoburg' });
         const a = document.createElement('a');

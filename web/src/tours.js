@@ -2,6 +2,7 @@
 import { t, pick, lang } from './i18n.js';
 import { h, ico } from './sheet.js';
 import { lmName } from './places.js';
+import { track } from './analytics.js';
 import { kidsOn, setKidsOn, kidsActive, kidsSpeech, riddleCard, badgeBookView, badgeCount, badgeTotal } from './kids.js';
 
 const AUDIO_BASE = import.meta.env.BASE_URL;
@@ -36,7 +37,7 @@ export function toursListView(app) {
       if (app.tours.some((x) => x.kids)) {
         body.append(h('div', { class: 'sec kidsswitch' },
           h('label', { class: 'check', style: 'display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:bold' },
-            h('input', { type: 'checkbox', checked: kidsOn(), on: { change: (e) => { setKidsOn(e.target.checked); app.sheet.render(); } } }),
+            h('input', { type: 'checkbox', checked: kidsOn(), on: { change: (e) => { setKidsOn(e.target.checked); track('Kindermodus', { an: e.target.checked ? 'ja' : 'nein' }); app.sheet.render(); } } }),
             ico('🧒'), ' ' + t('kidsMode')),
           h('div', { class: 'muted small', style: 'margin-top:2px', text: t('kidsModeHint') })));
       }
@@ -98,6 +99,8 @@ export class TourPlayer {
     const v = this.view(tour);
     this.app.sheet.show(v, { root: !opts.push });
     this.tour = tour;
+    this.finished = false;
+    track('Tour gestartet', { tour: tour.id, kinder: kidsActive(tour) ? 'ja' : 'nein' });
     this.go(i);
   }
 
@@ -116,6 +119,10 @@ export class TourPlayer {
       this.app.select(lm);
     }
     if (this.app.showRoute) this.app.showRoute(tour, this.i);
+    if (this.i === tour.stops.length - 1 && !this.finished) {
+      this.finished = true; // last stop reached: counted once per tour run
+      track('Tour beendet', { tour: tour.id, kinder: kidsActive(tour) ? 'ja' : 'nein' });
+    }
     // keyboard and screen reader: focus stays on "Weiter", the new stop is read out
     const inSheet = this.app.sheet.el.contains(document.activeElement) && document.activeElement !== this.app.sheet.titleEl;
     this.app.sheet.render(true);
@@ -270,7 +277,11 @@ export class TourPlayer {
     if (this.speaking) {
       this.pauseSpeech();
       this.app.sheet.render();
-    } else this.speak();
+    } else {
+      const k = this.tour.id + '/' + this.i;
+      if (this.voiceCounted !== k) { this.voiceCounted = k; track('Vorlesen', { was: 'Tour', tour: this.tour.id, station: String(this.i + 1) }); } // not again on resume
+      this.speak();
+    }
   }
 
   /** pause keeps the position of a recording (also used when a landmark card is read aloud) */

@@ -15,6 +15,7 @@ import { History, TODAY, EPOCHS, existsIn, timeView, tt } from './timetravel.js'
 import { Hints } from './hints.js';
 import { Welcome } from './welcome.js';
 import { setKidsOn } from './kids.js';
+import { track } from './analytics.js';
 
 applyStatic();
 document.title = t('title');
@@ -862,6 +863,14 @@ const activeCats = new Set();
 const parking = new Parking();
 let meta = null;
 function defaultCats() { if (!activeCats.size) { activeCats.add('museum'); activeCats.add('info'); } }
+let eraCountTimer = 0;
+// statistics: links to other sites (routes, museums, tickets), counted by host name only
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a || !/^https?:/.test(a.href)) return;
+  const host = new URL(a.href).hostname;
+  if (host !== location.hostname) track('Link nach außen', { ziel: /google\.[a-z.]+$/.test(host) && a.href.includes('/maps') ? 'Google Maps' : host.replace(/^www\./, '') });
+}, { capture: true });
 const app = {
   sheet, flyTo, select, orbit, parking, activeCats,
   landmarks: [], lmByName: new Map(), pois: [], poiCats: [], tours: [],
@@ -891,6 +900,9 @@ const app = {
     badge.hidden = y === TODAY;
     document.getElementById('eraText').textContent = tt('ttBadge', { y });
     if (sheet.current && sheet.current.key === 'time') sheet.render();
+    // statistics: the era someone stays on, not every step while dragging the slider
+    clearTimeout(eraCountTimer);
+    if (y !== TODAY) eraCountTimer = setTimeout(() => track('Zeitreise', { jahr: String(y) }), 1500);
     setHash(sheet.current && sheet.current.share && sheet.current.key !== 'share' ? hashFor(sheet.current.share()) : '');
   },
   showTime(y) {
@@ -902,6 +914,7 @@ const app = {
     // a lost gate opens the latest era it stood in; a newer building brings you back to today
     if (!existsIn(lm, app.year)) app.setYear([...EPOCHS].reverse().find((y) => existsIn(lm, y)) ?? TODAY);
     select(lm);
+    track('Wahrzeichen', { id: lm.id });
     // open the panel first: the camera frames the landmark in the space the panel leaves free
     sheet.show(landmarkView(app, lm), { root: !opts.push });
     if (!opts.keepCamera) frameLandmark(lm);
@@ -911,6 +924,7 @@ const app = {
     flyTo(new THREE.Vector3(p.x, p.y, p.z), p.view != null ? 150 : 260, p.view != null ? { pitch: 0.6, az: p.view } : {});
     activeCats.add(p.c);
     select(p);
+    track('Ort', { art: p.c, id: p.id });
     sheet.show(poiView(app, p), { root: !opts.push });
   },
   startTour(tour, i = 0, opts = {}) { tours.start(tour, i, opts); },
@@ -1070,9 +1084,13 @@ sheet.onChange(() => {
   if (!cur && introLater) { introLater = false; hints.intro(); } else if (!cur) hints.next(); // symbols on the map for the first time: what they mean
 });
 
-function openHash() {
+function openHash(first) {
   const r = resolveHash(app, location.hash);
   if (!r) return;
+  if (first === true) { // arrived with a shared link: which kind of target (no camera coordinates)
+    const it = r.item;
+    track('Geteilter Link', { art: r.kind, id: r.kind === 'time' ? String(it) : it && it.id ? String(it.id) : r.kind });
+  }
   if (r.kind === 'view') { sheet.close(); app.showView(r.item); }
   else if (r.kind === 'time') app.showTime(r.item);
   else if (r.kind === 'lm') app.showLandmark(r.item);
@@ -1083,6 +1101,7 @@ function openHash() {
 window.addEventListener('hashchange', openHash);
 
 onLang(() => {
+  track('Sprache', { sprache: lang });
   compassNorth = null; // relabel the compass button
   tours.stopSpeech(); // the recording is in the old language
   document.title = t('title');
@@ -1138,6 +1157,7 @@ function setupLocator() {
 }
 btnLocate.addEventListener('click', () => {
   if (!loc) return;
+  if (loc.state === 'off') track('Standort'); // only that it was switched on, never the position
   if (loc.state === 'shown' && loc.hasFix) {
     loc.alignHeading = true;
     const d = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target), 120, 400);
@@ -1198,6 +1218,7 @@ function setProgress(f) {
 }
 const welcome = new Welcome((go) => {
   startGo = go;
+  track('Startseite', { knopf: String(go).startsWith('lm:') ? 'Wahrzeichen' : { map: 'Karte', tours: 'Touren', kids: 'Kinder', time: 'Zeitreise' }[go] || String(go) });
   if (mapReady) mapShown();
   else loadingEl.focus({ preventScroll: true }); // the loading screen is what is left: let it be read
 });
@@ -1261,7 +1282,7 @@ async function main() {
   mapReady = true;
   welcome.setProgress(1, true);
   loadingEl.classList.add('done');
-  openHash();
+  openHash(true);
   if (!welcome.isOpen) mapShown();
   parking.poll();
   const historyP = historyLayer.load(BASE + 'history.json').catch((e) => console.warn('history', e));

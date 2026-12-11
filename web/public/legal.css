@@ -13,3 +13,4 @@ ul { padding-left: 20px; }
 address { font-style: normal; margin-bottom: 10px; }
 .muted { color: var(--muted); font-size: 13px; }
 .en { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 12px; }
+input[type="checkbox"] { width: 20px; height: 20px; margin: 0 6px 0 0; vertical-align: -4px; accent-color: var(--ink); }

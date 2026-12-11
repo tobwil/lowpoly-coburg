@@ -14,8 +14,9 @@
 
   <h2>Kurz gesagt</h2>
   <ul>
-    <li>Keine Cookies, kein Tracking, keine Analyse- oder Werbedienste, keine Benutzerkonten.</li>
-    <li>Die Seite lädt keine Inhalte von fremden Servern. Fahrplan-, Echtzeit- und Wetterdaten holt der eigene Server ab; dein Browser spricht nur mit dieser Seite.</li>
+    <li>Keine Cookies, keine Werbung, keine Benutzerkonten.</li>
+    <li>Eine Besucherstatistik mit Umami zählt, welche Teile der Karte genutzt werden (etwa welche Tour gestartet wird), ohne Cookies und ohne IP-Adressen zu speichern. Du kannst sie <a href="#statistik-aus">hier abschalten</a>.</li>
+    <li>Bis auf das Statistik-Script von Umami lädt die Seite keine Inhalte von fremden Servern. Fahrplan-, Echtzeit- und Wetterdaten holt der eigene Server ab.</li>
     <li>Dein Standort bleibt auf deinem Gerät und wird nicht übertragen.</li>
     <li>Teilen läuft über dein Gerät: keine Like- oder Teilen-Knöpfe von Facebook, X und Co., keine Zähler, keine Tracking-Parameter in Links.</li>
     <li>Personenbezogen ist nur, was beim Abruf jeder Website technisch anfällt (z.&nbsp;B. deine IP-Adresse beim Hoster).</li>
@@ -42,37 +43,75 @@
   <p>Das ist nötig, um die Seite auszuliefern und den Betrieb sicher und stabil zu halten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; mein berechtigtes Interesse liegt in einer funktionierenden und sicheren Bereitstellung der Seite. Ich werte diese Daten nicht aus und führe sie nicht mit anderen Daten zusammen.</p>
   <p>Dabei können Daten in die USA übermittelt werden. Netlify ist nach dem EU-U.S. Data Privacy Framework zertifiziert; für diese Übermittlung gilt damit der Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO). Mehr dazu in der <a href="https://www.netlify.com/privacy/">Datenschutzerklärung von Netlify</a>.</p>
 
-  <h2>3. Fahrplan, Echtzeit, Wetter und Parkhäuser</h2>
+  <h2>3. Besucherstatistik mit Umami</h2>
+  <p>Um zu sehen, welche Teile der Karte genutzt werden und was sich verbessern lässt, verwende ich den Statistikdienst Umami (Umami Cloud) der Umami Software, Inc., 28 Geary St, Suite 650 #243, San Francisco, Kalifornien, USA. Beim Aufruf lädt dein Browser dafür ein kleines Script von <code>cloud.umami.is</code> und sendet anschließend Nutzungsdaten dorthin.</p>
+  <p>Erfasst werden:</p>
+  <ul>
+    <li>die aufgerufene Seite (ohne den Teil nach <code>#</code> oder <code>?</code>) und die zuvor besuchte Seite (Referrer),</li>
+    <li>Browser, Betriebssystem, Gerätetyp, Bildschirmgröße und Sprache,</li>
+    <li>das ungefähre Herkunftsland bzw. die Region, abgeleitet aus der IP-Adresse,</li>
+    <li>welche Funktionen genutzt werden, zum Beispiel: Kachel der Startseite, Tour gestartet oder beendet, Kindermodus an oder aus, gelöstes Rätsel (Tour und Station), Urkunde geteilt, geladen oder gedruckt, Vorlesen, geöffnetes Wahrzeichen oder geöffneter Ort, gewählte Epoche der Zeitreise, Teilen (Art und Ziel), Aufruf über einen geteilten Link, Sprachwechsel, Einschalten des Standorts, gewähltes Suchergebnis und Klick auf einen Link zu einer anderen Seite (nur deren Adresse, etwa „Google Maps“).</li>
+  </ul>
+  <p>Nicht erfasst werden: was du ins Suchfeld tippst, der Name auf der Urkunde, dein Standort und die Kameraposition auf der Karte.</p>
+  <p>Umami setzt keine Cookies und legt nichts auf deinem Gerät ab. Deine IP-Adresse wird nicht gespeichert; Umami nutzt sie nur kurz, um das Land zu bestimmen und Seitenaufrufe zu einem Besuch zusammenzufassen. Dafür bildet Umami aus IP-Adresse, Browserkennung und einem regelmäßig wechselnden Zufallswert eine Kennung, die keinen Rückschluss auf dich zulässt. Ich sehe nur zusammengefasste Zahlen, keine einzelnen Personen, und führe die Daten nicht mit anderen Daten zusammen.</p>
+  <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; mein berechtigtes Interesse liegt darin, die Karte anhand ihrer tatsächlichen Nutzung zu verbessern. Umami verarbeitet die Daten in meinem Auftrag (Auftragsverarbeitungsvertrag nach Art. 28 DSGVO). Die Statistik liegt in der EU-Region von Umami Cloud. Weil Umami ein US-Unternehmen ist und Dienstleister wie Cloudflare für die Auslieferung nutzt, lässt sich eine Übermittlung in die USA nicht ganz ausschließen; dafür gelten die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO). Die Statistik bewahre ich auf, solange ich sie für die Weiterentwicklung der Karte brauche. Mehr dazu in der <a href="https://umami.is/privacy">Datenschutzerklärung von Umami</a>.</p>
+  <h3 id="statistik-aus">Statistik abschalten</h3>
+  <p>Du kannst der Statistik jederzeit widersprechen (Art. 21 DSGVO). Ist in deinem Browser „Do Not Track“ eingeschaltet, wird nichts gezählt. Außerdem kannst du sie hier für diesen Browser abschalten; die Seite merkt sich das dann im lokalen Speicher (<code>umami.disabled</code>). Auch ein Inhaltsblocker verhindert die Statistik, die Karte funktioniert trotzdem.</p>
+  <p><label><input type="checkbox" id="statsOn" checked /> Besucherstatistik in diesem Browser erlauben</label></p>
+  <p id="statsState" class="muted" role="status"></p>
+  <noscript><p class="muted">Ohne JavaScript läuft auch die Statistik nicht.</p></noscript>
+
+  <h2>4. Fahrplan, Echtzeit, Wetter und Parkhäuser</h2>
   <p>Verspätungen, Wetter und (sofern verfügbar) freie Parkplätze lädt die Karte über eigene Serverfunktionen dieser Seite (<code>/api/realtime</code>, <code>/api/weather</code>, <code>/api/parking</code>). Diese holen die Daten selbst bei gtfs.de bzw. Open-Meteo ab und speichern sie kurz zwischen. Dabei werden keine Daten über dich an diese Anbieter weitergegeben; sie sehen nur den Server dieser Seite. Live-Wetter ist standardmäßig ausgeschaltet.</p>
 
-  <h2>4. Speicherung auf deinem Gerät</h2>
-  <p>Die Seite setzt keine Cookies. Sie merkt sich im lokalen Speicher deines Browsers (<code>localStorage</code>) nur Einstellungen und Spielstände: die gewählte Sprache (<code>coburg-lang</code>), ob Live-Wetter eingeschaltet ist (<code>coburg-weather</code>), ob der Kindermodus an ist (<code>coburg-kids</code>), die gesammelten Abzeichen (<code>coburg-badges</code>) und den Namen, der auf der Urkunde stehen soll, falls einer eingegeben wurde (<code>coburg-kidname</code>). Diese Werte verlassen dein Gerät nicht. Die Speicherung ist für die von dir gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit über die Einstellungen deines Browsers löschen.</p>
+  <h2>5. Speicherung auf deinem Gerät</h2>
+  <p>Die Seite setzt keine Cookies. Sie merkt sich im lokalen Speicher deines Browsers (<code>localStorage</code>) nur Einstellungen und Spielstände: die gewählte Sprache (<code>coburg-lang</code>), ob Live-Wetter eingeschaltet ist (<code>coburg-weather</code>), ob der Kindermodus an ist (<code>coburg-kids</code>), die gesammelten Abzeichen (<code>coburg-badges</code>) und den Namen, der auf der Urkunde stehen soll, falls einer eingegeben wurde (<code>coburg-kidname</code>). Hast du die Besucherstatistik abgeschaltet, steht das unter <code>umami.disabled</code>. Diese Werte verlassen dein Gerät nicht. Die Speicherung ist für die von dir gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit über die Einstellungen deines Browsers löschen.</p>
 
-  <h2>5. Standort und Kompass</h2>
+  <h2>6. Standort und Kompass</h2>
   <p>Wenn du auf „Standort“ tippst, fragt dein Browser um Erlaubnis, deine Position und gegebenenfalls die Blickrichtung (Kompass) zu nutzen. Nur mit dieser Erlaubnis werden die Daten verwendet, und zwar ausschließlich auf deinem Gerät: für den Positionsmarker, die Drohnenansicht, Entfernungen und das Vorlesen bei Ankunft an einer Tour-Station. Die Position wird weder an mich noch an Dritte übertragen und nicht gespeichert. Die Erlaubnis kannst du in deinem Browser jederzeit widerrufen.</p>
   <p>Wie dein Gerät bzw. Browser die Position ermittelt (etwa über GPS oder einen Ortungsdienst von Apple, Google oder Microsoft), liegt außerhalb dieser Seite und richtet sich nach den Datenschutzbestimmungen des jeweiligen Anbieters.</p>
 
-  <h2>6. Vorlesen der Touren</h2>
+  <h2>7. Vorlesen der Touren</h2>
   <p>Die Sprachaufnahmen der Touren werden von dieser Seite geladen. Gibt es für einen Text keine Aufnahme, nutzt die Karte die Sprachausgabe deines Geräts. Je nach Browser und gewählter Stimme kann der Browserhersteller dafür den vorzulesenden Tourtext an eigene Server senden; dabei geht es nur um den Text der Tour, nicht um Angaben zu deiner Person. Die Aufnahmen wurden vorab mit HeyGen erzeugt; beim Abspielen findet keine Verbindung zu HeyGen statt.</p>
 
-  <h2>7. Teilen</h2>
-  <p>Über „Teilen“ kannst du einen Link, einen QR-Code oder ein Bild der Kartenansicht weitergeben, im Kindermodus auch Abzeichen und Urkunde. Bild, Abzeichen und Urkunde entstehen auf deinem Gerät. Die Karte überträgt dabei nichts an mich oder an Dritte: Sie übergibt Link oder Bild nur an das Teilen-Menü deines Geräts, an die Zwischenablage oder als Download. Wohin du es von dort schickst, entscheidest du; dann gelten die Datenschutzbestimmungen der App, die du dafür wählst. Auf der Urkunde steht nur dann ein Name, wenn du einen eingibst.</p>
+  <h2>8. Teilen</h2>
+  <p>Über „Teilen“ kannst du einen Link, einen QR-Code oder ein Bild der Kartenansicht weitergeben, im Kindermodus auch Abzeichen und Urkunde. Bild, Abzeichen und Urkunde entstehen auf deinem Gerät. Bild, Name und Empfänger überträgt die Karte weder an mich noch an Dritte; die Besucherstatistik (Abschnitt 3) zählt nur, dass und was geteilt wurde. Link oder Bild gehen nur an das Teilen-Menü deines Geräts, an die Zwischenablage oder als Download. Wohin du es von dort schickst, entscheidest du; dann gelten die Datenschutzbestimmungen der App, die du dafür wählst. Auf der Urkunde steht nur dann ein Name, wenn du einen eingibst.</p>
   <p>Geteilte Links zu Wahrzeichen, Touren, Epochen und Orten führen über eine kleine Vorschauseite (<code>/s/…</code>), die sofort zur Karte weiterleitet. Sie enthält Titel, Kurztext und Vorschaubild, damit Messenger und soziale Netzwerke eine Vorschau anzeigen können. Ruft ein Messenger oder dein Gerät diese Vorschau ab, fallen bei Netlify die üblichen technischen Zugriffsdaten an (siehe Abschnitt 2). Die Links enthalten keine Kennungen oder Tracking-Parameter, und es gibt keine eingebundenen Knöpfe oder Skripte sozialer Netzwerke.</p>
 
-  <h2>8. Links zu anderen Seiten</h2>
+  <h2>9. Links zu anderen Seiten</h2>
   <p>Die Karte verlinkt auf andere Websites, etwa Routen in Google Maps, Websites von Museen, Ticketshops, Wikipedia oder GitHub. Eine Verbindung zu diesen Anbietern entsteht erst, wenn du einen Link anklickst. Ab dann gelten deren Datenschutzbestimmungen.</p>
 
-  <h2>9. Kontakt per E-Mail</h2>
+  <h2>10. Kontakt per E-Mail</h2>
   <p>Wenn du mir eine E-Mail schreibst, verarbeite ich deine Adresse und deine Nachricht, um dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO). Ich lösche die Daten, wenn die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>
 
-  <h2>10. Deine Rechte</h2>
+  <h2>11. Deine Rechte</h2>
   <p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21). Eine formlose E-Mail an die oben genannte Adresse genügt.</p>
   <p>Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel beim Bayerischen Landesamt für Datenschutzaufsicht, Promenade 18, 91522 Ansbach, <a href="https://www.lda.bayern.de">www.lda.bayern.de</a>.</p>
 
   <div class="en">
     <h2>Privacy in brief (English)</h2>
-    <p>No cookies, no tracking, no analytics. The site is hosted by Netlify, which processes technical access data such as your IP address to deliver the pages (Art. 6(1)(f) GDPR; Netlify is certified under the EU-U.S. Data Privacy Framework). Timetable, real-time and weather data are fetched by this site's own server, so no data about you reaches those providers. Your settings (language, live weather, kids mode) and the kids' badges are kept in your browser's local storage only. Sharing a link, picture, badge or certificate goes through your device's share menu, clipboard or a download; the map sends nothing to me or to third parties, and there are no social media buttons, counters or tracking parameters. Your location is used only on your device, with your permission, and is never sent or stored. Contact and requests regarding your rights: <a href="mailto:tobias@wilhelm.digital">tobias@wilhelm.digital</a>.</p>
+    <p>No cookies, no ads, no accounts. The site is hosted by Netlify, which processes technical access data such as your IP address to deliver the pages (Art. 6(1)(f) GDPR; Netlify is certified under the EU-U.S. Data Privacy Framework). Timetable, real-time and weather data are fetched by this site's own server, so no data about you reaches those providers. Your settings (language, live weather, kids mode) and the kids' badges are kept in your browser's local storage only. Sharing a link, picture, badge or certificate goes through your device's share menu, clipboard or a download; the picture, any name and the recipient are never sent to me or to third parties (the statistics only count that something was shared), and there are no social media buttons, counters or tracking parameters. Your location is used only on your device, with your permission, and is never sent or stored. Visitor statistics: the site uses Umami Cloud (Umami Software, Inc., USA; data stored in Umami's EU region; data processing agreement and EU standard contractual clauses for any transfer to the USA) to count page views and which features are used, such as starting a tour or opening a landmark. Umami sets no cookies and does not store IP addresses; search text, names, your location and the map's camera position are never counted. Legal basis Art. 6(1)(f) GDPR. Do Not Track is honoured, and you can switch the statistics off for this browser with the checkbox in the German section above. Contact and requests regarding your rights: <a href="mailto:tobias@wilhelm.digital">tobias@wilhelm.digital</a>.</p>
   </div>
 </main>
+<script>
+  // opt-out switch for the visitor statistics (Umami reads localStorage 'umami.disabled')
+  (function () {
+    var box = document.getElementById('statsOn'), out = document.getElementById('statsState');
+    var dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1';
+    function off() { try { return !!localStorage.getItem('umami.disabled'); } catch (e) { return false; } }
+    function show(announce) {
+      box.checked = !off();
+      var txt = dnt ? 'Dein Browser sendet „Do Not Track“: Es wird ohnehin nichts gezählt.'
+        : box.checked ? 'Die Statistik ist in diesem Browser eingeschaltet.' : 'Die Statistik ist in diesem Browser abgeschaltet.';
+      if (announce || dnt || !box.checked) out.textContent = txt;
+    }
+    box.addEventListener('change', function () {
+      try { if (box.checked) localStorage.removeItem('umami.disabled'); else localStorage.setItem('umami.disabled', '1'); }
+      catch (e) { out.textContent = 'Dein Browser erlaubt keinen lokalen Speicher; nutze stattdessen „Do Not Track“ oder einen Inhaltsblocker.'; return; }
+      show(true);
+    });
+    show(false);
+  })();
+</script>
 </body>
 </html>

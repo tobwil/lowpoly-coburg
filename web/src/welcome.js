@@ -4,6 +4,7 @@
 // links (#…, /s/… pages) go straight to the map; "Über" has a button to show it again.
 import { t, lang, setLang, onLang } from './i18n.js';
 import { h } from './sheet.js';
+import { track } from './analytics.js';
 import { VESTE_SVG, WORDMARK } from './logo.js';
 
 const SEEN = 'coburg-welcome';
@@ -132,6 +133,7 @@ export class Welcome {
       this.audio.addEventListener('ended', () => this.stopAudio());
     }
     this.audio.src = BASE + SAMPLE[key][lang];
+    track('Vorlesen', { was: 'Hörprobe Startseite', id: key });
     this.audio.play().catch(() => this.stopAudio());
     this.playing = key;
     this.playState(btn, true);
