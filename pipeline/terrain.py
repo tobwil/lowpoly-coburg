@@ -6,7 +6,7 @@ mask[j, i]  True if the STEP x STEP cell with that NW corner lies inside the cit
 The 10 m grid smooths the ground. Next to buildings it can then rise above the real ground and swallow
 the bottom of the walls (on slopes, at terraces and retaining walls). carve() lowers the grid there until
 the terrain mesh, exactly as the browser triangulates it, lies at or below the DGM1 ground around every
-LoD2 building and around the arcade wings.
+LoD2 building and around the arcade wings (the lowest ground within 2 m, so walls on steps are not buried).
 """
 import functools
 import glob
@@ -36,7 +36,9 @@ def _build():
             arr = page.asarray()
             tie = page.tags[33922].value
         x0, y0 = int(round(tie[3])), int(round(tie[4]))
-        tiles[(x0, y0)] = arr
+        # lowest ground within 2 m: where a building or wall stands on a step (Veste, terraces), the
+        # foot of the wall is on the lower level, and the terrain must not ramp up its face
+        tiles[(x0, y0)] = ndimage.minimum_filter(arr, size=5, mode="nearest")
         h, w = arr.shape
         i0 = max(0, math.ceil((x0 - E0) / STEP))
         i1 = min(nx - 1, (x0 + w - 1 - E0) // STEP)
@@ -119,7 +121,7 @@ def _dgm_at(tiles, e, n):
 
 
 def _carve_samples():
-    """Points along every LoD2 footprint and the arcade wings, 0.3 m and 1.5 m outside (every 1.5 m)."""
+    """Points along every LoD2 footprint and the arcade wings, 0.3, 1.5 and 3.5 m outside (every 1.5 m)."""
     import landmarks
     from osm import load_osm, way_coords
     ns = {"gml": "http://www.opengis.net/gml", "bldg": "http://www.opengis.net/citygml/building/1.0"}
@@ -153,14 +155,14 @@ def _carve_samples():
         if g.is_empty or g.area < 4:
             continue
         for part in getattr(g, "geoms", [g]):
-            for off in (0.3, 1.5):  # at the foot of the wall and a little further out
+            for off in (0.3, 1.5, 3.5):  # at the foot of the wall and a little further out
                 ring = part.buffer(off, join_style=2).exterior
                 d = np.arange(0, ring.length, 1.5)
                 pts.append(shapely.get_coordinates(shapely.line_interpolate_point(ring, d)))
     return np.vstack(pts)
 
 
-def carve(grid, tiles, tol=0.15, max_drop=8.0):
+def carve(grid, tiles, tol=0.15, max_drop=15.0):
     pts = _carve_samples()
     inb = (pts[:, 0] > E0) & (pts[:, 0] < E0 + (grid.shape[1] - 1) * STEP) & \
           (pts[:, 1] < N1) & (pts[:, 1] > N1 - (grid.shape[0] - 1) * STEP)
@@ -171,13 +173,18 @@ def carve(grid, tiles, tol=0.15, max_drop=8.0):
     J, I, W = mesh_weights(pts[:, 0], pts[:, 1], grid.shape)
     g = grid.astype(np.float64)
     orig = g.copy()
-    for it in range(40):
+    for it in range(80):
         ex = (g[J, I] * W).sum(-1) - real - tol
         bad = ex > 0.02
         if not bad.any():
             break
-        # smallest change that fixes each point on its own, the largest request per vertex wins
-        k = ex[bad, None] * W[bad] / (W[bad] ** 2).sum(-1, keepdims=True)
+        # smallest change that fixes each point on its own, the largest request per vertex wins. The
+        # vertices standing above the point's real ground cause the excess, so they are lowered: at a
+        # retaining wall that is the upper side (hidden behind the wall), not the square in front of it
+        Wb = W[bad]
+        r = Wb * np.maximum(g[J[bad], I[bad]] - real[bad, None], 0.0)
+        r = np.where(r.sum(-1, keepdims=True) > 1e-6, r, Wb)
+        k = ex[bad, None] * r / (Wb * r).sum(-1, keepdims=True)
         low = np.zeros_like(g)
         np.maximum.at(low, (J[bad], I[bad]), k)
         g = np.maximum(g - low, orig - max_drop)

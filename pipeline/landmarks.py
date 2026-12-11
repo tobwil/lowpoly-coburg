@@ -535,14 +535,17 @@ def _arch(out, c, u, nrm, w, h, z0, off, pointed=True, k=4):
             ang = math.pi / 2 * t
             x, z = (w / 2) * math.cos(ang), spring + (w / 2) * math.sin(ang)
         pts.append((x, min(z, z0 + h)))
-    left = [(-x, z) for x, z in reversed(pts[2:-1])]
-    pts = pts + left + [(-w / 2, spring)]
-    cx_, cz_ = 0.0, (z0 + spring) / 2
-    n = len(pts)
-    for j in range(n):
-        (x0, z0_), (x1, z1_) = pts[j], pts[(j + 1) % n]
-        p0, p1 = o + u * x0, o + u * x1
-        _tri(out, (*(o + u * cx_), cz_), (*p0, z0_), (*p1, z1_))
+    # jambs as one quad, the head as horizontal strips between the left and right arc points: wide
+    # triangles, because the tiles store positions to 0.1 m and long thin fan triangles then show seams
+    q = [(-w / 2, z0), (w / 2, z0), (w / 2, spring), (-w / 2, spring)]
+    for a_, b_, c_ in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
+        _tri(out, (*(o + u * a_[0]), a_[1]), (*(o + u * b_[0]), b_[1]), (*(o + u * c_[0]), c_[1]))
+    right = pts[2:]
+    for (xa, za), (xb, zb) in zip(right[:-1], right[1:]):
+        pa, pb, ma, mb = o + u * xa, o + u * xb, o - u * xa, o - u * xb
+        _tri(out, (*ma, za), (*pa, za), (*pb, zb))
+        if abs(xb) > 1e-3:
+            _tri(out, (*ma, za), (*pb, zb), (*mb, zb))
 
 
 def details_gate(fp, sh, parts, key):
@@ -958,54 +961,143 @@ def balustrade(out, p0, p1, z, h=1.0, step=1.0):
         prism(out, ngon(c[0], c[1], 0.1, 4, math.atan2(u[1], u[0]) + math.pi / 4), z + 0.12, z + h - 0.16, cap=False)
 
 
+def _slab(out, a, b, za0, za1, zb0, zb1, half):
+    """Box from 2D point a to b, half width `half`, bottom/top za0/za1 at a and zb0/zb1 at b (sloped rails)."""
+    a, b = np.asarray(a, dtype=np.float64), np.asarray(b, dtype=np.float64)
+    u = (b - a) / max(np.linalg.norm(b - a), 1e-6)
+    v = np.array([-u[1], u[0]]) * half
+    ring = [(a - v, za0, za1), (b - v, zb0, zb1), (b + v, zb0, zb1), (a + v, za0, za1)]
+    for k in range(4):
+        (p, z0, z1), (q, w0, w1) = ring[k], ring[(k + 1) % 4]
+        _tri(out, (*p, z0), (*q, w0), (*q, w1))
+        _tri(out, (*p, z0), (*q, w1), (*p, z1))
+    for zi in (2, 1):
+        _tri(out, (*ring[0][0], ring[0][zi]), (*ring[1][0], ring[1][zi]), (*ring[2][0], ring[2][zi]))
+        _tri(out, (*ring[0][0], ring[0][zi]), (*ring[2][0], ring[2][zi]), (*ring[3][0], ring[3][zi]))
+
+
+def sloped_balustrade(out, p0, z0, p1, z1, h=1.0, step=1.0):
+    """Balustrade on a stair: hand rail and plinth follow the slope from (p0, z0) to (p1, z1)."""
+    p0, p1 = np.asarray(p0, dtype=np.float64), np.asarray(p1, dtype=np.float64)
+    L = float(np.linalg.norm(p1 - p0))
+    if L < 0.5:
+        return
+    u = (p1 - p0) / L
+    _slab(out, p0, p1, z0 + h - 0.16, z0 + h, z1 + h - 0.16, z1 + h, 0.16)
+    _slab(out, p0, p1, z0 - 0.3, z0 + 0.12, z1 - 0.3, z1 + 0.12, 0.2)
+    for k in range(int(L // step) + 1):
+        t = min(k * step + 0.1, L - 0.1)
+        c = p0 + u * t
+        z = z0 + (z1 - z0) * t / L
+        prism(out, ngon(c[0], c[1], 0.1, 4, math.atan2(u[1], u[0]) + math.pi / 4), z + 0.12, z + h - 0.16, cap=False)
+
+
+def _flight(out, start, u, nrm, n0, n1, length, z0, z1, base, riser=0.22):
+    """Straight stair: treads from `start` along u (length m), between offsets n0..n1 along nrm,
+    rising from z0 to z1; every step is a solid block down to `base`."""
+    steps = max(2, int(math.ceil(abs(z1 - z0) / riser)))
+    run = length / steps
+    for k in range(steps):
+        c = np.asarray(start) + u * run * (k + 0.5)
+        obox(out, c, u, nrm, run + 0.02, n0, n1, base, z0 + (z1 - z0) * (k + 1) / steps)
+
+
 def details_arkaden(fp, sh, parts):
-    """Coburg-Arkaden1.jpg: the LoD2 shell is only the portico in the middle. Adds three round-arched
-    portals and a balustrade to it, and builds the two nine-bay pier arcades along the OSM walls
-    north and south of it: sandstone terrace, arches, cornice, balustrade."""
+    """Coburg-Arkaden1.jpg: a sandstone retaining wall between the Schlossplatz and the Hofgarten. The
+    LoD2 shell is only the pavilion in the middle: three open round-arched portals between two windows
+    with pediments, balustrade on top. North and south of it a staircase climbs along the wall to a
+    landing and turns back up to the terrace; then the two long walls with blind arches (OSM walls).
+    The arches are blind, so they are only a shade darker than the wall. Feet follow the terrain mesh."""
+    from terrain import height_at as mesh_at
     lm = next(x for x in LANDMARKS if x["key"] == "arkaden")
     _, stone = parts("wall")
     _, light = parts("#e2d5b6")
+    _, blind = parts("#bba985")
     _, dark = parts("#3a352f")
-    _, terrace = parts(lm["roof"])
+    _, glass = parts("#4a4f57")
+    _, grass = parts("#89c160")
     g = sh.ground
     H = max(sh.top - g, 5.0)
+    top = g + H - 1.0                     # terrace level behind the walls (foot of the balustrades)
     west = (sh.wall_pts[:, 0].min() - 100, sh.wall_pts[:, 1].mean())
     a, b, u, nrm = shell_front(sh, toward=west)
     L = float(np.linalg.norm(b - a))
     mid = (a + b) / 2
-    for k in (-1, 0, 1):  # portals
-        c = mid + u * k * L * 0.16
-        _arch(light, c, u, nrm, 3.2, H * 0.72, g, 0.15, pointed=False, k=4)
-        _arch(dark, c, u, nrm, 2.5, H * 0.66, g, 0.27, pointed=False, k=4)
+    gf = float(mesh_at(*(mid + nrm * 2.0)))
+    gf = min(gf, g)
+    # pavilion: plinth down to the terrain, three portals, two windows with pediments, steps in front
+    obox(stone, mid, u, nrm, L, -0.5, 0.05, gf - 1.0, g + 0.3, top=False)
+    obox(light, mid, u, nrm, L * 0.5, 0.0, 1.2, gf - 1.0, g + 0.15)
+    obox(light, mid, u, nrm, L * 0.46, 0.0, 0.8, g + 0.15, g + 0.3)
+    for k in (-1, 0, 1):
+        c = mid + u * k * L * 0.13
+        _arch(light, c, u, nrm, 3.0, H * 0.62, g + 0.3, 0.15, pointed=False, k=4)
+        _arch(dark, c, u, nrm, 2.3, H * 0.58, g + 0.3, 0.27, pointed=False, k=4)
+    for k in (-1, 1):
+        c = mid + u * k * L * 0.33
+        _face_quad(light, c, u, 0.95, g + 1.4, g + 1.4 + H * 0.42, 0.14, nrm)
+        _face_quad(glass, c, u, 0.7, g + 1.6, g + 1.4 + H * 0.4, 0.24, nrm)
+        zp = g + 1.6 + H * 0.42
+        o = c + nrm * 0.24
+        _tri(light, (*(o - u * 1.15), zp), (*(o + u * 1.15), zp), (*o, zp + 0.8))
+        for s in (-1, 1):  # pilasters between window and portals
+            obox(light, c + u * s * L * 0.085, u, nrm, 0.6, 0.0, 0.25, g + 0.3, g + H - 1.3)
     rect = _ccw(np.array(_hull(sh.wall_pts).minimum_rotated_rectangle.exterior.coords)[:-1])
     lathe_ring(light, rect, np.array(_hull(sh.wall_pts).centroid.coords[0]),
                [(1.0, sh.top - 0.6), (1.02, sh.top - 0.4), (1.02, sh.top), (1.0, sh.top)])
     for k in range(4):
         balustrade(light, rect[k], rect[(k + 1) % 4], sh.top)
-    # the two arcade wings
+    # the two wings: staircase next to the pavilion, then the long wall with blind arches
     nodes, ways, rels, utm = load_osm()
     for wid in lm.get("wings", []):
         if wid not in ways:
             continue
         line = way_coords(utm, ways[wid][0])
-        if line is None or len(line) < 2:
+        if line is None or len(line) < 3:
             continue
-        p0, p1 = np.array(line[0]), np.array(line[-1])
+        line = np.asarray(line, dtype=np.float64)
+        p0, p1 = line[0], line[-2]           # the wall; its last short leg runs along the stairs
+        s0, s1 = line[-2], line[-1]
         Lw = float(np.linalg.norm(p1 - p0))
         uw = (p1 - p0) / Lw
         nw = np.array([uw[1], -uw[0]])
         if nw[0] > 0:  # outward normal towards the Schlossplatz (west)
             nw = -nw
-        h = H - 0.4
-        depth = 6.0
-        obox(stone, (p0 + p1) / 2, uw, -nw, Lw, 0.0, depth, g - 3.0, g + h - 0.6, top=False)
-        obox(terrace, (p0 + p1) / 2, uw, -nw, Lw, 0.0, depth, g + h - 0.6, g + h - 0.6)  # terrace floor
-        obox(light, (p0 + p1) / 2, uw, -nw, Lw + 0.3, -0.25, depth, g + h - 0.9, g + h - 0.6)  # cornice
-        bay = Lw / 9
-        for k in range(9):
+        depth = 10.0
+        feet = [float(mesh_at(*(p0 + uw * Lw * t + nw * 1.0))) for t in np.linspace(0, 1, 9)]
+        base = min(min(feet), g) - 2.0
+        obox(stone, (p0 + p1) / 2, uw, -nw, Lw, 0.0, depth, base, top + 0.0, top=False)
+        obox(grass, (p0 + p1) / 2, uw, -nw, Lw, 0.6, depth, top - 0.05, top - 0.05)        # lawn behind
+        obox(light, (p0 + p1) / 2, uw, -nw, Lw + 0.3, -0.25, 0.6, top - 0.3, top)          # cornice / walk
+        bays = max(3, int(round(Lw / 5.0)))
+        bay = Lw / bays
+        for k in range(bays):
             c = p0 + uw * bay * (k + 0.5)
-            _arch(dark, c, uw, nw, bay * 0.68, (h - 0.9) * 0.82, g, 0.15, pointed=False, k=4)
-        balustrade(light, p0 + nw * 0.05, p1 + nw * 0.05, g + h - 0.6)
+            zf = min(float(mesh_at(*(c + nw * 1.0))), g + 1.0)
+            obox(light, p0 + uw * bay * k, uw, nw, 0.9, 0.0, 0.1, zf - 0.5, top - 0.3)      # pier strips
+            _arch(light, c, uw, nw, bay * 0.74, top - 0.6 - zf, zf, 0.12, pointed=False, k=5)
+            _arch(blind, c, uw, nw, bay * 0.62, top - 0.9 - zf, zf, 0.2, pointed=False, k=5)
+        balustrade(light, p0 + nw * 0.05, p1 + nw * 0.05, top)
+        # staircase between the wall end and the pavilion (OSM steps 28294914 / 28294917)
+        us = (s1 - s0) / np.linalg.norm(s1 - s0)
+        reach = float(np.linalg.norm(s1 - s0)) + max(0.0, min(3.0, fp.exterior.distance(Point(*s1)) - 0.5))
+        ns = np.array([us[1], -us[0]])
+        if np.dot(ns, nw) < 0:
+            ns = -ns
+        sc = s0 + us * reach / 2
+        zf = min(float(mesh_at(*(s0 + ns * 1.5))), g + 1.0)
+        zl = zf + (top - zf) * 0.5
+        land = 2.0
+        run = reach - land
+        _flight(stone, s0, us, ns, 0.0, 1.9, run, zf, zl, zf - 1.0)                          # up towards the pavilion
+        obox(stone, s0 + us * (reach - land / 2), us, ns, land, -2.0, 1.9, zf - 1.0, zl)     # landing
+        _flight(stone, s0 + us * (reach - land), -us, ns, -2.0, -0.3, run, zl, top, zf - 1.0)  # and back up
+        obox(stone, s0 + us * (reach - land) / 2, us, ns, reach - land, -0.3, 0.0, zf - 1.0, zl + 1.0)  # wall between
+        obox(stone, sc, us, -ns, reach, 2.0, depth, zf - 1.0, top, top=False)               # terrace behind
+        obox(grass, sc, us, -ns, reach, 2.0, depth, top - 0.05, top - 0.05)
+        sloped_balustrade(light, s0 + ns * 1.85, zf, s0 + us * run + ns * 1.85, zl)
+        balustrade(light, s0 + us * run + ns * 1.85, s0 + us * reach + ns * 1.85, zl)
+        balustrade(light, s0 + us * reach + ns * 1.85, s0 + us * reach - ns * 2.0, zl)
 
 
 # --------------------------------------------------------------------------- generic features
@@ -1354,9 +1446,10 @@ MONUMENTS = [
     {"kind": "statue", "osm": 309791358, "built": 1849, "face": (1.0, 0.0), "stone": "#cdc2aa", "steps": "#bdb29b",
      "pedestal": 4.6, "figure": 3.2, "width": 2.3},
     # Herzog-Ernst-II.-Denkmal at the top of the Schlossplatz (1899, Eberlein): 5.4 m bronze rider on a
-    # 6 m pedestal clad in blue granite, facing down to the Schlossplatz (west)
-    {"kind": "rider", "osm": 310723868, "built": 1899, "face": (-1.0, 0.0), "stone": "#5d6670", "steps": "#717880",
-     "pedestal": 6.0, "figure": 5.4, "width": 3.4},
+    # 6 m granite pedestal, facing down to the Schlossplatz (west); colours from Coburg-Hofgarten-Reiterdenkmal.jpg
+    # (grey granite, green patina)
+    {"kind": "rider", "osm": 310723868, "built": 1899, "face": (-1.0, 0.0), "stone": "#86878a", "steps": "#9a9a96",
+     "bronze": "#55806f", "pedestal": 6.0, "figure": 5.4, "width": 3.0},
     # Prinz-Friedrich-Josias-Denkmal on the Theaterplatz (1904, August Sommer)
     {"kind": "statue", "osm": 256703053, "built": 1904, "face": (0.0, -1.0), "stone": "#8f8b84", "steps": "#a19d95",
      "pedestal": 3.6, "figure": 2.8, "width": 1.9},
@@ -1383,26 +1476,91 @@ def _standing(bronze, x, y, f, z, h):
     prism(bronze, ngon(tip[0], tip[1], 0.06 * s, 4), z + 0.9 * s, z + 2.2 * s, cap=False)
 
 
+def limb(out, p0, p1, r0, r1, n=6, cap=True):
+    """Tapered n-sided tube from 3D point p0 (radius r0) to p1 (radius r1), closed at both ends."""
+    p0, p1 = np.asarray(p0, dtype=np.float64), np.asarray(p1, dtype=np.float64)
+    ax = p1 - p0
+    L = float(np.linalg.norm(ax))
+    if L < 1e-6:
+        return
+    ax /= L
+    ref = np.array([0.0, 0.0, 1.0]) if abs(ax[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
+    u = np.cross(ax, ref)
+    u /= np.linalg.norm(u)
+    v = np.cross(ax, u)
+    ring = lambda c, r: [c + (u * math.cos(2 * math.pi * k / n) + v * math.sin(2 * math.pi * k / n)) * r for k in range(n)]
+    a, b = ring(p0, r0), ring(p1, r1)
+    for k in range(n):
+        k1 = (k + 1) % n
+        _tri(out, tuple(a[k]), tuple(a[k1]), tuple(b[k1]))
+        _tri(out, tuple(a[k]), tuple(b[k1]), tuple(b[k]))
+        if cap:
+            _tri(out, tuple(p0), tuple(a[k1]), tuple(a[k]))
+            _tri(out, tuple(p1), tuple(b[k]), tuple(b[k1]))
+
+
 def _rider(bronze, x, y, f, z, h):
-    """Equestrian bronze of height h facing f: horse body, legs, neck and head, rider on top."""
+    """Equestrian bronze after Coburg-Hofgarten-Reiterdenkmal.jpg (Eberlein, 1899): the horse walks with
+    the near foreleg lifted high, head raised and turned slightly in, long tail; the duke sits upright in
+    cuirassier uniform with spiked helmet and a cloak over the shoulders. h = height to the helmet tip."""
+    s = h / 4.8
+    f = np.asarray(f, dtype=np.float64)
     side = np.array([-f[1], f[0]])
-    L = h * 0.55  # horse length
-    hb = h * 0.42  # height of the horse's back
-    leg = h * 0.27
-    for along in (-L * 0.36, L * 0.36):  # legs
-        for s_ in (-1, 1):
-            p = np.array([x, y]) + f * along + side * s_ * h * 0.07
-            prism(bronze, ngon(p[0], p[1], h * 0.035, 4, math.pi / 4), z, z + leg + 0.1, cap=False)
-    c = np.array([x, y])
-    obox(bronze, c, side, f, h * 0.22, -L / 2, L / 2, z + leg, z + hb, top=True)  # barrel
-    # neck rising to the head, tail
-    obox(bronze, c + f * L * 0.42, side, f, h * 0.13, 0.0, L * 0.16, z + hb - 0.2 * h * 0.1, z + hb + h * 0.2, top=True)
-    obox(bronze, c + f * L * 0.5, side, f, h * 0.1, 0.0, L * 0.24, z + hb + h * 0.1, z + hb + h * 0.2, top=True)
-    obox(bronze, c - f * L * 0.5, side, f, h * 0.05, -L * 0.08, 0.0, z + leg * 0.7, z + hb, top=True)
-    # rider: legs astride, torso, head
-    obox(bronze, c, side, f, h * 0.3, -h * 0.06, h * 0.08, z + hb - h * 0.14, z + hb + 0.05, top=True)
-    lathe(bronze, x, y, [(h * 0.09, z + hb), (h * 0.1, z + hb + h * 0.25), (h * 0.06, z + hb + h * 0.32)], 8)
-    lathe(bronze, x, y, [(h * 0.03, z + hb + h * 0.32), (h * 0.045, z + hb + h * 0.37), (0.0, z + hb + h * 0.42)], 6)
+    P = lambda a, l, up: (*(np.array([x, y]) + f * a * s + side * l * s), z + up * s)
+    L = lambda p0, p1, r0, r1, n=6: limb(bronze, P(*p0), P(*p1), r0 * s, r1 * s, n)
+    # body: rump, barrel, chest
+    L((-1.55, 0, 2.3), (-0.9, 0, 2.35), 0.42, 0.5, 8)
+    L((-0.9, 0, 2.35), (0.6, 0, 2.3), 0.5, 0.5, 8)
+    L((0.6, 0, 2.3), (1.2, 0, 2.45), 0.5, 0.4, 8)
+    # neck and head (raised, nose forward and down)
+    L((1.0, 0, 2.5), (1.7, 0.03, 3.45), 0.4, 0.24)
+    L((1.62, 0.05, 3.6), (2.1, 0.08, 3.05), 0.21, 0.13)
+    L((1.7, 0.0, 3.3), (1.25, 0, 2.95), 0.08, 0.08, 4)  # mane line
+    for e in (-1, 1):
+        L((1.62, 0.05 + e * 0.1, 3.68), (1.55, 0.05 + e * 0.13, 3.98), 0.06, 0.02, 4)  # ears
+    # legs: off fore planted, near fore lifted (forearm forward, cannon hanging), hind legs in step
+    L((1.0, -0.27, 2.0), (1.05, -0.27, 1.05), 0.18, 0.11)
+    L((1.05, -0.27, 1.05), (1.08, -0.27, 0.05), 0.1, 0.09)
+    L((1.0, 0.27, 2.0), (1.6, 0.27, 1.4), 0.18, 0.11)
+    L((1.6, 0.27, 1.4), (1.55, 0.27, 0.75), 0.1, 0.09)
+    L((-1.3, -0.28, 2.1), (-1.6, -0.28, 1.0), 0.24, 0.11)
+    L((-1.6, -0.28, 1.0), (-1.45, -0.28, 0.05), 0.1, 0.09)
+    L((-1.25, 0.28, 2.1), (-1.25, 0.28, 1.0), 0.24, 0.11)
+    L((-1.25, 0.28, 1.0), (-0.95, 0.28, 0.05), 0.1, 0.09)
+    L((-1.6, 0, 2.55), (-1.9, 0, 1.25), 0.15, 0.1)  # tail
+    # saddle cloth
+    limb(bronze, P(-0.45, -0.52, 2.3), P(-0.45, 0.52, 2.3), 0.5 * s, 0.5 * s, 4)
+    # rider: legs along the flanks, torso, cloak, arms to the reins, head with spiked helmet
+    for e in (-1, 1):
+        L((-0.15, e * 0.42, 2.95), (0.25, e * 0.55, 2.3), 0.15, 0.12)
+        L((0.25, e * 0.55, 2.3), (0.12, e * 0.55, 1.55), 0.11, 0.09)
+        L((0.0, e * 0.3, 3.75), (0.3, e * 0.32, 3.3), 0.09, 0.08)
+        L((0.3, e * 0.32, 3.3), (0.55, e * 0.15, 3.15), 0.08, 0.07)
+    L((-0.15, 0, 2.95), (-0.05, 0, 3.85), 0.34, 0.27)
+    L((-0.3, 0, 2.85), (-0.15, 0, 3.85), 0.42, 0.33)  # cloak behind
+    L((-0.05, 0, 3.85), (-0.03, 0, 4.0), 0.12, 0.12)  # neck
+    L((-0.03, 0, 4.0), (-0.02, 0, 4.35), 0.17, 0.15)  # head
+    L((-0.02, 0, 4.33), (-0.02, 0, 4.48), 0.19, 0.13)  # helmet
+    L((-0.02, 0, 4.48), (-0.02, 0, 4.78), 0.04, 0.005, 4)  # spike
+
+
+def _rider_pedestal(stone, steps, bronze, x, y, f, g, w, H):
+    """Rectangular granite pedestal, longer along the horse: two steps, base, die with bronze garlands
+    below and above, cornice, a bronze coat of arms on the front (Coburg-Hofgarten-Reiterdenkmal.jpg)."""
+    f = np.asarray(f, dtype=np.float64)
+    side = np.array([-f[1], f[0]])
+    c = (x, y)
+    box = lambda col, a, b, z0, z1: obox(col, c, side, f, 2 * b, -a, a, z0, z1)  # half length a, half width b
+    box(steps, 1.35 * w, 1.05 * w, g - 1.0, g + H * 0.05)
+    box(steps, 1.2 * w, 0.9 * w, g + H * 0.05, g + H * 0.1)
+    box(stone, 1.02 * w, 0.72 * w, g + H * 0.1, g + H * 0.26)
+    box(bronze, 0.95 * w, 0.62 * w, g + H * 0.26, g + H * 0.3)  # garland
+    box(stone, 0.9 * w, 0.56 * w, g + H * 0.3, g + H * 0.8)
+    box(bronze, 0.93 * w, 0.59 * w, g + H * 0.8, g + H * 0.85)  # garland
+    box(stone, 0.98 * w, 0.66 * w, g + H * 0.85, g + H)  # cornice
+    # coat of arms on the front face
+    fc = np.array(c) + f * 0.9 * w
+    obox(bronze, fc, side, f, 0.7 * w, 0.0, 0.18 * w, g + H * 0.45, g + H * 0.88)
 
 
 def monument_details(parts, height_at, rathaus_fp):
@@ -1419,17 +1577,18 @@ def monument_details(parts, height_at, rathaus_fp):
         if m["kind"] in ("statue", "rider"):
             _, stone = parts(m["stone"], year=yr)
             _, steps = parts(m["steps"], year=yr)
-            _, bronze = parts("#4d5f55", year=yr)
+            _, bronze = parts(m.get("bronze", "#4d5f55"), year=yr)
             if m["face"] == "rathaus":
                 f = np.array(rathaus_fp.centroid.coords[0]) - (x, y) if rathaus_fp is not None else np.array([0.0, -1.0])
             else:
                 f = np.array(m["face"], dtype=np.float64)
             f /= np.linalg.norm(f)
             rot = math.atan2(f[1], f[0]) + math.pi / 4
-            _pedestal(stone, steps, x, y, rot, g, m["width"], m["pedestal"])
             if m["kind"] == "statue":
+                _pedestal(stone, steps, x, y, rot, g, m["width"], m["pedestal"])
                 _standing(bronze, x, y, f, g + m["pedestal"], m["figure"])
             else:
+                _rider_pedestal(stone, steps, bronze, x, y, f, g, m["width"], m["pedestal"])
                 _rider(bronze, x, y, f, g + m["pedestal"], m["figure"])
         else:
             _, sand = parts("#b9b2a5")

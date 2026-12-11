@@ -14,6 +14,7 @@ Output (web/public/data):
   chunks/g_i_j.png     near only: ground texture (~1 m/px)
 """
 import colorsys
+import functools
 import glob
 import json
 import os
@@ -28,7 +29,7 @@ import numpy as np
 import shapely
 from lxml import etree
 from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
-from shapely.geometry import Polygon
+from shapely.geometry import LineString, Polygon
 from shapely.strtree import STRtree
 
 import altstadt
@@ -329,6 +330,13 @@ def load_buildings(poly):
             # roofed structures (platform canopies, bus station, carports): roof slab on posts, not a block
             if not override and function == "51009_1610" and canopy(lod0, ch, surfaces, zmin, roof_i):
                 surfaces = []
+            # bridges (ALKIS 53001_1800) come as solid blocks down to the ground: deck and piers instead,
+            # so the road, path or river below stays visible
+            is_bridge = (not override and function == "53001_1800"
+                         and bridge(lod0, lod1, ch, surfaces, zmin, PAL(hexrgb(BRIDGE_SIDE), 0),
+                                    PAL(hexrgb(BRIDGE_TOP), 0)))
+            if is_bridge:
+                surfaces = []
             for kind, rings in surfaces:
                 if cut and landmarks.is_cut(kind, rings[0], cut):
                     continue
@@ -356,7 +364,7 @@ def load_buildings(poly):
                 if len(gr) >= 3:
                     keep(gr[:, :2])
             # LOD1: simplified footprint prism at mean roof height
-            if ground and not override:
+            if ground and not override and not is_bridge:
                 g2 = max(ground, key=lambda r: Polygon(r[:, :2]).area if len(r) >= 3 else 0)
                 if len(g2) >= 3:
                     fp = Polygon(g2[:, :2]).buffer(0)
@@ -436,6 +444,106 @@ def canopy(acc, ch, surfaces, zmin, roof_i):
     return True
 
 
+DECK = 1.3
+BRIDGE_TOP = "#80818a"   # road surface on the deck
+BRIDGE_SIDE = "#b3ada2"  # concrete / sandstone edge and piers
+
+
+@functools.lru_cache(maxsize=1)
+def _below_lines():
+    """Roads (not on bridges) and waterways: where no bridge pier may stand."""
+    _, ways, _, utm = load_osm()
+    lines = []
+    for nds, tags in ways.values():
+        if (tags.get("highway") and tags.get("bridge") is None and tags.get("tunnel") is None) or \
+                tags.get("waterway") in ("river", "stream", "canal") or tags.get("railway") == "rail":
+            co = way_coords(utm, nds)
+            if co is not None and len(co) >= 2:
+                lines.append(LineString(co))
+    return shapely.STRtree(lines), lines
+
+
+def bridge(lod0, lod1, ch, surfaces, zmin, wall_i, roof_i):
+    """Bridge deck: the LoD2 top surface as a DECK m slab, plus piers every ~20 m where the deck stands
+    more than 3.5 m above the terrain and nothing runs below. False if there is no usable top."""
+    roofs = [r for k, r in surfaces if k == "RoofSurface"]
+    if not roofs:
+        return False
+    fp = shapely.union_all([Polygon(r[0][:, :2]).buffer(0) for r in roofs if len(r[0]) >= 3])
+    if fp.is_empty or fp.area < 10:
+        return False
+    for rings in roofs:
+        res = triangulate(rings)
+        if res is None:
+            continue
+        verts, tris = res
+        for acc in (lod0, lod1):
+            acc.add(ch, verts[tris.ravel()], roof_i)
+            under = verts.copy()
+            under[:, 2] -= DECK
+            acc.add(ch, under[tris[:, ::-1].ravel()], wall_i)
+    for poly in getattr(fp, "geoms", [fp]):  # slab edges along the outline of the deck
+        o = np.asarray(poly.exterior.coords)[:-1]
+        z = np.array([_deck_z(roofs, x, y) for x, y in o])
+        for k in range(len(o)):
+            j = (k + 1) % len(o)
+            p, q = [*o[k], z[k]], [*o[j], z[j]]
+            pd, qd = [*o[k], z[k] - DECK], [*o[j], z[j] - DECK]
+            for acc in (lod0, lod1):
+                acc.add(ch, np.array([p, pd, qd, p, qd, q]), wall_i)
+    rect = np.array(fp.minimum_rotated_rectangle.exterior.coords)[:-1]
+    e0, e1 = rect[1] - rect[0], rect[2] - rect[1]
+    if np.linalg.norm(e0) < np.linalg.norm(e1):
+        rect = np.roll(rect, -1, axis=0)
+        e0, e1 = e1, e0
+    L, W = np.linalg.norm(e0), np.linalg.norm(e1)
+    u, v = e0 / L, e1 / W
+    n = int(L // 20.0)
+    if n < 1:
+        return True
+    tree, lines = _below_lines()
+    inner = fp.buffer(-0.5)
+    for j in range(1, n + 1):
+        t = L * j / (n + 1)
+        c = rect[0] + u * t + v * W / 2
+        z = _deck_z(roofs, *c) - DECK
+        zg = float(height_at(*c))
+        if z - zg < 3.5:
+            continue
+        pier = Polygon([c - u * 0.6 - v * W * 0.3, c + u * 0.6 - v * W * 0.3, c + u * 0.6 + v * W * 0.3,
+                        c - u * 0.6 + v * W * 0.3])
+        if not inner.contains(pier.centroid):
+            continue
+        near = tree.query(pier.buffer(3.5), predicate="intersects")
+        if len(near):
+            continue
+        ring = np.asarray(pier.exterior.coords)[:-1]
+        for k in range(4):
+            p, q = ring[k], ring[(k + 1) % 4]
+            a, b = [*p, zg - 2.0], [*q, zg - 2.0]
+            cc, d = [*q, z], [*p, z]
+            lod0.add(ch, np.array([a, b, cc, a, cc, d]), wall_i)
+    return True
+
+
+def _deck_z(roofs, x, y):
+    """Height of the deck top at (x, y): plane of the containing (else nearest) top surface."""
+    best = None
+    pt = shapely.points(x, y)
+    for rings in roofs:
+        o = rings[0]
+        if len(o) < 3:
+            continue
+        d = Polygon(o[:, :2]).buffer(0).distance(pt)
+        if best is None or d < best[0]:
+            best = (d, o)
+    o = best[1]
+    nrm = newell(o)
+    if abs(nrm[2]) < 1e-3:
+        return float(o[:, 2].max())
+    return float(o[0, 2] - (nrm[0] * (x - o[0, 0]) + nrm[1] * (y - o[0, 1])) / nrm[2])
+
+
 def add_prism(acc, ch, fp, z0, z1, wall_i, roof_i, year=0):
     if fp.is_empty or fp.geom_type != "Polygon":
         return
@@ -482,7 +590,12 @@ ROAD_W = {"motorway": 14, "trunk": 12, "primary": 11, "secondary": 9, "tertiary"
           "tertiary_link": 6, "motorway_link": 8, "trunk_link": 8}
 ROAD_C = {"pedestrian": "#cdb594", "footway": "#d9c9a6", "path": "#c8b68d", "steps": "#c2b08c",
           "track": "#b59d76", "cycleway": "#c9b9a1", "living_street": "#bdb3a2"}
-ASPHALT = "#6f7079"
+ASPHALT = "#6f7079"  # main roads
+ASPHALT_SIDE = {"residential": "#83848b", "unclassified": "#7e7f86", "service": "#8d8e94"}  # quieter, lighter
+SIDEWALK = "#c3c1bb"  # light grey paving, cooler than the beige ground
+SIDEWALK_W = 1.8
+SIDEWALK_ROADS = ("primary", "secondary", "tertiary", "residential", "unclassified", "primary_link",
+                  "secondary_link", "tertiary_link")
 BASE = "#a9c47c"
 WATER = "#4b93c9"
 
@@ -557,19 +670,59 @@ def ground_features():
     for refs, tags in ways.values():
         hw = tags.get("highway")
         if hw in ROAD_W and tags.get("tunnel") != "yes" and tags.get("area") != "yes":
-            roads.append((ROAD_W[hw], hw, refs))
+            roads.append((ROAD_W[hw], hw, refs, tags))
     roads.sort(key=lambda r: r[0])
-    for w, hw, refs in roads:
+    # sidewalks: drawn first, under all roads. From the OSM sidewalk tags; untagged streets get them on
+    # both sides where houses stand nearby (not on country roads); "separate" ones are drawn as footways
+    bpolys = [shapely.Polygon(cc) for refs, tags in ways.values() if "building" in tags and refs[0] == refs[-1]
+              and (cc := way_coords(utm, refs)) is not None and len(cc) >= 4]
+    btree = STRtree(bpolys)
+    for w, hw, refs, tags in roads:
+        if hw not in SIDEWALK_ROADS or tags.get("bridge") == "yes":
+            continue
+        c = way_coords(utm, refs)
+        if c is None or len(c) < 2 or altstadt.cobbled_way(hw, c):
+            continue
+        sw = tags.get("sidewalk") or tags.get("sidewalk:both")
+        left, right = tags.get("sidewalk:left"), tags.get("sidewalk:right")
+        if sw in ("both", "yes"):
+            sides = (1, -1)
+        elif sw in ("left", "right"):
+            sides = (1,) if sw == "left" else (-1,)
+        elif left or right:
+            sides = tuple(sd for sd, v in ((1, left), (-1, right)) if v in ("yes", "both"))
+        elif sw is None:
+            mid = shapely.LineString(c).interpolate(0.5, normalized=True)
+            sides = (1, -1) if len(btree.query(mid, predicate="dwithin", distance=35.0)) else ()
+        else:
+            sides = ()
+        if not sides:
+            continue
+        line = shapely.LineString(c)
+        off = w / 2 + SIDEWALK_W / 2
+        parts = [line.offset_curve(sd * off, join_style="mitre", mitre_limit=2.0) for sd in sides]
+        parts = [np.array(pp.coords) for pp in parts if not pp.is_empty and pp.geom_type == "LineString"]
+        if not parts:
+            continue
+
+        def fn(d, dm, tf, scale, parts=parts):
+            pw = SIDEWALK_W * scale
+            if pw < 0.6:
+                return
+            for pp in parts:
+                d.line(tf(pp), fill=SIDEWALK, width=max(1, round(pw)), joint="curve")
+        add(parts, fn)
+    for w, hw, refs, tags in roads:
         c = way_coords(utm, refs)
         if c is None:
             continue
-        colr = ROAD_C.get(hw, ASPHALT)
+        colr = ROAD_C.get(hw, ASPHALT_SIDE.get(hw, ASPHALT))
         if altstadt.cobbled_way(hw, c):
             colr = altstadt.COBBLE
 
         def fn(d, dm, tf, scale, c=c, w=w, colr=colr):
             pw = w * scale
-            if pw < 0.6 and colr not in (ASPHALT, altstadt.COBBLE):
+            if pw < 0.6 and colr not in (ASPHALT, altstadt.COBBLE, *ASPHALT_SIDE.values()):
                 return  # footpaths vanish at overview scale
             px = tf(c)
             d.line(px, fill=colr, width=max(1, round(pw)), joint="curve")

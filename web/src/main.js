@@ -492,6 +492,9 @@ function frame() {
   if (flight) stepFlight(dt);
   applyShift(dt);
   controls.update();
+  // never inside a hill: orbiting low on a slope could put the camera below the ground
+  const groundY = world ? world.heightAt(camera.position.x, camera.position.z) : null;
+  if (groundY !== null && camera.position.y < groundY + 4) camera.position.y = groundY + 4;
   const camDist = camera.position.distanceTo(controls.target);
   if (weather) {
     sunMode.ms = simMs;
