@@ -458,6 +458,7 @@ def canopy(acc, ch, surfaces, zmin, roof_i, year=0):
 DECK = 1.3
 BRIDGE_TOP = "#80818a"   # road surface on the deck
 BRIDGE_SIDE = "#b3ada2"  # concrete / sandstone edge and piers
+BRIDGE_STONE = "#b5a685"  # short masonry bridges (Veste, Itz footbridges): abutments and piers
 
 
 @functools.lru_cache(maxsize=1)
@@ -509,31 +510,47 @@ def bridge(lod0, lod1, ch, surfaces, zmin, wall_i, roof_i):
         e0, e1 = e1, e0
     L, W = np.linalg.norm(e0), np.linalg.norm(e1)
     u, v = e0 / L, e1 / W
-    n = int(L // 20.0)
+    tree, lines = _below_lines()
+
+    def block(c, du, dv):  # pier from the deck down into the ground, du x dv around c
+        z = _deck_z(roofs, *c) - DECK
+        zg = float(height_at(*c))
+        if z - zg < 1.0:
+            return
+        ring = [c - u * du - v * dv, c + u * du - v * dv, c + u * du + v * dv, c - u * du + v * dv]
+        for k in range(4):
+            p, q = ring[k], ring[(k + 1) % 4]
+            a, b = [*p, zg - 2.0], [*q, zg - 2.0]
+            cc, d = [*q, z], [*p, z]
+            for acc in (lod0, lod1):
+                acc.add(ch, np.array([a, b, cc, a, cc, d]), wall_i)
+
+    short = L < 45.0
+    if short:
+        wall_i = PAL(hexrgb(BRIDGE_STONE), 0)  # old stone bridges, not concrete
+        # short bridges (castle bridges over a moat, footbridges): abutments at both ends carry the deck,
+        # so it does not seem to float
+        for t in (1.4, L - 1.4):
+            block(rect[0] + u * t + v * W / 2, 1.4, W * 0.5)
+    n = int(L // (12.0 if short else 20.0))
     if n < 1:
         return True
-    tree, lines = _below_lines()
     inner = fp.buffer(-0.5)
     for j in range(1, n + 1):
         t = L * j / (n + 1)
         c = rect[0] + u * t + v * W / 2
         z = _deck_z(roofs, *c) - DECK
         zg = float(height_at(*c))
-        if z - zg < 3.5:
+        if z - zg < (1.5 if short else 3.5):
             continue
         pier = Polygon([c - u * 0.6 - v * W * 0.3, c + u * 0.6 - v * W * 0.3, c + u * 0.6 + v * W * 0.3,
                         c - u * 0.6 + v * W * 0.3])
         if not inner.contains(pier.centroid):
             continue
-        near = tree.query(pier.buffer(3.5), predicate="intersects")
+        near = tree.query(pier.buffer(2.0 if short else 3.5), predicate="intersects")
         if len(near):
             continue
-        ring = np.asarray(pier.exterior.coords)[:-1]
-        for k in range(4):
-            p, q = ring[k], ring[(k + 1) % 4]
-            a, b = [*p, zg - 2.0], [*q, zg - 2.0]
-            cc, d = [*q, z], [*p, z]
-            lod0.add(ch, np.array([a, b, cc, a, cc, d]), wall_i)
+        block(c, 0.6 if not short else 0.9, W * 0.3 if not short else W * 0.45)
     return True
 
 
