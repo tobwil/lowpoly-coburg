@@ -113,7 +113,7 @@ export function sendImage(img, { title, text, url } = {}) {
   else img.ready.then((x) => x && download(x));
 }
 
-/** label under a picture: "Coburg · Low Poly", the item, and the address of the map */
+/** label under a picture: "Mini-Coburg", the item, and the address of the map */
 export function captionBar(src, label) {
   const W = src.width;
   const bar = Math.round(Math.max(44, W * 0.045));
@@ -128,7 +128,7 @@ export function captionBar(src, label) {
   const y = src.height + bar * 0.53;
   g.font = `bold ${Math.round(bar * 0.42)}px ui-monospace, Menlo, Consolas, monospace`;
   g.textAlign = 'left';
-  g.fillText('Coburg · ' + (label || 'Low Poly'), bar * 0.4, y, W * 0.6);
+  g.fillText(label ? 'Mini-Coburg · ' + label : 'Mini-Coburg', bar * 0.4, y, W * 0.6);
   g.font = `${Math.round(bar * 0.34)}px ui-monospace, Menlo, Consolas, monospace`;
   g.fillStyle = '#6b6258'; g.textAlign = 'right';
   g.fillText(root().host, W - bar * 0.4, y, W * 0.35);
@@ -218,14 +218,14 @@ export function shareView(app, initial) {
       if (navigator.share) {
         sec2.append(h('div', { class: 'actions', style: 'margin-top:8px' }, h('button', {
           class: 'btn', text: t('shareNative'),
-          on: { click: () => navigator.share({ title: 'Coburg · ' + (label || 'Low Poly'), url }).catch(() => {}) },
+          on: { click: () => navigator.share({ title: label ? 'Mini-Coburg · ' + label : 'Mini-Coburg', url }).catch(() => {}) },
         })));
       }
       body.append(sec1, sec2);
 
       // picture of the view the sheet was opened on
       if (shot) {
-        if (!pic) pic = imageFile(captionBar(shot, ''), 'coburg-lowpoly.png');
+        if (!pic) pic = imageFile(captionBar(shot, ''), 'minicoburg.png');
         const thumb = h('img', { class: 'shot', alt: t('sharePic') });
         pic.ready.then((f) => { if (f) { thumb.src = URL.createObjectURL(f); thumb.onload = () => URL.revokeObjectURL(thumb.src); } });
         const files = canShareFiles();
@@ -235,7 +235,7 @@ export function shareView(app, initial) {
           thumb,
           h('div', { class: 'actions', style: 'margin-top:8px' }, h('button', {
             class: 'btn', text: (files ? '' : '⬇ ') + t(files ? 'picShare' : 'picSave'),
-            on: { click: () => sendImage(pic, { title: 'Coburg · Low Poly', url: linkFor(here) }) },
+            on: { click: () => sendImage(pic, { title: 'Mini-Coburg', url: linkFor(here) }) },
           }))));
       }
 
@@ -244,7 +244,7 @@ export function shareView(app, initial) {
       const dl = h('button', { class: 'btn', text: '⬇ ' + t('qrDownload') });
       dl.addEventListener('click', () => {
         const big = document.createElement('canvas');
-        drawQR(big, url, { scale: 16, caption: 'Coburg · ' + (label || 'Low Poly') });
+        drawQR(big, url, { scale: 16, caption: label ? 'Mini-Coburg · ' + label : 'Mini-Coburg' });
         const a = document.createElement('a');
         a.download = `coburg-qr-${target.kind === 'view' ? 'ansicht' : hashFor(target) || 'start'}.png`;
         a.href = big.toDataURL('image/png');
