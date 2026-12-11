@@ -1,6 +1,7 @@
 // Walking route of a guided tour, drawn on the ground along the streets (paths come from the
 // pipeline, pipeline/tourpaths.py). The way to the next stop is bold; the rest of the tour is thin.
-// A faint copy without depth test keeps the route readable where buildings hide it.
+// Where buildings stand in front of the route it is hidden (no see-through copy: it looked as if the
+// route ran across the roofs).
 import * as THREE from 'three';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
@@ -27,9 +28,7 @@ export class TourRoute {
     this.mats = {
       casing: mat({ color: 0xfbf6ec, opacity: 1 }),
       next: mat({ color: 0x2f6fd0, opacity: 1 }),
-      nextHidden: mat({ color: 0x2f6fd0, opacity: 0.45, depthTest: false }),
       rest: mat({ color: 0x2f6fd0, opacity: 0.9, dashed: true, dashSize: 7, gapSize: 5 }),
-      restHidden: mat({ color: 0x2f6fd0, opacity: 0.2, depthTest: false }),
     };
     this.setWidths();
   }
@@ -44,9 +43,9 @@ export class TourRoute {
 
   setWidths() {
     const px = (css) => Math.max(1.5, css * this.scale);
-    this.mats.next.linewidth = this.mats.nextHidden.linewidth = px(5);
+    this.mats.next.linewidth = px(5);
     this.mats.casing.linewidth = px(9);
-    this.mats.rest.linewidth = this.mats.restHidden.linewidth = px(3);
+    this.mats.rest.linewidth = px(3);
   }
 
   ground(x, z, fallback) {
@@ -101,7 +100,6 @@ export class TourRoute {
     this.legs.forEach((pts, k) => {
       if (!pts) return;
       const next = k === i;
-      this.group.add(this.line(pts, next ? this.mats.nextHidden : this.mats.restHidden, next ? 895 : 894));
       if (next) this.group.add(this.line(pts, this.mats.casing, 896));
       this.group.add(this.line(pts, next ? this.mats.next : this.mats.rest, next ? 897 : 1));
     });

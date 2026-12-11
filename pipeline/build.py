@@ -27,7 +27,7 @@ import mapbox_earcut as earcut
 import numpy as np
 import shapely
 from lxml import etree
-from PIL import Image, ImageColor, ImageDraw
+from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
 from shapely.geometry import Polygon
 from shapely.strtree import STRtree
 
@@ -40,9 +40,10 @@ from geo import (BASE_H, CHUNK, E0, E1, N0, N1, NCX, NCY, OUT, OX, OY, RAW, RING
 from osm import assemble_rings, load_osm, way_coords
 from terrain import height_at, terrain
 
-TEX_PX = 1024  # near ground texture per chunk
+TEX_PX = 2 * CHUNK  # near ground texture per chunk: 0.5 m per pixel
+TEX_SS = 2  # drawn at twice that and averaged down: smooth edges on roads and paths instead of 1 m steps
 OVERVIEW_M_PER_PX = 8
-SKIRT = 4.0  # walls extend below ground so buildings never float on slopes
+SKIRT = 10.0  # walls extend below ground so buildings never float on slopes (terrain.carve can dip the ground)
 SKIRT_BOTTOM = -60.0  # diorama base (scene y)
 
 NS = {"gml": "http://www.opengis.net/gml", "bldg": "http://www.opengis.net/citygml/building/1.0",
@@ -248,6 +249,14 @@ def load_buildings(poly):
     old = altstadt.Altstadt(load_osm()[0])
     glass_i, chimney_i = PAL(altstadt.hexrgb(altstadt.GLASS)), PAL(altstadt.hexrgb(altstadt.CHIMNEY))
     tops = []  # (x, y, highest roof point) per building, so labels can sit just above the roof
+    keepout = defaultdict(list)  # chunk -> polygons (UTM xy) where no tree may stand
+
+    def keep(xy):
+        x0, y0 = xy.min(0)
+        x1, y1 = xy.max(0)
+        for ci in range(int((x0 - 4 - E0) // CHUNK), int((x1 + 4 - E0) // CHUNK) + 1):
+            for cj in range(int((y0 - 4 - N0) // CHUNK), int((y1 + 4 - N0) // CHUNK) + 1):
+                keepout[(ci, cj)].append(xy)
     shapely.prepare(poly)
     for path in sorted(glob.glob(os.path.join(RAW, "lod2", "*.gml"))):
         t = time.time()
@@ -341,6 +350,9 @@ def load_buildings(poly):
                 for tv, pi in old.details(bid, surfaces, zroof_max, PAL(wall_c, 0), roof_i, glass_i, chimney_i, newell):
                     lod0.add(ch, tv, pi)
 
+            for gr in ground:
+                if len(gr) >= 3:
+                    keep(gr[:, :2])
             # LOD1: simplified footprint prism at mean roof height
             if ground:
                 g2 = max(ground, key=lambda r: Polygon(r[:, :2]).area if len(r) >= 3 else 0)
@@ -356,7 +368,12 @@ def load_buildings(poly):
     for ch, tri_verts, pal_i, year in extra:
         lod0.add(ch, tri_verts, pal_i, year)
         lod1.add(ch, tri_verts, pal_i, year)
-    return lod0, lod1, count, (np.array(tops).reshape(-1, 3), lm.detail_tops)
+        t = tri_verts.reshape(-1, 3, 3)[:, :, :2]
+        u, v = t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]
+        area = np.abs(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0])
+        for tri in t[area > 0.02]:
+            keep(tri)
+    return lod0, lod1, count, (np.array(tops).reshape(-1, 3), lm.detail_tops), keepout
 
 
 POST = "#7c7f84"
@@ -686,7 +703,7 @@ def main():
     log(f"{len(chunks)} chunks")
 
     log("buildings…")
-    lod0, lod1, nbuild, roof_tops = load_buildings(poly)
+    lod0, lod1, nbuild, roof_tops, keepout = load_buildings(poly)
 
     log("ground…")
     feats = ground_features()
@@ -695,8 +712,9 @@ def main():
     ring_data, (RE0, RN0, RE1, RN1) = ring.build()
     with open(os.path.join(OUT, "ring.json"), "w") as f:
         json.dump(ring_data, f, separators=(",", ":"))
-    ov, _ = render_ground(feats, ftree, RE0, RN0, (RE1 - RE0, RN1 - RN0),
-                          ((RE1 - RE0) // OVERVIEW_M_PER_PX, (RN1 - RN0) // OVERVIEW_M_PER_PX), False)
+    ov_px = ((RE1 - RE0) // OVERVIEW_M_PER_PX, (RN1 - RN0) // OVERVIEW_M_PER_PX)
+    ov, _ = render_ground(feats, ftree, RE0, RN0, (RE1 - RE0, RN1 - RN0), (ov_px[0] * 2, ov_px[1] * 2), False)
+    ov = ov.resize(ov_px, Image.Resampling.BOX)
     ov.quantize(colors=96, method=Image.Quantize.MEDIANCUT).convert("RGB").save(os.path.join(OUT, "overview.png"), optimize=True)
 
     per = CHUNK // STEP
@@ -715,14 +733,25 @@ def main():
         row0 = (N1 - (n0 + CHUNK)) // STEP
         h = grid[row0:row0 + per + 1, col0:col0 + per + 1]
         cm = mask[row0:row0 + per, col0:col0 + per]
-        img, tmask = render_ground(feats, ftree, e0, n0, (CHUNK, CHUNK), CHUNK, True)
+        _, tmask = render_ground(feats, ftree, e0, n0, (CHUNK, CHUNK), CHUNK, True)
+        # no trees in buildings, monuments and arcades: keep the trunks 2 m away from them
+        keep_img = Image.new("L", tmask.size, 255)
+        kd = ImageDraw.Draw(keep_img)
+        for poly_xy in keepout.get((i, j), ()):
+            kd.polygon([(x - e0, n0 + CHUNK - y) for x, y in poly_xy], fill=0)
+        tmask = ImageChops.darker(tmask, keep_img.filter(ImageFilter.MinFilter(5)))
+        big, _ = render_ground(feats, ftree, e0, n0, (CHUNK, CHUNK), TEX_PX * TEX_SS, False)
+        tex = big.resize((TEX_PX, TEX_PX), Image.Resampling.BOX)
         if altstadt.POLY.intersects(utm_box(e0, n0, e0 + CHUNK, n0 + CHUNK)):
-            # old town chunks: twice the resolution, cobbles as a stone pattern
-            img2, _ = render_ground(feats, ftree, e0, n0, (CHUNK, CHUNK), 2 * CHUNK, False)
-            tex = altstadt.paving(img2).quantize(colors=64, method=Image.Quantize.MEDIANCUT)
-        else:
-            tex = img.resize((TEX_PX, TEX_PX), Image.Resampling.BOX).quantize(colors=64, method=Image.Quantize.MEDIANCUT)
-        tex.convert("RGB").save(os.path.join(OUT, "chunks", f"g_{i}_{j}.png"), optimize=True)
+            # old town chunks: cobbles as a stone pattern (on pixels that are mostly cobbles)
+            key = np.array(altstadt.hexrgb(altstadt.COBBLE), dtype=np.uint8)
+            cov = Image.fromarray((np.all(np.asarray(big) == key, axis=2) * 255).astype(np.uint8))
+            cov = np.asarray(cov.resize((TEX_PX, TEX_PX), Image.Resampling.BOX)) >= 128
+            a = np.asarray(tex).copy()
+            a[cov] = key
+            tex = altstadt.paving(Image.fromarray(a))
+        tex = tex.quantize(colors=96, method=Image.Quantize.MEDIANCUT)
+        tex.save(os.path.join(OUT, "chunks", f"g_{i}_{j}.png"), optimize=True)  # palette PNG: a third of the size
         trees = scatter_trees(tmask, e0, n0, inside_cell, rng)
         rng.shuffle(trees)
         tarr = []
