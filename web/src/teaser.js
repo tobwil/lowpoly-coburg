@@ -19,7 +19,7 @@ const SPOKEN = [
   'Von hier aus heiratet Coburgs Herzogsfamilie in halb Europas Königshäuser. Prinz Albert steht bis heute auf dem Marktplatz.',
   'Und Coburg baut weiter: das Globe, ein Theater aus Holz, eröffnet 2023.',
   'Am Abend gehen die Lichter an.',
-  'Hör dir die Geschichten an und löse Rätsel mit Türmer Hannes.',
+  'Hör dir die Geschichte der Stadt an. Und für Kinder gibt es eigene Touren mit Rätseln.',
   'MiniCoburg. 500 Jahre Coburg in 3D.',
 ];
 
