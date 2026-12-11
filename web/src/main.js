@@ -15,6 +15,7 @@ import { History, TODAY, EPOCHS, existsIn, timeView, tt } from './timetravel.js'
 import { Hints } from './hints.js';
 import { Welcome } from './welcome.js';
 import { setKidsOn } from './kids.js';
+import { teaserBlock } from './teaser.js';
 import { track } from './analytics.js';
 import { Quality } from './quality.js';
 import { setDataVersion } from './loader.js';
@@ -1167,6 +1168,7 @@ const aboutView = {
       h('div', { class: 'sec prose' }, h('p', { text: t('aboutText') })),
       // the credit line of the map folds into this menu on phones: sources, imprint and privacy right at the top
       h('div', { class: 'sec' }, h('button', { class: 'btn', on: { click: () => { sheet.close(); welcome.open(); } }, text: t('wHome') })),
+      h('div', { class: 'sec' }, h('h3', { text: t('tvTitle') }), teaserBlock({ where: 'Über', cls: 'insheet' })),
       h('div', { class: 'sec small legal' },
         h('button', { class: 'link', on: { click: () => document.getElementById('aboutData').scrollIntoView({ block: 'start', behavior: 'smooth' }) }, text: t('dataTitle') }), ' · ',
         h('a', { href: 'impressum.html', text: t('imprint') }), ' · ',

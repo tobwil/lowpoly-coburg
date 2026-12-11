@@ -6,6 +6,7 @@ import { h, ico } from './sheet.js';
 import { track } from './analytics.js';
 import { lmName } from './places.js';
 import { TODAY, EPOCHS, ERA_TEXT } from './eras.js';
+import { teaserUrl } from './teaser.js';
 import { root, hashFor, linkFor, imageFile, canShareFiles, sendImage, captionBar } from './share.js';
 
 function drawQR(canvas, text, { scale = 6, caption = '' } = {}) {
@@ -143,6 +144,20 @@ export function shareView(app, initial) {
             on: { click: () => { track('Teilen', { wie: 'Bild', was: 'view' }); sendImage(pic, { title: 'MiniCoburg', url: linkFor(here) }); } },
           }, files ? null : ico('⬇ '), t(files ? 'picShare' : 'picSave')))));
       }
+
+      // the teaser film: the link to the file itself, so messengers show it as a video
+      const film = teaserUrl(root().href);
+      const filmCopy = h('button', { class: 'btn', text: t('copy') });
+      filmCopy.addEventListener('click', async () => {
+        track('Teilen', { wie: 'Link kopiert', was: 'video' });
+        try { await navigator.clipboard.writeText(film); filmCopy.textContent = t('copied'); setTimeout(() => { filmCopy.textContent = t('copy'); }, 1600); } catch { const i = h('input', { type: 'text', readonly: true, value: film, 'aria-label': 'URL' }); filmCopy.replaceWith(i); i.focus(); i.select(); }
+      });
+      body.append(h('div', { class: 'sec' },
+        h('h3', null, ico('🎬'), ' ' + t('tvShare')),
+        h('p', { class: 'muted small', style: 'margin:0 0 8px', text: t('tvShareHint') }),
+        h('div', { class: 'actions' },
+          navigator.share ? h('button', { class: 'btn', text: t('tvSend'), on: { click: () => { track('Teilen', { wie: 'Senden', was: 'video' }); navigator.share({ title: 'MiniCoburg', url: film }).catch(() => {}); } } }) : null,
+          filmCopy)));
 
       // 3) on site: QR code and plain link for signs, posters and flyers (folded away, it is the rarer case)
       const input = h('input', { type: 'text', readonly: true, value: url, 'aria-label': 'URL' });

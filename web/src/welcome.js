@@ -1,11 +1,12 @@
 // Start page: shown once, before the map, to first-time visitors who come without a link to a place.
-// A short story in five chapters (landmarks, time travel, audio tours, kids, day and night), each with
+// A short story in five chapters (landmarks, time travel, audio tours, kids, day and night), after the teaser film, each with
 // pictures rendered from the map itself, while the map loads behind it. Returning visitors and shared
 // links (#…, /s/… pages) go straight to the map; "Über" has a button to show it again.
 import { t, lang, setLang, onLang } from './i18n.js';
 import { h } from './sheet.js';
 import { track } from './analytics.js';
 import { LOGO_SVG, WORDMARK } from './logo.js';
+import { teaserBlock } from './teaser.js';
 
 const SEEN = 'coburg-welcome';
 const BASE = import.meta.env.BASE_URL;
@@ -89,6 +90,7 @@ export class Welcome {
     if (!this.isOpen) return;
     this.isOpen = false;
     this.stopAudio();
+    if (this.el) for (const v of this.el.querySelectorAll('video')) v.pause();
     remember();
     for (const el of document.body.children) el.inert = false;
     this.el.classList.remove('show');
@@ -182,6 +184,11 @@ export class Welcome {
           h('h1', { id: 'wTitle', tabindex: '-1', text: t('wTitle') }),
           h('p', { class: 'wlead', text: t('wLead') })),
         h('p', { class: 'wcue', 'aria-hidden': 'true' }, t('wScroll'), ' ↓')),
+
+      // ------------------------------------------------ the teaser film (loads only on a tap)
+      h('section', { class: 'wch wfilm', 'aria-labelledby': 'wcFilm' },
+        h('div', { class: 'wctext' }, h('p', { class: 'wkick', text: t('tvKick') }), h('h2', { id: 'wcFilm', text: t('tvTitle') })),
+        teaserBlock({ where: 'Startseite' })),
 
       // ------------------------------------------------ 01 landmarks
       chapter(1, 'c1', t('c1K'), t('c1T'), t('c1X'),
