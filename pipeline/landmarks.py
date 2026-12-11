@@ -548,14 +548,17 @@ def _arch(out, c, u, nrm, w, h, z0, off, pointed=True, k=4):
             ang = math.pi / 2 * t
             x, z = (w / 2) * math.cos(ang), spring + (w / 2) * math.sin(ang)
         pts.append((x, min(z, z0 + h)))
-    left = [(-x, z) for x, z in reversed(pts[2:-1])]
-    pts = pts + left + [(-w / 2, spring)]
-    cx_, cz_ = 0.0, (z0 + spring) / 2
-    n = len(pts)
-    for j in range(n):
-        (x0, z0_), (x1, z1_) = pts[j], pts[(j + 1) % n]
-        p0, p1 = o + u * x0, o + u * x1
-        _tri(out, (*(o + u * cx_), cz_), (*p0, z0_), (*p1, z1_))
+    # jambs as one quad, the head as horizontal strips between the left and right arc points: wide
+    # triangles, because the tiles store positions to 0.1 m and long thin fan triangles then show seams
+    q = [(-w / 2, z0), (w / 2, z0), (w / 2, spring), (-w / 2, spring)]
+    for a_, b_, c_ in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
+        _tri(out, (*(o + u * a_[0]), a_[1]), (*(o + u * b_[0]), b_[1]), (*(o + u * c_[0]), c_[1]))
+    right = pts[2:]
+    for (xa, za), (xb, zb) in zip(right[:-1], right[1:]):
+        pa, pb, ma, mb = o + u * xa, o + u * xb, o - u * xa, o - u * xb
+        _tri(out, (*ma, za), (*pa, za), (*pb, zb))
+        if abs(xb) > 1e-3:
+            _tri(out, (*ma, za), (*pb, zb), (*mb, zb))
 
 
 def details_gate(fp, sh, parts, key):
@@ -984,54 +987,143 @@ def balustrade(out, p0, p1, z, h=1.0, step=1.0):
         prism(out, ngon(c[0], c[1], 0.1, 4, math.atan2(u[1], u[0]) + math.pi / 4), z + 0.12, z + h - 0.16, cap=False)
 
 
+def _slab(out, a, b, za0, za1, zb0, zb1, half):
+    """Box from 2D point a to b, half width `half`, bottom/top za0/za1 at a and zb0/zb1 at b (sloped rails)."""
+    a, b = np.asarray(a, dtype=np.float64), np.asarray(b, dtype=np.float64)
+    u = (b - a) / max(np.linalg.norm(b - a), 1e-6)
+    v = np.array([-u[1], u[0]]) * half
+    ring = [(a - v, za0, za1), (b - v, zb0, zb1), (b + v, zb0, zb1), (a + v, za0, za1)]
+    for k in range(4):
+        (p, z0, z1), (q, w0, w1) = ring[k], ring[(k + 1) % 4]
+        _tri(out, (*p, z0), (*q, w0), (*q, w1))
+        _tri(out, (*p, z0), (*q, w1), (*p, z1))
+    for zi in (2, 1):
+        _tri(out, (*ring[0][0], ring[0][zi]), (*ring[1][0], ring[1][zi]), (*ring[2][0], ring[2][zi]))
+        _tri(out, (*ring[0][0], ring[0][zi]), (*ring[2][0], ring[2][zi]), (*ring[3][0], ring[3][zi]))
+
+
+def sloped_balustrade(out, p0, z0, p1, z1, h=1.0, step=1.0):
+    """Balustrade on a stair: hand rail and plinth follow the slope from (p0, z0) to (p1, z1)."""
+    p0, p1 = np.asarray(p0, dtype=np.float64), np.asarray(p1, dtype=np.float64)
+    L = float(np.linalg.norm(p1 - p0))
+    if L < 0.5:
+        return
+    u = (p1 - p0) / L
+    _slab(out, p0, p1, z0 + h - 0.16, z0 + h, z1 + h - 0.16, z1 + h, 0.16)
+    _slab(out, p0, p1, z0 - 0.3, z0 + 0.12, z1 - 0.3, z1 + 0.12, 0.2)
+    for k in range(int(L // step) + 1):
+        t = min(k * step + 0.1, L - 0.1)
+        c = p0 + u * t
+        z = z0 + (z1 - z0) * t / L
+        prism(out, ngon(c[0], c[1], 0.1, 4, math.atan2(u[1], u[0]) + math.pi / 4), z + 0.12, z + h - 0.16, cap=False)
+
+
+def _flight(out, start, u, nrm, n0, n1, length, z0, z1, base, riser=0.22):
+    """Straight stair: treads from `start` along u (length m), between offsets n0..n1 along nrm,
+    rising from z0 to z1; every step is a solid block down to `base`."""
+    steps = max(2, int(math.ceil(abs(z1 - z0) / riser)))
+    run = length / steps
+    for k in range(steps):
+        c = np.asarray(start) + u * run * (k + 0.5)
+        obox(out, c, u, nrm, run + 0.02, n0, n1, base, z0 + (z1 - z0) * (k + 1) / steps)
+
+
 def details_arkaden(fp, sh, parts):
-    """Coburg-Arkaden1.jpg: the LoD2 shell is only the portico in the middle. Adds three round-arched
-    portals and a balustrade to it, and builds the two nine-bay pier arcades along the OSM walls
-    north and south of it: sandstone terrace, arches, cornice, balustrade."""
+    """Coburg-Arkaden1.jpg: a sandstone retaining wall between the Schlossplatz and the Hofgarten. The
+    LoD2 shell is only the pavilion in the middle: three open round-arched portals between two windows
+    with pediments, balustrade on top. North and south of it a staircase climbs along the wall to a
+    landing and turns back up to the terrace; then the two long walls with blind arches (OSM walls).
+    The arches are blind, so they are only a shade darker than the wall. Feet follow the terrain mesh."""
+    from terrain import height_at as mesh_at
     lm = next(x for x in LANDMARKS if x["key"] == "arkaden")
     _, stone = parts("wall")
     _, light = parts("#e2d5b6")
+    _, blind = parts("#bba985")
     _, dark = parts("#3a352f")
-    _, terrace = parts(lm["roof"])
+    _, glass = parts("#4a4f57")
+    _, grass = parts("#89c160")
     g = sh.ground
     H = max(sh.top - g, 5.0)
+    top = g + H - 1.0                     # terrace level behind the walls (foot of the balustrades)
     west = (sh.wall_pts[:, 0].min() - 100, sh.wall_pts[:, 1].mean())
     a, b, u, nrm = shell_front(sh, toward=west)
     L = float(np.linalg.norm(b - a))
     mid = (a + b) / 2
-    for k in (-1, 0, 1):  # portals
-        c = mid + u * k * L * 0.16
-        _arch(light, c, u, nrm, 3.2, H * 0.72, g, 0.15, pointed=False, k=4)
-        _arch(dark, c, u, nrm, 2.5, H * 0.66, g, 0.27, pointed=False, k=4)
+    gf = float(mesh_at(*(mid + nrm * 2.0)))
+    gf = min(gf, g)
+    # pavilion: plinth down to the terrain, three portals, two windows with pediments, steps in front
+    obox(stone, mid, u, nrm, L, -0.5, 0.05, gf - 1.0, g + 0.3, top=False)
+    obox(light, mid, u, nrm, L * 0.5, 0.0, 1.2, gf - 1.0, g + 0.15)
+    obox(light, mid, u, nrm, L * 0.46, 0.0, 0.8, g + 0.15, g + 0.3)
+    for k in (-1, 0, 1):
+        c = mid + u * k * L * 0.13
+        _arch(light, c, u, nrm, 3.0, H * 0.62, g + 0.3, 0.15, pointed=False, k=4)
+        _arch(dark, c, u, nrm, 2.3, H * 0.58, g + 0.3, 0.27, pointed=False, k=4)
+    for k in (-1, 1):
+        c = mid + u * k * L * 0.33
+        _face_quad(light, c, u, 0.95, g + 1.4, g + 1.4 + H * 0.42, 0.14, nrm)
+        _face_quad(glass, c, u, 0.7, g + 1.6, g + 1.4 + H * 0.4, 0.24, nrm)
+        zp = g + 1.6 + H * 0.42
+        o = c + nrm * 0.24
+        _tri(light, (*(o - u * 1.15), zp), (*(o + u * 1.15), zp), (*o, zp + 0.8))
+        for s in (-1, 1):  # pilasters between window and portals
+            obox(light, c + u * s * L * 0.085, u, nrm, 0.6, 0.0, 0.25, g + 0.3, g + H - 1.3)
     rect = _ccw(np.array(_hull(sh.wall_pts).minimum_rotated_rectangle.exterior.coords)[:-1])
     lathe_ring(light, rect, np.array(_hull(sh.wall_pts).centroid.coords[0]),
                [(1.0, sh.top - 0.6), (1.02, sh.top - 0.4), (1.02, sh.top), (1.0, sh.top)])
     for k in range(4):
         balustrade(light, rect[k], rect[(k + 1) % 4], sh.top)
-    # the two arcade wings
+    # the two wings: staircase next to the pavilion, then the long wall with blind arches
     nodes, ways, rels, utm = load_osm()
     for wid in lm.get("wings", []):
         if wid not in ways:
             continue
         line = way_coords(utm, ways[wid][0])
-        if line is None or len(line) < 2:
+        if line is None or len(line) < 3:
             continue
-        p0, p1 = np.array(line[0]), np.array(line[-1])
+        line = np.asarray(line, dtype=np.float64)
+        p0, p1 = line[0], line[-2]           # the wall; its last short leg runs along the stairs
+        s0, s1 = line[-2], line[-1]
         Lw = float(np.linalg.norm(p1 - p0))
         uw = (p1 - p0) / Lw
         nw = np.array([uw[1], -uw[0]])
         if nw[0] > 0:  # outward normal towards the Schlossplatz (west)
             nw = -nw
-        h = H - 0.4
-        depth = 6.0
-        obox(stone, (p0 + p1) / 2, uw, -nw, Lw, 0.0, depth, g - 3.0, g + h - 0.6, top=False)
-        obox(terrace, (p0 + p1) / 2, uw, -nw, Lw, 0.0, depth, g + h - 0.6, g + h - 0.6)  # terrace floor
-        obox(light, (p0 + p1) / 2, uw, -nw, Lw + 0.3, -0.25, depth, g + h - 0.9, g + h - 0.6)  # cornice
-        bay = Lw / 9
-        for k in range(9):
+        depth = 10.0
+        feet = [float(mesh_at(*(p0 + uw * Lw * t + nw * 1.0))) for t in np.linspace(0, 1, 9)]
+        base = min(min(feet), g) - 2.0
+        obox(stone, (p0 + p1) / 2, uw, -nw, Lw, 0.0, depth, base, top + 0.0, top=False)
+        obox(grass, (p0 + p1) / 2, uw, -nw, Lw, 0.6, depth, top - 0.05, top - 0.05)        # lawn behind
+        obox(light, (p0 + p1) / 2, uw, -nw, Lw + 0.3, -0.25, 0.6, top - 0.3, top)          # cornice / walk
+        bays = max(3, int(round(Lw / 5.0)))
+        bay = Lw / bays
+        for k in range(bays):
             c = p0 + uw * bay * (k + 0.5)
-            _arch(dark, c, uw, nw, bay * 0.68, (h - 0.9) * 0.82, g, 0.15, pointed=False, k=4)
-        balustrade(light, p0 + nw * 0.05, p1 + nw * 0.05, g + h - 0.6)
+            zf = min(float(mesh_at(*(c + nw * 1.0))), g + 1.0)
+            obox(light, p0 + uw * bay * k, uw, nw, 0.9, 0.0, 0.1, zf - 0.5, top - 0.3)      # pier strips
+            _arch(light, c, uw, nw, bay * 0.74, top - 0.6 - zf, zf, 0.12, pointed=False, k=5)
+            _arch(blind, c, uw, nw, bay * 0.62, top - 0.9 - zf, zf, 0.2, pointed=False, k=5)
+        balustrade(light, p0 + nw * 0.05, p1 + nw * 0.05, top)
+        # staircase between the wall end and the pavilion (OSM steps 28294914 / 28294917)
+        us = (s1 - s0) / np.linalg.norm(s1 - s0)
+        reach = float(np.linalg.norm(s1 - s0)) + max(0.0, min(3.0, fp.exterior.distance(Point(*s1)) - 0.5))
+        ns = np.array([us[1], -us[0]])
+        if np.dot(ns, nw) < 0:
+            ns = -ns
+        sc = s0 + us * reach / 2
+        zf = min(float(mesh_at(*(s0 + ns * 1.5))), g + 1.0)
+        zl = zf + (top - zf) * 0.5
+        land = 2.0
+        run = reach - land
+        _flight(stone, s0, us, ns, 0.0, 1.9, run, zf, zl, zf - 1.0)                          # up towards the pavilion
+        obox(stone, s0 + us * (reach - land / 2), us, ns, land, -2.0, 1.9, zf - 1.0, zl)     # landing
+        _flight(stone, s0 + us * (reach - land), -us, ns, -2.0, -0.3, run, zl, top, zf - 1.0)  # and back up
+        obox(stone, s0 + us * (reach - land) / 2, us, ns, reach - land, -0.3, 0.0, zf - 1.0, zl + 1.0)  # wall between
+        obox(stone, sc, us, -ns, reach, 2.0, depth, zf - 1.0, top, top=False)               # terrace behind
+        obox(grass, sc, us, -ns, reach, 2.0, depth, top - 0.05, top - 0.05)
+        sloped_balustrade(light, s0 + ns * 1.85, zf, s0 + us * run + ns * 1.85, zl)
+        balustrade(light, s0 + us * run + ns * 1.85, s0 + us * reach + ns * 1.85, zl)
+        balustrade(light, s0 + us * reach + ns * 1.85, s0 + us * reach - ns * 2.0, zl)
 
 
 # --------------------------------------------------------------------------- generic features
