@@ -75,7 +75,7 @@ export class TourPlayer {
     this.timer = 0;
     this.audio = new Audio();
     this.audio.preload = 'none';
-    this.audioFor = null; // "tour/stop/lang" of the loaded file, to resume after pause
+    this.audioFor = null; // file of the loaded recording, to resume after pause
     this.onSite = true; // walking the tour: read a stop aloud when you arrive
     this.arrived = -1;
   }
@@ -191,8 +191,11 @@ export class TourPlayer {
 
   /** the story for a stop: the kids version when the kids mode is on */
   text(stop) { return kidsActive(this.tour) && stop.kids ? pick(stop.kids).text : pick(stop); }
-  // the recordings are of the grown-up texts; the kids version uses the device voice for now
-  recording(stop) { return !(kidsActive(this.tour) && stop.kids) && stop.audio && stop.audio[lang]; }
+  // kids mode plays Hannes' recording (story + riddle), otherwise the grown-up one; null → device voice
+  recording(stop) {
+    const src = kidsActive(this.tour) && stop.kids ? stop.kids : stop;
+    return (src.audio && src.audio[lang]) || null;
+  }
   canSpeak(stop) { return !!(this.recording(stop) || speech); }
   durLabel(stop) {
     const r = this.recording(stop);
@@ -218,7 +221,7 @@ export class TourPlayer {
     const rec = this.recording(stop);
     if (rec) {
       // recorded narration (HeyGen); resume where it was paused
-      const id = `${this.tour.id}/${this.i}/${lang}`;
+      const id = rec.f;
       const idx = this.i;
       if (this.audioFor !== id) {
         this.audio.src = AUDIO_BASE + rec.f;
