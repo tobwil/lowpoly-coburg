@@ -38,7 +38,7 @@ controls.target.set(-150, 70, -60);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.screenSpacePanning = false;
-controls.minDistance = 50;
+controls.minDistance = 20; // close enough for small fountains and figures
 controls.maxDistance = 9000;
 controls.maxPolarAngle = THREE.MathUtils.degToRad(82);
 controls.zoomToCursor = true;
@@ -333,7 +333,7 @@ function flyTo(p, dist, opts = {}) {
   const offset = camera.position.clone().sub(controls.target);
   if (opts.pitch !== undefined) {
     // keep the viewing direction, set a pleasant elevation angle
-    const az = Math.atan2(offset.x, offset.z);
+    const az = opts.az !== undefined ? opts.az : Math.atan2(offset.x, offset.z);
     offset.set(Math.sin(az) * Math.cos(opts.pitch), Math.sin(opts.pitch), Math.cos(az) * Math.cos(opts.pitch));
   }
   // portrait screens see less sideways: step back a little (framed flights have measured the screen already)
@@ -377,10 +377,13 @@ function measureShift() {
   viewShift.tx = window.innerWidth / 2 - (f.x0 + f.x1) / 2;
   viewShift.ty = window.innerHeight / 2 - (f.y0 + f.y1) / 2;
 }
-/** Fly so that the whole landmark sits in the middle of the free part of the screen. The pipeline gives
- *  "t" (height of the highest roof above the anchor) and "fit" (smallest circle around the footprint);
- *  together they make a cylinder, and the camera steps back until all of it fits the free area. */
+/** Fly so that the whole landmark sits in the middle of the free part of the screen, seen from its
+ *  front. The pipeline gives "t" (height of the highest roof above the anchor) and "fit" (smallest
+ *  circle around the footprint); together they make a cylinder, and the camera steps back until all of
+ *  it fits the free area. "view" is the compass heading towards the main front. */
 const FRAME_PITCH = [0.55, 1.0]; // radians: high enough to look over the roofs in front, not straight down
+const SMALL_PITCH = 0.38; // at least 22 degrees; the pipeline raises it ("pitch") until the view clears the roofs
+const SMALL_DIST = [26, 70];
 let framedLm = null; // the landmark the camera has framed, until the visitor moves the map themselves
 function frameLandmark(lm) {
   framedLm = lm;
@@ -388,10 +391,12 @@ function frameLandmark(lm) {
   const [cx, cz, fr] = lm.fit || [lm.x, lm.z, 20];
   const r = Math.min(fr, 300); // large parks: show the heart of them, not the whole district
   const centre = new THREE.Vector3(cx, lm.y + h / 2, cz);
-  // viewing direction: keep the compass heading, look down steeply enough to see over the roofs in front
+  // elevation: as now, but steep enough to see over the roofs in front
   const off = camera.position.clone().sub(controls.target);
-  const pitch = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(off.y / off.length(), -1, 1)), ...FRAME_PITCH);
-  const az = Math.atan2(off.x, off.z);
+  // small landmarks (fountains, figures): from low down, out of the lane the pipeline found most open
+  const pitch = lm.small ? Math.max(lm.pitch || 0, SMALL_PITCH) : THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(off.y / off.length(), -1, 1)), ...FRAME_PITCH);
+  // compass heading: towards the main front and entrance ("view" from the pipeline), else keep the current one
+  const az = lm.view != null ? lm.view : Math.atan2(off.x, off.z);
   const back = new THREE.Vector3(Math.sin(az) * Math.cos(pitch), Math.sin(pitch), Math.cos(az) * Math.cos(pitch));
   const fwd = back.clone().negate();
   const right = new THREE.Vector3().crossVectors(fwd, camera.up).normalize();
@@ -411,7 +416,8 @@ function frameLandmark(lm) {
       dist = Math.max(dist, depth + Math.abs(p.dot(right)) / tanX, depth + Math.abs(p.dot(up)) / tanY);
     }
   }
-  flyTo(centre, THREE.MathUtils.clamp(dist, 170, 3000), { pitch, framed: true });
+  const near = lm.small ? SMALL_DIST : [170, 3000];
+  flyTo(centre, THREE.MathUtils.clamp(dist, ...near), { pitch, az, framed: true });
 }
 function applyShift(dt) {
   const k = Math.min(1, dt * 5);
