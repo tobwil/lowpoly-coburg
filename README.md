@@ -11,6 +11,7 @@ Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im Browser. Gebäude, Gel
 - **Zwei Detailstufen**: In der Nähe werden die LoD2-Dächer geladen, weiter weg vereinfachte Klötze. Beim Gelände ist es nah ein 10-m-Raster mit 1-m-Bodentextur, fern ein 20-m-Raster mit einer Übersichtstextur. Fern werden nur 25 % der Bäume gezeichnet.
 - **Wahrzeichen**: Farben und Formen nach Referenzfotos (Wikimedia Commons) und Maßen aus Wikipedia (`pipeline/landmarks.py`). Wo die LoD2-Hülle eine grobe Turmspitze hat, wird sie oberhalb des Schafts weggelassen und neu gebaut.
   - Marktplatz: Prinz-Albert-Denkmal (Granitsockel mit Bronzefigur) und die beiden Renaissance-Brunnen am Rathaus.
+  - Denkmäler: Herzog Ernst I. auf dem Schlossplatz (Blick zum Hofgarten), Reiterdenkmal Ernst II. am oberen Rand des Schlossplatzes (5,4 m Bronze auf 6 m Granitsockel), Prinz Friedrich Josias auf dem Theaterplatz. Position aus OSM, Höhe aus dem Gelände.
   - Rathaus: Dreiecksgiebel mit vergoldetem Relief und Uhr, roter Coburger Erker auf der Ostecke, helle Laterne mit Kupferhaube auf dem Dachreiter.
   - Stadthaus: die beiden roten Eckerker mit welschen Hauben (der östliche auf einer Säule), Fialen auf den Zwerchgiebeln.
   - St. Moriz: Nordturm (72 m) mit Achteck, Ecktürmchen, Glockengeschoss, Galerie, Turmstube, welscher Haube, doppelter Laterne und Kupferspitze; Südturm (42 m) mit Schieferhaube. Sandstein und Ziegeldach nach Luftbild.
