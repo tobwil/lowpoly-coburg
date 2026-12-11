@@ -49,14 +49,17 @@ Mini-Coburg ist eine Low-Poly-3D-Karte der ganzen Stadt Coburg als Diorama, im B
 | Straßen, Flächen, Gewässer, Namen, Stadtgrenze | © OpenStreetMap-Mitwirkende | ODbL |
 | Fahrplan (fv_free, rv_free, nv_free) | gtfs.de / DELFI e.V. | CC BY 4.0 |
 | Wetter | Open-Meteo | CC BY 4.0 |
-| Texte zu Wahrzeichen und Touren | eigene Zusammenfassungen, Quellen je Text (v. a. Wikipedia) | – |
+| Texte zu Wahrzeichen und Touren | eigene Zusammenfassungen von Tobias Wilhelm, Quellen je Text (v. a. Wikipedia) | CC BY 4.0 |
 | Orte (Museen, Parken, …) | © OpenStreetMap-Mitwirkende, ergänzt um Angaben der offiziellen Seiten (Coburg Marketing, Wohnbau Stadt Coburg, CEB) | ODbL |
 
 Die Rohdaten (etwa 1,4 GB) und die erzeugten Kacheln sind nicht im Repository. Beides lässt sich jederzeit neu erzeugen.
 
 ## Lizenz, Impressum, Datenschutz
 
-Der Quellcode steht unter der [MIT-Lizenz](LICENSE). Die Daten Dritter (Geodaten, OSM, Fahrplan, Wetter) stehen unter ihren eigenen Lizenzen, siehe Tabelle oben. Die Sprachaufnahmen der Touren (`web/public/audio/`) sind von der MIT-Lizenz ausgenommen.
+- **Quellcode**: [Apache License 2.0](LICENSE). Wer den Code weitergibt oder darauf aufbaut, muss die [NOTICE](NOTICE)-Datei mitliefern und „Tobias Wilhelm, Mini-Coburg“ mit Link zum Projekt nennen.
+- **Inhalte** (Texte zu Wahrzeichen und Orten, Tour- und Kindertexte, Arbeitsblätter, Vorschaubilder): [CC BY 4.0](LICENSE-CONTENT.md), Namensnennung „Tobias Wilhelm, Mini-Coburg“.
+- **Sprecherstimme und Audios** (`web/public/audio/`): ausgenommen, alle Rechte vorbehalten.
+- **Daten Dritter** (Geodaten, OSM, Fahrplan, Wetter): eigene Lizenzen, siehe Tabelle oben.
 
 Impressum und Datenschutzerklärung liegen als statische Seiten in `web/public/impressum.html` und `web/public/datenschutz.html`. Sie sind unten in der Karte und im Fenster „Über“ verlinkt. Wer neue externe Dienste oder Speicherungen einbaut, muss die Datenschutzerklärung anpassen.
 
