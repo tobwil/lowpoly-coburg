@@ -17,6 +17,15 @@ function voiceFor(l) {
   return null;
 }
 
+/** walking distance of a tour in km (one decimal, in the page language), from the routed legs */
+function walkKm(tour) {
+  if (!tour.path) return '';
+  let m = 0;
+  for (const leg of tour.path) for (let i = 2; i + 1 < leg.length; i += 2) m += Math.hypot(leg[i] - leg[i - 2], leg[i + 1] - leg[i - 1]);
+  if (m < 100) return '';
+  return (Math.round(m / 100) / 10).toLocaleString(lang === 'en' ? 'en-GB' : 'de-DE');
+}
+
 export function toursListView(app) {
   return {
     key: 'tours',
@@ -25,12 +34,20 @@ export function toursListView(app) {
       body.append(h('div', { class: 'sec muted small', text: t('toursIntro') }));
       for (const tour of app.tours) {
         const tx = pick(tour);
+        const km = walkKm(tour);
+        const n = tour.stops.length;
+        // the stops themselves; a click starts the tour right there
+        const stops = h('ol', { class: 'stops' }, ...tour.stops.map((stop, i) => {
+          const lm = app.lmByName.get(stop.lm);
+          return h('li', {}, h('button', { class: 'link', on: { click: () => app.startTour(tour, i, { push: true }) }, text: lm ? lmName(lm) : stop.lm }));
+        }));
         body.append(h('div', { class: 'sec' },
           h('h3', { style: 'font-size:14px', text: tx.title }),
           h('p', { style: 'margin:0 0 8px', text: tx.intro }),
+          stops,
           h('div', { class: 'actions' },
             h('button', { class: 'btn primary', on: { click: () => app.startTour(tour, 0, { push: true }) }, text: '▶ ' + t('tourStart') }),
-            h('span', { class: 'muted', style: 'align-self:center', text: t('tourStops', { n: tour.stops.length }) }))));
+            h('span', { class: 'muted', style: 'align-self:center', text: km ? t('tourWalk', { n, d: km }) : t('tourStops', { n }) }))));
       }
     },
   };
@@ -86,6 +103,7 @@ export class TourPlayer {
       if (!walking) this.app.flyTo(lm, stop.d || 320, { pitch: 0.72, orbit: true });
       this.app.select(lm);
     }
+    if (this.app.showRoute) this.app.showRoute(tour, this.i);
     this.app.sheet.render(true);
     if (this.auto) this.speakOrWait();
   }
@@ -243,6 +261,7 @@ export class TourPlayer {
     this.stopSpeech();
     this.tour = null;
     this.auto = false;
+    if (this.app.showRoute) this.app.showRoute(null);
     this.app.select(null);
     this.app.orbit(false);
   }

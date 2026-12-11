@@ -9,6 +9,7 @@ import { ICON, poiColor, lmLabel, landmarkView, poiView, placesView, arrivalView
 import { TourPlayer, toursListView } from './tours.js';
 import { shareView, hashFor, resolveHash } from './share.js';
 import { Locator } from './locate.js';
+import { TourRoute } from './route.js';
 
 applyStatic();
 document.title = t('title');
@@ -53,6 +54,7 @@ scene.add(sun, sun.target);
 // The scene renders into a low-resolution target; a full-screen pass adds depth outlines
 // and the canvas is upscaled with nearest-neighbour filtering (CSS image-rendering: pixelated).
 let pixelSize = 1; // pixel look is optional
+let route = null; // walking route of the open tour (created with the world)
 const rt = new THREE.WebGLRenderTarget(1, 1, {
   type: THREE.HalfFloatType,
   minFilter: THREE.NearestFilter,
@@ -117,6 +119,7 @@ function resize() {
   post.uniforms.edge.value = pixelSize === 1 ? 0.6 : 1;
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
+  if (route) route.resize(size.x, size.y, ratio);
 }
 window.addEventListener('resize', resize);
 document.getElementById('pixel').addEventListener('change', (e) => {
@@ -238,7 +241,9 @@ function addLandmarkLabels(list) {
       addLabel(lm.name, new THREE.Vector3(lm.x, lm.y + 12, lm.z), 'place', 'place' + (lm.out ? ' out' : ''),
         () => flyTo(lm, 700));
     } else {
-      lm.label = addLabel(lmLabel(lm), new THREE.Vector3(lm.x, lm.y + 40, lm.z), 'landmark', '',
+      // "t": height of the roof (or tower cap) above the anchor; the sign sits just above it
+      const lift = lm.t != null ? lm.t + 3 : 40;
+      lm.label = addLabel(lmLabel(lm), new THREE.Vector3(lm.x, lm.y + lift, lm.z), 'landmark', '',
         () => app.showLandmark(lm), { lm });
     }
   }
@@ -615,6 +620,12 @@ const app = {
     sheet.show(poiView(app, p), { root: !opts.push });
   },
   startTour(tour, i = 0, opts = {}) { tours.start(tour, i, opts); },
+  showRoute(tour, i) {
+    if (!route) return;
+    if (!tour) { route.hide(); return; }
+    const stopY = (k) => { const lm = tour.stops[k] && app.lmByName.get(tour.stops[k].lm); return lm ? lm.y : 0; };
+    route.show(tour, i, stopY);
+  },
 };
 const tours = new TourPlayer(app);
 // handle for debugging and automated tests
@@ -793,6 +804,8 @@ async function main() {
   const progress = document.getElementById('progress');
   meta = await fetchJSON(BASE + 'meta.json');
   world = new World(scene, renderer, meta, BASE);
+  route = new TourRoute(scene, world);
+  resize();
   weather = new Weather(scene, sun, hemi, renderer, world.buildingMat);
   // live weather is opt-in; fetched only once someone switches it on
   weather.enabled = false;
