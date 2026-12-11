@@ -44,6 +44,7 @@ function page({ id, lang, title, desc, image, alt }) {
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(alt)}">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="${en ? 'de' : 'en'}" href="${SITE}/s/${id}/${en ? '' : 'en/'}">
 <meta http-equiv="refresh" content="0; url=${esc(target)}">
 <script>location.replace(${JSON.stringify(target)});</script>
