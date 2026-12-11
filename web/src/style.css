@@ -493,7 +493,7 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
 }
 @media (max-width: 560px) {
   :root { --gap: 8px; --dock-h: 52px; --top-h: 38px; }
-  /* one line, as high as the buttons beside it: "Mini-Coburg · 19:52 · 3 °C 🌧" */
+  /* one line, as high as the buttons beside it: "MiniCoburg · 19:52 · 3 °C 🌧" */
   #title {
     display: flex; align-items: center; gap: 0; height: var(--top-h); padding: 0 9px;
     max-width: calc(100vw - 2 * var(--gap) - 144px); white-space: nowrap; overflow: hidden;

@@ -684,7 +684,7 @@ function frame() {
     clockTimer = 0.25;
     const hh = String(cs.local.getUTCHours()).padStart(2, '0');
     const mm = String(cs.local.getUTCMinutes()).padStart(2, '0');
-    // phones show one line, "Mini-Coburg · 19:52 · 3 °C 🌧": the weekday and the weather word hide there (style.css)
+    // phones show one line, "MiniCoburg · 19:52 · 3 °C 🌧": the weekday and the weather word hide there (style.css)
     setText(clockWd, t('weekdays')[cs.dow] + ' ');
     setText(clockHm, `${hh}:${mm}`);
     if (weather) {
