@@ -94,13 +94,15 @@ LANDMARKS = [
      "fachwerk": True, "no_windows": True},
     # Naturkundemuseum (Hofgartenmai_34.jpg): cream render, red tile roofs
     {"key": "natur", "built": 1912, "label": "Naturkundemuseum", "osm": ("way", 28315237), "wall": "#efe6c9", "roof": "#b2503a",
-     "openings": {"storey": 3.8, "spacing": 2.6, "trim": "#f7f2e4"}},
+     "openings": {"storey": 3.8, "spacing": 2.6, "trim": "#f7f2e4"},
+     "tower_crown": ("dome", "#efe6c9")},
     # Schloss Hohenfels (Coburg-Schloss-Hohenfels.jpg): Italianate villa in light sandstone, slate roofs
     {"key": "hohenfels", "built": 1837, "label": "Schloss Hohenfels", "osm": ("way", 366969978), "wall": "#d3c19e", "roof": "#585b62",
      "openings": {"storey": 3.8, "spacing": 2.4, "shape": "round"}, "eave_balustrade": "#c9b791"},
     # Schloss Falkenegg (Coburg-Schloss-Falkenegg.jpg): red brick with sandstone trim, slate roofs
     {"key": "falkenegg", "built": 1847, "label": "Schloss Falkenegg", "osm": ("way", 276706516), "wall": "#b25c44", "roof": "#4c4f56",
-     "openings": {"storey": 3.4, "spacing": 2.4, "shape": "pointed", "trim": "#dccbaa"}},
+     "openings": {"storey": 3.4, "spacing": 2.4, "shape": "pointed", "trim": "#dccbaa"},
+     "tower_crown": ("crenel", "#d6c6a4", (638628.5, 5570822.8, 3.4))},
     # Schloss Eichhof (Coburg-Schloss-Eichhof1.jpg): light render and slate cladding, brown tile hip roof
     {"key": "eichhof", "built": 1676, "label": "Schloss Eichhof", "osm": ("way", 95071692), "wall": "#cfc6b0", "roof": "#7a4838",
      "openings": {"storey": 3.2, "spacing": 2.4, "trim": "#f1ede4"}, "dormers": True},
@@ -1332,7 +1334,94 @@ def eave_balustrade(parts, sh, colour):
         balustrade(col, a + w["n"] * 0.15, b + w["n"] * 0.15, top, h=0.9, step=0.6)
 
 
+def round_towers(sh, r_min=1.5, r_max=6.0):
+    """Round towers in the LoD2 shell: clusters of at least six short, tall wall facets whose centres
+    lie on a circle. Returns (centre, radius, top height) for each."""
+    facets = []
+    for kind, rings in sh.surfaces:
+        r = rings[0]
+        if kind != "WallSurface" or len(r) < 3:
+            continue
+        if np.hypot(*np.ptp(r[:, :2], axis=0)) < 2.6 and np.ptp(r[:, 2]) > 5.0:
+            facets.append((r[:, :2].mean(axis=0), float(r[:, 2].max())))
+    out = []
+    if not facets:
+        return out
+    C = np.array([f[0] for f in facets])
+    comp = list(range(len(facets)))  # connected components of neighbouring facets (< 2.2 m apart)
+
+    def root(k):
+        while comp[k] != k:
+            comp[k] = comp[comp[k]]
+            k = comp[k]
+        return k
+    for a in range(len(facets)):
+        for b in range(a + 1, len(facets)):
+            if np.hypot(*(C[a] - C[b])) < 1.7:
+                comp[root(a)] = root(b)
+    groups = {}
+    for k in range(len(facets)):
+        groups.setdefault(root(k), []).append(k)
+    for grp in groups.values():
+        if len(grp) < 6:
+            continue
+        pts = np.unique(np.round(C[grp], 1), axis=0)
+        if len(pts) < 5:
+            continue
+        for _ in range(4):  # least-squares circle (Kasa fit), dropping facets off the circle
+            A = np.c_[2 * pts, np.ones(len(pts))]
+            sol = np.linalg.lstsq(A, (pts ** 2).sum(axis=1), rcond=None)[0]
+            cen = sol[:2]
+            rad = np.hypot(*(pts - cen).T)
+            keep = np.abs(rad - np.median(rad)) < 0.4
+            if keep.all() or keep.sum() < 6:
+                break
+            pts = pts[keep]
+        if len(pts) < 6 or not (r_min <= rad.mean() <= r_max) or rad.std() > 0.15 * rad.mean():
+            continue
+        out.append((cen, float(rad.mean()) + 0.15, max(facets[k][1] for k in grp)))
+    return out
+
+
+def tower_crown(parts, sh, style, colour, at=None):
+    """Tops for the round towers: "crenel" corbelled parapet with merlons (Falkenegg),
+    "dome" small slate dome with a lantern and knob (Naturkundemuseum)."""
+    _, col = parts(colour)
+    _, slate = parts("#4c4f56")
+    _, gold = parts("#c9a54a")
+    towers = round_towers(sh)
+    if at is not None:  # tower given by hand (centre x, y and radius): top from the walls around it
+        x, y, r = at
+        d = np.hypot(sh.wall_pts[:, 0] - x, sh.wall_pts[:, 1] - y)
+        near = sh.wall_pts[(d > r - 0.8) & (d < r + 0.8)]
+        towers = [(np.array([x, y]), r + 0.1, float(near[:, 2].max()))] if len(near) else []
+    elif style == "dome":
+        towers = [t for t in towers if t[1] < 4.0]  # the slim turret, not the wide bay
+    for c, r, z in towers:
+        if style == "crenel":  # brick shaft raised a storey above the roofs, corbelled stone cornice
+            _, brick = parts("wall")
+            n = 16
+            zt = z + 3.6
+            prism(brick, ngon(c[0], c[1], r, n), z - 1.0, zt, cap=False)
+            lathe(col, c[0], c[1], [(r, zt - 0.2), (r + 0.25, zt), (r + 0.45, zt + 0.35), (r + 0.45, zt + 1.2),
+                                    (r + 0.2, zt + 1.2), (r + 0.2, zt + 0.5), (0.0, zt + 0.5)], n)
+            for k in range(n):  # corbels under the cornice
+                ang = 2 * math.pi * (k + 0.5) / n
+                d = np.array([math.cos(ang), math.sin(ang)])
+                obox(col, c + d * (r + 0.1), (-d[1], d[0]), d, 0.25, -0.1, 0.3, zt - 0.6, zt)
+        else:
+            lathe(col, c[0], c[1], [(r, z - 0.3), (r + 0.2, z), (r + 0.2, z + 0.3), (r, z + 0.3)], 12)
+            lathe(slate, c[0], c[1], [(r, z + 0.3), (r * 0.95, z + 0.3 + r * 0.45), (r * 0.6, z + 0.3 + r * 0.85),
+                                      (r * 0.32, z + 0.3 + r * 1.0)], 12)
+            zl = z + 0.3 + r * 1.0
+            lathe(col, c[0], c[1], [(r * 0.32, zl), (r * 0.32, zl + 0.9), (r * 0.4, zl + 1.0)], 8)
+            lathe(slate, c[0], c[1], [(r * 0.4, zl + 1.0), (r * 0.25, zl + 1.5), (0.0, zl + 1.8)], 8)
+            lathe(gold, c[0], c[1], [(0.05, zl + 1.75), (0.18, zl + 1.95), (0.0, zl + 2.3)], 6)
+
+
 def details_features(fp, sh, parts, lm):
+    if lm.get("tower_crown"):
+        tower_crown(parts, sh, *lm["tower_crown"])
     if lm.get("eave_balustrade"):
         eave_balustrade(parts, sh, lm["eave_balustrade"])
     if lm.get("openings"):
