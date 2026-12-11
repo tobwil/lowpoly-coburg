@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 const D = Math.PI / 180;
-const DOT_RADIUS_PX = 8; // radius of the blue core in CSS pixels; the white edge adds 3 px
+const DOT_RADIUS_PX = 5; // radius of the blue core in CSS pixels (10 px core, 14 px with the white edge)
 
 /** WGS84 → UTM zone 32N (EPSG:25832 within cm for our purposes) */
 export function toUTM32(lat, lon) {
@@ -196,7 +196,7 @@ export class Locator {
     this.pos.y = y === null ? f.y : y;
     const m = this.marker;
     m.position.set(this.pos.x, this.pos.y + 0.6, this.pos.z);
-    // fixed size on screen: blue core 16 px, with the white edge 22 px, on every device
+    // fixed size on screen, the same on every device
     const dist = camera.position.distanceTo(m.position);
     const perPx = (2 * Math.tan((camera.fov * D) / 2) * dist) / (camera.zoom * window.innerHeight);
     const s = DOT_RADIUS_PX * perPx;
