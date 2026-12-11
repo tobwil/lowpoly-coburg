@@ -5,7 +5,7 @@ const STR = {
     loading: 'Lade Coburg…',
     loadError: 'Fehler beim Laden: ',
     landmarks: 'Wahrzeichen', places: 'Orte', tours: 'Touren', timeTravel: 'Zeitreise', ttBack: 'zurück nach heute', settings: 'Einstellungen', share: 'Teilen', about: 'Über', close: 'Schließen', back: 'Zurück',
-    langSwitch: 'English', langShort: 'EN', langLabel: 'Switch to English',
+    langSwitch: 'English', langShort: 'EN', langLabel: 'EN – Switch to English',
     sunL: 'Sonne', live: 'live',
     sunTitle: 'Sonnenstand, Tag und Nacht passend zur angezeigten Uhrzeit', pixel: 'Pixel', off: 'aus',
     names: 'Namen', traffic: 'Verkehr', liveWeather: 'Live-Wetter',
@@ -47,6 +47,12 @@ const STR = {
     helpMouse: 'Maus: ziehen = verschieben · Rechtsklick ziehen = drehen · Mausrad = zoomen',
     helpTouch: 'Touch: ein Finger = verschieben · zwei Finger = drehen und zoomen',
     helpClick: 'Wahrzeichen, Orte und Fahrzeuge lassen sich anklicken.',
+    helpKeys: 'Tastatur: Tab springt von Knopf zu Knopf, Esc schließt das Fenster. Auf der Karte: Pfeiltasten verschieben, Umschalt + Pfeiltasten drehen und neigen, + und − zoomen.',
+    mapLabel: '3D-Karte von Coburg', navTools: 'Werkzeuge', navDock: 'Hauptmenü',
+    mapKeys: 'Pfeiltasten verschieben die Karte, Umschalt + Pfeiltasten drehen und neigen, Plus und Minus zoomen. Alle Wahrzeichen gibt es auch als Liste.',
+    skipList: 'Wahrzeichen als Liste (statt 3D-Karte)', lmListBtn: 'Alle Wahrzeichen als Liste',
+    lmListIntro: 'Alle Wahrzeichen der 3D-Karte als Liste. Ein Klick öffnet Beschreibung und Geschichte, die Karte fliegt mit.',
+    badgeSlot: '{i}. {name}: {badge}',
     dataTitle: 'Daten & Lizenzen', disclaimer: 'Öffnungszeiten und Preise ohne Gewähr – bitte vor dem Besuch auf den verlinkten Seiten prüfen.',
     credit: '© Daten', creditTitle: 'Datenquellen anzeigen',
     projectTitle: 'Projekt', projectText: 'Ein privates, nicht kommerzielles Open-Source-Projekt von Tobias Wilhelm.', sourceCode: 'Quellcode auf GitHub', license: 'MIT-Lizenz', imprint: 'Impressum', privacyPolicy: 'Datenschutz',
@@ -68,7 +74,7 @@ const STR = {
     loading: 'Loading Coburg…',
     loadError: 'Could not load: ',
     landmarks: 'Landmarks', places: 'Places', tours: 'Tours', timeTravel: 'Time travel', ttBack: 'back to today', settings: 'Settings', share: 'Share', about: 'About', close: 'Close', back: 'Back',
-    langSwitch: 'Deutsch', langShort: 'DE', langLabel: 'Auf Deutsch umschalten',
+    langSwitch: 'Deutsch', langShort: 'DE', langLabel: 'DE – Auf Deutsch umschalten',
     sunL: 'Sun', live: 'live',
     sunTitle: 'Sun position, day and night matching the time shown', pixel: 'Pixels', off: 'off',
     names: 'Names', traffic: 'Traffic', liveWeather: 'Live weather',
@@ -110,6 +116,12 @@ const STR = {
     helpMouse: 'Mouse: drag = move · right-drag = rotate · wheel = zoom',
     helpTouch: 'Touch: one finger = move · two fingers = rotate and zoom',
     helpClick: 'Landmarks, places and vehicles can be clicked.',
+    helpKeys: 'Keyboard: Tab moves between buttons, Esc closes the panel. On the map: arrow keys move, Shift + arrow keys rotate and tilt, + and − zoom.',
+    mapLabel: '3D map of Coburg', navTools: 'Tools', navDock: 'Main menu',
+    mapKeys: 'Arrow keys move the map, Shift + arrow keys rotate and tilt, plus and minus zoom. All landmarks are also available as a list.',
+    skipList: 'Landmarks as a list (instead of the 3D map)', lmListBtn: 'All landmarks as a list',
+    lmListIntro: 'All landmarks of the 3D map as a list. Selecting one opens its description and history, and the map flies along.',
+    badgeSlot: '{i}. {name}: {badge}',
     dataTitle: 'Data & licences', disclaimer: 'Opening hours and prices may change – please check the linked pages before your visit.',
     credit: '© Data', creditTitle: 'Show data sources',
     projectTitle: 'Project', projectText: 'A private, non-commercial open-source project by Tobias Wilhelm.', sourceCode: 'Source code on GitHub', license: 'MIT licence', imprint: 'Legal notice', privacyPolicy: 'Privacy',
@@ -154,6 +166,8 @@ export function applyStatic(root = document) {
   for (const el of root.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
   for (const el of root.querySelectorAll('[data-t-title]')) el.title = t(el.dataset.tTitle);
   for (const el of root.querySelectorAll('[data-t-aria]')) el.setAttribute('aria-label', t(el.dataset.tAria));
+  // the language switch speaks the other language (screen readers pick the matching voice)
+  for (const el of root.querySelectorAll('[data-t-other]')) el.lang = lang === 'de' ? 'en' : 'de';
 }
 
 export function setLang(l) {

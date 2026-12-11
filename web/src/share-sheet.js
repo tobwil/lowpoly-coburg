@@ -2,7 +2,7 @@
 // for signs. Loaded on first use (see main.js), so the QR library is not part of the start bundle.
 import qrcode from 'qrcode-generator';
 import { t, lang, pick } from './i18n.js';
-import { h } from './sheet.js';
+import { h, ico } from './sheet.js';
 import { lmName } from './places.js';
 import { TODAY, EPOCHS, ERA_TEXT } from './eras.js';
 import { root, hashFor, linkFor, imageFile, canShareFiles, sendImage, captionBar } from './share.js';
@@ -119,7 +119,7 @@ export function shareView(app, initial) {
       }) : null;
       const sec1 = h('div', { class: 'sec' }, h('label', { for: 'shareTarget', class: 'muted', style: 'display:block;margin-bottom:4px', text: t('shareWhat') }), sel);
       const sec2 = h('div', { class: 'sec' },
-        h('h3', { text: '💬 ' + t('shareFriends') }),
+        h('h3', null, ico('💬'), ' ' + t('shareFriends')),
         h('p', { class: 'muted small', style: 'margin:0 0 8px', text: t('shareFriendsHint') }),
         h('div', { class: 'actions', style: 'margin-bottom:10px' }, send, copyBtn),
         h('p', { class: 'muted small', style: 'margin:0 0 4px', text: t('shareCardIs') }),
@@ -132,13 +132,13 @@ export function shareView(app, initial) {
         const thumb = h('img', { class: 'shot', alt: t('sharePic') });
         pic.ready.then((f) => { if (f) { thumb.src = URL.createObjectURL(f); thumb.onload = () => URL.revokeObjectURL(thumb.src); } });
         body.append(h('div', { class: 'sec' },
-          h('h3', { text: '📷 ' + t('sharePic') }),
+          h('h3', null, ico('📷'), ' ' + t('sharePic')),
           h('p', { class: 'muted small', style: 'margin:0 0 6px', text: t('sharePicHint') }),
           thumb,
           h('div', { class: 'actions', style: 'margin-top:8px' }, h('button', {
-            class: 'btn', text: (files ? '' : '⬇ ') + t(files ? 'picShare' : 'picSave'),
+            class: 'btn',
             on: { click: () => sendImage(pic, { title: 'Mini-Coburg', url: linkFor(here) }) },
-          }))));
+          }, files ? null : ico('⬇ '), t(files ? 'picShare' : 'picSave')))));
       }
 
       // 3) on site: QR code and plain link for signs, posters and flyers (folded away, it is the rarer case)
@@ -146,7 +146,7 @@ export function shareView(app, initial) {
       input.addEventListener('focus', () => input.select());
       const canvas = h('canvas', { class: 'qr', role: 'img', 'aria-label': 'QR ' + url });
       drawQR(canvas, url, { scale: 4 });
-      const dl = h('button', { class: 'btn', text: '⬇ ' + t('qrDownload') });
+      const dl = h('button', { class: 'btn' }, ico('⬇ '), t('qrDownload'));
       dl.addEventListener('click', () => {
         const big = document.createElement('canvas');
         drawQR(big, url, { scale: 16, caption: label ? 'Mini-Coburg · ' + label : 'Mini-Coburg' });
@@ -158,7 +158,7 @@ export function shareView(app, initial) {
         a.remove();
       });
       const qr = h('details', { class: 'sec qrsec' },
-        h('summary', { text: '🪧 ' + t('shareSigns') }),
+        h('summary', null, ico('🪧'), ' ' + t('shareSigns')),
         h('p', { class: 'muted small', style: 'margin:6px 0', text: t('qrHint') }),
         h('div', { class: 'sharebox' }, input), canvas, dl);
       qr.open = qrOpen;
