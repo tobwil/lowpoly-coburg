@@ -240,6 +240,28 @@ export class Sheet {
     if (el !== this.titleEl && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
   }
 
+  /**
+   * scroll the panel so that el (from its top to the end of `until`, default el) is in view, e.g. the badge
+   * that appears under a riddle; half-high sheets on phones open fully first. Smooth unless reduced motion.
+   */
+  reveal(el, until = el) {
+    if (!el || !this.body.contains(el)) return;
+    const grow = this.peek;
+    if (grow) this.setPeek(false);
+    const go = () => {
+      const b = this.body.getBoundingClientRect(), r = el.getBoundingClientRect(), u = until.getBoundingClientRect();
+      const pad = 12;
+      let dy = 0;
+      if (u.bottom + pad > b.bottom) dy = u.bottom + pad - b.bottom; // bring the end into view…
+      if (r.top - dy - pad < b.top) dy = r.top - pad - b.top; // …but never push the start out at the top
+      if (Math.abs(dy) < 2) return;
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.body.scrollBy({ top: dy, behavior: smooth ? 'smooth' : 'auto' });
+    };
+    // after the sheet has grown (phones) and the new content has its size
+    if (grow) setTimeout(go, 320); else requestAnimationFrame(go);
+  }
+
   /** read a short message to screen readers (riddle answers, tour stops) */
   announce(msg) {
     if (!this.live) return;
