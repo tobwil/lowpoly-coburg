@@ -980,7 +980,7 @@ function applyRoute() {
   route.show(tour, i, stopY);
 }
 // handle for debugging and automated tests
-window.__app = { camera, controls, sun, renderer, app, tours, gestures, get loc() { return loc; }, get world() { return world; }, get transit() { return transit; }, get weather() { return weather; }, setSim: (ms) => { simShift = ms - Date.now(); simMs = ms; refreshOffset(); } };
+window.__app = { camera, controls, sun, renderer, app, tours, gestures, frameLandmark, get loc() { return loc; }, get world() { return world; }, get transit() { return transit; }, get weather() { return weather; }, setSim: (ms) => { simShift = ms - Date.now(); simMs = ms; refreshOffset(); } };
 // Europe/Berlin offset for an arbitrary instant (opening hours use real time, not the simulated clock)
 function berlinOffsetAt(ms) {
   const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms));
