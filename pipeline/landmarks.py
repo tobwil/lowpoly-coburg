@@ -33,11 +33,13 @@ LANDMARKS = [
     {"key": "rathaus", "label": "Rathaus", "osm": ("way", 359569707),
      "wall": "#d3dae4", "roof": "#7a4a3d",
      # Baroque front (Coburg-Rathaus.jpg): tall windows in white sandstone surrounds, three storeys
-     "openings": {"storey": 4.2, "spacing": 2.9, "trim": "#f3efe6"}},
+     "openings": {"storey": 4.2, "spacing": 2.9, "trim": "#f3efe6", "ground": True, "ground_shape": "round",
+                  "min_len": 3.0, "bands": "#eef0f2"}},
     {"key": "stadthaus", "built": 1597, "label": "Stadthaus", "osm": ("way", 39224062),
      "wall": "#f1ede6", "roof": "#43464d",
      # Renaissance front (Coburg-Stadthaus.jpg): paired windows in red-painted sandstone frames
-     "openings": {"storey": 4.9, "spacing": 2.9, "trim": "#b5473b"}},
+     "openings": {"storey": 4.9, "spacing": 5.6, "trim": "#b5473b", "pair": True, "pediment": True,
+                  "ground": True, "ground_shape": "round", "bands": "#b5473b", "gable_windows": True}},
     # Veste (Veste_Coburg_Luftbild-20240811-RM-163947.jpg): weathered grey-beige sandstone, red-brown tile
     # roofs, slate roof on the Fürstenbau, slate onion on the round Blauer Turm (LoD2: a low dome)
     {"key": "veste", "label": "Veste Coburg", "osm": ("way", 28077969), "wall": "#cdb892", "roof": "#a9553b",
@@ -1406,20 +1408,58 @@ def _party_wall(mid, nrm, gap=1.5):
         _BLD.append((shapely.STRtree(polys), polys))
     tree, polys = _BLD[0]
     p = Point(*(np.asarray(mid) + np.asarray(nrm) * gap))
-    return any(polys[k].contains(p) for k in tree.query(p))
+    q = Point(*(np.asarray(mid) - np.asarray(nrm) * 1.0))  # inside this building
+    # a building that holds both sides is this landmark itself (its OSM outline can reach a few metres
+    # beyond the LoD2 wall, e.g. the market fronts of Rathaus and Stadthaus), not a neighbour
+    return any(polys[k].contains(p) and not polys[k].contains(q) for k in tree.query(p))
+
+
+def _wall_height_at(w, x):
+    """Top of a wall (its LoD2 ring) at distance x along it: catches gables and wall dormers."""
+    r = w["ring"]
+    t = (r[:, :2] - w["a"]) @ w["u"]
+    try:
+        poly = Polygon(np.c_[t, r[:, 2]]).buffer(0)
+        cut = poly.intersection(LineString([(x, r[:, 2].min() - 1), (x, r[:, 2].max() + 1)]))
+        return float(cut.bounds[3]) if not cut.is_empty else None
+    except Exception:
+        return None
 
 
 def openings(parts, sh, cfg):
     """Window rows on every outer wall: one row per storey from the ground to the eaves line of the wall,
     evenly spaced, round-arched (Italianate / classicist fronts), pointed (neo-gothic) or square, each on a
     light stone surround. cfg: storey height, spacing, shape ("round" / "pointed" / "square"), optional
-    `ground` (taller ground-floor openings, e.g. the Landestheater's arcade) and window colour."""
+    `ground` (taller ground-floor openings, e.g. the Landestheater's arcade), `ground_shape` (their shape),
+    `pair` (two windows per bay in one surround), `pediment` (small gable over each upper window),
+    `bands` (colour of string courses at every storey line), `gable_windows` (a row in the gables and
+    wall dormers above the eaves) and window colour."""
     _, glass = parts(cfg.get("glass", "#2c2f36"))
     _, trim = parts(cfg.get("trim", "#ece4d2"))
+    _, band = parts(cfg.get("bands") or cfg.get("trim", "#ece4d2"))
     storey, sp = cfg.get("storey", 3.8), cfg.get("spacing", 2.8)
     shape = cfg.get("shape", "square")
+    pair = cfg.get("pair", False)
+
+    def window(c, u, n, ww, z_w, h, shp, ped=False):
+        offs = (-ww * 0.27, ww * 0.27) if pair else (0.0,)
+        wi = ww * 0.42 if pair else ww
+        if shp == "square":
+            _face_quad(trim, c, u, ww / 2 + 0.15, z_w - 0.15, z_w + h + 0.15, 0.12, n)
+            for o in offs:
+                _face_quad(glass, c + u * o, u, wi / 2, z_w, z_w + h, 0.22, n)
+        else:
+            _arch(trim, c, u, n, ww + 0.3, h + 0.3, z_w - 0.15, 0.12, pointed=shp == "pointed", k=3)
+            for o in offs:
+                _arch(glass, c + u * o, u, n, wi, h, z_w, 0.22, pointed=shp == "pointed", k=3)
+        if ped:  # small triangular gable over the window
+            o = np.asarray(c) + n * 0.16
+            a, b = o - u * (ww / 2 + 0.3), o + u * (ww / 2 + 0.3)
+            zt = z_w + h + 0.2
+            _tri(trim, (*a, zt), (*b, zt), (*o, zt + 0.55))
+
     for w in _walls(sh):
-        if w["L"] < 4.0:
+        if w["L"] < cfg.get("min_len", 4.0):
             continue
         # wall against a neighbour: no windows (they would flicker in its wall)
         if any(_party_wall(w["a"] + w["u"] * w["L"] * f, w["n"], gap) for f in (0.2, 0.5, 0.8) for gap in (0.6, 1.5)):
@@ -1444,18 +1484,31 @@ def openings(parts, sh, cfg):
                 continue
             tall = row == 0 and cfg.get("ground")
             h = (storey * 0.72 if tall else storey * 0.5)
-            ww = sp * (0.55 if tall else 0.38)
+            ww = sp * (0.55 if tall else 0.38) * (1.7 if pair and not tall else 1.0)
             z_w = g0 + 0.1 if tall else z
+            shp = cfg.get("ground_shape", shape) if tall else shape
             for j in range(nb):
                 c = w["a"] + w["u"] * w["L"] * (j + 0.5) / nb
-                if shape == "square":
-                    _face_quad(trim, c, w["u"], ww / 2 + 0.15, z_w - 0.15, z_w + h + 0.15, 0.12, w["n"])
-                    _face_quad(glass, c, w["u"], ww / 2, z_w, z_w + h, 0.22, w["n"])
-                else:
-                    _arch(trim, c, w["u"], w["n"], ww + 0.3, h + 0.3, z_w - 0.15, 0.12, pointed=shape == "pointed", k=3)
-                    _arch(glass, c, w["u"], w["n"], ww, h, z_w, 0.22, pointed=shape == "pointed", k=3)
+                window(c, w["u"], w["n"], ww, z_w, h, shp, cfg.get("pediment") and not tall)
+            if cfg.get("bands") and row > 0:  # string course under the row
+                _beam(band, w["a"], w["u"], w["n"], 0.0, z - 0.45, w["L"], z - 0.45, 0.22, off=0.14)
             z += storey
             row += 1
+        if cfg.get("gable_windows"):
+            # gables / wall dormers above the eaves: a row where the wall stands at least 3.5 m higher
+            for j in range(max(1, int(w["L"] // 2.4))):
+                x = w["L"] * (j + 0.5) / max(1, int(w["L"] // 2.4))
+                hx = _wall_height_at(w, x)
+                if hx is None or hx - top < 3.5:
+                    continue
+                k0 = int(x // sp)  # one window (pair) per bay, in its middle
+                xc = w["L"] * (min(k0, nb - 1) + 0.5) / nb
+                if abs(x - xc) > 1.2:
+                    continue
+                zg = top + 0.7
+                hg = min(storey * 0.45, hx - zg - 1.2)
+                if hg > 0.8:
+                    window(w["a"] + w["u"] * xc, w["u"], w["n"], sp * 0.38 * (1.7 if pair else 1.0), zg, hg, "square")
 
 
 def curtain_wall(parts, sh):
