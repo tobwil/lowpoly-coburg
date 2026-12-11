@@ -108,9 +108,9 @@
   "voice": "tobias_pitch"
  },
  "altstadt-09-de": {
-  "duration": 32.3,
-  "file": "altstadt-09-de-6a4ee1fade.mp3",
-  "hash": "6a4ee1fade",
+  "duration": 32.5,
+  "file": "altstadt-09-de-3a95199205.mp3",
+  "hash": "3a95199205",
   "voice": "tobias_pitch"
  },
  "altstadt-09-en": {
@@ -120,21 +120,21 @@
   "voice": "tobias_pitch"
  },
  "altstadt-10-de": {
-  "duration": 43.0,
-  "file": "altstadt-10-de-10d32c286a.mp3",
-  "hash": "10d32c286a",
+  "duration": 42.5,
+  "file": "altstadt-10-de-3688a8be3d.mp3",
+  "hash": "3688a8be3d",
   "voice": "tobias_pitch"
  },
  "altstadt-10-en": {
-  "duration": 40.8,
-  "file": "altstadt-10-en-b65073fc1f.mp3",
-  "hash": "b65073fc1f",
+  "duration": 39.4,
+  "file": "altstadt-10-en-48cee3e706.mp3",
+  "hash": "48cee3e706",
   "voice": "tobias_pitch"
  },
  "herzoge-00-de": {
-  "duration": 31.2,
-  "file": "herzoge-00-de-f204f273ce.mp3",
-  "hash": "f204f273ce",
+  "duration": 30.8,
+  "file": "herzoge-00-de-9ebd256644.mp3",
+  "hash": "9ebd256644",
   "voice": "tobias_pitch"
  },
  "herzoge-00-en": {
@@ -168,9 +168,9 @@
   "voice": "tobias_pitch"
  },
  "herzoge-03-de": {
-  "duration": 27.4,
-  "file": "herzoge-03-de-343b378877.mp3",
-  "hash": "343b378877",
+  "duration": 27.5,
+  "file": "herzoge-03-de-077b5d2f9e.mp3",
+  "hash": "077b5d2f9e",
   "voice": "tobias_pitch"
  },
  "herzoge-03-en": {
@@ -180,9 +180,9 @@
   "voice": "tobias_pitch"
  },
  "herzoge-04-de": {
-  "duration": 24.5,
-  "file": "herzoge-04-de-f6a4c719bc.mp3",
-  "hash": "f6a4c719bc",
+  "duration": 23.8,
+  "file": "herzoge-04-de-af88d5fade.mp3",
+  "hash": "af88d5fade",
   "voice": "tobias_pitch"
  },
  "herzoge-04-en": {
@@ -264,9 +264,9 @@
   "voice": "tobias_pitch"
  },
  "luther-02-de": {
-  "duration": 40.3,
-  "file": "luther-02-de-dd03a830bb.mp3",
-  "hash": "dd03a830bb",
+  "duration": 38.7,
+  "file": "luther-02-de-bee50d8d48.mp3",
+  "hash": "bee50d8d48",
   "voice": "tobias_pitch"
  },
  "luther-02-en": {
@@ -288,9 +288,9 @@
   "voice": "tobias_pitch"
  },
  "luther-04-de": {
-  "duration": 33.0,
-  "file": "luther-04-de-9ac1f3aab7.mp3",
-  "hash": "9ac1f3aab7",
+  "duration": 33.3,
+  "file": "luther-04-de-a3b4df607c.mp3",
+  "hash": "a3b4df607c",
   "voice": "tobias_pitch"
  },
  "luther-04-en": {
@@ -384,9 +384,9 @@
   "voice": "tobias_pitch"
  },
  "royals-07-de": {
-  "duration": 37.0,
-  "file": "royals-07-de-395caea653.mp3",
-  "hash": "395caea653",
+  "duration": 37.4,
+  "file": "royals-07-de-33ae359fe4.mp3",
+  "hash": "33ae359fe4",
   "voice": "tobias_pitch"
  },
  "royals-07-en": {
