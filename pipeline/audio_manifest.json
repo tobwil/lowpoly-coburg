@@ -479,6 +479,450 @@
   "hash": "574ae1ff65",
   "voice": "tobias_pitch"
  },
+ "lm-aeusseres-judentor-de": {
+  "duration": 23.2,
+  "file": "lm-aeusseres-judentor-de-42fce7db03.mp3",
+  "hash": "42fce7db03",
+  "voice": "tobias_pitch"
+ },
+ "lm-aeusseres-judentor-en": {
+  "duration": 21.8,
+  "file": "lm-aeusseres-judentor-en-5fb266700a.mp3",
+  "hash": "5fb266700a",
+  "voice": "tobias_pitch"
+ },
+ "lm-arkaden-de": {
+  "duration": 26.9,
+  "file": "lm-arkaden-de-e9e7c7d0a9.mp3",
+  "hash": "e9e7c7d0a9",
+  "voice": "tobias_pitch"
+ },
+ "lm-arkaden-en": {
+  "duration": 27.1,
+  "file": "lm-arkaden-en-4e93a31ba9.mp3",
+  "hash": "4e93a31ba9",
+  "voice": "tobias_pitch"
+ },
+ "lm-baerenturm-de": {
+  "duration": 17.3,
+  "file": "lm-baerenturm-de-45594b1dbf.mp3",
+  "hash": "45594b1dbf",
+  "voice": "tobias_pitch"
+ },
+ "lm-baerenturm-en": {
+  "duration": 17.3,
+  "file": "lm-baerenturm-en-d950a91513.mp3",
+  "hash": "d950a91513",
+  "voice": "tobias_pitch"
+ },
+ "lm-bahnhof-coburg-de": {
+  "duration": 36.3,
+  "file": "lm-bahnhof-coburg-de-0eb98fbda7.mp3",
+  "hash": "0eb98fbda7",
+  "voice": "tobias_pitch"
+ },
+ "lm-bahnhof-coburg-en": {
+  "duration": 33.4,
+  "file": "lm-bahnhof-coburg-en-b4f83590a5.mp3",
+  "hash": "b4f83590a5",
+  "voice": "tobias_pitch"
+ },
+ "lm-bahnhof-coburg-neuses-de": {
+  "duration": 18.1,
+  "file": "lm-bahnhof-coburg-neuses-de-71aef3398a.mp3",
+  "hash": "71aef3398a",
+  "voice": "tobias_pitch"
+ },
+ "lm-bahnhof-coburg-neuses-en": {
+  "duration": 17.3,
+  "file": "lm-bahnhof-coburg-neuses-en-f567b7b4f7.mp3",
+  "hash": "f567b7b4f7",
+  "voice": "tobias_pitch"
+ },
+ "lm-bahnhof-coburg-nord-de": {
+  "duration": 23.3,
+  "file": "lm-bahnhof-coburg-nord-de-50aabcd02a.mp3",
+  "hash": "50aabcd02a",
+  "voice": "tobias_pitch"
+ },
+ "lm-bahnhof-coburg-nord-en": {
+  "duration": 22.2,
+  "file": "lm-bahnhof-coburg-nord-en-5413d52885.mp3",
+  "hash": "5413d52885",
+  "voice": "tobias_pitch"
+ },
+ "lm-buerglass-schloesschen-de": {
+  "duration": 30.6,
+  "file": "lm-buerglass-schloesschen-de-c3e88165c7.mp3",
+  "hash": "c3e88165c7",
+  "voice": "tobias_pitch"
+ },
+ "lm-buerglass-schloesschen-en": {
+  "duration": 32.8,
+  "file": "lm-buerglass-schloesschen-en-d90451dc87.mp3",
+  "hash": "d90451dc87",
+  "voice": "tobias_pitch"
+ },
+ "lm-gurken-alex-brunnen-de": {
+  "duration": 38.8,
+  "file": "lm-gurken-alex-brunnen-de-adbb615440.mp3",
+  "hash": "adbb615440",
+  "voice": "tobias_pitch"
+ },
+ "lm-gurken-alex-brunnen-en": {
+  "duration": 36.6,
+  "file": "lm-gurken-alex-brunnen-en-ac8727205b.mp3",
+  "hash": "ac8727205b",
+  "voice": "tobias_pitch"
+ },
+ "lm-gymnasium-casimirianum-de": {
+  "duration": 29.1,
+  "file": "lm-gymnasium-casimirianum-de-68b73e530c.mp3",
+  "hash": "68b73e530c",
+  "voice": "tobias_pitch"
+ },
+ "lm-gymnasium-casimirianum-en": {
+  "duration": 29.3,
+  "file": "lm-gymnasium-casimirianum-en-30270a8586.mp3",
+  "hash": "30270a8586",
+  "voice": "tobias_pitch"
+ },
+ "lm-hahntor-de": {
+  "duration": 25.1,
+  "file": "lm-hahntor-de-94f12cffce.mp3",
+  "hash": "94f12cffce",
+  "voice": "tobias_pitch"
+ },
+ "lm-hahntor-en": {
+  "duration": 21.6,
+  "file": "lm-hahntor-en-ecc1060c2c.mp3",
+  "hash": "ecc1060c2c",
+  "voice": "tobias_pitch"
+ },
+ "lm-hofgarten-de": {
+  "duration": 32.3,
+  "file": "lm-hofgarten-de-f5c14270c5.mp3",
+  "hash": "f5c14270c5",
+  "voice": "tobias_pitch"
+ },
+ "lm-hofgarten-en": {
+  "duration": 29.7,
+  "file": "lm-hofgarten-en-dd028cade4.mp3",
+  "hash": "dd028cade4",
+  "voice": "tobias_pitch"
+ },
+ "lm-inneres-ketschentor-de": {
+  "duration": 26.1,
+  "file": "lm-inneres-ketschentor-de-409c90d654.mp3",
+  "hash": "409c90d654",
+  "voice": "tobias_pitch"
+ },
+ "lm-inneres-ketschentor-en": {
+  "duration": 23.4,
+  "file": "lm-inneres-ketschentor-en-5e4903b3ca.mp3",
+  "hash": "5e4903b3ca",
+  "voice": "tobias_pitch"
+ },
+ "lm-judentor-de": {
+  "duration": 37.1,
+  "file": "lm-judentor-de-191be24e66.mp3",
+  "hash": "191be24e66",
+  "voice": "tobias_pitch"
+ },
+ "lm-judentor-en": {
+  "duration": 35.0,
+  "file": "lm-judentor-en-9b7b9414cc.mp3",
+  "hash": "9b7b9414cc",
+  "voice": "tobias_pitch"
+ },
+ "lm-ketschentor-de": {
+  "duration": 35.4,
+  "file": "lm-ketschentor-de-e1eef5d98b.mp3",
+  "hash": "e1eef5d98b",
+  "voice": "tobias_pitch"
+ },
+ "lm-ketschentor-en": {
+  "duration": 36.0,
+  "file": "lm-ketschentor-en-7a8a6d80c7.mp3",
+  "hash": "7a8a6d80c7",
+  "voice": "tobias_pitch"
+ },
+ "lm-kiliansturm-de": {
+  "duration": 15.9,
+  "file": "lm-kiliansturm-de-89699b7d85.mp3",
+  "hash": "89699b7d85",
+  "voice": "tobias_pitch"
+ },
+ "lm-kiliansturm-en": {
+  "duration": 16.1,
+  "file": "lm-kiliansturm-en-ba5fe7e3d2.mp3",
+  "hash": "ba5fe7e3d2",
+  "voice": "tobias_pitch"
+ },
+ "lm-kongresshaus-rosengarten-de": {
+  "duration": 30.6,
+  "file": "lm-kongresshaus-rosengarten-de-8d8a3a4607.mp3",
+  "hash": "8d8a3a4607",
+  "voice": "tobias_pitch"
+ },
+ "lm-kongresshaus-rosengarten-en": {
+  "duration": 32.2,
+  "file": "lm-kongresshaus-rosengarten-en-ed2df3f3b6.mp3",
+  "hash": "ed2df3f3b6",
+  "voice": "tobias_pitch"
+ },
+ "lm-kreuztor-de": {
+  "duration": 15.3,
+  "file": "lm-kreuztor-de-4b91a36738.mp3",
+  "hash": "4b91a36738",
+  "voice": "tobias_pitch"
+ },
+ "lm-kreuztor-en": {
+  "duration": 15.8,
+  "file": "lm-kreuztor-en-907bc619f6.mp3",
+  "hash": "907bc619f6",
+  "voice": "tobias_pitch"
+ },
+ "lm-landestheater-de": {
+  "duration": 37.6,
+  "file": "lm-landestheater-de-f862affa7d.mp3",
+  "hash": "f862affa7d",
+  "voice": "tobias_pitch"
+ },
+ "lm-landestheater-en": {
+  "duration": 39.2,
+  "file": "lm-landestheater-en-bb2aa90383.mp3",
+  "hash": "bb2aa90383",
+  "voice": "tobias_pitch"
+ },
+ "lm-marktplatz-de": {
+  "duration": 32.8,
+  "file": "lm-marktplatz-de-cdf863707c.mp3",
+  "hash": "cdf863707c",
+  "voice": "tobias_pitch"
+ },
+ "lm-marktplatz-en": {
+  "duration": 31.8,
+  "file": "lm-marktplatz-en-5e00411518.mp3",
+  "hash": "5e00411518",
+  "voice": "tobias_pitch"
+ },
+ "lm-marstall-de": {
+  "duration": 29.4,
+  "file": "lm-marstall-de-e0f374aaf5.mp3",
+  "hash": "e0f374aaf5",
+  "voice": "tobias_pitch"
+ },
+ "lm-marstall-en": {
+  "duration": 28.0,
+  "file": "lm-marstall-en-facf247dd5.mp3",
+  "hash": "facf247dd5",
+  "voice": "tobias_pitch"
+ },
+ "lm-muenzmeisterhaus-de": {
+  "duration": 27.3,
+  "file": "lm-muenzmeisterhaus-de-b1591afc4b.mp3",
+  "hash": "b1591afc4b",
+  "voice": "tobias_pitch"
+ },
+ "lm-muenzmeisterhaus-en": {
+  "duration": 30.2,
+  "file": "lm-muenzmeisterhaus-en-cc09d987db.mp3",
+  "hash": "cc09d987db",
+  "voice": "tobias_pitch"
+ },
+ "lm-naturkundemuseum-de": {
+  "duration": 37.1,
+  "file": "lm-naturkundemuseum-de-1765b34b5a.mp3",
+  "hash": "1765b34b5a",
+  "voice": "tobias_pitch"
+ },
+ "lm-naturkundemuseum-en": {
+  "duration": 38.4,
+  "file": "lm-naturkundemuseum-en-5564532886.mp3",
+  "hash": "5564532886",
+  "voice": "tobias_pitch"
+ },
+ "lm-palais-edinburgh-de": {
+  "duration": 34.0,
+  "file": "lm-palais-edinburgh-de-3ba0833d95.mp3",
+  "hash": "3ba0833d95",
+  "voice": "tobias_pitch"
+ },
+ "lm-palais-edinburgh-en": {
+  "duration": 34.0,
+  "file": "lm-palais-edinburgh-en-032e714fcf.mp3",
+  "hash": "032e714fcf",
+  "voice": "tobias_pitch"
+ },
+ "lm-rathaus-de": {
+  "duration": 36.6,
+  "file": "lm-rathaus-de-c297f04fa1.mp3",
+  "hash": "c297f04fa1",
+  "voice": "tobias_pitch"
+ },
+ "lm-rathaus-en": {
+  "duration": 32.7,
+  "file": "lm-rathaus-en-358b7b3f7b.mp3",
+  "hash": "358b7b3f7b",
+  "voice": "tobias_pitch"
+ },
+ "lm-reithalle-de": {
+  "duration": 35.3,
+  "file": "lm-reithalle-de-4d1c2023a1.mp3",
+  "hash": "4d1c2023a1",
+  "voice": "tobias_pitch"
+ },
+ "lm-reithalle-en": {
+  "duration": 38.7,
+  "file": "lm-reithalle-en-fe859e0a89.mp3",
+  "hash": "fe859e0a89",
+  "voice": "tobias_pitch"
+ },
+ "lm-salvatorkirche-de": {
+  "duration": 34.3,
+  "file": "lm-salvatorkirche-de-e158364283.mp3",
+  "hash": "e158364283",
+  "voice": "tobias_pitch"
+ },
+ "lm-salvatorkirche-en": {
+  "duration": 33.3,
+  "file": "lm-salvatorkirche-en-26ec7d41b4.mp3",
+  "hash": "26ec7d41b4",
+  "voice": "tobias_pitch"
+ },
+ "lm-schloss-callenberg-de": {
+  "duration": 30.0,
+  "file": "lm-schloss-callenberg-de-6576e264aa.mp3",
+  "hash": "6576e264aa",
+  "voice": "tobias_pitch"
+ },
+ "lm-schloss-callenberg-en": {
+  "duration": 33.7,
+  "file": "lm-schloss-callenberg-en-eec7b0cdec.mp3",
+  "hash": "eec7b0cdec",
+  "voice": "tobias_pitch"
+ },
+ "lm-schloss-ehrenburg-de": {
+  "duration": 44.4,
+  "file": "lm-schloss-ehrenburg-de-1570fed6d5.mp3",
+  "hash": "1570fed6d5",
+  "voice": "tobias_pitch"
+ },
+ "lm-schloss-ehrenburg-en": {
+  "duration": 44.8,
+  "file": "lm-schloss-ehrenburg-en-79bf572c3a.mp3",
+  "hash": "79bf572c3a",
+  "voice": "tobias_pitch"
+ },
+ "lm-schloss-eichhof-de": {
+  "duration": 34.9,
+  "file": "lm-schloss-eichhof-de-2476342c1a.mp3",
+  "hash": "2476342c1a",
+  "voice": "tobias_pitch"
+ },
+ "lm-schloss-eichhof-en": {
+  "duration": 32.2,
+  "file": "lm-schloss-eichhof-en-fcb7aec4c5.mp3",
+  "hash": "fcb7aec4c5",
+  "voice": "tobias_pitch"
+ },
+ "lm-schloss-falkenegg-de": {
+  "duration": 28.7,
+  "file": "lm-schloss-falkenegg-de-2c8d68a2a6.mp3",
+  "hash": "2c8d68a2a6",
+  "voice": "tobias_pitch"
+ },
+ "lm-schloss-falkenegg-en": {
+  "duration": 28.9,
+  "file": "lm-schloss-falkenegg-en-28af22b178.mp3",
+  "hash": "28af22b178",
+  "voice": "tobias_pitch"
+ },
+ "lm-schloss-hohenfels-de": {
+  "duration": 32.0,
+  "file": "lm-schloss-hohenfels-de-fd8baaca81.mp3",
+  "hash": "fd8baaca81",
+  "voice": "tobias_pitch"
+ },
+ "lm-schloss-hohenfels-en": {
+  "duration": 28.2,
+  "file": "lm-schloss-hohenfels-en-f03e6682ee.mp3",
+  "hash": "f03e6682ee",
+  "voice": "tobias_pitch"
+ },
+ "lm-spitaltor-de": {
+  "duration": 39.7,
+  "file": "lm-spitaltor-de-bc6467f630.mp3",
+  "hash": "bc6467f630",
+  "voice": "tobias_pitch"
+ },
+ "lm-spitaltor-en": {
+  "duration": 38.4,
+  "file": "lm-spitaltor-en-91dabd1377.mp3",
+  "hash": "91dabd1377",
+  "voice": "tobias_pitch"
+ },
+ "lm-st-moriz-de": {
+  "duration": 45.8,
+  "file": "lm-st-moriz-de-0e36eae9eb.mp3",
+  "hash": "0e36eae9eb",
+  "voice": "tobias_pitch"
+ },
+ "lm-st-moriz-en": {
+  "duration": 45.5,
+  "file": "lm-st-moriz-en-3f79b74fee.mp3",
+  "hash": "3f79b74fee",
+  "voice": "tobias_pitch"
+ },
+ "lm-stadthaus-de": {
+  "duration": 26.8,
+  "file": "lm-stadthaus-de-e7f90fd433.mp3",
+  "hash": "e7f90fd433",
+  "voice": "tobias_pitch"
+ },
+ "lm-stadthaus-en": {
+  "duration": 27.9,
+  "file": "lm-stadthaus-en-005e0c49c7.mp3",
+  "hash": "005e0c49c7",
+  "voice": "tobias_pitch"
+ },
+ "lm-stadtmauer-de": {
+  "duration": 40.3,
+  "file": "lm-stadtmauer-de-02f729bd1b.mp3",
+  "hash": "02f729bd1b",
+  "voice": "tobias_pitch"
+ },
+ "lm-stadtmauer-en": {
+  "duration": 35.7,
+  "file": "lm-stadtmauer-en-d584f2279d.mp3",
+  "hash": "d584f2279d",
+  "voice": "tobias_pitch"
+ },
+ "lm-steintor-de": {
+  "duration": 26.0,
+  "file": "lm-steintor-de-2eb38d26d6.mp3",
+  "hash": "2eb38d26d6",
+  "voice": "tobias_pitch"
+ },
+ "lm-steintor-en": {
+  "duration": 24.2,
+  "file": "lm-steintor-en-1b3d5f350c.mp3",
+  "hash": "1b3d5f350c",
+  "voice": "tobias_pitch"
+ },
+ "lm-veste-coburg-de": {
+  "duration": 52.8,
+  "file": "lm-veste-coburg-de-460c19492c.mp3",
+  "hash": "460c19492c",
+  "voice": "tobias_pitch"
+ },
+ "lm-veste-coburg-en": {
+  "duration": 52.0,
+  "file": "lm-veste-coburg-en-e26deb4f82.mp3",
+  "hash": "e26deb4f82",
+  "voice": "tobias_pitch"
+ },
  "luther-00-de": {
   "duration": 33.9,
   "file": "luther-00-de-e27a99395b.mp3",

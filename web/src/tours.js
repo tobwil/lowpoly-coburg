@@ -222,6 +222,7 @@ export class TourPlayer {
 
   speak() {
     if (!this.tour) return;
+    if (this.app.lmVoice) this.app.lmVoice.stop(); // one voice at a time
     const stop = this.tour.stops[this.i];
     const rec = this.recording(stop);
     if (rec) {
@@ -267,12 +268,18 @@ export class TourPlayer {
 
   toggleSpeech() {
     if (this.speaking) {
-      // pause keeps the position of a recording
-      this.speaking = false;
-      this.audio.pause();
-      if (speech) speech.cancel();
+      this.pauseSpeech();
       this.app.sheet.render();
     } else this.speak();
+  }
+
+  /** pause keeps the position of a recording (also used when a landmark card is read aloud) */
+  pauseSpeech() {
+    if (!this.speaking) return;
+    clearTimeout(this.timer);
+    this.speaking = false;
+    this.audio.pause();
+    if (speech) speech.cancel();
   }
 
   stopSpeech() {

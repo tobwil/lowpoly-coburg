@@ -18,7 +18,21 @@ def load(name):
         return json.load(f)
 
 
-def landmark_info(lab, texts):
+def load_manifest():
+    """recorded narration (tts.py): manifest key → file, duration"""
+    p = os.path.join(HERE, "audio_manifest.json")
+    return json.load(open(p)) if os.path.exists(p) else {}
+
+
+def recording(manifest, key, folder):
+    """{"f": path below the site root, "d": seconds} when the recording exists, else None"""
+    m = manifest.get(key)
+    if m and os.path.exists(os.path.join(OUT, "..", "audio", folder, m["file"])):
+        return {"f": f"audio/{folder}/" + m["file"], "d": m["duration"]}
+    return None
+
+
+def landmark_info(lab, texts, manifest):
     t = texts.get(lab["name"])
     if not t:
         return
@@ -26,6 +40,10 @@ def landmark_info(lab, texts):
     en = t.get("en")
     if en:
         info["en"] = {k: v for k, v in (("n", en.get("name")), ("x", en.get("lead")), ("h", en.get("history"))) if v}
+    # the card read aloud (tts.py): {"de": {"f", "d"}, "en": ...}
+    audio = {lang: r for lang in ("de", "en") if (r := recording(manifest, f"lm-{poi.slugify(lab['name'])}-{lang}", "landmarks"))}
+    if audio:
+        info["a"] = audio
     lab["info"] = info
 
 
@@ -52,17 +70,21 @@ def main():
     with open(meta_path, encoding="utf-8") as f:
         meta = json.load(f)
     texts = load("landmark_texts.json")
+    manifest = load_manifest()
     names = set()
+    n_lm_audio = 0
     for lab in meta["labels"]:
         if lab.get("kind") == "place":
             continue
-        landmark_info(lab, texts)
+        landmark_info(lab, texts, manifest)
+        n_lm_audio += len(lab.get("info", {}).get("a", {}))
         lab["id"] = poi.slugify(lab["name"])
         lon, lat = to_wgs(lab["x"] + OX, OY - lab["z"])
         lab["ll"] = [round(float(lat), 6), round(float(lon), 6)]
         names.add(lab["name"])
     with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
+    print("landmark audio files:", n_lm_audio)
 
     tours = load("tours.json")["tours"]
     add_kids(tours, load("tours_kids.json")["tours"])
@@ -71,20 +93,17 @@ def main():
             if stop["lm"] not in names:
                 raise SystemExit(f"tour {tour['id']}: unknown landmark {stop['lm']}")
     # recorded narration (tts.py): attach files that exist and match the current text
-    man_path = os.path.join(HERE, "audio_manifest.json")
-    manifest = json.load(open(man_path)) if os.path.exists(man_path) else {}
-    audio_dir = os.path.join(OUT, "..", "audio", "tours")
     n_audio = 0
     for tour in tours:
         for i, stop in enumerate(tour["stops"]):
             for lang in ("de", "en"):
-                m = manifest.get(f"{tour['id']}-{i:02d}-{lang}")
-                if m and os.path.exists(os.path.join(audio_dir, m["file"])):
-                    stop.setdefault("audio", {})[lang] = {"f": "audio/tours/" + m["file"], "d": m["duration"]}
+                r = recording(manifest, f"{tour['id']}-{i:02d}-{lang}", "tours")
+                if r:
+                    stop.setdefault("audio", {})[lang] = r
                     n_audio += 1
-                m = manifest.get(f"{tour['id']}-k{i:02d}-{lang}")
-                if "kids" in stop and m and os.path.exists(os.path.join(audio_dir, m["file"])):
-                    stop["kids"].setdefault("audio", {})[lang] = {"f": "audio/tours/" + m["file"], "d": m["duration"]}
+                r = recording(manifest, f"{tour['id']}-k{i:02d}-{lang}", "tours")
+                if "kids" in stop and r:
+                    stop["kids"].setdefault("audio", {})[lang] = r
                     n_audio += 1
     print("tour audio files:", n_audio)
     tourpaths.add_paths(tours, meta["labels"])

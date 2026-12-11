@@ -5,7 +5,10 @@ Run by hand when tour texts change (not part of the daily build):
   python tts.py --lang de --tour luther       # a subset
 Only stops whose text changed are recorded again (hash of voice + language + text).
 The kids version (tours_kids.json, keys like altstadt-k00-de) is recorded too: story, then the riddle.
-Files go to web/public/audio/tours/, the list to pipeline/audio_manifest.json; content.py links them into tours.json.
+Every landmark card is recorded as well (landmark_texts.json: name, description, history; keys like lm-hahntor-de),
+so the "Read aloud" button works outside the tours too:  python tts.py --tour landmarks
+Files go to web/public/audio/tours/ and web/public/audio/landmarks/, the list to pipeline/audio_manifest.json;
+content.py links them into tours.json and meta.json.
 """
 import argparse
 import hashlib
@@ -17,7 +20,8 @@ import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-AUDIO = os.path.join(HERE, "..", "web", "public", "audio", "tours")
+AUDIO_ROOT = os.path.join(HERE, "..", "web", "public", "audio")
+DIRS = ("tours", "landmarks")
 MANIFEST = os.path.join(HERE, "audio_manifest.json")
 API = "https://api.heygen.com/v3/models/audio/tts"
 VOICE = {"name": "tobias_pitch", "id": "bab9f8533b7d43f0845a77712a8e9c03"}
@@ -58,6 +62,54 @@ def spoken(text, lang):
     return text
 
 
+# Landmark cards are written to be read on screen: dates, abbreviations and regnal numbers are spelled out
+# for the voice (only for the landmark recordings, so the tour recordings keep their names and hashes).
+LM_SPOKEN = {
+    "de": [
+        (r"(\d{3,4})–(\d{2,4})", r"\1 bis \2"),
+        (r"(?<=\w)–(?=\w)", " – "),
+        (r" × ", " mal "),
+        (r"\bSt\.[- ]", "Sankt "),
+        (r"\bden Herzögen Ernst I\. und Ernst II\.", "den Herzögen Ernst dem Ersten und Ernst dem Zweiten"),
+        (r"\bunter Herzog Ernst I\.", "unter Herzog Ernst dem Ersten"),
+        (r"\bErnsts I\.", "Ernsts des Ersten"),
+        (r"\bErnsts II\.", "Ernsts des Zweiten"),
+        (r"\bErnst I\.", "Ernst der Erste"),
+        (r"\bErnst II\.", "Ernst der Zweite"),
+        (r"(\d) km\b", r"\1 Kilometer"),
+        (r"\bDM\b", "D-Mark"),
+    ],
+    "en": [
+        (r"(\d{3,4})–(\d{2,4})", r"\1 to \2"),
+        (r"(?<=\w)–(?=\w)", " to "),
+        (r" × ", " by "),
+        (r"\bSt\.?[- ](?=[A-Z])", "Saint "),
+        (r"\bErnst I\b", "Ernst the First"),
+        (r"\bErnst II\b", "Ernst the Second"),
+        (r"(\d) km\b", r"\1 kilometres"),
+        (r"\bDM\b", "Deutschmarks"),
+    ],
+}
+
+
+def slugify(s):
+    """the landmark id, as poi.slugify (content.py) makes it"""
+    s = s.lower()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss"), ("é", "e"), ("è", "e")):
+        s = s.replace(a, b)
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def landmark_text(name, t, lang):
+    """what the voice reads for a landmark card: its name, the description, then the history"""
+    loc = t if lang == "de" else t.get("en", {})
+    title = re.sub(r"\s*\((.*)\)\s*$", r", \1", loc.get("name") or name)
+    text = " ".join(x.strip() for x in (title + ".", loc.get("lead", ""), loc.get("history", "")) if x.strip())
+    for pat, say in LM_SPOKEN[lang]:
+        text = re.sub(pat, say, text)
+    return text
+
+
 RIDDLE = {"de": "Und jetzt dein Rätsel:", "en": "And now your riddle:"}
 
 
@@ -67,17 +119,22 @@ def kids_text(ks, lang):
     return f"{k['text']} {RIDDLE[lang]} {k['q']}"
 
 
-def items(tours, kids):
-    """(tour id, manifest key, language, text, kind) for every recording"""
+def items(tours, kids, landmarks):
+    """(group, manifest key, language, text, kind, folder) for every recording; group: a tour id or landmarks"""
     for tour in tours:
         for i, stop in enumerate(tour["stops"]):
             for lang in ["de", "en"]:
-                yield tour["id"], f"{tour['id']}-{i:02d}-{lang}", lang, stop[lang], "adult"
+                yield tour["id"], f"{tour['id']}-{i:02d}-{lang}", lang, stop[lang], "adult", "tours"
         k = kids.get(tour["id"])
         if k:
             for i, ks in enumerate(k["stops"]):
                 for lang in ["de", "en"]:
-                    yield tour["id"], f"{tour['id']}-k{i:02d}-{lang}", lang, kids_text(ks, lang), "kids"
+                    yield tour["id"], f"{tour['id']}-k{i:02d}-{lang}", lang, kids_text(ks, lang), "kids", "tours"
+    for name, t in landmarks.items():
+        if name.startswith("_"):
+            continue
+        for lang in ["de", "en"]:
+            yield "landmarks", f"lm-{slugify(name)}-{lang}", lang, landmark_text(name, t, lang), "adult", "landmarks"
 
 
 def main():
@@ -88,10 +145,13 @@ def main():
     langs = args.lang or ["de", "en"]
     tours = json.load(open(os.path.join(HERE, "tours.json"), encoding="utf-8"))["tours"]
     kids = json.load(open(os.path.join(HERE, "tours_kids.json"), encoding="utf-8"))["tours"]
+    landmarks = json.load(open(os.path.join(HERE, "landmark_texts.json"), encoding="utf-8"))
     manifest = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
-    os.makedirs(AUDIO, exist_ok=True)
+    for d in DIRS:
+        os.makedirs(os.path.join(AUDIO_ROOT, d), exist_ok=True)
     wanted = set()
-    for tour_id, key, lang, text, kind in items(tours, kids):
+    for tour_id, key, lang, text, kind, folder in items(tours, kids, landmarks):
+        AUDIO = os.path.join(AUDIO_ROOT, folder)
         text = spoken(text, lang)
         speed = SPEED.get((kind, lang), 1.0)
         # the speed only enters the hash when it is set, so older recordings keep their names
@@ -117,9 +177,10 @@ def main():
             json.dump(manifest, f, indent=1, sort_keys=True)
         print(f"{key}: {data['duration']:.0f} s ({time.time() - t0:.0f} s)", flush=True)
     # drop recordings of texts that no longer exist
-    for f in os.listdir(AUDIO):
-        if f.endswith(".mp3") and f not in wanted:
-            os.remove(os.path.join(AUDIO, f))
+    for d in DIRS:
+        for f in os.listdir(os.path.join(AUDIO_ROOT, d)):
+            if f.endswith(".mp3") and f not in wanted:
+                os.remove(os.path.join(AUDIO_ROOT, d, f))
     manifest = {k: v for k, v in manifest.items() if v["file"] in wanted}
     with open(MANIFEST, "w") as f:
         json.dump(manifest, f, indent=1, sort_keys=True)
