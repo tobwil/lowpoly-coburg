@@ -422,7 +422,7 @@ function measureShift() {
  *  front. The pipeline gives "t" (height of the highest roof above the anchor) and "fit" (smallest
  *  circle around the footprint); together they make a cylinder, and the camera steps back until all of
  *  it fits the free area. "view" is the compass heading towards the main front. */
-const FRAME_PITCH = [0.55, 1.0]; // radians: high enough to look over the roofs in front, not straight down
+const FRAME_PITCH = [0.5, 0.75]; // radians: over the roofs in front, low enough to see the front, not the roof
 const SMALL_PITCH = 0.38; // at least 22 degrees; the pipeline raises it ("pitch") until the view clears the roofs
 const SMALL_DIST = [26, 70];
 let framedLm = null; // the landmark the camera has framed, until the visitor moves the map themselves
@@ -435,7 +435,8 @@ function frameLandmark(lm) {
   // elevation: as now, but steep enough to see over the roofs in front
   const off = camera.position.clone().sub(controls.target);
   // small landmarks (fountains, figures): from low down, out of the lane the pipeline found most open
-  const pitch = lm.small ? Math.max(lm.pitch || 0, SMALL_PITCH) : THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(off.y / off.length(), -1, 1)), ...FRAME_PITCH);
+  // houses in lanes: the pipeline's "pitch" looks over the row of houses across the lane at the front
+  const pitch = lm.small ? Math.max(lm.pitch || 0, SMALL_PITCH) : lm.pitch != null ? lm.pitch : THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(off.y / off.length(), -1, 1)), ...FRAME_PITCH);
   // compass heading: towards the main front and entrance ("view" from the pipeline), else keep the current one
   const az = lm.view != null ? lm.view : Math.atan2(off.x, off.z);
   const back = new THREE.Vector3(Math.sin(az) * Math.cos(pitch), Math.sin(pitch), Math.cos(az) * Math.cos(pitch));
@@ -457,7 +458,7 @@ function frameLandmark(lm) {
       dist = Math.max(dist, depth + Math.abs(p.dot(right)) / tanX, depth + Math.abs(p.dot(up)) / tanY);
     }
   }
-  const near = lm.small ? SMALL_DIST : [170, 3000];
+  const near = lm.small ? SMALL_DIST : lm.pitch != null ? [70, 3000] : [170, 3000];
   flyTo(centre, THREE.MathUtils.clamp(dist, ...near), { pitch, az, framed: true });
 }
 function applyShift(dt) {
@@ -906,7 +907,8 @@ const app = {
     if (!opts.keepCamera) frameLandmark(lm);
   },
   showPoi(p, opts = {}) {
-    flyTo(new THREE.Vector3(p.x, p.y, p.z), 260);
+    // "view": towards the front of the building the place is in (pipeline), seen at a facade-friendly angle
+    flyTo(new THREE.Vector3(p.x, p.y, p.z), p.view != null ? 150 : 260, p.view != null ? { pitch: 0.6, az: p.view } : {});
     activeCats.add(p.c);
     select(p);
     sheet.show(poiView(app, p), { root: !opts.push });
