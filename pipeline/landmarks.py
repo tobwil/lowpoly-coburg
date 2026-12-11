@@ -36,13 +36,15 @@ LANDMARKS = [
      "wall": "#f1ede6", "roof": "#43464d"},
     # Veste (Veste_Coburg_Luftbild-20240811-RM-163947.jpg): weathered grey-beige sandstone, red-brown tile
     # roofs, slate roof on the Fürstenbau, slate onion on the round Blauer Turm (LoD2: a low dome)
-    {"key": "veste", "label": "Veste Coburg", "osm": ("way", 28077969), "wall": "#c8bca2", "roof": "#9c4d38",
+    {"key": "veste", "label": "Veste Coburg", "osm": ("way", 28077969), "wall": "#cdb892", "roof": "#a9553b",
      "roof_at": [((641230.0, 5569821.0), "#4f535b")],
      "caps": [{"at": (641107.0, 5569850.0), "style": "onion_plain"}, {"at": (641224.2, 5569818.5), "style": "helm"},
               {"at": (641120.5, 5569887.9), "style": "helm"}],
-     "openings": {"storey": 3.6, "spacing": 3.0, "min_top": 462.0, "trim": "#ddd1b8"},
-     # Fürstenbau (slate roof, Renaissance wall dormers with stepped gables)
-     "zones": [{"at": (641230.0, 5569821.0), "r": 30.0, "zwerchhaus": True, "roof": "#4f535b"}]},
+     # the curtain walls and towers are almost closed (Veste_Coburg photos): a few small windows high up
+     "openings": {"storey": 3.6, "spacing": 7.5, "min_top": 462.0, "max_rows": 2, "trim": "#ddd1b8"},
+     # Fürstenbau (slate roof, Renaissance wall dormers with stepped gables, regular window rows)
+     "zones": [{"at": (641230.0, 5569821.0), "r": 30.0, "zwerchhaus": True, "roof": "#4f535b",
+                "openings": {"storey": 3.6, "spacing": 3.4, "min_top": 462.0, "max_rows": 3, "trim": "#ddd1b8"}}]},
     # city gate towers: square shaft with a pointed-arch passage, (chamfered) octagonal clock storey,
     # slate "welsche Haube", open lantern, small cap and gilded ball. The LoD2 shell above the shaft is
     # replaced by a cleaner low-poly version measured from that shell (see details_gate).
@@ -1351,7 +1353,15 @@ def openings(parts, sh, cfg):
         nb = max(1, int(w["L"] // sp))
         z = g0 + 0.9
         row = 0
+        rows = 0
+        while g0 + 0.9 + rows * storey + storey * 0.55 < top - 0.3:
+            rows += 1
+        first = max(0, rows - cfg.get("max_rows", rows))  # castles: windows only in the upper storeys
         while z + storey * 0.55 < top - 0.3:
+            if row < first:
+                z += storey
+                row += 1
+                continue
             tall = row == 0 and cfg.get("ground")
             h = (storey * 0.72 if tall else storey * 0.5)
             ww = sp * (0.55 if tall else 0.38)
@@ -1621,7 +1631,13 @@ def details_features(fp, sh, parts, lm):
     if lm.get("eave_balustrade"):
         eave_balustrade(parts, sh, lm["eave_balustrade"])
     if lm.get("openings"):
-        openings(parts, sh, lm["openings"])
+        rest = sh
+        if lm.get("zones"):  # buildings with their own zone get their own windows
+            keep = [(k, rg) for k, rg in sh.surfaces if all(
+                np.hypot(*(rg[0][:, :2].mean(axis=0) - z["at"])) >= z["r"] for z in lm["zones"] if z.get("openings"))]
+            rest = Shell(keep) if keep else None
+        if rest is not None:
+            openings(parts, rest, lm["openings"])
     if lm.get("curtain_wall"):
         curtain_wall(parts, sh)
     if lm.get("dormers"):
