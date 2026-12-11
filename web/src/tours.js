@@ -88,6 +88,11 @@ export class TourPlayer {
       title: () => (kidsActive(tour) ? pick(tour.kids) : pick(tour)).title,
       share: () => ({ kind: 'tour', id: 'tour-' + tour.id, name: pick(tour).title }),
       render(body) { self.render(body); },
+      foot(el) { self.renderFoot(el); },
+      // the tour keeps running while you look at other places; the panel leads back to the stop
+      keep: true,
+      resume: () => t('backToTour', { i: self.i + 1 }),
+      onResume() { self.frameStop(); },
       onClose() { self.stop(); },
     };
   }
@@ -112,12 +117,7 @@ export class TourPlayer {
     this.i = Math.max(0, Math.min(tour.stops.length - 1, i));
     const stop = tour.stops[this.i];
     const lm = this.app.lmByName.get(stop.lm);
-    if (lm) {
-      // walking with the drone view: stay with the visitor, the line on the map shows the way
-      const walking = this.app.loc && this.app.loc.state === 'follow';
-      if (!walking) this.app.flyTo(lm, stop.d || 320, { pitch: 0.72, orbit: true });
-      this.app.select(lm);
-    }
+    this.frameStop();
     if (this.app.showRoute) this.app.showRoute(tour, this.i);
     if (this.i === tour.stops.length - 1 && !this.finished) {
       this.finished = true; // last stop reached: counted once per tour run
@@ -128,6 +128,17 @@ export class TourPlayer {
     this.app.sheet.render(true);
     if (inSheet) this.app.sheet.announce(t('stopOf', { i: this.i + 1, n: tour.stops.length }) + ': ' + (lm ? lmName(lm) : stop.lm));
     if (this.auto) this.speakOrWait();
+  }
+
+  /** camera to the current stop and mark it (also when coming back from a look at another place) */
+  frameStop() {
+    const stop = this.tour && this.tour.stops[this.i];
+    const lm = stop && this.app.lmByName.get(stop.lm);
+    if (!lm) return;
+    // walking with the drone view: stay with the visitor, the line on the map shows the way
+    const walking = this.app.loc && this.app.loc.state === 'follow';
+    if (!walking) this.app.flyTo(lm, stop.d || 320, { pitch: 0.72, orbit: true });
+    this.app.select(lm);
   }
 
   render(body) {
@@ -147,16 +158,8 @@ export class TourPlayer {
       kids ? h('div', { class: 'narrator small' }, ico('🔭'), ' ' + t('kidsNarrator')) : null,
       h('div', { class: 'prose' }, h('p', { text: this.text(stop) })),
       last && !kids ? h('p', { class: 'muted', style: 'margin:10px 0 0', text: t('tourDone') }) : null));
-    const nav = h('div', { class: 'tournav' },
-      h('button', { class: 'btn', 'data-fk': 'prev', disabled: this.i === 0, on: { click: () => this.go(this.i - 1) } }, ico('‹'), ' ' + t('prev')),
-      this.canSpeak(stop)
-        ? h('button', { class: 'btn', 'data-fk': 'speak', on: { click: () => this.toggleSpeech() } }, ...(this.speaking ? [ico('❚❚'), ' ' + t('pause')] : [ico('🔊'), ' ' + t('listen') + this.durLabel(stop)]))
-        : h('span'),
-      last
-        ? h('button', { class: 'btn primary', 'data-fk': 'next', on: { click: () => this.app.sheet.close() } }, t('finish'))
-        : h('button', { class: 'btn primary', 'data-fk': 'next', on: { click: () => this.go(this.i + 1) } }, t('next') + ' ', ico('›')));
     const loc = this.app.loc;
-    const opts = h('div', { class: 'actions', style: 'margin-top:10px;align-items:center' },
+    const opts = h('div', { class: 'actions', style: 'align-items:center' },
       loc && loc.hasFix && this.canSpeak(stop) ? h('label', { class: 'check', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' },
         h('input', { type: 'checkbox', checked: this.onSite, on: { change: (e) => { this.onSite = e.target.checked; } } }),
         t('onSite')) : null,
@@ -165,8 +168,24 @@ export class TourPlayer {
         t('autoplay')),
       lm ? h('button', { class: 'btn', style: 'margin-left:auto', on: { click: () => this.app.showLandmark(lm, { push: true, keepCamera: true }) }, text: t('moreAbout') }) : null);
     if (kids) body.append(riddleCard(this.app, tour, this.i, () => this.app.sheet.render()));
-    body.append(h('div', { class: 'sec' }, nav, opts));
+    body.append(h('div', { class: 'sec' }, opts));
     if (this.recording(stop)) body.append(h('div', { class: 'sec small muted', text: t('voiceCredit') }));
+  }
+
+  /** back / read aloud / next: below the text, always in view */
+  renderFoot(el) {
+    const tour = this.tour;
+    if (!tour) return;
+    const stop = tour.stops[this.i];
+    const last = this.i === tour.stops.length - 1;
+    el.append(h('div', { class: 'tournav' },
+      h('button', { class: 'btn', 'data-fk': 'prev', disabled: this.i === 0, on: { click: () => this.go(this.i - 1) } }, ico('‹'), ' ' + t('prev')),
+      this.canSpeak(stop)
+        ? h('button', { class: 'btn', 'data-fk': 'speak', on: { click: () => this.toggleSpeech() } }, ...(this.speaking ? [ico('❚❚'), ' ' + t('pause')] : [ico('🔊'), ' ' + t('listen') + this.durLabel(stop)]))
+        : h('span'),
+      last
+        ? h('button', { class: 'btn primary', 'data-fk': 'next', on: { click: () => this.app.sheet.close() } }, t('finish'))
+        : h('button', { class: 'btn primary', 'data-fk': 'next', on: { click: () => this.go(this.i + 1) } }, t('next') + ' ', ico('›'))));
   }
 
   /** distance and direction from your position to the stop */
