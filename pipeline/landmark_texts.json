@@ -578,5 +578,20 @@
    "lead": "This small drinking fountain in Herrngasse remembers a Coburg character: the street vendor known as “Gurken-Alex” (Gherkin Alex).",
    "history": "Alexander Otto (1884–1960) went from fair to fair and from inn to inn with his buckets of pickled gherkins, and everyone in town knew him. The carnival society Narhalla Coburg collected donations for a memorial, which was unveiled on 18 April 1986. Egon Ruggaber designed the granite column with its three staggered basins, and Hans Kohler made the bronze figure with the gherkin bucket. The newspaper from the day of the unveiling and the speeches are sealed inside the base."
   }
+ },
+ "Globe Coburg": {
+  "lead": "Das Globe ist die runde Spielstätte des Landestheaters auf dem früheren Güterbahnhof an der Itz. Der 18 Meter hohe Holzbau mit 36 Metern Durchmesser ist rundum mit grauen Holzlamellen verkleidet.",
+  "history": "Weil das Landestheater am Schlossplatz saniert werden muss, brauchte Coburg eine Ersatzspielstätte. Die Idee eines Rundtheaters nach dem Vorbild des Londoner Globe Theatre stammt aus einem Studienentwurf der Hochschule Coburg. Die Unternehmen Brose, HUK-Coburg und Kaeser gründeten 2017 die Globe Coburg GmbH und schenkten der Stadt die Planung. 2020 beschloss der Stadtrat einstimmig einen dauerhaften Bau nach Entwürfen von Karl-Heinz Glodschei. Am 6. Oktober 2023 wurde das Globe mit einer Gala eröffnet. Je nach Bestuhlung bietet es 407 bis 567 Plätze; gekostet hat es mehr als 40 Millionen Euro.",
+  "sources": [
+   [
+    "Wikipedia: Globe Coburg",
+    "https://de.wikipedia.org/wiki/Globe_Coburg"
+   ]
+  ],
+  "en": {
+   "name": "Globe Coburg (theatre)",
+   "lead": "The Globe is the round venue of the Landestheater on the former goods station by the river Itz. The timber building, 18 metres high and 36 metres across, is wrapped all round in grey wooden slats.",
+   "history": "Because the Landestheater on Schlossplatz has to be renovated, Coburg needed a replacement venue. The idea of a round theatre modelled on London’s Globe Theatre came from a student design at Coburg University of Applied Sciences. In 2017 the companies Brose, HUK-Coburg and Kaeser founded Globe Coburg GmbH and donated the plans to the town. In 2020 the town council voted unanimously for a permanent building designed by Karl-Heinz Glodschei. The Globe opened with a gala on 6 October 2023. Depending on the seating it holds 407 to 567 people; it cost more than 40 million euros."
+  }
  }
 }
