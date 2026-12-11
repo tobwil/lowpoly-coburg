@@ -824,8 +824,9 @@ async function main() {
   for (const lm of app.landmarks) app.lmByName.set(lm.name, lm);
   addLandmarkLabels(meta.labels);
   const [poi, tourList] = await extrasP;
-  app.pois = poi.items;
-  app.poiCats = poi.cats;
+  // only categories the app knows (food and hotels are left out, even from an older poi.json)
+  app.pois = poi.items.filter((p) => ICON[p.c]);
+  app.poiCats = poi.cats.filter((c) => ICON[c]);
   app.tours = tourList;
   addPoiMarkers(app.pois);
   setupLocator();
