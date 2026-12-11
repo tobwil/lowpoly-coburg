@@ -230,6 +230,7 @@ def load_buildings(poly):
     seen = set()
     count = 0
     lm = landmarks.Landmarks()
+    tops = []  # (x, y, highest roof point) per building, so labels can sit just above the roof
     shapely.prepare(poly)
     for path in sorted(glob.glob(os.path.join(RAW, "lod2", "*.gml"))):
         t = time.time()
@@ -265,6 +266,7 @@ def load_buildings(poly):
             zroof_max = max(z.max() for z in roof_z) if roof_z else zmin + 3
             zroof_mean = float(np.mean(np.concatenate(roof_z))) if roof_z else zmin + 3
             height = zroof_max - zmin
+            tops.append((cx, cy, float(zroof_max)))
 
             # colours: landmark override > OSM tags > deterministic palette
             if height < 3.2 or function.startswith("51009"):
@@ -322,7 +324,7 @@ def load_buildings(poly):
     for ch, tri_verts, pal_i in extra:
         lod0.add(ch, tri_verts, pal_i)
         lod1.add(ch, tri_verts, pal_i)
-    return lod0, lod1, count
+    return lod0, lod1, count, (np.array(tops).reshape(-1, 3), lm.detail_tops)
 
 
 def add_prism(acc, ch, fp, z0, z1, wall_i, roof_i):
@@ -590,7 +592,7 @@ def main():
     log(f"{len(chunks)} chunks")
 
     log("buildings…")
-    lod0, lod1, nbuild = load_buildings(poly)
+    lod0, lod1, nbuild, roof_tops = load_buildings(poly)
 
     log("ground…")
     feats = ground_features()
@@ -646,7 +648,7 @@ def main():
             f" ({time.time() - t:.0f}s)")
 
 
-    lm_labels = landmarks.labels(height_at)
+    lm_labels = landmarks.labels(height_at, *roof_tops)
     # landmark texts, tours and POIs are added by content.py (also run on its own after text edits)
     meta = {
         "crs": "EPSG:25832",

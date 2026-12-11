@@ -7,6 +7,7 @@ import json
 import os
 
 import poi
+import tourpaths
 from geo import OUT, OX, OY, to_wgs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -63,6 +64,7 @@ def main():
                     stop.setdefault("audio", {})[lang] = {"f": "audio/tours/" + m["file"], "d": m["duration"]}
                     n_audio += 1
     print("tour audio files:", n_audio)
+    tourpaths.add_paths(tours, meta["labels"])
     with open(os.path.join(OUT, "tours.json"), "w", encoding="utf-8") as f:
         json.dump(tours, f, ensure_ascii=False, separators=(",", ":"))
     print("tours:", ", ".join(f"{t['id']} ({len(t['stops'])})" for t in tours))

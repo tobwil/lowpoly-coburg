@@ -256,3 +256,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
   /* phones in landscape: sheet on the right instead of covering the map */
   #sheet { top: 60px; bottom: calc(var(--dock-h) + var(--gap) + 8px); left: auto; right: var(--gap); width: min(380px, 55vw); max-height: none; }
 }
+
+/* tour overview: numbered stops, each starts the tour there */
+ol.stops { margin: 0 0 10px; padding-left: 2.2em; }
+ol.stops li { padding: 1px 0; color: var(--muted); }
+ol.stops button.link { text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; }

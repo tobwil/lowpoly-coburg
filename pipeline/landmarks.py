@@ -663,6 +663,7 @@ class Landmarks:
                                "wall": hexrgb(lm["wall"]) if lm["wall"] else None,
                                "roof": hexrgb(lm["roof"]) if lm["roof"] else None,
                                "surfaces": [], "ch": None})
+        self.detail_tops = {}  # label -> highest point of the added details (caps, pinnacles)
 
     def match(self, e, n):
         p = Point(e, n)
@@ -694,31 +695,53 @@ class Landmarks:
             gen(it["fp"], sh, parts)
             for idx, tris in buckets.items():
                 if tris:
-                    out.append((it["ch"], np.array(tris, dtype=np.float64).reshape(-1, 3), idx))
+                    verts = np.array(tris, dtype=np.float64).reshape(-1, 3)
+                    out.append((it["ch"], verts, idx))
+                    self.detail_tops[it["label"]] = max(self.detail_tops.get(it["label"], -1e9), float(verts[:, 2].max()))
             print(f"  landmark {it['key']}: {sum(len(t) for t in buckets.values())} detail triangles")
         return out
 
 
-def labels(height_at):
+def labels(height_at, tops=None, detail_tops=None):
+    """Label anchors. "t" is how far the highest roof (or tower cap) rises above the anchor, so the
+    map can put the sign just above the building instead of at a fixed height."""
     out = []
-    for lm in LANDMARKS:
-        fp = footprint(*lm["osm"])
+    items = [(lm["label"], footprint(*lm["osm"])) for lm in LANDMARKS] + [(n, footprint(*o)) for n, o in LABEL_ONLY]
+    for name, fp in items:
         if fp is not None:
-            out.append(_label(lm["label"], fp, height_at, "landmark"))
-    for name, osm in LABEL_ONLY:
-        fp = footprint(*osm)
-        if fp is not None:
-            out.append(_label(name, fp, height_at, "landmark"))
+            out.append(_label(name, fp, height_at, "landmark", tops, (detail_tops or {}).get(name)))
     nodes, ways, rels, utm = load_osm()
     for lon, lat, tags in nodes.values():
         if tags.get("railway") == "station" and tags.get("name", "").startswith("Coburg"):
             e, n = to_utm(lon, lat)
-            out.append(_label("Bahnhof " + tags["name"], Point(e, n), height_at, "landmark"))
+            out.append(_label("Bahnhof " + tags["name"], Point(e, n), height_at, "landmark", tops))
     return out
 
 
-def _label(name, geom, height_at, kind):
+OPEN_T = 8.0  # squares and parks: the sign floats this far above the ground
+
+
+def roof_top(geom, tops, detail_top=None):
+    """Highest roof point of the buildings standing on a footprint (UTM height), or None for open
+    spaces (squares, parks) where buildings cover only a small part of the area."""
+    if tops is None or not len(tops):
+        return None
+    area = geom.buffer(3.0) if geom.geom_type != "Point" else geom.buffer(25.0)
+    x0, y0, x1, y1 = area.bounds
+    near = tops[(tops[:, 0] >= x0) & (tops[:, 0] <= x1) & (tops[:, 1] >= y0) & (tops[:, 1] <= y1)]
+    inside = near[shapely.contains_xy(area, near[:, 0], near[:, 1])] if len(near) else near
+    if not len(inside) or geom.area > 40000:
+        return None
+    z = float(inside[:, 2].max())
+    return max(z, detail_top) if detail_top is not None else z
+
+
+def _label(name, geom, height_at, kind, tops=None, detail_top=None):
     c = geom.representative_point() if geom.geom_type == "Polygon" else geom
     e, n = c.x, c.y
-    y = float(height_at(e, n)) - BASE_H
-    return {"name": name, "x": round(e - OX, 1), "y": round(y, 1), "z": round(-(n - OY), 1), "kind": kind}
+    ground = float(height_at(e, n))
+    lab = {"name": name, "x": round(e - OX, 1), "y": round(ground - BASE_H, 1), "z": round(-(n - OY), 1), "kind": kind}
+    if tops is not None:
+        top = roof_top(geom, tops, detail_top)
+        lab["t"] = round(max(top - ground, 2.0), 1) if top is not None else OPEN_T
+    return lab
