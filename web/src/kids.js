@@ -1,6 +1,7 @@
 // Kindermodus: the tours told by Hannes, the (made-up) watchman of the Spitaltor, with a riddle and a badge per stop.
 // Texts come from pipeline/tours_kids.json (tour.kids, stop.kids). Badges are kept in localStorage only.
 import { t, pick, lang } from './i18n.js';
+import { drawSignature, drawSeal } from './signature.js';
 import { track } from './analytics.js';
 import { h, ico } from './sheet.js';
 import { lmName } from './places.js';
@@ -67,6 +68,10 @@ export function riddleCard(app, tour, i, rerender) {
         if (right) { earn(tour, i); fresh = key; track('Abzeichen', { tour: tour.id, station: String(i + 1) }); } else { wrong.add(n); tried.set(key, wrong); }
         rerender();
         app.sheet.announce(right ? `${t('riddleRight')} ${k.badge}` : t('riddleWrong', { hint: k.hint }));
+        // the answer's result (badge, share, certificate; or the hint) may lie under the buttons below the text
+        const card = app.sheet.body.querySelector('.sec.riddle');
+        const res = card && card.querySelector(right ? '.won' : '.hint');
+        if (res) app.sheet.reveal(res, card);
       } },
     }, a);
   }));
@@ -159,9 +164,13 @@ function certCanvas(tour, name) {
   const date = new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
   g.font = `32px ${serif}`; g.textAlign = 'left';
   g.fillText('Coburg, ' + date, 180, 960);
-  g.textAlign = 'right'; g.font = `italic 44px ${serif}`;
-  g.fillText(t('certSign'), W - 180, 950);
+  // Hannes signs by hand (in ink, above the line) and stamps his tower seal beside it
+  drawSeal(g, 840, 918, 92, t('certSeal'));
+  g.strokeStyle = ink; g.lineWidth = 2;
   g.beginPath(); g.moveTo(W - 560, 975); g.lineTo(W - 180, 975); g.stroke();
+  drawSignature(g, W - 520, 942, 1.6);
+  g.fillStyle = '#6b6258'; g.textAlign = 'center'; g.font = `26px ${serif}`;
+  g.fillText(t('certSignSub'), W - 370, 1012);
   return c;
 }
 
