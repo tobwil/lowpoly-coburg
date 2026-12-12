@@ -14,6 +14,33 @@ const spoken = (text, lang) => {
   return lang === 'en' ? text.replace(/\bHUK\b/g, 'Hook') : text.replace(/\bHUK\b/g, 'Huhk').replace(/\bTheatre\b/g, 'Thiäter');
 };
 
+// a tenth of a second of silence: played on the first tap so that the browser lets the tour play
+// later on its own (iOS allows a media element to start without a tap only once a tap has started it)
+function silentWav() {
+  const n = 800, b = new Uint8Array(44 + n);
+  const v = new DataView(b.buffer);
+  const str = (o, x) => { for (let k = 0; k < x.length; k++) b[o + k] = x.charCodeAt(k); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+  v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, 'data'); v.setUint32(40, n, true);
+  b.fill(128, 44);
+  let bin = '';
+  for (const x of b) bin += String.fromCharCode(x);
+  return 'data:audio/wav;base64,' + btoa(bin);
+}
+
+/**
+ * How far you are from a stop, measured to the edge of the landmark (the circle around its footprint)
+ * rather than to the label: at the Veste or the Ehrenburg you never get within a few metres of the
+ * middle. Very large areas (the Hofgarten) count with at most 130 m around their middle.
+ */
+export const ARRIVE_M = 30;
+export function stopDistance(loc, lm) {
+  const [cx, cz, r] = lm.fit || [lm.x, lm.z, 5];
+  const edge = Math.max(0, loc.distanceTo(cx, cz) - Math.min(r, 130));
+  return Math.min(edge, loc.distanceTo(lm.x, lm.z));
+}
+
 function voiceFor(l) {
   if (!speech) return null;
   const voices = speech.getVoices();
@@ -85,6 +112,51 @@ export class TourPlayer {
     this.audioFor = null; // file of the loaded recording, to resume after pause
     this.onSite = true; // walking the tour: read a stop aloud when you arrive
     this.arrived = -1;
+    this.unlocked = false; // the browser lets this.audio play without a tap
+    this.wake = null; // screen wake lock while walking a tour
+    if (typeof window !== 'undefined') {
+      // any tap or key while a tour is open unlocks the audio for the arrival later on
+      const unlock = () => this.unlock();
+      for (const ev of ['touchend', 'click', 'keydown']) window.addEventListener(ev, unlock, { capture: true, passive: true });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.keepAwake(); });
+    }
+  }
+
+  /**
+   * Inside a tap: start the (silent) audio element once, so that iOS and Safari let it play a stop
+   * by itself when you arrive there. Same for the device voice where a stop has no recording.
+   */
+  unlock() {
+    if (this.unlocked || !this.tour || this.speaking || this.audioFor) return;
+    this.unlocked = true;
+    const a = this.audio;
+    a.onended = null; // the silence must not count as the end of a stop
+    a.src = silentWav();
+    const p = a.play();
+    // a pause right after (the next stop starting) is fine: calling play() inside the tap is what counts
+    if (p) p.then(() => { if (!this.audioFor) a.pause(); }).catch((e) => { if (e && e.name === 'NotAllowedError') this.unlocked = false; });
+    if (speech && !speech.speaking) {
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      speech.speak(u);
+    }
+  }
+
+  /** walking a tour with your location on: keep the screen on, or the phone stops the location (and the tour) */
+  keepAwake() {
+    const want = !!(this.tour && this.onSite && this.app.loc && this.app.loc.state !== 'off');
+    if (want && !this.wake && navigator.wakeLock && document.visibilityState === 'visible') {
+      this.wake = 'pending';
+      navigator.wakeLock.request('screen').then((l) => {
+        this.wake = l;
+        l.addEventListener('release', () => { if (this.wake === l) this.wake = null; });
+        if (!(this.tour && this.onSite)) this.keepAwake();
+      }).catch(() => { this.wake = null; });
+    } else if (!want && this.wake && this.wake !== 'pending') {
+      const l = this.wake;
+      this.wake = null;
+      l.release().catch(() => {});
+    }
   }
 
   view(tour) {
@@ -112,7 +184,17 @@ export class TourPlayer {
     this.tour = tour;
     this.finished = false;
     if (!opts.resume) track('Tour gestartet', { tour: tour.id, kinder: kidsActive(tour) ? 'ja' : 'nein' }); // not again after a reload
+    this.arrived = -1;
+    this.unlock(); // usually inside the tap on "Start"
     this.go(i);
+    this.keepAwake();
+    // already standing at a stop: the chosen one is read right away (still inside the tap), another
+    // one only counts as reached, so the tour does not jump away from the stop you picked
+    const here = this.stopHere();
+    if (here >= 0) {
+      this.arrived = here;
+      if (here === this.i && this.onSite && !this.speaking && this.canSpeak(this.tour.stops[here])) this.speak();
+    }
   }
 
   go(i) {
@@ -190,7 +272,7 @@ export class TourPlayer {
     const loc = this.app.loc;
     const opts = h('div', { class: 'actions', style: 'align-items:center' },
       loc && loc.hasFix && this.canSpeak(stop) ? h('label', { class: 'check', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' },
-        h('input', { type: 'checkbox', checked: this.onSite, on: { change: (e) => { this.onSite = e.target.checked; } } }),
+        h('input', { type: 'checkbox', checked: this.onSite, on: { change: (e) => { this.onSite = e.target.checked; this.unlock(); this.keepAwake(); } } }),
         t('onSite')) : null,
       kids ? null : h('label', { class: 'check', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' },
         h('input', { type: 'checkbox', checked: this.auto, on: { change: (e) => { this.auto = e.target.checked; if (this.auto && !this.speaking) this.speakOrWait(); if (!this.auto) clearTimeout(this.timer); } } }),
@@ -221,8 +303,8 @@ export class TourPlayer {
   distance(lm) {
     const loc = this.app.loc;
     if (!loc || !loc.hasFix) return null;
+    if (stopDistance(loc, lm) < ARRIVE_M) return h('div', { class: 'dist' }, ico('📍'), ' ' + t('youAreHere'));
     const d = loc.distanceTo(lm.x, lm.z);
-    if (d < 35) return h('div', { class: 'dist' }, ico('📍'), ' ' + t('youAreHere'));
     const b = loc.bearingTo(lm.x, lm.z);
     const rel = b - this.app.viewHeading();
     const txt = d < 1000 ? `${Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1)} km`;
@@ -231,22 +313,44 @@ export class TourPlayer {
       t('distTo', { d: txt, dir: t('dirs')[Math.round(b / 45) % 8] }));
   }
 
-  /** called on every position update: arriving at a stop opens it (and reads it aloud) */
-  onLocation() {
+  /**
+   * The stop you are standing at, or -1: the nearest one within ARRIVE_M of its edge. Where two
+   * overlap, the one you reached first stays until you have clearly moved on (10 m closer to the other).
+   */
+  stopHere() {
     const loc = this.app.loc;
-    if (!this.tour || !loc || !loc.hasFix) return;
-    let best = -1, bestD = 35;
+    if (!this.tour || !loc || !loc.hasFix) return -1;
+    let best = -1, bestD = ARRIVE_M, keepD = Infinity;
     this.tour.stops.forEach((s, k) => {
       const lm = this.app.lmByName.get(s.lm);
       if (!lm) return;
-      const d = loc.distanceTo(lm.x, lm.z);
+      const d = stopDistance(loc, lm);
+      if (k === this.arrived) keepD = d;
       if (d < bestD) { bestD = d; best = k; }
     });
+    if (keepD < ARRIVE_M && keepD < bestD + 10) return this.arrived;
+    return best;
+  }
+
+  /** called on every position update: arriving at a stop opens it (and reads it aloud) */
+  onLocation() {
+    this.keepAwake();
+    const loc = this.app.loc;
+    if (!this.tour || !loc || !loc.hasFix) return;
+    const best = this.stopHere();
     if (best < 0) { this.arrived = -1; return; }
     if (best === this.arrived) return;
     this.arrived = best;
     if (best !== this.i) this.go(best);
-    if (this.onSite && this.canSpeak(this.tour.stops[best]) && !this.speaking) this.speak();
+    const stop = this.tour.stops[best];
+    if (!this.onSite || !this.canSpeak(stop)) return;
+    const lm = this.app.lmByName.get(stop.lm);
+    const name = lm ? lmName(lm) : stop.lm;
+    if (this.speaking) return;
+    this.speak((ok) => {
+      // the browser refused to start without a tap: say where you are and what to tap
+      if (this.app.toast) this.app.toast(ok ? 'nearStop' : 'nearStopTap', { name });
+    });
   }
 
   /** the story for a stop: the kids version when the kids mode is on */
@@ -275,7 +379,8 @@ export class TourPlayer {
     if (this.i < this.tour.stops.length - 1) this.go(this.i + 1);
   }
 
-  speak() {
+  /** read the current stop; started(ok) tells whether the browser let it play */
+  speak(started) {
     if (!this.tour) return;
     if (this.app.lmVoice) this.app.lmVoice.stop(); // one voice at a time
     const stop = this.tour.stops[this.i];
@@ -297,7 +402,12 @@ export class TourPlayer {
         if (this.auto) this.timer = setTimeout(() => this.advance(), 1800);
       };
       this.speaking = true;
-      this.audio.play().catch(() => { this.speaking = false; this.focusOn(false); this.app.sheet.render(); });
+      this.audio.play().then(() => { this.unlocked = true; if (started) started(true); }).catch((e) => {
+        if (this.audioFor === id && e && e.name === 'NotAllowedError') this.audioFor = null;
+        if (this.i !== idx) return;
+        this.speaking = false; this.focusOn(false); this.app.sheet.render();
+        if (started) started(false);
+      });
       this.app.sheet.render();
       this.focusOn(true);
       return;
@@ -323,6 +433,7 @@ export class TourPlayer {
     speech.speak(u);
     this.app.sheet.render();
     this.focusOn(true);
+    if (started) started(true);
   }
 
   toggleSpeech() {
@@ -359,6 +470,8 @@ export class TourPlayer {
     this.stopSpeech();
     this.tour = null;
     this.auto = false;
+    this.arrived = -1;
+    this.keepAwake();
     if (this.app.showRoute) this.app.showRoute(null);
     this.app.select(null);
     this.app.orbit(false);
