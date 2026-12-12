@@ -14,7 +14,7 @@ Ohne Installation, auf Handy, Tablet und Computer.</p>
 
 <p align="center">
   <a href="https://minicoburg.de"><img src="docs/screenshots/0-film.jpg" alt="Standbild aus dem Film „Coburger Geschichte to go“: die Veste Coburg am Abend, darüber das MiniCoburg-Schild mit QR-Code" width="720"></a>
-  <br><sub>Film „Coburger Geschichte to go“: Kurzfassung 1:00, lange Fassung 3:28. Zu sehen auf <a href="https://minicoburg.de">minicoburg.de</a>.</sub>
+  <br><sub>Film „Coburger Geschichte to go“: Kurzfassung 1:00, lange Fassung 2:36. Zu sehen auf <a href="https://minicoburg.de">minicoburg.de</a>.</sub>
 </p>
 
 ## Was ist MiniCoburg?
