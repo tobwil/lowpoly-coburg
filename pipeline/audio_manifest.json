@@ -564,15 +564,15 @@
   "voice": "tobias_pitch"
  },
  "lm-globe-coburg-de": {
-  "duration": 54.5,
-  "file": "lm-globe-coburg-de-fb0c009a86.mp3",
-  "hash": "fb0c009a86",
+  "duration": 52.7,
+  "file": "lm-globe-coburg-de-2720b3fc4e.mp3",
+  "hash": "2720b3fc4e",
   "voice": "tobias_pitch"
  },
  "lm-globe-coburg-en": {
-  "duration": 50.7,
-  "file": "lm-globe-coburg-en-0696486f05.mp3",
-  "hash": "0696486f05",
+  "duration": 50.1,
+  "file": "lm-globe-coburg-en-dc18fc91a6.mp3",
+  "hash": "dc18fc91a6",
   "voice": "tobias_pitch"
  },
  "lm-gurken-alex-brunnen-de": {
