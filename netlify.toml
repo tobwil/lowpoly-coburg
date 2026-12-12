@@ -30,6 +30,46 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# The film as adaptive stream (web/public/video/hls/v1/, see web/src/teaser.js). The folder carries a version:
+# a new film goes to hls/v2/, so the pieces may be kept for a year. Playlists get their proper type
+# (all files are sent with nosniff).
+[[headers]]
+  for = "/video/hls/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/video/hls/v1/quer/master.m3u8"
+  [headers.values]
+    Content-Type = "application/vnd.apple.mpegurl"
+[[headers]]
+  for = "/video/hls/v1/quer/216/index.m3u8"
+  [headers.values]
+    Content-Type = "application/vnd.apple.mpegurl"
+[[headers]]
+  for = "/video/hls/v1/quer/360/index.m3u8"
+  [headers.values]
+    Content-Type = "application/vnd.apple.mpegurl"
+[[headers]]
+  for = "/video/hls/v1/quer/540/index.m3u8"
+  [headers.values]
+    Content-Type = "application/vnd.apple.mpegurl"
+[[headers]]
+  for = "/video/hls/v1/hoch/master.m3u8"
+  [headers.values]
+    Content-Type = "application/vnd.apple.mpegurl"
+[[headers]]
+  for = "/video/hls/v1/hoch/216/index.m3u8"
+  [headers.values]
+    Content-Type = "application/vnd.apple.mpegurl"
+[[headers]]
+  for = "/video/hls/v1/hoch/360/index.m3u8"
+  [headers.values]
+    Content-Type = "application/vnd.apple.mpegurl"
+[[headers]]
+  for = "/video/hls/v1/hoch/540/index.m3u8"
+  [headers.values]
+    Content-Type = "application/vnd.apple.mpegurl"
+
 # Texts for search engines and AI assistants (written by web/scripts/seo-pages.mjs): UTF-8, readable from anywhere.
 [[headers]]
   for = "/llms*.txt"
