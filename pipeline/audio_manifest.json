@@ -360,9 +360,9 @@
   "voice": "tobias_pitch"
  },
  "herzoge-08-de": {
-  "duration": 42.3,
-  "file": "herzoge-08-de-0d1f76598d.mp3",
-  "hash": "0d1f76598d",
+  "duration": 42.0,
+  "file": "herzoge-08-de-0629f74704.mp3",
+  "hash": "0629f74704",
   "voice": "tobias_pitch"
  },
  "herzoge-08-en": {
@@ -456,9 +456,9 @@
   "voice": "tobias_pitch"
  },
  "herzoge-k07-de": {
-  "duration": 28.0,
-  "file": "herzoge-k07-de-94a9fad59c.mp3",
-  "hash": "94a9fad59c",
+  "duration": 27.4,
+  "file": "herzoge-k07-de-6a3a23260a.mp3",
+  "hash": "6a3a23260a",
   "voice": "tobias_pitch"
  },
  "herzoge-k07-en": {
@@ -468,9 +468,9 @@
   "voice": "tobias_pitch"
  },
  "herzoge-k08-de": {
-  "duration": 37.5,
-  "file": "herzoge-k08-de-06d79bc7d3.mp3",
-  "hash": "06d79bc7d3",
+  "duration": 38.0,
+  "file": "herzoge-k08-de-44503940c0.mp3",
+  "hash": "44503940c0",
   "voice": "tobias_pitch"
  },
  "herzoge-k08-en": {
@@ -637,8 +637,8 @@
  },
  "lm-judentor-de": {
   "duration": 37.1,
-  "file": "lm-judentor-de-191be24e66.mp3",
-  "hash": "191be24e66",
+  "file": "lm-judentor-de-a79ac56318.mp3",
+  "hash": "a79ac56318",
   "voice": "tobias_pitch"
  },
  "lm-judentor-en": {
@@ -804,9 +804,9 @@
   "voice": "tobias_pitch"
  },
  "lm-schloss-callenberg-de": {
-  "duration": 30.0,
-  "file": "lm-schloss-callenberg-de-6576e264aa.mp3",
-  "hash": "6576e264aa",
+  "duration": 31.4,
+  "file": "lm-schloss-callenberg-de-0c2b34abff.mp3",
+  "hash": "0c2b34abff",
   "voice": "tobias_pitch"
  },
  "lm-schloss-callenberg-en": {
@@ -840,9 +840,9 @@
   "voice": "tobias_pitch"
  },
  "lm-schloss-falkenegg-de": {
-  "duration": 28.7,
-  "file": "lm-schloss-falkenegg-de-2c8d68a2a6.mp3",
-  "hash": "2c8d68a2a6",
+  "duration": 28.1,
+  "file": "lm-schloss-falkenegg-de-f4f3a52970.mp3",
+  "hash": "f4f3a52970",
   "voice": "tobias_pitch"
  },
  "lm-schloss-falkenegg-en": {
@@ -852,9 +852,9 @@
   "voice": "tobias_pitch"
  },
  "lm-schloss-hohenfels-de": {
-  "duration": 32.0,
-  "file": "lm-schloss-hohenfels-de-fd8baaca81.mp3",
-  "hash": "fd8baaca81",
+  "duration": 30.9,
+  "file": "lm-schloss-hohenfels-de-b82063436c.mp3",
+  "hash": "b82063436c",
   "voice": "tobias_pitch"
  },
  "lm-schloss-hohenfels-en": {
@@ -865,8 +865,8 @@
  },
  "lm-spitaltor-de": {
   "duration": 39.7,
-  "file": "lm-spitaltor-de-bc6467f630.mp3",
-  "hash": "bc6467f630",
+  "file": "lm-spitaltor-de-4ad7470cd3.mp3",
+  "hash": "4ad7470cd3",
   "voice": "tobias_pitch"
  },
  "lm-spitaltor-en": {
@@ -1128,9 +1128,9 @@
   "voice": "tobias_pitch"
  },
  "royals-06-de": {
-  "duration": 33.1,
-  "file": "royals-06-de-6ea17c6b66.mp3",
-  "hash": "6ea17c6b66",
+  "duration": 32.9,
+  "file": "royals-06-de-ae67d557d8.mp3",
+  "hash": "ae67d557d8",
   "voice": "tobias_pitch"
  },
  "royals-06-en": {
@@ -1224,9 +1224,9 @@
   "voice": "tobias_pitch"
  },
  "royals-k06-de": {
-  "duration": 31.5,
-  "file": "royals-k06-de-e9aa683303.mp3",
-  "hash": "e9aa683303",
+  "duration": 31.1,
+  "file": "royals-k06-de-2af4f74a2a.mp3",
+  "hash": "2af4f74a2a",
   "voice": "tobias_pitch"
  },
  "royals-k06-en": {
