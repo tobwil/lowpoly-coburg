@@ -8,7 +8,7 @@ import { Weather, SKY_DAY, ZEN_DAY } from './weather.js';
 import { t, lang, setLang, onLang, applyStatic } from './i18n.js';
 import { Sheet, h, ico } from './sheet.js';
 import { ICON, poiColor, lmLabel, landmarkView, landmarksView, poiView, placesView, Parking, LandmarkVoice } from './places.js';
-import { TourPlayer, toursListView } from './tours.js';
+import { TourPlayer, toursListView, stopDistance, ARRIVE_M } from './tours.js';
 import { hashFor, resolveHash } from './share.js';
 import { Locator } from './locate.js';
 import { History, TODAY, EPOCHS, existsIn, timeView, tt } from './timetravel.js';
@@ -1138,6 +1138,7 @@ const app = {
     sheet.show(poiView(app, p), { root: !opts.push });
   },
   startTour(tour, i = 0, opts = {}) { tours.start(tour, i, opts); },
+  toast(key, vars) { toast(key, vars); },
   // the camera as a shareable view: what it looks at, distance, compass heading and pitch in degrees
   currentView() {
     const off = camera.position.clone().sub(controls.target);
@@ -1332,11 +1333,11 @@ let loc = null;
 const btnLocate = document.getElementById('btnLocate');
 const toastEl = document.getElementById('toast');
 let toastTimer = 0;
-function toast(key) {
+function toast(key, vars) {
   // shown first, filled a moment later: screen readers announce a status that changes, not one that appears
   toastEl.hidden = false;
   toastEl.textContent = '';
-  setTimeout(() => { toastEl.textContent = t(key); }, 60);
+  setTimeout(() => { toastEl.textContent = t(key, vars); }, 60);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toastEl.hidden = true; }, 6000);
 }
@@ -1406,7 +1407,7 @@ scene.add(guide);
 function updateGuide() {
   const stop = tours.tour && tours.tour.stops[tours.i];
   const lm = stop && app.lmByName.get(stop.lm);
-  if (!lm || !loc.hasFix || loc.distanceTo(lm.x, lm.z) < 35) { guide.visible = false; return; }
+  if (!lm || !loc.hasFix || stopDistance(loc, lm) < ARRIVE_M) { guide.visible = false; return; }
   const p = guide.geometry.attributes.position;
   p.setXYZ(0, loc.pos.x, loc.pos.y + 1.5, loc.pos.z);
   p.setXYZ(1, lm.x, lm.y + 1.5, lm.z);
