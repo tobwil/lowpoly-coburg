@@ -1,7 +1,8 @@
 // Start page: shown once, before the map, to first-time visitors who come without a link to a place.
 // A short story in five chapters (landmarks, time travel, audio tours, kids, day and night), after the teaser film, each with
 // pictures rendered from the map itself, while the map loads behind it. Returning visitors and shared
-// links (#…, /s/… pages) go straight to the map; "Über" has a button to show it again.
+// links (#…, /s/… pages) go straight to the map; the name in the title bar and "Über" open it again.
+// It follows the phone's light or dark mode, with the town by day or at night.
 import { t, lang, setLang, onLang } from './i18n.js';
 import { h } from './sheet.js';
 import { track } from './analytics.js';
@@ -11,6 +12,8 @@ import { teaserBlock } from './teaser.js';
 const SEEN = 'coburg-welcome';
 const BASE = import.meta.env.BASE_URL;
 const IMG = BASE + 'welcome/'; // rendered from the map (web/public/welcome, see /startseite in the notes)
+// the page follows the phone's light or dark mode: in dark mode it shows the town at night (*-nacht.webp)
+const DARK = '(prefers-color-scheme: dark)';
 const seen = () => {
   try { return localStorage.getItem(SEEN) === '1' || localStorage.getItem('coburg-intro') === '1'; } catch { return false; }
 };
@@ -81,6 +84,7 @@ export class Welcome {
     for (const el of document.body.children) if (el !== this.el && el.id !== 'loading') el.inert = true;
     this.el.hidden = false;
     this.el.scrollTop = 0;
+    this.barColor(true);
     requestAnimationFrame(() => requestAnimationFrame(() => this.el.classList.add('show')));
     const title = this.el.querySelector('h1');
     if (title) title.focus({ preventScroll: true });
@@ -92,10 +96,19 @@ export class Welcome {
     this.stopAudio();
     if (this.el) for (const v of this.el.querySelectorAll('video')) v.pause();
     remember();
+    this.barColor(false);
     for (const el of document.body.children) el.inert = false;
     this.el.classList.remove('show');
     const el = this.el;
     setTimeout(() => { if (!this.isOpen) el.hidden = true; }, 380);
+  }
+
+  /** the phone's browser bar: dark over the page in dark mode, the map's paper colour again behind it */
+  barColor(open) {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    meta.dataset.map ||= meta.content;
+    meta.content = open && matchMedia(DARK).matches ? '#161a23' : meta.dataset.map;
   }
 
   go(what) {
@@ -176,8 +189,11 @@ export class Welcome {
         h('div', { class: 'wbrand' }, html(LOGO_SVG), html(WORDMARK)),
         h('button', { class: 'wlang', lang: other, 'aria-label': t('langLabel'), title: t('langLabel'), on: { click: () => setLang(other) }, text: t('langShort') })),
       h('div', { class: 'whero' },
+        // in dark mode the Veste at night (the first source that fits wins)
         h('picture', null,
+          h('source', { media: `${DARK} and (min-width: 760px)`, srcset: `${IMG}veste-breit-1000-nacht.webp 1000w, ${IMG}veste-breit-1600-nacht.webp 1600w`, sizes: '100vw' }),
           h('source', { media: '(min-width: 760px)', srcset: `${IMG}veste-breit-1000.webp 1000w, ${IMG}veste-breit-1600.webp 1600w`, sizes: '100vw' }),
+          h('source', { media: DARK, srcset: IMG + 'veste-hoch-nacht.webp' }),
           h('img', { src: IMG + 'veste-hoch.webp', alt: t('wHeroAlt'), width: '900', height: '1500', fetchpriority: 'high', decoding: 'async' })),
         h('div', { class: 'whtext' },
           h('p', { class: 'wkick', text: t('wKicker') }),
@@ -196,7 +212,9 @@ export class Welcome {
           GALLERY.map(([id, de, enName]) => {
             const name = en ? enName : de;
             return h('li', null, h('button', { class: 'wcard', 'aria-label': t('c1Card', { name }), on: { click: () => this.go('lm:' + id) } },
-              img(`g-${id}.webp`, '', { width: '600', height: '450' }),
+              h('picture', null,
+                h('source', { media: DARK, srcset: `${IMG}g-${id}-nacht.webp` }),
+                img(`g-${id}.webp`, '', { width: '600', height: '450' })),
               h('span', { class: 'wcname', 'aria-hidden': 'true', text: name })));
           })),
         h('div', { class: 'wgnav' },

@@ -36,6 +36,9 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 #title { top: var(--gap); left: var(--gap); max-width: calc(100vw - 2 * var(--gap) - 200px); }
 #title h1 { margin: 0; font-size: 20px; letter-spacing: 0.02em; white-space: nowrap; }
 #title h1 .wm1 { color: var(--accent); }
+/* the name opens the start page again (welcome.js) */
+#btnHome { display: block; margin: 0; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; }
+#btnHome:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 #title p { margin: 2px 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 #title .wxi, #title .u2 { display: none; }
 button.link {
@@ -482,6 +485,27 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
   .wnight { margin: 22px 0 0; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
   .wcue { bottom: 100px; }
 }
+/* dark mode of the phone: the start page at night (the map itself keeps its own light look).
+   The same colours turned round: paper-coloured lines and text on a night blue, the town by night in the pictures. */
+@media (prefers-color-scheme: dark) {
+  #welcome {
+    color-scheme: dark;
+    --ink: #eee5d4; --paper: #161a23; --paper2: #252b38; --line: #3b4254; --muted: #a9a092; --accent: #ec8a6b; --accent-dark: #f29d80;
+    color: var(--ink);
+  }
+  #welcome .btn.primary, #welcome .btn[aria-pressed="true"] { color: #161a23; }
+  .wbrand { background: rgba(22, 26, 35, 0.9); }
+  .whero { background: #141a2a; }
+  .whero h1, .whero .wkick { text-shadow: 0 0 10px rgba(10, 13, 22, 0.7); }
+  .whero .wlead { color: #e4dccd; text-shadow: 0 0 2px #10131c, 0 0 6px #10131c, 0 0 12px rgba(16, 19, 28, 0.9); }
+  .wcue { background: rgba(22, 26, 35, 0.9); }
+  .wx { color: #cfc6b7; }
+  .wtours { background: #1d222d; }
+  .wbadges span { background: #3a3326; }
+  .wbadges span:nth-child(3n + 2) { background: #26352a; } .wbadges span:nth-child(3n) { background: #3c2a2a; }
+  .wnight { background: #0b0e15; }
+}
+.wcard picture { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .whero img { animation: none; }
   #welcome { transition: none; }
@@ -521,6 +545,9 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
     max-width: calc(100vw - 2 * var(--gap) - 144px); white-space: nowrap; overflow: hidden;
   }
   #title h1 { font-size: 14px; flex: none; letter-spacing: 0; }
+  /* the whole height of the bar is the button, a large enough target */
+  #title h1 { align-self: stretch; margin-left: -9px; }
+  #btnHome { height: 100%; padding: 0 0 0 9px; }
 
   #title p { margin: 0; font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em; }
   /* narrow separators: a monospace space is wide */
