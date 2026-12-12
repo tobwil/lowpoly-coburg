@@ -44,24 +44,24 @@
      "ok": 1,
      "de": {
       "text": "Jetzt sind wir am Judentor. Es ist wohl das älteste Stadttor von Coburg, fast 800 Jahre alt. Früher hatte die Stadt eine Mauer rundherum. Nur durch die Tore kam man hinein und hinaus. Vor diesem Tor wohnten vor langer Zeit jüdische Familien. Darum heißt es Judentor. Vor etwa 90 Jahren wollten die Nationalsozialisten, dass man die Juden vergisst. Sie gaben dem Tor einen anderen Namen. Nach dem Krieg bekam es seinen alten Namen zurück. So erinnern wir uns bis heute.",
-      "q": "Wie viele alte Stadttore gibt es in Coburg heute noch?",
+      "q": "Warum heißt das Tor heute wieder Judentor?",
       "a": [
-       "Zwei",
-       "Drei",
-       "Fünf"
+       "Weil der andere Name zu lang war",
+       "Damit wir uns an die jüdischen Familien erinnern",
+       "Weil ein König es so befohlen hat"
       ],
-      "hint": "Das Judentor ist eins davon. Die anderen heißen Spitaltor und Ketschentor.",
+      "hint": "Denk an meinen letzten Satz: Was tun wir bis heute?",
       "badge": "Torwächter"
      },
      "en": {
       "text": "Now we are at the Judentor, the Jews' Gate. It is probably the oldest town gate in Coburg, almost 800 years old. In the old days a wall ran all around the town. You could only get in and out through the gates. Long ago, Jewish families lived just outside this gate. That is why it is called the Judentor. About 90 years ago the Nazis wanted people to forget the Jews. They gave the gate a different name. After the war it got its old name back. That way we still remember today.",
-      "q": "How many old town gates does Coburg still have?",
+      "q": "Why is the gate called the Judentor again today?",
       "a": [
-       "Two",
-       "Three",
-       "Five"
+       "Because the other name was too long",
+       "So that we remember the Jewish families",
+       "Because a king ordered it"
       ],
-      "hint": "The Judentor is one of them. The others are the Spitaltor and the Ketschentor.",
+      "hint": "Think of my last sentence: what do we still do today?",
       "badge": "Gate Keeper"
      }
     },
@@ -71,24 +71,24 @@
      "ok": 2,
      "de": {
       "text": "Das hier ist mein Zuhause! Ganz oben im Turm wohnte der Türmer mit seiner Familie. Tag und Nacht schaute er über die Dächer. Er hielt Ausschau nach Feuer und nach Feinden. Damals waren viele Häuser aus Holz, und ein Feuer war sehr gefährlich. Einmal brannte sogar der Turm selbst. Danach baute man ihn aus Stein wieder auf, mit einer geschwungenen Haube obendrauf. Den Namen hat das Tor vom Spital. Dort wurden Kranke, Alte und Reisende versorgt. Schau mal nach oben!",
-      "q": "Wie viele Ecken hat der Aufsatz oben auf dem Turm?",
+      "q": "Wonach hielt der Türmer Tag und Nacht Ausschau?",
       "a": [
-       "Vier",
-       "Sechs",
-       "Acht"
+       "Nach Gewitter und Regen",
+       "Nach Händlern mit Waren",
+       "Nach Feuer und Feinden"
       ],
-      "hint": "Zähl die Seiten oben am Turm. Auf der Karte kannst du dich drumherum drehen.",
+      "hint": "Damals waren viele Häuser aus Holz. Was war da besonders gefährlich?",
       "badge": "Türmer-Fernrohr"
      },
      "en": {
       "text": "This is my home! Right at the top of the tower lived the watchman and his family. Day and night he looked out over the roofs. He kept watch for fire and for enemies. Back then many houses were made of wood, and a fire was very dangerous. Once the tower itself caught fire. Afterwards it was rebuilt in stone, with a curved cap on top. The gate is named after the Spital, a hospital. Sick people, old people and travellers were looked after there. Look up!",
-      "q": "How many corners does the top part of the tower have?",
+      "q": "What did the watchman look out for, day and night?",
       "a": [
-       "Four",
-       "Six",
-       "Eight"
+       "Thunderstorms and rain",
+       "Traders with goods",
+       "Fire and enemies"
       ],
-      "hint": "Count the sides at the top of the tower. On the map you can turn all the way around it.",
+      "hint": "Back then many houses were made of wood. What was especially dangerous?",
       "badge": "Watchman's Spyglass"
      }
     },
@@ -101,7 +101,7 @@
       "q": "Was hat Herzog Ernst II. selbst geschrieben?",
       "a": [
        "Opern",
-       "Kochbücher",
+       "Gedichte",
        "Märchen"
       ],
       "hint": "Es hat mit Musik und Gesang zu tun.",
@@ -112,7 +112,7 @@
       "q": "What did Duke Ernst II write himself?",
       "a": [
        "Operas",
-       "Cookbooks",
+       "Poems",
        "Fairy tales"
       ],
       "hint": "It has to do with music and singing.",
@@ -127,9 +127,9 @@
       "text": "Das helle Schloss mit den vielen Türmchen ist die Ehrenburg. Hier wohnten die Herzöge von Coburg. Früher lebten sie oben auf der Burg. Doch dort oben war es zugig. Vor fast 500 Jahren hatte Herzog Johann Ernst genug davon. Er zog mit seinem ganzen Hof hinunter in die Stadt. Später wohnte hier sogar die englische Königin Victoria, wenn sie Coburg besuchte. Drinnen gibt es prächtige Säle. Die kannst du dir bei einer Führung ansehen.",
       "q": "Warum zog der Herzog von der Burg hinunter in die Stadt?",
       "a": [
-       "Die Burg war ihm zu zugig",
-       "Die Burg war abgebrannt",
-       "Er hatte Angst vor Gespenstern"
+       "Oben auf dem Berg war es ihm zu windig",
+       "Die Burg war zu klein für seinen Hof",
+       "Die Burg war eingestürzt"
       ],
       "hint": "Denk an den Wind, der oben auf dem Berg pfeift.",
       "badge": "Herzogskrone"
@@ -138,9 +138,9 @@
       "text": "The bright palace with all the little towers is the Ehrenburg. The dukes of Coburg lived here. Before that they lived up in the castle. But it was draughty up there. Almost 500 years ago Duke Johann Ernst had had enough. He moved down into the town with his whole court. Later even Queen Victoria of England stayed here when she visited Coburg. Inside there are splendid halls. You can see them on a guided tour.",
       "q": "Why did the duke move down from the castle into the town?",
       "a": [
-       "The castle was too draughty",
-       "The castle had burnt down",
-       "He was afraid of ghosts"
+       "It was too windy for him up on the hill",
+       "The castle was too small for his court",
+       "The castle had collapsed"
       ],
       "hint": "Think of the wind whistling on top of the hill.",
       "badge": "Duke's Crown"
@@ -183,7 +183,7 @@
       "a": [
        "Nur die Kinder des Herzogs",
        "Kluge Kinder aus armen Familien",
-       "Niemand, die Schule war teuer"
+       "Nur Kinder, die schon lesen konnten"
       ],
       "hint": "Das Besondere an dieser Schule war, dass Geld keine Rolle spielen sollte.",
       "badge": "Schulrolle"
@@ -194,7 +194,7 @@
       "a": [
        "Only the duke's children",
        "Clever children from poor families",
-       "Nobody, the school was expensive"
+       "Only children who could already read"
       ],
       "hint": "What was special about this school was that money should not matter.",
       "badge": "School Scroll"
@@ -212,7 +212,7 @@
        "Sechs",
        "Zehn"
       ],
-      "hint": "Zähl die runden Öffnungen ganz unten am Haus.",
+      "hint": "Dreh die Karte, bis du die Seite zur Ketschengasse siehst. Dann zähl unten die runden Öffnungen.",
       "badge": "Goldmünze"
      },
      "en": {
@@ -223,7 +223,7 @@
        "Six",
        "Ten"
       ],
-      "hint": "Count the round openings at the very bottom of the house.",
+      "hint": "Turn the map until you see the side facing Ketschengasse. Then count the round openings at the bottom.",
       "badge": "Gold Coin"
      }
     },
@@ -233,7 +233,7 @@
      "ok": 2,
      "de": {
       "text": "Das Ketschentor bewachte den Süden der Stadt. Durch dieses Tor fuhren früher die Pferdewagen hinaus nach Nürnberg. Der Turm ist ungefähr 700 Jahre alt. Seitdem wurde immer wieder an ihm gebaut. Zuerst bekam er seine steinerne Haube, später die Seitenflügel. Und der große runde Bogen, durch den heute die Autos fahren? Der ist der jüngste Teil. Er wurde erst vor etwa 70 Jahren gebaut.",
-      "q": "Welcher Teil des Ketschentors ist der jüngste?",
+      "q": "Welcher Teil des Ketschentors wurde zuletzt gebaut?",
       "a": [
        "Der Turm",
        "Die steinerne Haube",
@@ -244,7 +244,7 @@
      },
      "en": {
       "text": "The Ketschentor guarded the south of the town. In the old days, horse carts drove out through this gate towards Nuremberg. The tower is about 700 years old. Since then people have kept building on it. First it got its stone cap, later the side wings. And the big round arch that cars drive through today? That is the youngest part. It was only built about 70 years ago.",
-      "q": "Which part of the Ketschentor is the youngest?",
+      "q": "Which part of the Ketschentor was built last?",
       "a": [
        "The tower",
        "The stone cap",
@@ -264,7 +264,7 @@
       "a": [
        "Streng und gerade, wie mit dem Lineal",
        "Mit geschwungenen Wegen und großen Bäumen",
-       "Wie ein wilder Wald"
+       "Wie ein Gemüsegarten mit Beeten"
       ],
       "hint": "Die geschwungenen Wege kamen erst später.",
       "badge": "Gartenblatt"
@@ -275,7 +275,7 @@
       "a": [
        "Strict and straight, as if drawn with a ruler",
        "With curving paths and big trees",
-       "Like a wild forest"
+       "Like a vegetable garden with beds"
       ],
       "hint": "The curving paths only came later.",
       "badge": "Garden Leaf"
@@ -287,24 +287,24 @@
      "ok": 0,
      "de": {
       "text": "Geschafft! Wir sind ganz oben auf der Veste. Sie ist eine der größten Burgen in Deutschland. Weil sie so hoch über der Stadt thront, hat sie einen besonderen Spitznamen. Vor fast 500 Jahren wohnte hier Martin Luther ein halbes Jahr lang. Mit Waffen hat niemand die Burg je erobert. Nur einmal wurde sie mit einem gefälschten Brief überlistet. Schau dich um: Bis wohin kannst du sehen? Danke, dass du mit mir gegangen bist!",
-      "q": "Wie nennt man die Veste wegen ihrer Lage?",
+      "q": "Wie wurde die Burg ein einziges Mal überlistet?",
       "a": [
-       "Fränkische Krone",
-       "Bayerischer Hut",
-       "Coburger Zipfelmütze"
+       "Mit einem gefälschten Brief",
+       "Mit einem hölzernen Pferd",
+       "Durch einen geheimen Tunnel"
       ],
-      "hint": "Sie sitzt oben auf dem Berg wie etwas, das ein König auf dem Kopf trägt.",
+      "hint": "Es war kein Kampf und kein Versteck. Es hatte mit Papier und Tinte zu tun.",
       "badge": "Burgfräulein/Burgherr"
      },
      "en": {
       "text": "We made it! We are right at the top, at the Veste, the fortress. It is one of the biggest castles in Germany. Because it sits so high above the town, it has a special nickname. Almost 500 years ago Martin Luther lived here for half a year. Nobody ever conquered the castle by fighting. Only once was it tricked, with a fake letter. Look around: how far can you see? Thank you for walking with me!",
-      "q": "What is the fortress called because of where it sits?",
+      "q": "How was the castle tricked, the only time it ever fell?",
       "a": [
-       "The Crown of Franconia",
-       "The Bavarian Hat",
-       "The Coburg Bobble Hat"
+       "With a fake letter",
+       "With a wooden horse",
+       "Through a secret tunnel"
       ],
-      "hint": "It sits on top of the hill like something a king wears on his head.",
+      "hint": "It was no battle and no hiding place. It had to do with paper and ink.",
       "badge": "Lady or Lord of the Castle"
      }
     }
@@ -355,9 +355,9 @@
       "text": "Zuerst wohnt Luther unten in der Stadt. Es ist gerade Ostern. Hier in der Kirche St. Moriz predigt er mehrmals. Der Kurfürst hört zu, sein Hof und viele Coburger. Stell dir vor: Die Kirche wird gerade umgebaut. Und vorne auf der Kanzel steht der Mann, der die ganze Kirche durcheinandergebracht hat. Wenige Tage später reist der Kurfürst weiter nach Augsburg. Und Luther? Der muss hinauf auf den Berg.",
       "q": "Wohin musste Luther, als der Kurfürst weiterreiste?",
       "a": [
-       "Nach Augsburg",
+       "Mit nach Augsburg",
        "Hinauf auf die Veste",
-       "Auf ein Schiff"
+       "Zurück nach Hause"
       ],
       "hint": "Ich habe gesagt, er muss hinauf auf den Berg. Was steht dort oben?",
       "badge": "Kirchenglocke"
@@ -366,9 +366,9 @@
       "text": "At first Luther lives down in the town. It is Easter time. Here in St. Moriz church he preaches several times. The Elector listens, and his court, and many people of Coburg. Imagine: the church is being rebuilt just then. And up in the pulpit stands the man who turned the whole Church upside down. A few days later the Elector travels on to Augsburg. And Luther? He has to go up the hill.",
       "q": "Where did Luther have to go when the Elector travelled on?",
       "a": [
-       "To Augsburg",
+       "On to Augsburg",
        "Up to the fortress",
-       "Onto a ship"
+       "Back home"
       ],
       "hint": "I said he had to go up the hill. What stands up there?",
       "badge": "Church Bell"
@@ -380,24 +380,24 @@
      "ok": 2,
      "de": {
       "text": "Ein halbes Jahr lang wohnt Luther hier oben auf der Burg, von April bis Oktober. Er ist gut bewacht, aber er darf nicht weg. Langweilig wird ihm trotzdem nicht. Er schreibt viele Briefe, und Boten bringen sie nach Augsburg. Er übersetzt Teile der Bibel ins Deutsche. Dabei sagt er: Man muss den Leuten aufs Maul schauen. Das heißt: so schreiben, wie die Menschen wirklich reden. Und vor seinem Fenster krächzen Vögel. Luther schreibt im Spaß, die halten dort ihre eigene Versammlung ab.",
-      "q": "Welche Vögel sah Luther vor seinem Fenster?",
+      "q": "Was meinte Luther mit: den Leuten aufs Maul schauen?",
       "a": [
-       "Papageien",
-       "Pinguine",
-       "Dohlen"
+       "Den Leuten beim Essen zuschauen",
+       "Genau aufpassen, wer lügt",
+       "So schreiben, wie die Menschen wirklich reden"
       ],
-      "hint": "Es sind schwarze Vögel, die gerne an Burgen und Türmen wohnen.",
+      "hint": "Er übersetzte die Bibel ins Deutsche. Wie sollte sie klingen?",
       "badge": "Schreibfeder"
      },
      "en": {
       "text": "For half a year Luther lives up here in the castle, from April to October. He is well guarded, but he is not allowed to leave. Still, he is never bored. He writes lots of letters, and messengers carry them to Augsburg. He translates parts of the Bible into German. He says you have to listen to how ordinary people talk, and write like that. And outside his window, birds are cawing. Luther jokes that they are holding their own meeting out there.",
-      "q": "Which birds did Luther see outside his window?",
+      "q": "What did Luther mean by listening to how ordinary people talk?",
       "a": [
-       "Parrots",
-       "Penguins",
-       "Jackdaws"
+       "Watching people eat",
+       "Catching out people who lie",
+       "Writing the way people really speak"
       ],
-      "hint": "They are black birds that like to live on castles and towers.",
+      "hint": "He was translating the Bible into German. How should it sound?",
       "badge": "Quill Pen"
      }
     },
@@ -410,8 +410,8 @@
       "q": "Was stand hier, bevor das Schloss gebaut wurde?",
       "a": [
        "Ein Kloster",
-       "Ein Bauernhof",
-       "Ein Leuchtturm"
+       "Eine Burg",
+       "Ein Marktplatz"
       ],
       "hint": "Früher lebten hier Mönche.",
       "badge": "Klosterkirche"
@@ -421,8 +421,8 @@
       "q": "What stood here before the palace was built?",
       "a": [
        "A monastery",
-       "A farm",
-       "A lighthouse"
+       "A castle",
+       "A market square"
       ],
       "hint": "Monks used to live here.",
       "badge": "Monastery Church"
@@ -434,24 +434,24 @@
      "ok": 1,
      "de": {
       "text": "Luther fand: Jeder soll die Bibel selbst lesen können. Dafür muss man aber lesen lernen! Darum wurden Schulen sehr wichtig. Etwa 75 Jahre nach Luthers Besuch gründete Herzog Johann Casimir diese Schule. Auch kluge Kinder aus armen Familien durften hier kostenlos lernen. So hat Luthers Sommer in Coburg noch lange nachgewirkt. Das war unser Weg auf Luthers Spuren. Danke, dass du mitgekommen bist!",
-      "q": "Was sollte nach Luthers Idee jeder selbst können?",
+      "q": "Warum wurden Schulen durch Luther so wichtig?",
       "a": [
-       "Reiten",
-       "Die Bibel lesen",
-       "Eine Burg bauen"
+       "Der Kaiser hatte es befohlen",
+       "Jeder sollte die Bibel selbst lesen können",
+       "Luther wollte selbst Lehrer werden"
       ],
-      "hint": "Dafür braucht man Buchstaben und eine Schule.",
+      "hint": "Was muss man lernen, um ein Buch selbst zu verstehen?",
       "badge": "Lesebuch"
      },
      "en": {
       "text": "Luther believed everyone should be able to read the Bible for themselves. But for that you have to learn to read! So schools became very important. About 75 years after Luther's visit, Duke Johann Casimir founded this school. Clever children from poor families could learn here for free too. So Luther's summer in Coburg made a difference for a long time. That was our walk on Luther's trail. Thank you for coming along!",
-      "q": "What did Luther think everyone should be able to do?",
+      "q": "Why did schools become so important because of Luther?",
       "a": [
-       "Ride a horse",
-       "Read the Bible",
-       "Build a castle"
+       "The Emperor had ordered it",
+       "Everyone should be able to read the Bible",
+       "Luther wanted to become a teacher"
       ],
-      "hint": "For that you need letters and a school.",
+      "hint": "What do you have to learn to understand a book by yourself?",
       "badge": "Reading Book"
      }
     }
@@ -476,10 +476,10 @@
       "q": "Wie heißt die Familie der Coburger Herzöge?",
       "a": [
        "Die Wettiner",
-       "Die Wikinger",
-       "Die Römer"
+       "Die Habsburger",
+       "Die Wittelsbacher"
       ],
-      "hint": "Der Name steht ganz am Anfang meiner Geschichte. Er klingt ein bisschen wie Wetter.",
+      "hint": "Der Name beginnt mit W und klingt ein bisschen wie Wetter.",
       "badge": "Burgschwert"
      },
      "en": {
@@ -487,10 +487,10 @@
       "q": "What is the name of the family of the Coburg dukes?",
       "a": [
        "The Wettins",
-       "The Vikings",
-       "The Romans"
+       "The Habsburgs",
+       "The Wittelsbachs"
       ],
-      "hint": "The name comes right at the start of my story. It sounds a bit like wet.",
+      "hint": "The name begins with W and sounds a bit like the German word for weather, Wetter.",
       "badge": "Castle Sword"
      }
     },
@@ -500,24 +500,24 @@
      "ok": 1,
      "de": {
       "text": "Herzog Johann Ernst zog mit seinem Hof von der Burg hinunter in die Stadt. Hier ließ er die Ehrenburg bauen. Ab jetzt wurde in der Stadt regiert. Später gab es einen Brand, und das Schloss wurde neu gebaut. Vor ungefähr 200 Jahren bekam es dann seine helle Fassade mit den vielen Türmchen. Bis vor gut 100 Jahren wohnten hier die Herzöge.",
-      "q": "Was passierte, bevor das Schloss neu gebaut wurde?",
+      "q": "Wo regierten die Herzöge, bevor es die Ehrenburg gab?",
       "a": [
-       "Es wurde verschenkt",
-       "Es brannte",
-       "Es versank im Fluss"
+       "Im Rathaus am Markt",
+       "Oben auf der Burg",
+       "Im Kloster"
       ],
-      "hint": "Es hat mit Feuer zu tun.",
+      "hint": "Johann Ernst zog von dort hinunter in die Stadt.",
       "badge": "Schlossfenster"
      },
      "en": {
       "text": "Duke Johann Ernst moved with his court down from the castle into the town. Here he had the Ehrenburg built. From now on the land was ruled from the town. Later there was a fire, and the palace was rebuilt. About 200 years ago it got its bright front with all the little towers. The dukes lived here until just over 100 years ago.",
-      "q": "What happened before the palace was rebuilt?",
+      "q": "Where did the dukes rule from before there was an Ehrenburg?",
       "a": [
-       "It was given away",
-       "It burned",
-       "It sank into the river"
+       "In the town hall on the square",
+       "Up in the castle",
+       "In the monastery"
       ],
-      "hint": "It has to do with fire.",
+      "hint": "Johann Ernst moved from there down into the town.",
       "badge": "Palace Window"
      }
     },
@@ -529,8 +529,8 @@
       "text": "Ein Herzog hat Coburg besonders geprägt: Johann Casimir. Er regierte fast 50 Jahre lang. Aus dem kleinen Städtchen machte er eine Residenzstadt. Das ist eine Stadt, in der ein Fürst wohnt und regiert. Hier am Markt ließ er dieses große Haus bauen. Darin arbeiteten seine Beamten und kümmerten sich um das ganze Land. Heute heißt es Stadthaus.",
       "q": "Wofür ließ Johann Casimir dieses Haus bauen?",
       "a": [
-       "Als Pferdestall",
-       "Als Bäckerei",
+       "Als Wohnhaus für seine Familie",
+       "Als Markthalle",
        "Für seine Beamten"
       ],
       "hint": "Hier wurde nicht gebacken und nicht geritten, sondern gearbeitet und geschrieben.",
@@ -540,8 +540,8 @@
       "text": "One duke left a special mark on Coburg: Johann Casimir. He ruled for almost 50 years. He turned the little town into a residence town. That is a town where a prince lives and rules. Here on the square he had this big building built. His officials worked in it and looked after the whole land. Today it is called the Stadthaus.",
       "q": "What did Johann Casimir have this building built for?",
       "a": [
-       "As a stable for horses",
-       "As a bakery",
+       "As a home for his family",
+       "As a market hall",
        "For his officials"
       ],
       "hint": "Nobody baked or rode horses here. People worked and wrote here.",
@@ -557,8 +557,8 @@
       "q": "Warum hatte Coburg nach Johann Casimir eine Zeit lang keinen eigenen Herzog?",
       "a": [
        "Er hatte keine Kinder",
-       "Die Coburger wollten keinen",
-       "Der neue Herzog war verreist"
+       "Er hatte das Land verkauft",
+       "Er war in den Krieg gezogen"
       ],
       "hint": "Wer erbt normalerweise das Land eines Herzogs?",
       "badge": "Schulglocke"
@@ -568,8 +568,8 @@
       "q": "Why did Coburg have no duke of its own for a while after Johann Casimir?",
       "a": [
        "He had no children",
-       "The people did not want one",
-       "The new duke was away travelling"
+       "He had sold the land",
+       "He had gone to war"
       ],
       "hint": "Who usually inherits a duke's land?",
       "badge": "School Bell"
@@ -608,24 +608,24 @@
      "ok": 2,
      "de": {
       "text": "Nicht jeder Prinz wurde Herzog. Prinz Friedrich Josias wurde stattdessen Feldmarschall, ein hoher Anführer im Heer des Kaisers. Als er alt war, kaufte er hier zwei Häuser. In nur zehn Monaten ließ er daraus ein kleines Schloss machen. Über 100 Jahre später zog hier ein Zar ein: Ferdinand von Bulgarien, der auch aus der Coburger Familie stammte. Heute heiraten hier Paare, denn im Schlösschen ist das Standesamt.",
-      "q": "Wer heiratet heute im Bürglaß-Schlösschen?",
+      "q": "Wer zog später in das Schlösschen ein?",
       "a": [
-       "Nur Prinzessinnen",
-       "Niemand",
-       "Brautpaare"
+       "Ein König aus England",
+       "Ein Kaiser aus Frankreich",
+       "Ein Zar aus Bulgarien"
       ],
-      "hint": "Im Schlösschen ist heute das Standesamt.",
+      "hint": "Er stammte auch aus der Coburger Familie und war Zar.",
       "badge": "Feldmarschall-Orden"
      },
      "en": {
       "text": "Not every prince became a duke. Prince Friedrich Josias became a field marshal instead, a top commander in the Emperor's army. When he was old, he bought two houses here. In only ten months he had them turned into a little palace. More than 100 years later a tsar moved in: Ferdinand of Bulgaria, who also came from the Coburg family. Today couples get married here, because the little palace is the registry office.",
-      "q": "Who gets married in the Bürglaß-Schlösschen today?",
+      "q": "Who moved into the little palace later on?",
       "a": [
-       "Only princesses",
-       "Nobody",
-       "Couples"
+       "A king from England",
+       "An emperor from France",
+       "A tsar from Bulgaria"
       ],
-      "hint": "Today the little palace is the registry office.",
+      "hint": "He came from the Coburg family too, and he was a tsar.",
       "badge": "Field Marshal's Medal"
      }
     },
@@ -641,7 +641,7 @@
        "Bayern-Coburg",
        "Groß-Coburg"
       ],
-      "hint": "Der Name hat drei Teile, und einer davon ist Gotha.",
+      "hint": "Der Name hat drei Teile. Einer davon ist Coburg.",
       "badge": "Theaterkarte"
      },
      "en": {
@@ -652,7 +652,7 @@
        "Bavaria-Coburg",
        "Greater Coburg"
       ],
-      "hint": "The name has three parts, and one of them is Gotha.",
+      "hint": "The name has three parts. One of them is Coburg.",
       "badge": "Theatre Ticket"
      }
     },
@@ -664,9 +664,9 @@
       "text": "Herzog Ernst der Zweite war der Sohn von Ernst dem Ersten. Er wünschte sich, dass die vielen kleinen deutschen Länder zusammenwachsen, zu einem Deutschland. Damals war das eine neue Idee. Hier in der Reithalle trafen sich deshalb viele Menschen. Turner kamen zu einem großen Fest, und Sänger gründeten einen Verein für ganz Deutschland. Und Ernst konnte noch mehr: Er schrieb Opern und sammelte Kunst und Naturschätze.",
       "q": "Wer kam hier zu einem großen Fest zusammen?",
       "a": [
-       "Piraten",
+       "Reiter",
        "Turner",
-       "Astronauten"
+       "Soldaten"
       ],
       "hint": "Sie machen Purzelbäume, Handstand und Übungen am Reck.",
       "badge": "Turner-Abzeichen"
@@ -675,9 +675,9 @@
       "text": "Duke Ernst the Second was the son of Ernst the First. He wanted the many small German states to grow together into one Germany. Back then that was a new idea. That is why many people met here in the riding hall. Gymnasts came for a big festival, and singers founded a club for the whole of Germany. And Ernst could do even more: he wrote operas and collected art and treasures of nature.",
       "q": "Who came together here for a big festival?",
       "a": [
-       "Pirates",
+       "Riders",
        "Gymnasts",
-       "Astronauts"
+       "Soldiers"
       ],
       "hint": "They do somersaults, handstands and exercises on the bar.",
       "badge": "Gymnast Badge"
@@ -731,8 +731,8 @@
       "q": "Warum kamen so viele Könige nach Coburg?",
       "a": [
        "Sie besuchten ihre Verwandten",
-       "Sie wollten Bratwurst essen",
-       "Sie suchten einen Schatz"
+       "Sie kamen zur Weltausstellung",
+       "Sie wollten die Veste besichtigen"
       ],
       "hint": "Die Coburger hatten in viele Königsfamilien eingeheiratet.",
       "badge": "Fahrkarte"
@@ -742,8 +742,8 @@
       "q": "Why did so many kings come to Coburg?",
       "a": [
        "To visit their relatives",
-       "To eat bratwurst",
-       "To look for treasure"
+       "To go to the World's Fair",
+       "To look round the fortress"
       ],
       "hint": "The Coburg family had married into many royal families.",
       "badge": "Train Ticket"
@@ -757,9 +757,9 @@
       "text": "Hier auf dem Marktplatz steht Prinz Albert auf seinem Sockel. Er wurde ganz in der Nähe von Coburg geboren, auf Schloss Rosenau. Er heiratete seine Cousine, die englische Königin Victoria. Albert half ihr beim Regieren. In London organisierte er die erste Weltausstellung. Dort zeigten viele Länder, was sie herstellen und erfinden. Albert starb schon mit 42 Jahren. Victoria war sehr traurig. Sie kam selbst nach Coburg und enthüllte dieses Denkmal.",
       "q": "Was organisierte Albert in London?",
       "a": [
-       "Das erste Fußballspiel",
+       "Die ersten Olympischen Spiele",
        "Die erste Weltausstellung",
-       "Den ersten Zoo"
+       "Das erste Pferderennen"
       ],
       "hint": "Dort kamen Länder aus der ganzen Welt zusammen.",
       "badge": "Weltausstellung"
@@ -768,9 +768,9 @@
       "text": "Here on the Market Square, Prince Albert stands on his pedestal. He was born very close to Coburg, at Rosenau Palace. He married his cousin, Queen Victoria of England. Albert helped her to rule. In London he organised the first World's Fair. Many countries showed there what they made and invented. Albert died when he was only 42. Victoria was very sad. She came to Coburg herself and unveiled this monument.",
       "q": "What did Albert organise in London?",
       "a": [
-       "The first football match",
+       "The first Olympic Games",
        "The first World's Fair",
-       "The first zoo"
+       "The first horse race"
       ],
       "hint": "Countries from all over the world came together there.",
       "badge": "World's Fair"
@@ -785,7 +785,7 @@
       "q": "Was hatten Albert und Victoria gemeinsam?",
       "a": [
        "Denselben Geburtstag",
-       "Dasselbe Pony",
+       "Dieselbe Schule",
        "Dieselbe Hebamme"
       ],
       "hint": "Sie wurden im selben Jahr geboren, aber nicht am selben Tag. Wer hat ihnen auf die Welt geholfen?",
@@ -796,7 +796,7 @@
       "q": "What did Albert and Victoria have in common?",
       "a": [
        "The same birthday",
-       "The same pony",
+       "The same school",
        "The same midwife"
       ],
       "hint": "They were born in the same year, but not on the same day. Who helped them into the world?",
@@ -809,24 +809,24 @@
      "ok": 0,
      "de": {
       "text": "Gegenüber der Ehrenburg steht das Palais Edinburgh. Es gehörte Prinz Alfred, einem Sohn von Victoria und Albert. Er war Offizier bei der englischen Marine. Alberts Bruder, Herzog Ernst der Zweite, hatte keine Kinder. Darum sollte Alfred einmal Herzog in Coburg werden. Und so kam es: Ein Prinz aus England wurde Herzog von Coburg! Für viele Coburger war das damals ganz schön ungewohnt.",
-      "q": "Wo war Prinz Alfred Offizier?",
+      "q": "Warum wurde ein Prinz aus England Herzog von Coburg?",
       "a": [
-       "Bei der Marine",
-       "Bei der Feuerwehr",
-       "Bei den Rittern"
+       "Sein Onkel Ernst hatte keine Kinder",
+       "Er hatte die Stadt gekauft",
+       "Die Coburger hatten ihn gewählt"
       ],
-      "hint": "Er war viel auf Schiffen unterwegs.",
+      "hint": "Wer erbt das Land, wenn ein Herzog keine eigenen Kinder hat?",
       "badge": "Schiffsanker"
      },
      "en": {
       "text": "Opposite the Ehrenburg stands the Edinburgh Palace. It belonged to Prince Alfred, a son of Victoria and Albert. He was an officer in the Royal Navy. Albert's brother, Duke Ernst the Second, had no children. So one day Alfred was to become duke in Coburg. And that is what happened: a prince from England became Duke of Coburg! For many people in Coburg that took some getting used to.",
-      "q": "Where was Prince Alfred an officer?",
+      "q": "Why did a prince from England become Duke of Coburg?",
       "a": [
-       "In the navy",
-       "In the fire brigade",
-       "With the knights"
+       "His uncle Ernst had no children",
+       "He had bought the town",
+       "The people of Coburg had elected him"
       ],
-      "hint": "He spent a lot of time on ships.",
+      "hint": "Who inherits the land when a duke has no children of his own?",
       "badge": "Ship's Anchor"
      }
     },
@@ -865,8 +865,8 @@
       "text": "Albert und sein Bruder Ernst sammelten schon als Kinder Steine, Pflanzen und Tiere. Ihre Sammlung wurde immer größer. Daraus entstand dieses Museum. Das Haus am Rand des Hofgartens ist über 100 Jahre alt. Drinnen kannst du heute noch viele Schätze aus der Natur sehen. Einer der Brüder wurde später Herzog in Coburg, der andere der Mann der englischen Königin. Sammelst du auch etwas?",
       "q": "Was sammelten Albert und Ernst als Kinder?",
       "a": [
-       "Briefmarken",
-       "Spielzeugautos",
+       "Münzen und Briefmarken",
+       "Bilder und Bücher",
        "Steine, Pflanzen und Tiere"
       ],
       "hint": "Es sind Schätze aus der Natur.",
@@ -876,8 +876,8 @@
       "text": "Even as children, Albert and his brother Ernst collected stones, plants and animals. Their collection grew bigger and bigger. It became the start of this museum. The building at the edge of the Hofgarten is more than 100 years old. Inside you can still see many treasures of nature today. One of the brothers later became Duke in Coburg, the other the husband of the Queen of England. Do you collect anything?",
       "q": "What did Albert and Ernst collect as children?",
       "a": [
-       "Stamps",
-       "Toy cars",
+       "Coins and stamps",
+       "Pictures and books",
        "Stones, plants and animals"
       ],
       "hint": "They are treasures of nature.",
@@ -893,8 +893,8 @@
       "q": "Wie alt war Carl Eduard, als er Herzog in Coburg wurde?",
       "a": [
        "Sechzehn",
-       "Sechs",
-       "Sechzig"
+       "Zwölf",
+       "Zwanzig"
       ],
       "hint": "Er war noch ein Jugendlicher.",
       "badge": "Jagdpfeil"
@@ -904,8 +904,8 @@
       "q": "How old was Carl Eduard when he became Duke in Coburg?",
       "a": [
        "Sixteen",
-       "Six",
-       "Sixty"
+       "Twelve",
+       "Twenty"
       ],
       "hint": "He was still a teenager.",
       "badge": "Hunting Arrow"
