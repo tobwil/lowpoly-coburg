@@ -144,6 +144,29 @@ export class TourPlayer {
     this.app.select(lm);
   }
 
+  /**
+   * phones: while a stop is read aloud the panel folds down and the camera moves in on the building;
+   * at the end the panel opens again, with the riddle of the kids version in view
+   */
+  focusOn(on) {
+    const sheet = this.app.sheet;
+    if (!sheet.bottom || !this.tour) return;
+    if (!on) { sheet.setMini(false); return; }
+    sheet.setMini(true);
+    const stop = this.tour.stops[this.i];
+    const lm = this.app.lmByName.get(stop.lm);
+    const walking = this.app.loc && this.app.loc.state === 'follow';
+    if (lm && !walking) this.app.flyTo(lm, (stop.d || 320) * 0.7, { pitch: 0.72, orbit: true });
+  }
+
+  /** the reading has ended by itself: open the panel and show the riddle */
+  readDone() {
+    if (!this.app.sheet.mini) return;
+    this.focusOn(false);
+    const card = this.app.sheet.body.querySelector('.riddle');
+    if (card) this.app.sheet.reveal(card);
+  }
+
   render(body) {
     const tour = this.tour;
     if (!tour) return;
@@ -267,11 +290,13 @@ export class TourPlayer {
         this.speaking = false;
         this.audioFor = null;
         this.app.sheet.render();
+        this.readDone();
         if (this.auto) this.timer = setTimeout(() => this.advance(), 1800);
       };
       this.speaking = true;
-      this.audio.play().catch(() => { this.speaking = false; this.app.sheet.render(); });
+      this.audio.play().catch(() => { this.speaking = false; this.focusOn(false); this.app.sheet.render(); });
       this.app.sheet.render();
+      this.focusOn(true);
       return;
     }
     if (!speech) return;
@@ -287,17 +312,20 @@ export class TourPlayer {
       if (this.i !== idx || !this.speaking) return;
       this.speaking = false;
       this.app.sheet.render();
+      this.readDone();
       if (this.auto) this.timer = setTimeout(() => this.advance(), 1800);
     };
     u.onerror = u.onend;
     this.speaking = true;
     speech.speak(u);
     this.app.sheet.render();
+    this.focusOn(true);
   }
 
   toggleSpeech() {
     if (this.speaking) {
       this.pauseSpeech();
+      this.focusOn(false);
       this.app.sheet.render();
     } else {
       const k = this.tour.id + '/' + this.i;
@@ -316,6 +344,7 @@ export class TourPlayer {
   }
 
   stopSpeech() {
+    this.focusOn(false);
     this.speaking = false;
     this.audio.pause();
     this.audioFor = null;
