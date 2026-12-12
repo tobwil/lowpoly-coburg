@@ -1,0 +1,47 @@
+{
+ "klein": {
+  "word": "HANNES",
+  "stops": [
+   "Marktplatz",
+   "Spitaltor",
+   "Landestheater",
+   "Schloss Ehrenburg",
+   "St. Moriz",
+   "Münzmeisterhaus"
+  ],
+  "de": "Kleine Stadtrunde",
+  "en": "Little town round",
+  "len": 894
+ },
+ "gross": {
+  "word": "STADTTORE",
+  "stops": [
+   "Marktplatz",
+   "Judentor",
+   "Spitaltor",
+   "Landestheater",
+   "Schloss Ehrenburg",
+   "St. Moriz",
+   "Gymnasium Casimirianum",
+   "Ketschentor",
+   "Münzmeisterhaus"
+  ],
+  "de": "Große Stadtrunde",
+  "en": "Big town round",
+  "len": 1570
+ },
+ "veste": {
+  "word": "RITTER",
+  "stops": [
+   "Marktplatz",
+   "Spitaltor",
+   "Landestheater",
+   "Schloss Ehrenburg",
+   "Hofgarten",
+   "Veste Coburg"
+  ],
+  "de": "Abenteuer bis zur Veste",
+  "en": "Adventure up to the Veste",
+  "len": 2051
+ }
+}

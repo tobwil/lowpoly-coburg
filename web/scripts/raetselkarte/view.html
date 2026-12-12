@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- Renders one landmark cut out of the model (render.mjs): orthographic, from the direction az (0 = from the south)
+     at el degrees above the horizon, transparent background. window.META: where the footprint centre lands (ax, ay px)
+     and the scale (px per metre), so the picture can stand on its spot on the map. -->
+<html><body style="margin:0;background:transparent"><script type="module">
+import * as THREE from '/node_modules/three/build/three.module.js';
+const q = new URLSearchParams(location.search);
+const d = await (await fetch('/cache/lm/' + q.get('f') + '.json')).json();
+const S = +(q.get('s') || 900);
+const r = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true}); r.setSize(S, S); r.setPixelRatio(1);
+r.setClearColor(0x000000, 0); r.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene();
+const n = d.p.length / 3, pos = new Float32Array(d.p), col = new Float32Array(n * 3);
+for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) col[i*3+k] = Math.pow(d.col[Math.floor(i/3)*3+k] / 255, 2.2);
+const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); g.computeBoundingBox();
+const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true, side: THREE.DoubleSide}));
+scene.add(m);
+scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), new THREE.LineBasicMaterial({color: 0x2b2622, transparent: true, opacity: 0.45})));
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9a8f80, 2.1));
+const az = +(q.get('az') || 0), el = (+(q.get('el') || 32)) * Math.PI / 180;
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.0);
+sun.position.set(Math.sin(az - 0.9) * 100, 120, Math.cos(az - 0.9) * 100); scene.add(sun);
+const bb = g.boundingBox, c = new THREE.Vector3(); bb.getCenter(c);
+const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -5000, 5000);
+cam.position.copy(c).addScaledVector(dir, 1000); cam.lookAt(c); cam.updateMatrixWorld();
+// fit: project bbox corners
+let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const p = new THREE.Vector3();
+const arr = g.attributes.position.array;
+const inv = cam.matrixWorldInverse;
+for (let i = 0; i < arr.length; i += 3) { p.set(arr[i], arr[i+1], arr[i+2]).applyMatrix4(inv); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+const half = Math.max(x1 - x0, y1 - y0) / 2 * 1.04, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+cam.left = mx - half; cam.right = mx + half; cam.top = my + half; cam.bottom = my - half; cam.updateProjectionMatrix();
+r.render(scene, cam);
+let ymin = 1e9; for (let i = 1; i < arr.length; i += 3) ymin = Math.min(ymin, arr[i]);
+const fit = d.c; const a2 = new THREE.Vector3(fit[0], ymin, fit[1]).project(cam);
+window.META = { ax: (a2.x + 1) / 2 * S, ay: (1 - a2.y) / 2 * S, ppm: S / (2 * half) };
+window.DONE = true;
+</script></body></html>

@@ -4,6 +4,7 @@ import { h, ico } from './sheet.js';
 import { lmName } from './places.js';
 import { track } from './analytics.js';
 import { kidsOn, setKidsOn, kidsActive, kidsSpeech, riddleCard, badgeBookView, badgeCount, badgeTotal } from './kids.js';
+import { paperView, PAPER_URL } from './paper.js';
 
 const AUDIO_BASE = import.meta.env.BASE_URL;
 const speech = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
@@ -72,7 +73,11 @@ export function toursListView(app) {
           h('label', { class: 'check', style: 'display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:bold' },
             h('input', { type: 'checkbox', checked: kidsOn(), on: { change: (e) => { setKidsOn(e.target.checked); track('Kindermodus', { an: e.target.checked ? 'ja' : 'nein' }); app.sheet.render(); } } }),
             ico('🧒'), ' ' + t('kidsMode')),
-          h('div', { class: 'muted small', style: 'margin-top:2px', text: t('kidsModeHint') })));
+          h('div', { class: 'muted small', style: 'margin-top:2px', text: t('kidsModeHint') }),
+          // the printable riddle map and its solution word (paper.js)
+          h('div', { class: 'actions', style: 'margin-top:8px' },
+            h('a', { class: 'btn', href: PAPER_URL, target: '_blank', rel: 'noopener', on: { click: () => track('Rätselkarte geöffnet') } }, ico('🖨'), ' ' + t('paperOpen')),
+            h('button', { class: 'btn', on: { click: () => app.sheet.show(paperView(app)) } }, ico('🔑'), ' ' + t('paperWordBtn')))));
       }
       for (const tour of app.tours) {
         const kids = kidsActive(tour);

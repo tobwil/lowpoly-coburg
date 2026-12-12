@@ -35,6 +35,15 @@ function earn(tour, i) {
   save(K_BADGES, JSON.stringify(all));
 }
 
+/** every badge of a tour at once (the solution word of a printed riddle map, see paper.js) */
+export function earnAll(tour) {
+  const all = readBadges();
+  const day = new Date().toISOString().slice(0, 10);
+  all[tour.id] = { ...(all[tour.id] || {}) };
+  tour.stops.forEach((s, i) => { if (s.kids && !all[tour.id][i]) all[tour.id][i] = day; });
+  save(K_BADGES, JSON.stringify(all));
+}
+
 function resetBadges(tour) {
   const all = readBadges();
   delete all[tour.id];
@@ -92,6 +101,13 @@ function breakable(s) {
 }
 
 /** "Mein Abzeichen-Heft": the badges of one tour, and the certificate once all are there */
+/** a slot of the badge book opens its stop; a printed round (paper.js) is no tour of its own, so in the old-town tour */
+function openStop(app, tour, stop, i) {
+  if (!tour.paper) { app.startTour(tour, i, { push: true }); return; }
+  const alt = app.tours.find((x) => x.id === 'altstadt');
+  if (alt) app.startTour(alt, alt.stops.indexOf(stop), { push: true });
+}
+
 export function badgeBookView(app, tour) {
   // "Veste Coburg (Coburg Fortress)": the certificate has room for the English part only
   stationName = (stop) => {
@@ -117,7 +133,7 @@ export function badgeBookView(app, tour) {
         return h('li', { class: have ? 'have' : '' },
           h('button', { class: 'slot', title: lm ? lmName(lm) : stop.lm,
             'aria-label': t('badgeSlot', { i: i + 1, name: lm ? lmName(lm) : stop.lm, badge: have ? k.badge : t('badgeMissing') }),
-            on: { click: () => app.startTour(tour, i, { push: true }) } },
+            on: { click: () => openStop(app, tour, stop, i) } },
             h('span', { class: 'ico', 'aria-hidden': 'true', text: have ? stop.kids.icon : '?' }),
             h('span', { class: 'nm' }, breakable(have ? k.badge : t('badgeMissing'))),
             h('span', { class: 'no', text: String(i + 1) })));
