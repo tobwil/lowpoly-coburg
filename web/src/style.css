@@ -613,3 +613,8 @@ details.qrsec summary { cursor: pointer; font-weight: bold; font-size: 13px; col
 .wfilm .teaser { max-width: 900px; }
 .teaser.insheet { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .teaser .tplay .tbtn { transition: none; } }
+.teaser .tpick { display: flex; gap: 6px; margin: 0 0 10px; }
+.teaser .tcut { font: inherit; font-size: 13px; padding: 5px 12px; min-height: 36px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; }
+.teaser .tcut[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.teaser .tcut:hover, .teaser .tcut:focus-visible { box-shadow: 2px 2px 0 var(--accent); }
+.teaser.tall .tpick { justify-content: center; }

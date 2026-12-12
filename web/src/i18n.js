@@ -89,7 +89,7 @@ const STR = {
     c5K: 'Tag und Nacht', c5T: 'Abends gehen die Lichter an', c5X: 'Mit „live“ zeigt die Karte Sonne und Uhrzeit wie gerade in Coburg, auf Wunsch auch das Wetter. Nachts leuchten Fenster und Wahrzeichen.', c5Alt: 'Marktplatz und Schloss Ehrenburg bei Nacht',
     wEnd: 'Bereit für den Rundflug?', wStop: 'Anhalten',
     wMore: 'Außerdem: Museen, Parken, Toiletten und Tourist-Info mit Öffnungszeiten, Anreise mit Bahn und Bus, Busse und Züge nach Fahrplan.',
-    tvPlay: 'Teaser-Video abspielen, 1 Minute, mit Ton', tvWatch: 'Film ansehen', tvLabel: 'Teaser-Video MiniCoburg', tvText: 'Text zum Video', tvGerman: '', tvMusic: 'Musik: „Touching Moments Two – Higher“ von Kevin MacLeod (incompetech.com), CC BY 4.0. Stimme: Tobias Wilhelm (KI-generiert mit HeyGen).', tvKick: 'Der Film', tvTitle: '500 Jahre in einer Minute', tvShare: 'Teaser-Video', tvShareHint: 'Der Film über MiniCoburg: 500 Jahre Coburg in einer Minute.', tvSend: 'Video schicken…',
+    tvPlay: 'Film abspielen, {d} Minuten, mit Ton', tvWatch: 'Film ansehen', tvLabel: 'Film: Coburger Geschichte to go', tvCut: 'Fassung', tvShort: 'Kurz', tvLong: 'Lang', tvText: 'Text zum Video', tvGerman: '', tvMusic: 'Musik: „Touching Moments Two – Higher“ von Kevin MacLeod (incompetech.com), CC BY 4.0. Stimme: Tobias Wilhelm (KI-generiert mit HeyGen).', tvKick: 'Der Film', tvTitle: 'Coburger Geschichte to go', tvShare: 'Film', tvShareHint: 'Coburger Geschichte in einer Minute: von Luther bis Bratwurst, mit Stadtpatron Mauritius.', tvSend: 'Video schicken…',
     wOpen: 'Karte öffnen', wLoadingBg: 'Die Karte lädt schon im Hintergrund: {p}', wReady: 'Die Karte ist bereit.', wHome: 'Startseite zeigen',
   },
   en: {
@@ -180,7 +180,7 @@ const STR = {
     c5K: 'Day and night', c5T: 'In the evening the lights come on', c5X: 'With “live” the map shows the sun and the time just as they are in Coburg, and the weather if you like. At night windows and landmarks light up.', c5Alt: 'Market square and Ehrenburg Palace at night',
     wEnd: 'Ready to fly over Coburg?', wStop: 'Stop',
     wMore: 'Also: museums, parking, toilets and tourist information with opening hours, getting here by train and bus, buses and trains by timetable.',
-    tvPlay: 'Play the teaser video, 1 minute, with sound', tvWatch: 'Watch the film', tvLabel: 'MiniCoburg teaser video', tvText: 'Transcript', tvGerman: 'The film is in German, with German subtitles.', tvMusic: 'Music: “Touching Moments Two – Higher” by Kevin MacLeod (incompetech.com), CC BY 4.0. Voice: Tobias Wilhelm (AI-generated with HeyGen).', tvKick: 'The film', tvTitle: '500 years in one minute', tvShare: 'Teaser video', tvShareHint: 'The film about MiniCoburg: 500 years of Coburg in one minute (in German).', tvSend: 'Send video…',
+    tvPlay: 'Play the film, {d} minutes, with sound', tvWatch: 'Watch the film', tvLabel: 'Film: Coburg history to go', tvCut: 'Version', tvShort: 'Short', tvLong: 'Long', tvText: 'Transcript', tvGerman: 'The film is in German, with German subtitles.', tvMusic: 'Music: “Touching Moments Two – Higher” by Kevin MacLeod (incompetech.com), CC BY 4.0. Voice: Tobias Wilhelm (AI-generated with HeyGen).', tvKick: 'The film', tvTitle: 'Coburg history to go', tvShare: 'Film', tvShareHint: 'Coburg history in one minute, from Luther to bratwurst, with patron saint Maurice (in German).', tvSend: 'Send video…',
     wOpen: 'Open the map', wLoadingBg: 'The map is already loading in the background: {p}', wReady: 'The map is ready.', wHome: 'Show the start page',
   },
 };
