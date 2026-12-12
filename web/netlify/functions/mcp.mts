@@ -27,7 +27,7 @@ const MAX_QUERY = 200; // characters of a search text
 const MAX_WORDS = 12; // words of a search text that are looked for
 const MAX_NAME = 100; // characters of an id or name
 
-const INSTRUCTIONS = `MiniCoburg knows the town of Coburg (Upper Franconia, Bavaria, Germany): its landmarks and their history, four guided audio tours (each also as a children's version with riddles) plus tours just for children (kids_only), museums with opening hours and prices, car parks, public toilets, tourist information, and what the town looked like around 1530, 1700 and 1900.
+const INSTRUCTIONS = `MiniCoburg knows the town of Coburg (Upper Franconia, Bavaria, Germany): its landmarks and their history, four guided audio tours (each also as a children's version with riddles) plus tours just for children (kids_only) with a badge book and certificates in the app, a printable riddle map for children (German, https://minicoburg.de/raetselkarte/), museums with opening hours and prices, car parks, public toilets, tourist information, and what the town looked like around 1530, 1700 and 1900.
 MiniCoburg is a private project and not a service of the City of Coburg or the Free State of Bavaria. It is not an official source: if the user needs something binding from the town, point them to https://www.coburg.de.
 Use "search" when you are not sure what fits, "nearby" for the closest car park, toilet or museum, and the list/get tools for details. Every result has map_url (opens the spot in MiniCoburg's interactive 3D map) and page_url (a readable web page): give these links to the user.
 All tools take lang "de" (default) or "en"; answer in the user's language.

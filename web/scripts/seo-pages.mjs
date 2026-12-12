@@ -350,6 +350,7 @@ function hubPage(c, l) {
 ${btn('/' + (l === 'en' ? '?lang=en' : ''), t.home)}
 <h2><a href="${SECTIONS.tours[l]}">${t.tours}</a></h2>
 ${listTours(c, l)}
+<p>${l === 'de' ? 'Für Kinder gibt es außerdem die <a href="/raetselkarte/">Rätselkarte zum Ausdrucken</a>: drei Runden durch die Stadt, auch als Schatzsuche zum Kindergeburtstag.' : 'For children there is also a <a href="/raetselkarte/">printable riddle map</a> (in German): three rounds through the town, also as a birthday treasure hunt.'}</p>
 <h2><a href="${SECTIONS.landmarks[l]}">${t.landmarks}</a></h2>
 <ul class="inline">${[...c.landmarks].sort((a, b) => a.name[l].localeCompare(b.name[l], l)).map((x) => `<li><a href="${rel(x.page[l])}">${esc(x.name[l])}</a></li>`).join('')}</ul>
 <h2><a href="${SECTIONS.places[l]}">${t.places}</a></h2>
@@ -425,6 +426,7 @@ ${L(SITE + SECTIONS.hub.de, 'Coburg entdecken (Deutsch)')}
 ${L(SITE + '/llms-full.txt', 'Full text', 'every text of MiniCoburg in German and English in one file')}
 ${L(SITE + '/data/content.json', 'Structured content (JSON)', 'the same content as data, with coordinates and map links')}
 ${L(SITE + SECTIONS.ai.en, 'MCP server and AI access', 'how to connect, tools, licence')}
+${L(SITE + '/raetselkarte/', 'Printable riddle map for children (German)', 'three rounds through the town on paper, also as a birthday treasure hunt; the code word earns a certificate in the app')}
 
 ## Tours
 

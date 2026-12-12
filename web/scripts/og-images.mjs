@@ -77,7 +77,7 @@ for (const id of only.length ? all.filter((x) => only.includes(x)) : all) {
       const tour = app.tours.find((t) => 'tour-' + t.id === id);
       app.startTour(tour);
       const lm = app.lmByName.get(tour.stops[0].lm);
-      app.showView({ x: lm.x, y: lm.y, z: lm.z, d: 520, h: 40, p: 30 });
+      app.showView({ x: lm.x, y: lm.y, z: lm.z, d: 520, h: 40, p: 30, ...(tour.year ? { year: tour.year } : {}) }); // the town wall walk: around 1700
     } else {
       const lm = lmById(id);
       // a lost gate: in the latest era it stood in (as the app does)

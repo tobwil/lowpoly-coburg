@@ -45,11 +45,12 @@ const ICONS = {
   kids: '<circle cx="8" cy="8" r="6.5"/><path d="M6 6.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3v.4M8 11.5v.2"/>',
   night: '<path d="M11.5 10.8A5 5 0 0 1 6.2 3a5.2 5.2 0 1 0 7.3 6.7 5 5 0 0 1-2 1.1z"/>',
   faq: '<path d="M2 2.5h12v8.5H7.5l-3.5 3v-3H2z"/><path d="M5 6h6M5 8.5h4"/>',
+  live: '<rect x="2.5" y="1.5" width="11" height="10.5" rx="1.5"/><path d="M2.5 7.5h11M5 14.5l1-2.5M11 14.5l-1-2.5"/><circle cx="5.5" cy="10" r=".6"/><circle cx="10.5" cy="10" r=".6"/>',
 };
 const FEATURES = [
   ['film', 'fFilm', 'oFilm', 'wcFilm'], ['lm', 'fLm', 'oLm', 'wc1'], ['time', 'fTime', 'oTime', 'wc2'],
   ['tours', 'fTours', 'oTours', 'wc3'], ['kids', 'fKids', 'oKids', 'wc4'], ['night', 'fNight', 'oNight', 'wc5'],
-  ['faq', 'fFaq', 'oFaq', 'wcFaq'],
+  ['live', 'fLive', 'oLive', 'faqLive'], ['faq', 'fFaq', 'oFaq', 'wcFaq'],
 ];
 // questions first-time visitors ask (also what a search engine shows)
 const FAQ = [
@@ -59,10 +60,15 @@ const FAQ = [
     en: ['Does it cost anything? Do I need an app?', 'No. MiniCoburg is free, needs no sign-up and runs right in your browser, on a phone or a computer.'] },
   { de: ['Wie funktionieren die Audio-Touren?', 'Es gibt vier Rundgänge mit fünf bis elf Stationen. Zu Hause fliegt die Karte von Station zu Station, während eine Stimme erzählt. Vor Ort führt dich dein Standort, und an jeder Station wird vorgelesen.'],
     en: ['How do the audio tours work?', 'There are four walks with five to eleven stops. At home the map flies from stop to stop while a voice tells the story. On site your location guides you and each stop is read aloud when you arrive.'] },
-  { de: ['Gibt es etwas für Kinder?', 'Ja. Türmer Hannes erzählt jede Tour kindgerecht und stellt an jeder Station ein Rätsel. Für jede Lösung gibt es ein Abzeichen und am Ende eine Urkunde zum Ausdrucken. Unter „Touren“ einfach „Für Kinder“ wählen.'],
-    en: ['Is there something for kids?', 'Yes. Hannes the watchman tells every tour for kids and asks a riddle at each stop. Each answer earns a badge, and at the end there is a certificate to print. Under “Tours”, choose “For kids”.'] },
+  { de: ['Gibt es etwas für Kinder?', 'Ja, eine ganze Menge. Türmer Hannes erzählt jede der vier Touren kindgerecht, dazu kommen drei eigene Kindertouren: rund um die Stadtmauer, die Schlossplatz-Detektive und Gurken-Alex mit seinen Marktgeschichten. An jeder Station wartet ein Rätsel mit Abzeichen. Alle Abzeichen sammeln sich im Sammelpass, für jede Tour gibt es eine Urkunde und für zwei, vier oder alle Touren eine Sonder-Urkunde. Unter „Touren“ einfach „Für Kinder“ wählen.'],
+    en: ['Is there something for kids?', 'Yes, plenty. Hannes the watchman tells each of the four tours for kids, and there are three tours just for kids: around the town wall, the palace square detectives and Gherkin Alex with his market stories. Every stop has a riddle and a badge. All badges collect in the badge book, every tour ends with a certificate, and two, four or all tours earn a special certificate. Under “Tours”, choose “For kids”.'] },
+  { de: ['Gibt es etwas zum Ausdrucken?', 'Ja, die Rätselkarte zum Ausdrucken: drei Runden durch die Stadt, von der kleinen Stadtrunde bis zum Abenteuer hinauf zur Veste, auch als Schatzsuche zum Kindergeburtstag. Das Lösungswort vom Papier bringt in der App eine Urkunde.', 'raetselkarte/', 'Zur Rätselkarte'],
+    en: ['Is there anything to print?', 'Yes, the printable riddle map (in German): three rounds through the town, from the short town walk to the adventure up to the fortress, also as a treasure hunt for a kids’ birthday party. The code word from the paper earns a certificate in the app.', 'raetselkarte/', 'Open the riddle map'] },
   { de: ['Wie sehe ich das alte Coburg oder die Stadt bei Nacht?', 'Unten auf der Karte führt „Zeitreise“ in die Jahre 1530, 1700 und 1900. Der Mond-Knopf rechts schaltet die Nacht ein, mit beleuchteten Fenstern und Wahrzeichen.'],
     en: ['How do I see old Coburg or the town at night?', '“Time travel” at the bottom of the map takes you to 1530, 1700 and 1900. The moon button on the right switches to night, with lit windows and landmarks.'] },
+  { id: 'faqLive',
+    de: ['Sehe ich, wo Busse und Züge gerade fahren?', 'Ja. Unter „Orte“ zeigen „Busse live“ und „Züge live“ alle Fahrzeuge mit Ziel, nächstem Halt und Verspätung. Ein Tipp, und die Karte fliegt hin und fährt mit. Auf der Karte selbst sind Busse und Züge erst einmal aus, einschalten lassen sie sich in den Einstellungen.'],
+    en: ['Can I see where buses and trains are right now?', 'Yes. Under “Places”, “Buses live” and “Trains live” list every vehicle with its destination, next stop and delay. Tap one and the map flies there and rides along. On the map itself buses and trains are off at first; switch them on in the settings.'] },
   { de: ['Finde ich auch Museen, Parkhäuser und Toiletten?', 'Ja, unter „Orte“: Museen, Parkhäuser, öffentliche Toiletten und die Tourist-Info, mit Öffnungszeiten. Dazu die Anreise mit Bahn und Bus.'],
     en: ['Can I find museums, car parks and toilets?', 'Yes, under “Places”: museums, car parks, public toilets and the tourist information, with opening hours, plus how to get here by train and bus.'] },
   { de: ['Was passiert mit meinem Standort?', 'Dein Standort wird nur auf deinem Gerät verwendet und nie übertragen. Die Besucherstatistik zählt ohne Cookies, nur was genutzt wird, nicht wer.'],
@@ -279,7 +285,8 @@ export class Welcome {
       chapter(4, 'c4 split', t('c4K'), t('c4T'), t('c4X'),
         h('div', { class: 'wmedia' },
           h('div', { class: 'wbadges', 'aria-hidden': 'true' }, BADGES.map((b) => h('span', { text: b }))),
-          h('div', { class: 'wacts' }, playBtn('kids', t('c4Play')), goBtn(t('c4Go'), 'kids')))),
+          h('div', { class: 'wacts' }, playBtn('kids', t('c4Play')), goBtn(t('c4Go'), 'kids'),
+            h('a', { class: 'btn wbtn', href: 'raetselkarte/' }, t('c4Print'))))),
 
       // ------------------------------------------------ 05 day and night
       chapter(5, 'c5', t('c5K'), t('c5T'), t('c5X'),
@@ -290,8 +297,9 @@ export class Welcome {
       h('section', { class: 'wch wfaq', 'aria-labelledby': 'wcFaq' },
         h('div', { class: 'wctext' }, h('p', { class: 'wkick', text: t('fFaq') }), h('h2', { id: 'wcFaq', text: t('faqT') })),
         h('div', { class: 'wqa' }, FAQ.map((f) => {
-          const [q, a] = f[lang] || f.de;
-          return h('details', null, h('summary', null, h('span', { text: q })), h('p', { text: a }));
+          const [q, a, href, more] = f[lang] || f.de;
+          return h('details', f.id ? { id: f.id } : null, h('summary', null, h('span', { text: q })),
+            h('p', null, a, ...(href ? [' ', h('a', { href, text: more + ' →' })] : [])));
         }))),
 
       // ------------------------------------------------ the end: open the map
@@ -315,12 +323,13 @@ export class Welcome {
   jump(id) {
     const head = this.el.querySelector('#' + id);
     if (!head) return;
-    const sec = head.closest('section') || head;
+    if (head.tagName === 'DETAILS') head.open = true; // a question: open its answer
+    const sec = head.tagName === 'DETAILS' ? head : head.closest('section') || head;
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.el.scrollTo({ top: sec.offsetTop - 8, behavior: smooth ? 'smooth' : 'auto' });
     head.tabIndex = -1;
     head.focus({ preventScroll: true });
-    if (id !== 'wcOver') track('Startseite', { knopf: 'Überblick ' + ({ wcFilm: 'Film', wc1: 'Wahrzeichen', wc2: 'Zeitreise', wc3: 'Touren', wc4: 'Kinder', wc5: 'Nacht', wcFaq: 'Fragen' }[id] || id) });
+    if (id !== 'wcOver') track('Startseite', { knopf: 'Überblick ' + ({ wcFilm: 'Film', wc1: 'Wahrzeichen', wc2: 'Zeitreise', wc3: 'Touren', wc4: 'Kinder', wc5: 'Nacht', wcFaq: 'Fragen', faqLive: 'Busse live' }[id] || id) });
   }
 
   /** the gallery's buttons: one screenful of cards further, not past either end */
