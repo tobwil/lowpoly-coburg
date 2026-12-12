@@ -8,10 +8,10 @@ import { kidsOn, setKidsOn, kidsActive, kidsSpeech, riddleCard, badgeBookView, b
 const AUDIO_BASE = import.meta.env.BASE_URL;
 const speech = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
 // Spoken spelling for the browser voice (fallback without a recording), as PRONOUNCE in pipeline/tts.py:
-// Veste like "Feste", St. Moriz like "Moritz", HUK like "hook" (not spelled out), Theatre in English.
+// Veste like "Feste", St. Moriz like "Moritz", HUK like "hook" (not spelled out), Theatre in English, Torturm as Tor-Turm, Callenberg with K, Turner (gymnasts) in German.
 const spoken = (text, lang) => {
   text = text.replace(/\bVeste\b/g, 'Feste').replace(/\bMoriz\b/g, 'Moritz');
-  return lang === 'en' ? text.replace(/\bHUK\b/g, 'Hook') : text.replace(/\bHUK\b/g, 'Huhk').replace(/\bTheatre\b/g, 'Thiäter');
+  return lang === 'en' ? text.replace(/\bHUK\b/g, 'Hook') : text.replace(/\bHUK\b/g, 'Huhk').replace(/\bTheatre\b/g, 'Thiäter').replace(/\bTorturm\b/g, 'Tor-Turm').replace(/\bCallenberg/g, 'Kallenberg').replace(/\bTurner\b/g, 'Turrner');
 };
 
 function voiceFor(l) {

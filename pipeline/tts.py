@@ -28,8 +28,11 @@ VOICE = {"name": "tobias_pitch", "id": "bab9f8533b7d43f0845a77712a8e9c03"}
 # Spoken spelling for words the voice gets wrong; the text shown in the app stays as written.
 PRONOUNCE = {
     # Veste Coburg: like "Feste", not "Weste"; Globe: English, one syllable; St. Moriz: like "Moritz", not "Moriß";
-    # (Globe) Theatre: English, not "Te-a-ter"; HUK(-Coburg): one word like "hook", not spelled H-U-K
-    "de": {"Veste": "Feste", "Globe": "Glohb", "Moriz": "Moritz", "Theatre": "Thiäter", "HUK": "Huhk"},
+    # (Globe) Theatre: English, not "Te-a-ter"; HUK(-Coburg): one word like "hook", not spelled H-U-K;
+    # Torturm: "Tor-Turm" with the stress on "Tor", not "Tortur-m" (the voice stresses it like "Tortur");
+    # Callenberg: like "Kallenberg" (the German voice says "Kollenberg"; English already says it with K);
+    # Turner (gymnasts, Reithalle): German "Turner", not the English name (the voice said "Törner")
+    "de": {"Veste": "Feste", "Globe": "Glohb", "Moriz": "Moritz", "Theatre": "Thiäter", "HUK": "Huhk", "Torturm": "Tor-Turm", "Callenberg": "Kallenberg", "Callenberger": "Kallenberger", "Turner": "Turrner"},
     "en": {"Veste": "Fes-teh", "Moriz": "Moritz", "HUK": "Hook"},
 }
 # Speaking rate per recording kind ("adult"/"kids") and language; HeyGen allows 0.75 to 1.25.
