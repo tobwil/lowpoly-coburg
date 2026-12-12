@@ -58,9 +58,9 @@ const targets = await page.evaluate(() => ({
 const all = ['start', ...targets.lms, ...targets.tours, 'zeit-1530', 'zeit-1700', 'zeit-1900'];
 const only = process.argv.slice(2);
 // a few pictures need more than the tap view: the Veste is framed with its whole hill (the same view as the
-// start page instead: south front, Bergfried left, Fürstenbau right); the Naturkundemuseum hides behind trees
+// start page instead: south front, Bergfried left, Fürstenbau right)
 const OWN_VIEW = { 'veste-coburg': { x: 592, y: 215, z: -465, d: 300, h: 5, p: 9 } };
-const OWN_AZ = { naturkundemuseum: 3.74 };
+const OWN_AZ = {}; // the Naturkundemuseum now has a tap view over the Hofgarten (FRONT, FRONT_PITCH in landmarks.py)
 // landmarks: the same view as after a tap on them (frameLandmark in main.js: towards the main front,
 // close enough that the whole building fills the picture; small ones from low down and near)
 for (const id of only.length ? all.filter((x) => only.includes(x)) : all) {
