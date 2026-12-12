@@ -58,6 +58,8 @@ export function resolveHash(app, raw) {
   }
   // getting here & parking (a dock button of its own until December 2026, now a section of the places view)
   if (ARRIVAL.has(s)) return { kind: 'arrival', item: null };
+  // the solution word of the printed riddle map (link printed on the paper and on /raetselkarte/)
+  if (s === 'loesungswort' || s === 'lösungswort' || s === 'solution') return { kind: 'paper', item: null };
   const era = s.match(/^(?:zeit|time)-(\d{4})$/);
   if (era) return { kind: 'time', item: Number(era[1]) };
   if (s.startsWith('tour-')) {
