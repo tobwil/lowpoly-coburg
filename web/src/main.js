@@ -369,6 +369,13 @@ function measureObstacles() {
 
 // ---------------------------------------------------------------- camera flights
 let flight = null;
+const CLEAR = { room: 4.5, above: 1.5, sight: 160, step: 1.5, tilt: 0.06, maxTilt: 1.45, far: 600, ease: 4 };
+// hand: the visitor moved the camera since the last automatic flight; phi: polar angle that flight ended with
+const camCtl = { hand: false, phi: null };
+const _off = new THREE.Vector3();
+const _sph = new THREE.Spherical();
+const _q = new THREE.Vector3();
+const _try = new THREE.Vector3();
 // "reduce motion" in the system settings: no slow orbit during tours, camera jumps instead of long flights
 const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const flightDur = (travel) => (reduceMotion.matches ? 0.01 : 1.3 + Math.min(2.2, travel / 1800));
@@ -390,6 +397,8 @@ function flyTo(p, dist, opts = {}) {
   offset.setLength(dist);
   const travel = controls.target.distanceTo(point);
   orbit(false);
+  camCtl.hand = false; // an automatic view again: free sight to the target counts (keepOutOfBuildings)
+  camCtl.phi = null;
   flight = {
     t: 0, dur: flightDur(travel), arc: flightArc(travel), orbit: !!opts.orbit,
     fromT: controls.target.clone(), toT: point, fromP: camera.position.clone(), toP: point.clone().add(offset),
@@ -486,12 +495,14 @@ function stepFlight(dt) {
   camera.position.y += Math.sin(Math.PI * k) * flight.arc; // lift over hills on long flights
   if (flight.t >= 1) {
     if (flight.orbit) orbit(true);
+    // the angle this flight chose: a house in the way makes the view steeper only for as long as it is in the way
+    if (!flight.key) camCtl.phi = _sph.setFromVector3(_off.subVectors(camera.position, controls.target)).phi;
     flight = null;
   }
 }
 // any manual camera move stops the slow tour orbit
-canvas.addEventListener('pointerdown', () => { orbit(false); framedLm = null; });
-canvas.addEventListener('wheel', () => { orbit(false); framedLm = null; }, { passive: true });
+canvas.addEventListener('pointerdown', () => { orbit(false); framedLm = null; camCtl.hand = true; });
+canvas.addEventListener('wheel', () => { orbit(false); framedLm = null; camCtl.hand = true; }, { passive: true });
 
 // Safari's own pinch would zoom the whole page when it starts on the map: the map zooms instead
 for (const ev of ['gesturestart', 'gesturechange']) document.getElementById('map').addEventListener(ev, (e) => e.preventDefault(), { passive: false });
@@ -499,7 +510,7 @@ for (const ev of ['gesturestart', 'gesturechange']) document.getElementById('map
 const gestures = new TouchGestures({
   el: document.getElementById('map'), canvas, camera, controls,
   heightAt: (x, z) => (world ? world.heightAt(x, z) : null),
-  onStart: () => { flight = null; orbit(false); framedLm = null; },
+  onStart: () => { flight = null; orbit(false); framedLm = null; camCtl.hand = true; },
   onTurn: () => { if (loc) loc.alignHeading = false; },
   animate: (toT, toP) => {
     flight = { t: 0, dur: reduceMotion.matches ? 0.01 : 0.32, arc: 0, orbit: false, key: true, fromT: controls.target.clone(), toT, fromP: camera.position.clone(), toP };
@@ -513,6 +524,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 function moveCamera(action) {
   orbit(false);
   framedLm = null;
+  camCtl.hand = true;
   // continue from where a running step ends, so holding a key (or tapping fast) keeps going
   const fromT = controls.target.clone(), fromP = camera.position.clone();
   const toT = flight && flight.key ? flight.toT.clone() : fromT.clone();
@@ -584,10 +596,19 @@ function updateCompass() {
 function placeMapControls() {
   ctlEl.style.removeProperty('--ctl-r');
   ctlEl.style.removeProperty('--ctl-b');
+  ctlEl.classList.remove('squeezed');
   if (!sheet.open) return;
   const s = sheetEl.getBoundingClientRect(), c = ctlEl.getBoundingClientRect();
   if (!s.width || !(c.left < s.right && c.right > s.left && c.top < s.bottom && c.bottom > s.top)) return;
-  if (s.left > window.innerWidth * 0.45) ctlEl.style.setProperty('--ctl-r', `${Math.round(window.innerWidth - s.left + 10)}px`);
+  if (s.left > window.innerWidth * 0.45) { ctlEl.style.setProperty('--ctl-r', `${Math.round(window.innerWidth - s.left + 10)}px`); return; }
+  // above the panel; a panel pulled up high leaves no room below the bar at the top: then the buttons
+  // step aside (fingers still zoom) instead of lying over the info and settings buttons
+  let top = 0;
+  for (const el of topBars) {
+    const b = el && !el.hidden ? el.getBoundingClientRect() : null;
+    if (b && b.height && b.right > c.left && b.left < c.right) top = Math.max(top, b.bottom);
+  }
+  if (s.top - 10 - c.height < top + 6) ctlEl.classList.add('squeezed');
   else ctlEl.style.setProperty('--ctl-b', `${Math.round(window.innerHeight - s.top + 10)}px`);
 }
 // ---------------------------------------------------------------- vehicle picking
@@ -756,13 +777,12 @@ canvas.addEventListener('webglcontextrestored', () => { clearTimeout(lostTimer);
 // ---------------------------------------------------------------- the camera stays out of the houses
 // Turning, zooming, flying, keys and fingers all end in the frame loop, so the check runs there, on the
 // final camera pose: the camera may not stand in a building (the near plane is 4 m away, so it keeps that
-// much room) and, close up, no house may stand between it and the view target. Instead it looks down
-// from a little higher (same distance, steeper), the way a camera crane would.
-const CLEAR = { room: 4.5, above: 1.5, sight: 160, step: 1.5, tilt: 0.06, maxTilt: 1.45, far: 600 };
-const _off = new THREE.Vector3();
-const _sph = new THREE.Spherical();
-const _q = new THREE.Vector3();
-const _try = new THREE.Vector3();
+// much room); it rises over the roofs instead. Views the app chose itself (after a flight, the slow tour
+// orbit) also keep free sight to the target: close up, a house in the way makes the view a little steeper
+// (same distance), the way a camera crane would, and it sinks back to the chosen angle once the house has
+// passed. A view set by hand (fingers, mouse, keys) keeps its angle, as in the map apps: a house may then
+// hide the target, but the camera never ratchets up to a view straight down that cannot be tilted back.
+// (CLEAR, camCtl: see the camera flights above)
 function camFree(p) {
   return world.roofAt(p.x, p.z, CLEAR.room) < p.y - CLEAR.above;
 }
@@ -778,29 +798,35 @@ function sightFree(p, t, dist) {
   }
   return true;
 }
-function keepOutOfBuildings() {
+function liftOverRoofs(p) {
+  const top = world.roofAt(p.x, p.z, CLEAR.room);
+  if (top > p.y - CLEAR.above) p.y = top + CLEAR.above;
+}
+function keepOutOfBuildings(dt) {
   if (!world) return;
   const p = camera.position, t = controls.target;
   _off.subVectors(p, t);
   const dist = _off.length();
   if (dist > CLEAR.far) return;
-  // during a flight only up (the flight's end view is chosen free already)
-  if (flight) {
-    const top = world.roofAt(p.x, p.z, CLEAR.room);
-    if (top > p.y - CLEAR.above) p.y = top + CLEAR.above;
-    return;
-  }
-  if (camFree(p) && sightFree(p, t, dist)) return;
+  // during a flight (its end view is chosen free already) and for a view set by hand: only over the roofs
+  if (flight || camCtl.hand) { liftOverRoofs(p); return; }
+  // automatic view: from the chosen angle, only as much steeper as the sight to the target needs
   _sph.setFromVector3(_off);
-  const phi0 = _sph.phi;
-  for (let phi = phi0 - CLEAR.tilt; phi > Math.max(0.02, phi0 - CLEAR.maxTilt); phi -= CLEAR.tilt) {
+  const cur = _sph.phi;
+  const base = camCtl.phi != null ? camCtl.phi : cur;
+  let want = null;
+  for (let phi = base; phi > Math.max(0.02, base - CLEAR.maxTilt); phi -= CLEAR.tilt) {
     _sph.phi = phi;
     _try.setFromSpherical(_sph).add(t);
-    if (camFree(_try) && sightFree(_try, t, dist)) { p.copy(_try); return; }
+    if (camFree(_try) && sightFree(_try, t, dist)) { want = phi; break; }
   }
-  // nothing free on the way up (a tall tower right behind): at least above the roofs
-  const top = world.roofAt(p.x, p.z, CLEAR.room);
-  if (top > p.y - CLEAR.above) p.y = top + CLEAR.above;
+  if (want !== null && Math.abs(want - cur) > 1e-4) {
+    // smoothly, not in steps (the orbit passes houses one after the other)
+    _sph.phi = cur + (want - cur) * Math.min(1, dt * CLEAR.ease);
+    p.copy(_try.setFromSpherical(_sph).add(t));
+  }
+  // nothing free on the way up (a tall tower right behind), or still on the way: at least above the roofs
+  liftOverRoofs(p);
 }
 
 let world = null;
@@ -825,7 +851,7 @@ function frame() {
   // never inside a hill: orbiting low on a slope could put the camera below the ground
   const groundY = world ? world.heightAt(camera.position.x, camera.position.z) : null;
   if (groundY !== null && camera.position.y < groundY + 4) camera.position.y = groundY + 4;
-  keepOutOfBuildings();
+  keepOutOfBuildings(dt);
   const camDist = camera.position.distanceTo(controls.target);
   if (weather) {
     sunMode.ms = simMs;

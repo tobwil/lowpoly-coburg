@@ -186,6 +186,8 @@ export class Sheet {
       if (v.onClose) v.onClose();
     }
     const cur = this.current;
+    // back at the full height of that view (a place looked at in between opens half high on phones)
+    this.setPeek(cur.peek);
     this.render(true, cur.focusAt || 'title');
     if (cur.onResume) cur.onResume();
   }
