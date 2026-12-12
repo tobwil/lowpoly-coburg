@@ -239,13 +239,16 @@ export function placesView(app) {
       lmChips.append(h('button', { class: 'chip more', 'aria-label': t('lmListBtn'), on: { click: () => app.sheet.show(landmarksView(app)) } }, t('allLandmarks'), ico(' →')));
       rest.append(h('div', { class: 'sec' }, h('h3', { text: t('landmarks') }), lmChips));
       body = rest;
-      // buses live: which line is where right now (opening it shows the buses on the map)
+      // buses and trains live: which line is where right now (opening a list shows them on the map)
       if (app.year === TODAY) {
-        const n = app.busCount();
-        rest.append(h('ul', { class: 'list livebus' }, h('li', null, h('button', { on: { click: () => app.openVehicles('bus', true) } },
-          h('span', { class: 'nm' }, ico('🚌'), ' ' + t('busesLive')),
-          n == null ? null : h('span', { class: 'rt', text: t('busesLiveCount', { n }) }),
-          h('span', { class: 'sub', text: t('busesLiveSub') })))));
+        const entry = (mode, icon, name, sub) => {
+          const n = app.vehicleCount(mode);
+          return h('li', null, h('button', { on: { click: () => app.openVehicles(mode, true) } },
+            h('span', { class: 'nm' }, ico(icon), ' ' + t(name)),
+            n == null ? null : h('span', { class: 'rt', text: t('busesLiveCount', { n }) }),
+            h('span', { class: 'sub', text: t(sub) })));
+        };
+        rest.append(h('ul', { class: 'list livebus' }, entry('bus', '🚌', 'busesLive', 'busesLiveSub'), entry('train', '🚆', 'trainsLive', 'trainsLiveSub')));
       }
       body.append(arrivalSection(app));
       const counts = {};

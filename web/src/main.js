@@ -715,9 +715,16 @@ function showTip(ev, info) {
   const status = info.live ? statusText(info) + t('rtSuffix') : t('scheduled');
   if (info.next) tip.append(document.createElement('br'), t(info.atStop ? 'atStop' : 'nextStop', { s: stopName(info.next) }));
   tip.append(document.createElement('br'), [info.agency, status].filter(Boolean).join(' · '));
-  tip.style.left = ev.clientX + 14 + 'px';
-  tip.style.top = ev.clientY + 14 + 'px';
+  // next to the pointer, but always inside the screen (phones: a tap near the right edge)
+  tip.style.left = '0px';
+  tip.style.top = '0px';
   tip.classList.remove('hidden');
+  const w = tip.offsetWidth, ht = tip.offsetHeight, W = window.innerWidth, H = window.innerHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > W - 8) x = Math.max(8, Math.min(ev.clientX - 14 - w, W - 8 - w));
+  if (y + ht > H - 8) y = Math.max(8, ev.clientY - 14 - ht);
+  tip.style.left = x + 'px';
+  tip.style.top = y + 'px';
 }
 let lastMove = 0;
 canvas.addEventListener('pointermove', (ev) => {
@@ -1099,19 +1106,26 @@ function vehiclesView(mode) {
   return {
     key: 'vehicles',
     mode,
-    title: () => t(mode === 'bus' ? 'busesTitle' : 'trainsTitle', { n: vehicleItems(mode).length }),
+    title: () => t('trainsLiveTitle', { n: vehicleItems(mode).length }),
     render(body) {
+      if (app.year !== TODAY) {
+        body.append(h('p', { class: 'sec muted', text: t('trainsOnlyToday') }));
+        return;
+      }
       const items = vehicleItems(mode);
+      body.append(h('p', { class: 'sec small muted', style: 'margin:0', text: t('trainsLiveIntro') }));
       const ul = h('ul', { class: 'list vlist' });
-      if (!items.length) ul.append(h('li', { class: 'empty', text: t(mode === 'bus' ? 'noBuses' : 'noTrains') }));
+      if (!items.length && transit && !transit.fresh) ul.append(h('li', { class: 'empty', text: t('noTrains') }));
       for (const { a, d } of items) {
         ul.append(h('li', null, vehicleButton(a, d, [
           h('span', { class: 'nm', text: d.name }),
-          h('span', { class: 'hd' }, ico('→ '), d.head),
-          h('span', { class: 'rt' + (d.live && d.delay > 2 ? ' late' : ''), text: statusText(d) })])));
+          h('span', { class: 'hd' }, ico('→ '), stopName(d.head)),
+          h('span', { class: 'rt' + (d.live && d.delay > 2 ? ' late' : ''), text: statusText(d) }),
+          d.next ? h('span', { class: 'sub', text: t(d.atStop ? 'atStop' : 'nextStop', { s: stopName(d.next) }) }) : null])));
       }
       // where the times come from (this used to sit in the title box)
       body.append(ul, rtSource());
+      if (!document.getElementById('showTraffic').checked) body.append(h('p', { class: 'muted small', style: 'margin:6px 12px 0', text: t('trainsLiveMap') }));
     },
   };
 }
@@ -1232,7 +1246,7 @@ const app = {
   goTo: (go) => goTo(go),
   openVehicles,
   // null while unknown (buses hidden, timetable not loaded yet)
-  busCount: () => (transit && transit.visible && !transit.fresh ? vehicleItems('bus').length : null),
+  vehicleCount: (mode) => (transit && transit.visible && !transit.fresh ? vehicleItems(mode).length : null),
   year: TODAY,
   setYear(y) {
     if (y === app.year) return;
