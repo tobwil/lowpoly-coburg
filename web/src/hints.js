@@ -1,8 +1,10 @@
-// Short hints on first use, at the top of the map: how to move the map (first start) and what the symbols
-// on the map mean (the first time they show). Each is shown once per device and closes with "Got it".
+// Short hints on first use, at the top of the map: how to move the map (first start), then what there is
+// to do (tours, kids' riddles, time travel, night, film: one tap takes you there) and what the symbols on
+// the map mean (the first time they show). Each is shown once per device and closes with "Got it".
 import { t } from './i18n.js';
 import { h } from './sheet.js';
 import { ICON, poiColor } from './places.js';
+import { track } from './analytics.js';
 
 const seen = (k) => { try { return localStorage.getItem(k) === '1'; } catch { return true; } };
 const remember = (k) => { try { localStorage.setItem(k, '1'); } catch { /* storage unavailable */ } };
@@ -26,12 +28,19 @@ const G = {
   mouse: '<rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 2.5v7M6 9.5h12"/>',
 };
 
+// "Things to do here": icon, label, where app.goTo takes you
+const FEAT = [
+  ['🏰', 'featLm', 'landmarks'], ['🎧', 'featTours', 'tours'], ['🧩', 'featKids', 'kids'],
+  ['⏳', 'featTime', 'time'], ['🌙', 'featNight', 'night'], ['🎬', 'featFilm', 'film'],
+];
+
 export class Hints {
   constructor(app) {
     this.app = app;
     this.el = document.getElementById('hint');
     this.body = document.getElementById('hintBody');
     this.title = document.getElementById('hintTitle');
+    this.ok = document.getElementById('hintOk');
     this.key = null;
     document.getElementById('hintOk').addEventListener('click', () => this.close());
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.key && !app.sheet.open) this.close(); });
@@ -39,12 +48,34 @@ export class Hints {
 
   get open() { return !!this.key; }
 
-  show(key, title, rows, foot) {
+  show(key, title, rows, foot, okText = t('hintOk')) {
     this.key = key;
     this.title.textContent = title;
     this.body.replaceChildren(h('ul', { class: 'hintrows' }, rows.map(([icon, text]) => h('li', null, icon, h('span', { text })))));
     if (foot) this.body.append(h('p', { class: 'muted small', text: foot }));
+    this.ok.textContent = okText;
     this.el.hidden = false;
+  }
+
+  /** after the first start: what there is to do, each row a button that takes you there */
+  features() {
+    this.key = 'coburg-features';
+    this.title.textContent = t('featTitle');
+    this.body.replaceChildren(h('ul', { class: 'hintrows hintgo' }, FEAT.map(([icon, key, go]) => h('li', null,
+      h('button', { type: 'button', on: { click: () => this.take(go) } },
+        h('span', { class: 'hintico', 'aria-hidden': 'true', text: icon }), h('span', { text: t(key) }),
+        h('span', { class: 'hintarr', 'aria-hidden': 'true', text: '→' }))))));
+    this.ok.textContent = t('featOk');
+    this.el.hidden = false;
+  }
+
+  /** a row of "Things to do here": close the card and go there */
+  take(go) {
+    remember(this.key);
+    this.key = null;
+    this.el.hidden = true;
+    track('Hinweis', { knopf: go });
+    if (!this.app.goTo(go)) this.next();
   }
 
   close() {
@@ -83,10 +114,14 @@ export class Hints {
     this.key = null;
     this.el.hidden = true;
     if (k === 'coburg-intro') this.intro();
+    else if (k === 'coburg-features') this.features();
     else if (k) this.legend();
   }
 
   next() {
-    if (!this.key && this.app.activeCats.size && !this.app.sheet.open) this.legend();
+    if (this.key || this.app.sheet.open) return;
+    // what there is to do: after the gestures, once (returning visitors who know the gestures get it once too)
+    if (seen('coburg-intro') && !seen('coburg-features')) return this.features();
+    if (this.app.activeCats.size) this.legend();
   }
 }

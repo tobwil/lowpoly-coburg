@@ -159,18 +159,37 @@ document.getElementById('pixel').addEventListener('change', (e) => {
 
 // ---------------------------------------------------------------- sun
 // sun: real position for the shown time (default) or the manual slider
-const sunMode = { real: false, t: 0.42, ms: 0 }; // live day/night is opt-in
+const sunMode = { real: false, t: 0.42, ms: 0, night: false }; // live day/night is opt-in; night: the moon button
 const sunReal = document.getElementById('sunReal');
 sun.userData.dir = new THREE.Vector3(0.4, 0.7, 0.6).normalize();
 document.getElementById('sun').addEventListener('input', (e) => {
   sunMode.real = false;
+  sunMode.night = false;
   sunMode.t = e.target.value / 100;
   sunReal.setAttribute('aria-pressed', 'false');
 });
 sunReal.addEventListener('click', () => {
   sunMode.real = !sunMode.real;
+  sunMode.night = false;
   sunReal.setAttribute('aria-pressed', String(sunMode.real));
 });
+// the moon button next to the zoom buttons: night with lit windows and landmarks, and back to day.
+// "Day" is the slider's daylight, also when "live" shows the real night.
+const nightBtn = document.getElementById('ctlNight');
+function setNight(on) {
+  sunMode.night = on;
+  if (!on && sunMode.real) { sunMode.real = false; sunReal.setAttribute('aria-pressed', 'false'); }
+  if (on) track('Nachtansicht', {});
+}
+nightBtn.addEventListener('click', () => setNight(!(weather && weather.night > 0.5)));
+let nightShown = null;
+function updateNightBtn() {
+  const dark = !!weather && weather.night > 0.5;
+  if (dark === nightShown) return;
+  nightShown = dark;
+  nightBtn.setAttribute('aria-pressed', String(dark));
+  nightBtn.classList.toggle('on', dark);
+}
 let weather = null;
 const wxEl = document.getElementById('wx');
 
@@ -919,6 +938,7 @@ function frame() {
     renderer.render(postScene, postCam);
     updateLabels();
     updateCompass();
+    updateNightBtn();
   }
   requestAnimationFrame(frame);
 }
@@ -1077,6 +1097,7 @@ const app = {
     sheet.show(placesView(app), { root: true });
   },
   toggleCat(c) { if (activeCats.has(c)) activeCats.delete(c); else activeCats.add(c); hints.next(); },
+  goTo: (go) => goTo(go),
   openVehicles,
   year: TODAY,
   setYear(y) {
@@ -1412,7 +1433,7 @@ function setProgress(f) {
 }
 const welcome = new Welcome((go) => {
   startGo = go;
-  track('Startseite', { knopf: String(go).startsWith('lm:') ? 'Wahrzeichen' : { map: 'Karte', tours: 'Touren', kids: 'Kinder', time: 'Zeitreise' }[go] || String(go) });
+  track('Startseite', { knopf: String(go).startsWith('lm:') ? 'Wahrzeichen' : { map: 'Karte', tours: 'Touren', kids: 'Kinder', time: 'Zeitreise', night: 'Nacht' }[go] || String(go) });
   if (mapReady) mapShown();
   else loadingEl.focus({ preventScroll: true }); // the loading screen is what is left: let it be read
 });
@@ -1421,21 +1442,35 @@ if (!resumed && Welcome.wanted()) welcome.open();
 function mapShown() {
   const go = startGo;
   startGo = null;
-  if (go === 'tours' || go === 'kids') {
-    setKidsOn(go === 'kids');
-    sheet.show(toursListView(app), { root: true });
-    introLater = true; // how to move the map: once the tour list is closed, not on top of it
-  } else if (go === 'time') {
-    app.showTime(1530);
-    introLater = true;
-  } else if (go && go.startsWith('lm:')) {
-    const lm = app.landmarks.find((l) => l.id === go.slice(3));
-    if (lm) { app.showLandmark(lm); introLater = true; }
-  } else if (go === 'map' && (loadingEl.contains(document.activeElement) || document.activeElement === document.body)) {
+  if (go && go !== 'map') introLater = goTo(go); // how to move the map: once the panel is closed, not on top of it
+  else if (go === 'map' && (loadingEl.contains(document.activeElement) || document.activeElement === document.body)) {
     canvas.focus({ preventScroll: true });
   }
   if (!introLater) hints.intro();
   collapseCredit();
+}
+/** the start page's buttons and the hint card "Things to do here": true if a panel opened */
+function goTo(go) {
+  if (go === 'tours' || go === 'kids') {
+    setKidsOn(go === 'kids');
+    sheet.show(toursListView(app), { root: true });
+    return true;
+  }
+  if (go === 'time') { app.showTime(1530); return true; }
+  if (go === 'night') {
+    setNight(true);
+    // the market square and the palace, as in the start page's picture
+    const lm = app.landmarks.find((l) => l.id === 'marktplatz');
+    if (lm) frameLandmark(lm);
+    return false;
+  }
+  if (go === 'landmarks') { sheet.show(landmarksView(app), { root: true }); return true; }
+  if (go === 'film') { sheet.show(aboutView, { root: true }); return true; }
+  if (go.startsWith('lm:')) {
+    const lm = app.landmarks.find((l) => l.id === go.slice(3));
+    if (lm) { app.showLandmark(lm); return true; }
+  }
+  return false;
 }
 
 async function main() {

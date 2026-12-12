@@ -166,13 +166,14 @@ export class Weather {
   }
 
   /**
-   * Update light and sky. sunMode: {real: true, ms} uses the real sun position at ms,
+   * Update light and sky. sunMode: {night: true} is night, {real: true, ms} uses the real sun position at ms,
    * otherwise {t} is the manual slider (0 = morning … 1 = evening).
    */
   apply(sunMode, camDist, fog) {
     const c = this.conditions();
     let az, el;
-    if (sunMode.real) ({ az, el } = solarPosition(sunMode.ms));
+    if (sunMode.night) { az = 0; el = -20 * RAD; } // the night view (moon button): deep night, whatever the time
+    else if (sunMode.real) ({ az, el } = solarPosition(sunMode.ms));
     else {
       az = (90 + 180 * sunMode.t) * RAD; // east → south → west
       el = (8 + 50 * Math.sin(Math.PI * sunMode.t)) * RAD;

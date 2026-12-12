@@ -90,6 +90,12 @@ button.link:hover, button.link[aria-expanded="true"] { color: var(--accent); }
 #mapctl .needle { transform-origin: 8px 8px; transform-box: view-box; }
 #mapctl .needle path { stroke-width: 1; fill: var(--paper); }
 #mapctl .needle path.n { fill: var(--accent); stroke: var(--accent); }
+/* night view: a moon by day, a sun at night (the button switches to the other) */
+#mapctl #ctlNight .moon { fill: var(--ink); stroke-width: 1; }
+#mapctl #ctlNight .sunic { display: none; }
+#mapctl #ctlNight.on .moon { display: none; }
+#mapctl #ctlNight.on .sunic { display: inline; stroke-width: 1.6; }
+#mapctl #ctlNight.on { background: #1d2433; color: #ffd76a; }
 
 /* time slider: which era is shown, one tap back to today */
 #era {
@@ -379,10 +385,18 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
 .whero h1 { margin: 0; font-size: clamp(30px, 8.6vw, 60px); line-height: 1.06; letter-spacing: -0.01em; outline: none; text-wrap: balance; }
 .whero .wlead { margin: 12px 0 0; font-size: 15px; line-height: 1.5; max-width: 40ch; color: #2b2622; text-shadow: 0 0 2px #fbf6ec, 0 0 6px #fbf6ec, 0 0 12px rgba(251, 246, 236, 0.9); }
 .whero h1, .whero .wkick { text-shadow: 0 0 10px rgba(251, 246, 236, 0.6); }
-.wcue {
-  position: absolute; z-index: 1; left: 50%; bottom: 92px; transform: translateX(-50%); margin: 0; padding: 4px 10px;
-  background: rgba(251, 246, 236, 0.9); border: 2px solid var(--ink); font-size: 12px; font-weight: bold; white-space: nowrap;
+
+/* what awaits you: six small tiles over the trees below the Veste (not over it), each scrolls to its chapter */
+.wfeat { position: absolute; z-index: 1; left: 0; right: 0; bottom: 80px; padding: 0 12px; display: flex; flex-direction: column; align-items: center; }
+.wfeat ul { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 420px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.wchip {
+  width: 100%; min-height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 3px 2px;
+  font: inherit; font-size: 11.5px; font-weight: bold; line-height: 1.15; color: var(--ink); text-align: center;
+  background: rgba(251, 246, 236, 0.95); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); cursor: pointer;
 }
+.wchip:hover { background: var(--accent); color: var(--paper); }
+.wchip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.wfi { font-size: 15px; line-height: 1; }
 
 /* chapters */
 .wch { padding: 40px 18px 8px; max-width: 1120px; margin: 0 auto; width: 100%; }
@@ -484,7 +498,10 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
   .wch.split .wmedia { margin-top: 0; }
   .wgal { --pad: 28px; margin-top: 22px; padding-bottom: 12px; }
   .wnight { margin: 22px 0 0; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
-  .wcue { bottom: 100px; }
+  /* wide screens: under the lead text, left of the Veste */
+  .wfeat { position: relative; bottom: auto; padding: 22px 28px 0; align-items: flex-start; }
+  .wfeat ul { max-width: 480px; gap: 8px; }
+  .wchip { font-size: 13px; min-height: 54px; }
 }
 /* dark mode of the phone: the start page at night (the map itself keeps its own light look).
    The same colours turned round: paper-coloured lines and text on a night blue, the town by night in the pictures. */
@@ -499,7 +516,8 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
   .whero { background: #141a2a; }
   .whero h1, .whero .wkick { text-shadow: 0 0 10px rgba(10, 13, 22, 0.7); }
   .whero .wlead { color: #e4dccd; text-shadow: 0 0 2px #10131c, 0 0 6px #10131c, 0 0 12px rgba(16, 19, 28, 0.9); }
-  .wcue { background: rgba(22, 26, 35, 0.9); }
+  .wchip { background: rgba(22, 26, 35, 0.92); }
+  .wchip:hover { background: var(--accent); color: #161a23; }
   .wx { color: #cfc6b7; }
   .wtours { background: #1d222d; }
   .wbadges span { background: #3a3326; }
@@ -622,6 +640,16 @@ details.qrsec summary { cursor: pointer; font-weight: bold; font-size: 13px; col
 }
 #hint p { margin: 0 0 8px; }
 #hint #hintOk { width: 100%; justify-content: center; }
+#hint .hintgo { gap: 6px; }
+#hint .hintgo button {
+  width: 100%; min-height: 38px; display: flex; align-items: center; gap: 10px; padding: 4px 10px; text-align: left; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: bold; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+}
+#hint .hintgo button:hover { background: var(--paper2); }
+#hint .hintgo button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+#hint .hintico { width: 22px; flex: none; font-size: 16px; text-align: center; }
+#hint .hintgo span:nth-child(2) { flex: 1; }
+#hint .hintarr { color: var(--accent); }
 /* the credit line folds away on small screens after the start (everything is in the info menu) */
 #credit { transition: opacity 0.6s, visibility 0s; }
 #credit.folded { opacity: 0; visibility: hidden; transition: opacity 0.6s, visibility 0s 0.6s; }
