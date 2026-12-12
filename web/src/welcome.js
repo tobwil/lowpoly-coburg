@@ -36,10 +36,39 @@ const TOURS = [
   ['Altstadt-Rundgang', 'Old Town Walk', 11], ['Auf Luthers Spuren', "In Luther's Footsteps", 5],
   ['Die Herzöge', 'The Dukes', 9], ['Coburg und das britische Königshaus', 'Coburg and the British Royal Family', 8],
 ];
-// the chips on the opening picture: icon, label, the chapter they scroll to
+// the overview under the opening picture: line icon (like the dock's), title, one line, the chapter it scrolls to
+const ICONS = {
+  film: '<rect x="1.5" y="3" width="13" height="10"/><path d="M6.5 6v4l3.5-2z"/>',
+  lm: '<path d="M4 14.5V6.5l4-5 4 5v8M2 14.5h12M6.5 14.5v-3h3v3M7 7.5h2"/>',
+  time: '<path d="M4 1.5h8M4 14.5h8M5 1.5c0 4 6 4.5 6 6.5s-6 2.5-6 6.5M11 1.5c0 4-6 4.5-6 6.5s6 2.5 6 6.5"/>',
+  tours: '<path d="M2.5 11V8a5.5 5.5 0 0 1 11 0v3"/><rect x="1.5" y="9.5" width="3" height="5" rx="1"/><rect x="11.5" y="9.5" width="3" height="5" rx="1"/>',
+  kids: '<circle cx="8" cy="8" r="6.5"/><path d="M6 6.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3v.4M8 11.5v.2"/>',
+  night: '<path d="M11.5 10.8A5 5 0 0 1 6.2 3a5.2 5.2 0 1 0 7.3 6.7 5 5 0 0 1-2 1.1z"/>',
+  faq: '<path d="M2 2.5h12v8.5H7.5l-3.5 3v-3H2z"/><path d="M5 6h6M5 8.5h4"/>',
+};
 const FEATURES = [
-  ['🎬', 'fFilm', 'wcFilm'], ['🏰', 'fLm', 'wc1'], ['⏳', 'fTime', 'wc2'],
-  ['🎧', 'fTours', 'wc3'], ['🧩', 'fKids', 'wc4'], ['🌙', 'fNight', 'wc5'],
+  ['film', 'fFilm', 'oFilm', 'wcFilm'], ['lm', 'fLm', 'oLm', 'wc1'], ['time', 'fTime', 'oTime', 'wc2'],
+  ['tours', 'fTours', 'oTours', 'wc3'], ['kids', 'fKids', 'oKids', 'wc4'], ['night', 'fNight', 'oNight', 'wc5'],
+  ['faq', 'fFaq', 'oFaq', 'wcFaq'],
+];
+// questions first-time visitors ask (also what a search engine shows)
+const FAQ = [
+  { de: ['Was ist MiniCoburg?', 'Ein 3D-Modell der ganzen Stadt Coburg im Browser, gebaut aus offenen Daten der Bayerischen Vermessungsverwaltung und von OpenStreetMap. MiniCoburg ist ein privates Projekt und kein Angebot der Stadt.'],
+    en: ['What is MiniCoburg?', 'A 3D model of the whole town of Coburg in your browser, built from open data of the Bavarian surveying office and OpenStreetMap. MiniCoburg is a private project, not a service of the town.'] },
+  { de: ['Kostet das etwas? Brauche ich eine App?', 'Nein. MiniCoburg ist kostenlos, ohne Anmeldung und läuft direkt im Browser, am Handy wie am Computer.'],
+    en: ['Does it cost anything? Do I need an app?', 'No. MiniCoburg is free, needs no sign-up and runs right in your browser, on a phone or a computer.'] },
+  { de: ['Wie funktionieren die Audio-Touren?', 'Es gibt vier Rundgänge mit fünf bis elf Stationen. Zu Hause fliegt die Karte von Station zu Station, während eine Stimme erzählt. Vor Ort führt dich dein Standort, und an jeder Station wird vorgelesen.'],
+    en: ['How do the audio tours work?', 'There are four walks with five to eleven stops. At home the map flies from stop to stop while a voice tells the story. On site your location guides you and each stop is read aloud when you arrive.'] },
+  { de: ['Gibt es etwas für Kinder?', 'Ja. Türmer Hannes erzählt jede Tour kindgerecht und stellt an jeder Station ein Rätsel. Für jede Lösung gibt es ein Abzeichen und am Ende eine Urkunde zum Ausdrucken. Unter „Touren“ einfach „Für Kinder“ wählen.'],
+    en: ['Is there something for kids?', 'Yes. Hannes the watchman tells every tour for kids and asks a riddle at each stop. Each answer earns a badge, and at the end there is a certificate to print. Under “Tours”, choose “For kids”.'] },
+  { de: ['Wie sehe ich das alte Coburg oder die Stadt bei Nacht?', 'Unten auf der Karte führt „Zeitreise“ in die Jahre 1530, 1700 und 1900. Der Mond-Knopf rechts schaltet die Nacht ein, mit beleuchteten Fenstern und Wahrzeichen.'],
+    en: ['How do I see old Coburg or the town at night?', '“Time travel” at the bottom of the map takes you to 1530, 1700 and 1900. The moon button on the right switches to night, with lit windows and landmarks.'] },
+  { de: ['Finde ich auch Museen, Parkhäuser und Toiletten?', 'Ja, unter „Orte“: Museen, Parkhäuser, öffentliche Toiletten und die Tourist-Info, mit Öffnungszeiten. Dazu die Anreise mit Bahn und Bus.'],
+    en: ['Can I find museums, car parks and toilets?', 'Yes, under “Places”: museums, car parks, public toilets and the tourist information, with opening hours, plus how to get here by train and bus.'] },
+  { de: ['Was passiert mit meinem Standort?', 'Dein Standort wird nur auf deinem Gerät verwendet und nie übertragen. Die Besucherstatistik zählt ohne Cookies, nur was genutzt wird, nicht wer.'],
+    en: ['What happens to my location?', 'Your location is only used on your device and never sent anywhere. The visitor statistics count without cookies: what is used, never who.'] },
+  { de: ['Die Karte ruckelt auf meinem Handy. Was tun?', 'In den Einstellungen gibt es den „Leichten Modus“ für ältere Handys. Er läuft flüssiger und ist etwas weniger scharf.'],
+    en: ['The map is jerky on my phone. What can I do?', 'Settings has a “Light mode” for older phones. It runs more smoothly and is a little less sharp.'] },
 ];
 const BADGES = ['🌭', '🔭', '👑', '🛡️', '🗝️', '🏰', '🐎', '🔔', '⚔️', '🚂'];
 // listening samples: the first stop of the old town walk, grown-up and Hannes' version
@@ -48,9 +77,9 @@ const SAMPLE = {
   kids: { de: 'audio/tours/altstadt-k00-de-3e5a22dc84.mp3', en: 'audio/tours/altstadt-k00-en-f52220e4d6.mp3' },
 };
 
-const svg = (d) => {
+const svg = (d, box = '0 0 24 24') => {
   const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  el.setAttribute('viewBox', '0 0 24 24');
+  el.setAttribute('viewBox', box);
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = d;
   return el;
@@ -204,11 +233,16 @@ export class Welcome {
           h('p', { class: 'wkick', text: t('wKicker') }),
           h('h1', { id: 'wTitle', tabindex: '-1', text: t('wTitle') }),
           h('p', { class: 'wlead', text: t('wLead') })),
-        // what the page (and the map) offers, at a glance: each chip scrolls to its chapter
-        h('nav', { class: 'wfeat', 'aria-label': t('wScroll') },
-          h('ul', null, FEATURES.map(([icon, key, target]) => h('li', null,
-            h('button', { class: 'wchip', type: 'button', on: { click: () => this.jump(target) } },
-              h('span', { class: 'wfi', 'aria-hidden': 'true', text: icon }), t(key))))))),
+        h('button', { class: 'wcue', type: 'button', on: { click: () => this.jump('wcOver') } }, t('wScroll'), h('span', { 'aria-hidden': 'true', text: ' ↓' }))),
+
+      // ------------------------------------------------ what awaits you: one line each, a tap scrolls to the chapter
+      h('nav', { class: 'wch wover', 'aria-labelledby': 'wcOver' },
+        h('h2', { class: 'wkick', id: 'wcOver', text: t('wScroll') }),
+        h('ul', null, FEATURES.map(([icon, key, line, target]) => h('li', null,
+          h('button', { class: 'wrow', type: 'button', on: { click: () => this.jump(target) } },
+            svg(ICONS[icon], '0 0 16 16'),
+            h('span', { class: 'wrt' }, h('b', { text: t(key) }), h('span', { text: t(line) })),
+            h('span', { class: 'warr', 'aria-hidden': 'true', text: '↓' })))))),
 
       // ------------------------------------------------ the teaser film (loads only on a tap)
       h('section', { class: 'wch wfilm', 'aria-labelledby': 'wcFilm' },
@@ -252,6 +286,14 @@ export class Welcome {
         h('div', { class: 'wnight' }, img('nacht.webp', t('c5Alt'), { width: '1100', height: '733' })),
         h('div', { class: 'wacts' }, goBtn(t('c5Go'), 'night'))),
 
+      // ------------------------------------------------ questions and answers
+      h('section', { class: 'wch wfaq', 'aria-labelledby': 'wcFaq' },
+        h('div', { class: 'wctext' }, h('p', { class: 'wkick', text: t('fFaq') }), h('h2', { id: 'wcFaq', text: t('faqT') })),
+        h('div', { class: 'wqa' }, FAQ.map((f) => {
+          const [q, a] = f[lang] || f.de;
+          return h('details', null, h('summary', null, h('span', { text: q })), h('p', { text: a }));
+        }))),
+
       // ------------------------------------------------ the end: open the map
       h('section', { class: 'wend', 'aria-labelledby': 'wEnd' },
         html(LOGO_SVG),
@@ -278,7 +320,7 @@ export class Welcome {
     this.el.scrollTo({ top: sec.offsetTop - 8, behavior: smooth ? 'smooth' : 'auto' });
     head.tabIndex = -1;
     head.focus({ preventScroll: true });
-    track('Startseite', { knopf: 'Überblick ' + ({ wcFilm: 'Film', wc1: 'Wahrzeichen', wc2: 'Zeitreise', wc3: 'Touren', wc4: 'Kinder', wc5: 'Nacht' }[id] || id) });
+    if (id !== 'wcOver') track('Startseite', { knopf: 'Überblick ' + ({ wcFilm: 'Film', wc1: 'Wahrzeichen', wc2: 'Zeitreise', wc3: 'Touren', wc4: 'Kinder', wc5: 'Nacht', wcFaq: 'Fragen' }[id] || id) });
   }
 
   /** the gallery's buttons: one screenful of cards further, not past either end */
