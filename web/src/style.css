@@ -498,6 +498,10 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
   /* half high for a place on the map; the grip (or a drag on the header) pulls it up */
   #sheet.peek { max-height: min(30vh, 220px); }
   #sheet.dragging { transition: none; }
+  /* folded while a tour stop is read aloud: only the header and the buttons, the building stays in view */
+  #sheet.mini { max-height: none; }
+  #sheet.mini #sheetBody, #sheet.mini #sheetResume { display: none; }
+  #sheet.mini .shead { cursor: pointer; }
   #sheetGrip {
     display: block; flex: none; width: 100%; height: 16px; margin: 0; padding: 0; border: 0; background: none;
     cursor: grab; touch-action: none;

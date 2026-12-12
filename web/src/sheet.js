@@ -33,7 +33,13 @@ export class Sheet {
     this.peek = false;
     this.peekListeners = [];
     this.grip = document.getElementById('sheetGrip');
-    this.grip.addEventListener('click', () => { if (!this.dragged) this.setPeek(!this.peek); });
+    this.mini = false;
+    this.grip.addEventListener('click', () => {
+      if (this.dragged) return;
+      if (this.mini) this.setMini(false); else this.setPeek(!this.peek);
+    });
+    // a tap on the header of a folded sheet opens it again
+    this.el.querySelector('.shead').addEventListener('click', (e) => { if (this.mini && !e.target.closest('button')) this.setMini(false); });
     this.initDrag(this.grip);
     this.initDrag(this.el.querySelector('.shead'));
     this.body.addEventListener('scroll', () => { if (this.peek && this.body.scrollTop > 24) this.setPeek(false); }, { passive: true });
@@ -73,6 +79,24 @@ export class Sheet {
   /** fn() runs once the sheet has settled at its new height (half or full) */
   onPeek(fn) { this.peekListeners.push(fn); }
 
+  /** phones only */
+  get bottom() { return BOTTOM.matches; }
+
+  /**
+   * phones: fold the sheet down to its header and the button bar (a tour stop being read aloud, so the
+   * building is in view); the grip, a tap on the header or a drag up opens it again
+   */
+  setMini(on) {
+    on = !!on && BOTTOM.matches && this.open;
+    if (on === this.mini) return;
+    this.mini = on;
+    this.el.classList.toggle('mini', on);
+    this.grip.setAttribute('aria-expanded', String(!on && !this.peek));
+    this.grip.setAttribute('aria-label', t(on || this.peek ? 'sheetMore' : 'sheetLess'));
+    this.grip.title = this.grip.getAttribute('aria-label');
+    for (const fn of this.listeners) fn(this);
+  }
+
   setPeek(on) {
     on = !!on && BOTTOM.matches;
     this.el.style.maxHeight = '';
@@ -111,7 +135,7 @@ export class Sheet {
       start = null;
       this.el.classList.remove('dragging');
       if (!this.dragged) return;
-      if (dy < -DRAG) this.setPeek(false);
+      if (dy < -DRAG) { this.setMini(false); this.setPeek(false); }
       else if (dy > DRAG && !this.peek) this.setPeek(true);
       else if (dy > DRAG * 2) { this.el.style.maxHeight = ''; this.dismiss(); }
       else this.el.style.maxHeight = '';
@@ -123,6 +147,7 @@ export class Sheet {
 
   /** root: start a new stack (from the dock or the map); otherwise push on top of the current view */
   show(view, { root = false } = {}) {
+    this.setMini(false);
     this.setPeek(view.peek);
     const active = document.activeElement;
     if (!this.open || !this.el.contains(active)) this.opener = active && active !== document.body ? active : null;
@@ -179,6 +204,7 @@ export class Sheet {
     for (const v of this.stack) if (v.onClose) v.onClose();
     this.stack = [];
     this.shown = null;
+    this.setMini(false);
     this.setPeek(false);
     this.el.classList.add('hidden');
     // keyboard users continue where they opened the panel (or on the map)
