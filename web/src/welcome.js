@@ -36,6 +36,11 @@ const TOURS = [
   ['Altstadt-Rundgang', 'Old Town Walk', 11], ['Auf Luthers Spuren', "In Luther's Footsteps", 5],
   ['Die Herzöge', 'The Dukes', 9], ['Coburg und das britische Königshaus', 'Coburg and the British Royal Family', 8],
 ];
+// the chips on the opening picture: icon, label, the chapter they scroll to
+const FEATURES = [
+  ['🎬', 'fFilm', 'wcFilm'], ['🏰', 'fLm', 'wc1'], ['⏳', 'fTime', 'wc2'],
+  ['🎧', 'fTours', 'wc3'], ['🧩', 'fKids', 'wc4'], ['🌙', 'fNight', 'wc5'],
+];
 const BADGES = ['🌭', '🔭', '👑', '🛡️', '🗝️', '🏰', '🐎', '🔔', '⚔️', '🚂'];
 // listening samples: the first stop of the old town walk, grown-up and Hannes' version
 const SAMPLE = {
@@ -55,7 +60,7 @@ const PAUSE = '<path d="M8 5.5v13M16 5.5v13" stroke-width="3"/>';
 const html = (s) => { const d = document.createElement('div'); d.innerHTML = s; return d.firstElementChild; };
 
 export class Welcome {
-  /** onGo(what): 'map', 'tours', 'kids', 'time' or 'lm:<id>' */
+  /** onGo(what): 'map', 'tours', 'kids', 'time', 'night' or 'lm:<id>' */
   constructor(onGo) {
     this.onGo = onGo;
     this.el = null;
@@ -199,7 +204,11 @@ export class Welcome {
           h('p', { class: 'wkick', text: t('wKicker') }),
           h('h1', { id: 'wTitle', tabindex: '-1', text: t('wTitle') }),
           h('p', { class: 'wlead', text: t('wLead') })),
-        h('p', { class: 'wcue', 'aria-hidden': 'true' }, t('wScroll'), ' ↓')),
+        // what the page (and the map) offers, at a glance: each chip scrolls to its chapter
+        h('nav', { class: 'wfeat', 'aria-label': t('wScroll') },
+          h('ul', null, FEATURES.map(([icon, key, target]) => h('li', null,
+            h('button', { class: 'wchip', type: 'button', on: { click: () => this.jump(target) } },
+              h('span', { class: 'wfi', 'aria-hidden': 'true', text: icon }), t(key))))))),
 
       // ------------------------------------------------ the teaser film (loads only on a tap)
       h('section', { class: 'wch wfilm', 'aria-labelledby': 'wcFilm' },
@@ -240,7 +249,8 @@ export class Welcome {
 
       // ------------------------------------------------ 05 day and night
       chapter(5, 'c5', t('c5K'), t('c5T'), t('c5X'),
-        h('div', { class: 'wnight' }, img('nacht.webp', t('c5Alt'), { width: '1100', height: '733' }))),
+        h('div', { class: 'wnight' }, img('nacht.webp', t('c5Alt'), { width: '1100', height: '733' })),
+        h('div', { class: 'wacts' }, goBtn(t('c5Go'), 'night'))),
 
       // ------------------------------------------------ the end: open the map
       h('section', { class: 'wend', 'aria-labelledby': 'wEnd' },
@@ -257,6 +267,18 @@ export class Welcome {
         h('a', { href: 'datenschutz.html', text: t('privacyPolicy') }))));
     if (langFocused) this.el.querySelector('.wlang').focus({ preventScroll: true }); // after switching the language
     requestAnimationFrame(() => this.galNav());
+  }
+
+  /** a chip on the opening picture: scroll to its chapter, its title takes the focus */
+  jump(id) {
+    const head = this.el.querySelector('#' + id);
+    if (!head) return;
+    const sec = head.closest('section') || head;
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.el.scrollTo({ top: sec.offsetTop - 8, behavior: smooth ? 'smooth' : 'auto' });
+    head.tabIndex = -1;
+    head.focus({ preventScroll: true });
+    track('Startseite', { knopf: 'Überblick ' + ({ wcFilm: 'Film', wc1: 'Wahrzeichen', wc2: 'Zeitreise', wc3: 'Touren', wc4: 'Kinder', wc5: 'Nacht' }[id] || id) });
   }
 
   /** the gallery's buttons: one screenful of cards further, not past either end */
