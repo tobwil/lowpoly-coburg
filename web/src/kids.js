@@ -88,6 +88,13 @@ export function riddleCard(app, tour, i, rerender) {
 
 /** "Mein Abzeichen-Heft": the badges of one tour, and the certificate once all are there */
 export function badgeBookView(app, tour) {
+  // "Veste Coburg (Coburg Fortress)": the certificate has room for the English part only
+  stationName = (stop) => {
+    const lm = app.lmByName.get(stop.lm);
+    const n = lm ? lmName(lm) : stop.lm;
+    const m = n.match(/^.+ \((.+)\)$/);
+    return m ? m[1] : n;
+  };
   return {
     key: 'badges',
     title: () => t('badges'),
@@ -136,41 +143,71 @@ export function badgeBookView(app, tour) {
 }
 
 // ---------------------------------------------------------------- certificate (drawn on a canvas, nothing leaves the device)
+let stationName = (stop) => stop.lm; // set by the badge book, where the landmark names are known
+
+/** up to two lines of text that fit into width w (breaks at spaces, after "-" and "/") */
+function wrap(g, text, w) {
+  const parts = text.split(/(?<=[\s/-])/);
+  const lines = [''];
+  for (const p of parts) {
+    const cur = lines[lines.length - 1];
+    if (cur && g.measureText((cur + p).trim()).width > w && lines.length < 2) lines.push(p);
+    else lines[lines.length - 1] = cur + p;
+  }
+  return lines.map((l) => l.trim());
+}
+
 function certCanvas(tour, name) {
-  const W = 1600, H = 1130;
+  const W = 1600, H = 1131; // A4 landscape
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext('2d');
-  const ink = '#2b2622', accent = '#b4513a', paper = '#fbf6ec';
+  const ink = '#2b2622', accent = '#b4513a', paper = '#fbf6ec', muted = '#6b6258';
   g.fillStyle = paper; g.fillRect(0, 0, W, H);
   g.strokeStyle = ink; g.lineWidth = 10; g.strokeRect(40, 40, W - 80, H - 80);
   g.strokeStyle = accent; g.lineWidth = 3; g.strokeRect(62, 62, W - 124, H - 124);
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const serif = 'Georgia, "Times New Roman", serif';
-  g.fillStyle = accent; g.font = `bold 92px ${serif}`;
-  g.fillText(t('certTitle'), W / 2, 220);
-  g.fillStyle = ink; g.font = `34px ${serif}`;
-  g.fillText(t('certBy'), W / 2, 320);
-  g.font = `bold 78px ${serif}`;
-  g.fillText(name || t('certAnon'), W / 2, 450, W - 240);
-  g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); g.moveTo(360, 478); g.lineTo(W - 360, 478); g.stroke();
-  g.font = `40px ${serif}`;
-  g.fillText(t('certDid', { tour: pick(tour.kids).title }), W / 2, 570, W - 240);
-  g.fillText(t('certAll', { n: badgeTotal(tour) }), W / 2, 630);
-  const icons = tour.stops.filter((s) => s.kids).map((s) => s.kids.icon);
-  g.font = '64px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-  const step = Math.min(120, (W - 300) / icons.length);
-  icons.forEach((ic, k) => g.fillText(ic, W / 2 + (k - (icons.length - 1) / 2) * step, 780));
+  const emoji = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  g.fillStyle = accent; g.font = `bold 84px ${serif}`;
+  g.fillText(t('certTitle'), W / 2, 172);
+  g.fillStyle = ink; g.font = `30px ${serif}`;
+  g.fillText(t('certBy'), W / 2, 236);
+  g.font = `bold 68px ${serif}`;
+  g.fillText(name || t('certAnon'), W / 2, 328, W - 240);
+  g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); g.moveTo(380, 352); g.lineTo(W - 380, 352); g.stroke();
+  g.font = `34px ${serif}`;
+  g.fillText(t('certDid', { tour: pick(tour.kids).title }), W / 2, 410, W - 240);
+  g.fillText(t('certAll', { n: badgeTotal(tour) }), W / 2, 456);
+  // the badges: a medal with the picture, its name and the stop where it was won, in one or two rows
+  const stops = tour.stops.filter((s) => s.kids);
+  const rows = stops.length > 6 ? 2 : 1;
+  const perRow = Math.ceil(stops.length / rows);
+  const cellW = Math.min(230, (W - 220) / perRow), rowH = 190, top = rows === 1 ? 590 : 490;
+  stops.forEach((stop, k) => {
+    const r = Math.floor(k / perRow), inRow = r === rows - 1 ? stops.length - perRow * r : perRow;
+    const x = W / 2 + ((k % perRow) - (inRow - 1) / 2) * cellW, y = top + r * rowH;
+    g.beginPath(); g.arc(x, y + 46, 44, 0, Math.PI * 2);
+    g.fillStyle = '#f3e2c4'; g.fill(); g.lineWidth = 4; g.strokeStyle = accent; g.stroke();
+    g.font = `50px ${emoji}`; g.textBaseline = 'middle'; g.fillStyle = ink;
+    g.fillText(stop.kids.icon, x, y + 49);
+    g.textBaseline = 'alphabetic';
+    g.font = `bold 22px ${serif}`;
+    const lines = wrap(g, pick(stop.kids).badge, cellW - 16);
+    lines.forEach((l, j) => g.fillText(l, x, y + 122 + j * 26, cellW - 12));
+    g.fillStyle = muted; g.font = `italic 18px ${serif}`;
+    g.fillText(stationName(stop), x, y + 122 + lines.length * 26 + 4, cellW - 12);
+  });
   const date = new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
-  g.font = `32px ${serif}`; g.textAlign = 'left';
-  g.fillText('Coburg, ' + date, 180, 960);
+  g.fillStyle = ink; g.font = `30px ${serif}`; g.textAlign = 'left';
+  g.fillText('Coburg, ' + date, 170, 1000);
   // Hannes signs by hand (in ink, above the line) and stamps his tower seal beside it
-  drawSeal(g, 840, 918, 92, t('certSeal'));
+  drawSeal(g, 840, 968, 76, t('certSeal'));
   g.strokeStyle = ink; g.lineWidth = 2;
-  g.beginPath(); g.moveTo(W - 560, 975); g.lineTo(W - 180, 975); g.stroke();
-  drawSignature(g, W - 520, 942, 1.6);
-  g.fillStyle = '#6b6258'; g.textAlign = 'center'; g.font = `26px ${serif}`;
-  g.fillText(t('certSignSub'), W - 370, 1012);
+  g.beginPath(); g.moveTo(W - 540, 1004); g.lineTo(W - 170, 1004); g.stroke();
+  drawSignature(g, W - 500, 974, 1.5);
+  g.fillStyle = muted; g.textAlign = 'center'; g.font = `24px ${serif}`;
+  g.fillText(t('certSignSub'), W - 355, 1038);
   return c;
 }
 
@@ -242,7 +279,7 @@ function printCert(tour, name) {
   const url = certCanvas(tour, name.trim()).toDataURL('image/png');
   const w = window.open('', '_blank');
   if (!w) return downloadCert(tour, name, true);
-  w.document.write(`<!doctype html><title>${t('certTitle')}</title><style>@page{size:A4 landscape;margin:10mm}body{margin:0}img{width:100%}</style><img src="${url}">`);
+  w.document.write(`<!doctype html><title>${t('certTitle')}</title><style>@page{size:A4 landscape;margin:8mm}body{margin:0}img{display:block;width:100%;max-height:100vh;object-fit:contain}</style><img src="${url}">`);
   w.document.close();
   // print once the picture is there; set from here, not as onload="…" in the page, which the Content-Security-Policy blocks
   const img = w.document.querySelector('img');
