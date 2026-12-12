@@ -34,7 +34,24 @@ Alles entsteht aus offenen Daten: den amtlichen 3D-Gebäuden und dem Gelände de
 - ♿ **Barrierefrei**: bedienbar mit Tastatur und Screenreader, Kontraste nach WCAG 2.1 AA, eine Liste aller Wahrzeichen als Alternative zur Karte.
 - 🌍 **Deutsch und Englisch**: alle Texte, Touren und Aufnahmen in beiden Sprachen.
 
-<!-- SCREENSHOTS: Galerie 2×3 folgt nach den neuen Wahrzeichen, Fenstern und Schildern -->
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/1-karte.jpg" alt="Die Altstadt von Coburg als Low-Poly-3D-Modell mit Beschriftungen der Wahrzeichen, im Hintergrund die Veste" width="100%">
+  <br><sub>Die ganze Stadt als Diorama: Altstadt, Wahrzeichen und die Veste auf dem Berg</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/2-wahrzeichen-veste.jpg" alt="Die Veste Coburg im 3D-Modell, daneben das Infofenster mit Vorlesen-Knopf, Geschichte und Besuchszeiten"><br><sub>Wahrzeichen antippen: Geschichte lesen oder vorlesen lassen</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/3-zeitreise-1530.jpg" alt="Coburg um 1530 in der Zeitreise: nur die Altstadt mit Stadtmauer und Toren, daneben das Zeitreise-Fenster"><br><sub>Zeitreise: Coburg um 1530, mit Stadtmauer und verschwundenen Toren</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/4-startseite-handy.jpg" alt="Startseite von MiniCoburg auf dem Handy: „Die ganze Stadt. Ganz im Kleinen.“ mit der Veste und dem Knopf „Karte öffnen“" width="300">
+  <br><sub>Auf dem Handy: Startseite mit Knopf „Karte öffnen“</sub>
+</p>
 
 ## In English
 
