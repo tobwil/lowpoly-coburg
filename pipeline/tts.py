@@ -27,8 +27,9 @@ API = "https://api.heygen.com/v3/models/audio/tts"
 VOICE = {"name": "tobias_pitch", "id": "bab9f8533b7d43f0845a77712a8e9c03"}
 # Spoken spelling for words the voice gets wrong; the text shown in the app stays as written.
 PRONOUNCE = {
-    "de": {"Veste": "Feste", "Globe": "Glohb"},  # Veste Coburg: like "Feste", not "Weste"; Globe: English, one syllable
-    "en": {"Veste": "Fes-teh"},
+    # Veste Coburg: like "Feste", not "Weste"; Globe: English, one syllable; St. Moriz: like "Moritz", not "Moriß"
+    "de": {"Veste": "Feste", "Globe": "Glohb", "Moriz": "Moritz"},
+    "en": {"Veste": "Fes-teh", "Moriz": "Moritz"},
 }
 # Speaking rate per recording kind ("adult"/"kids") and language; HeyGen allows 0.75 to 1.25.
 # English came out about 10 % faster than German (syllables per second), so it is slowed down a little.

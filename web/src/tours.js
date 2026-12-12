@@ -7,6 +7,9 @@ import { kidsOn, setKidsOn, kidsActive, kidsSpeech, riddleCard, badgeBookView, b
 
 const AUDIO_BASE = import.meta.env.BASE_URL;
 const speech = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
+// Spoken spelling for the browser voice (fallback without a recording), as PRONOUNCE in pipeline/tts.py:
+// Veste like "Feste", St. Moriz like "Moritz".
+const spoken = (text) => text.replace(/\bVeste\b/g, 'Feste').replace(/\bMoriz\b/g, 'Moritz');
 
 function voiceFor(l) {
   if (!speech) return null;
@@ -274,7 +277,7 @@ export class TourPlayer {
     if (!speech) return;
     speech.cancel();
     const lm = this.app.lmByName.get(stop.lm);
-    const u = new SpeechSynthesisUtterance(`${lm ? lmName(lm).replace(/[()]/g, ',') : stop.lm}. ${kidsActive(this.tour) && stop.kids ? kidsSpeech(stop) : pick(stop)}`);
+    const u = new SpeechSynthesisUtterance(spoken(`${lm ? lmName(lm).replace(/[()]/g, ',') : stop.lm}. ${kidsActive(this.tour) && stop.kids ? kidsSpeech(stop) : pick(stop)}`));
     u.lang = lang === 'en' ? 'en-GB' : 'de-DE';
     const v = voiceFor(lang);
     if (v) u.voice = v;
