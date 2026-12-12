@@ -27,7 +27,7 @@ const MAX_QUERY = 200; // characters of a search text
 const MAX_WORDS = 12; // words of a search text that are looked for
 const MAX_NAME = 100; // characters of an id or name
 
-const INSTRUCTIONS = `MiniCoburg knows the town of Coburg (Upper Franconia, Bavaria, Germany): its landmarks and their history, four guided audio tours (each also as a children's version with riddles), museums with opening hours and prices, car parks, public toilets, tourist information, and what the town looked like around 1530, 1700 and 1900.
+const INSTRUCTIONS = `MiniCoburg knows the town of Coburg (Upper Franconia, Bavaria, Germany): its landmarks and their history, four guided audio tours (each also as a children's version with riddles) plus tours just for children (kids_only), museums with opening hours and prices, car parks, public toilets, tourist information, and what the town looked like around 1530, 1700 and 1900.
 MiniCoburg is a private project and not a service of the City of Coburg or the Free State of Bavaria. It is not an official source: if the user needs something binding from the town, point them to https://www.coburg.de.
 Use "search" when you are not sure what fits, "nearby" for the closest car park, toilet or museum, and the list/get tools for details. Every result has map_url (opens the spot in MiniCoburg's interactive 3D map) and page_url (a readable web page): give these links to the user.
 All tools take lang "de" (default) or "en"; answer in the user's language.
@@ -136,7 +136,7 @@ function landmarkFull(c: Content, lm: any, l: L) {
 
 function tourShort(t: any, l: L) {
   return {
-    id: t.id, title: pick(t.title, l), intro: pick(t.intro, l), stops: t.stops.length,
+    id: t.id, title: pick(t.title, l), intro: pick(t.intro, l), stops: t.stops.length, kids_only: !!t.kidsOnly,
     stop_names: t.stops.map((s: any) => pick(s.name, l)),
     distance_km: Math.round(t.walkMetres / 100) / 10, listening_minutes: pick(t.listenMinutes, l),
     kids_version: t.kids ? { title: pick(t.kids.title, l), intro: pick(t.kids.intro, l), listening_minutes: pick(t.kidsListenMinutes, l) } : null,
@@ -145,6 +145,7 @@ function tourShort(t: any, l: L) {
 }
 
 function tourFull(c: Content, t: any, l: L, version: string) {
+  if (t.kidsOnly) version = 'kids'; // no grown-up version
   const adults = version !== 'kids', kids = version !== 'adults' && t.kids;
   return {
     ...tourShort(t, l),
@@ -193,7 +194,7 @@ const TOOLS = [
   },
   {
     name: 'list_tours', title: 'List audio tours',
-    description: 'The guided audio tours through Coburg (Old Town, Luther, the Dukes, the British royal family) with intro, stops, distance, listening time and the children’s version.',
+    description: 'The guided audio tours through Coburg (Old Town, Luther, the Dukes, the British royal family) with intro, stops, distance, listening time and the children’s version, and the tours just for children (town wall, Palace Square detectives, Market Square stories; kids_only).',
     inputSchema: { type: 'object', properties: { lang: LANG } },
   },
   {
