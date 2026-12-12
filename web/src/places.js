@@ -2,7 +2,7 @@
 import { track } from './analytics.js';
 import { t, pick, lang } from './i18n.js';
 import { h, ico, paragraphs, extLink } from './sheet.js';
-import { existsIn } from './timetravel.js';
+import { existsIn, TODAY } from './timetravel.js';
 import { isOpen, formatOh } from './oh.js';
 
 export const ICON = { museum: '🏛', parking: 'P', toilets: 'WC', info: 'i' };
@@ -239,6 +239,14 @@ export function placesView(app) {
       lmChips.append(h('button', { class: 'chip more', 'aria-label': t('lmListBtn'), on: { click: () => app.sheet.show(landmarksView(app)) } }, t('allLandmarks'), ico(' →')));
       rest.append(h('div', { class: 'sec' }, h('h3', { text: t('landmarks') }), lmChips));
       body = rest;
+      // buses live: which line is where right now (opening it shows the buses on the map)
+      if (app.year === TODAY) {
+        const n = app.busCount();
+        rest.append(h('ul', { class: 'list livebus' }, h('li', null, h('button', { on: { click: () => app.openVehicles('bus', true) } },
+          h('span', { class: 'nm' }, ico('🚌'), ' ' + t('busesLive')),
+          n == null ? null : h('span', { class: 'rt', text: t('busesLiveCount', { n }) }),
+          h('span', { class: 'sub', text: t('busesLiveSub') })))));
+      }
       body.append(arrivalSection(app));
       const counts = {};
       for (const p of app.pois) counts[p.c] = (counts[p.c] || 0) + 1;

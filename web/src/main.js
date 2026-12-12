@@ -438,6 +438,9 @@ function flyTo(p, dist, opts = {}) {
 }
 // keep what the camera looks at in the free part of the screen, not behind the open panel
 const sheetEl = document.getElementById('sheet');
+let sheetPressed = false;
+sheetEl.addEventListener('pointerdown', () => { sheetPressed = true; });
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => { sheetPressed = false; });
 const topBars = ['title', 'tools', 'era'].map((id) => document.getElementById(id));
 const dockEl = document.getElementById('dock');
 const viewShift = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -710,6 +713,7 @@ function showTip(ev, info) {
   b.textContent = info.name;
   tip.append(b, ` → ${info.head}`);
   const status = info.live ? statusText(info) + t('rtSuffix') : t('scheduled');
+  if (info.next) tip.append(document.createElement('br'), t(info.atStop ? 'atStop' : 'nextStop', { s: stopName(info.next) }));
   tip.append(document.createElement('br'), [info.agency, status].filter(Boolean).join(' · '));
   tip.style.left = ev.clientX + 14 + 'px';
   tip.style.top = ev.clientY + 14 + 'px';
@@ -745,8 +749,10 @@ document.getElementById('showWeather').addEventListener('change', (e) => {
   try { localStorage.setItem('coburg-weather', e.target.checked ? '1' : '0'); } catch { /* storage unavailable */ }
 });
 // buses and trains run only in the present (the timetable is today's)
+// the bus list (and a bus being followed) shows them even with the switch off
+const vehiclesOpen = () => sheet.stack.some((v) => v.key === 'vehicles');
 function applyTraffic() {
-  const on = document.getElementById('showTraffic').checked && app.year === TODAY;
+  const on = (document.getElementById('showTraffic').checked || vehiclesOpen() || !!follow) && app.year === TODAY;
   if (transit) transit.setVisible(on);
   if (!on) tip.classList.add('hidden');
   if (!on && follow) stopFollow();
@@ -963,12 +969,20 @@ function frame() {
       }
     }
     listTimer -= 0.25;
-    if (listTimer <= 0 && sheet.current && sheet.current.key === 'vehicles') { sheet.render(); listTimer = 2; }
+    // not while a finger or the mouse is down on the list: the tap would land on a replaced button
+    if (listTimer <= 0 && !sheetPressed && sheet.current && sheet.current.key === 'vehicles') { sheet.render(); listTimer = 2; }
     if (Math.random() < 0.02) refreshOffset();
     measureShift();
     measureObstacles();
   }
-  if (transit) transit.update(cs.today, cs.yesterday, cs.sec, rtState === 'live' && isLiveTime());
+  if (transit) {
+    const fresh = transit.fresh;
+    transit.update(cs.today, cs.yesterday, cs.sec, rtState === 'live' && isLiveTime());
+    // the bus list opened with the switch off: fill it now, not with the next refresh
+    if (fresh && !transit.fresh && sheet.current && sheet.current.key === 'vehicles') sheet.render();
+    // the followed bus has its own sign with the destination
+    transit.updateLabels(camera, window.innerHeight, follow && follow.trip);
+  }
   updateFollow(dt);
   if (loc) {
     if (flight && loc.state === 'follow' && loc.hasFix) {
@@ -1019,7 +1033,69 @@ function vehicleItems(mode) {
     .map((a) => ({ a, d: transit.describe(a.mode, a.info) }))
     .sort((x, y) => x.d.name.localeCompare(y.d.name, 'de', { numeric: true }) || x.d.head.localeCompare(y.d.head, 'de'));
 }
+// "Coburg Theaterplatz" → "Theaterplatz": inside the town the town name says nothing
+function stopName(n) {
+  const m = /^Coburg[,\s]+(.+)$/.exec(n || '');
+  return m ? m[1] : n || '';
+}
+function vehicleButton(a, d, extra) {
+  return h('button', {
+    class: follow && follow.trip === a.trip ? 'on' : null,
+    'data-fk': 'veh-' + a.trip.id,
+    title: [d.agency, d.live ? t('realtime') : t('scheduled')].filter(Boolean).join(' · '),
+    on: { click: () => startFollow(a.trip, true) },
+  }, ...extra);
+}
+function rtSource() {
+  const live = rtState === 'live' && isLiveTime();
+  return h('p', { class: 'muted small', style: 'margin:8px 12px 0',
+    text: live ? t('rtTitle', { t: new Date(rtAt).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'de-DE') }) : t('ttTitle') });
+}
+/** Buses live: every bus running now, grouped by line, with destination, next stop and delay */
+function busesView() {
+  return {
+    key: 'vehicles',
+    mode: 'bus',
+    title: () => t('busesLiveTitle', { n: vehicleItems('bus').length }),
+    render(body) {
+      if (app.year !== TODAY) {
+        body.append(h('p', { class: 'sec muted', text: t('busesOnlyToday') }));
+        return;
+      }
+      const items = vehicleItems('bus');
+      // one short line on top: on phones the list opens half high after a tap, the lines should show there
+      body.append(h('p', { class: 'sec small muted', style: 'margin:0', text: t('busesLiveIntro') }));
+      if (!items.length && transit && !transit.fresh) body.append(h('p', { class: 'sec muted', text: t('noBuses') }));
+      const lines = new Map();
+      for (const it of items) {
+        if (!lines.has(it.d.line)) lines.set(it.d.line, []);
+        lines.get(it.d.line).push(it);
+      }
+      for (const [line, list] of lines) {
+        const sec = h('section', { class: 'busline', 'aria-label': t('busLine', { n: line }) });
+        const agencies = [...new Set(list.map((x) => x.d.agency).filter(Boolean))].join(', ');
+        sec.append(h('h3', null,
+          h('span', { class: 'lineno', text: line }), ' ',
+          h('span', { class: 'cnt', text: list.length === 1 ? t('busLineOne') : t('busLineCount', { n: list.length }) }),
+          agencies ? h('span', { class: 'ag', text: agencies }) : null));
+        const ul = h('ul', { class: 'list blist' });
+        for (const { a, d } of list) {
+          ul.append(h('li', null, vehicleButton(a, d, [
+            h('span', { class: 'nm' }, h('span', { class: 'sr-only', text: t('busLine', { n: line }) + ' ' }), ico('→ '), stopName(d.head)),
+            h('span', { class: 'rt' + (d.live && d.delay > 2 ? ' late' : ''), text: statusText(d) }),
+            d.next ? h('span', { class: 'sub', text: t(d.atStop ? 'atStop' : 'nextStop', { s: stopName(d.next) }) }) : null,
+          ])));
+        }
+        sec.append(ul);
+        body.append(sec);
+      }
+      body.append(rtSource());
+      if (!document.getElementById('showTraffic').checked) body.append(h('p', { class: 'muted small', style: 'margin:6px 12px 0', text: t('busesLiveMap') }));
+    },
+  };
+}
 function vehiclesView(mode) {
+  if (mode === 'bus') return busesView();
   return {
     key: 'vehicles',
     mode,
@@ -1029,20 +1105,13 @@ function vehiclesView(mode) {
       const ul = h('ul', { class: 'list vlist' });
       if (!items.length) ul.append(h('li', { class: 'empty', text: t(mode === 'bus' ? 'noBuses' : 'noTrains') }));
       for (const { a, d } of items) {
-        const b = h('button', {
-          class: follow && follow.trip === a.trip ? 'on' : null,
-          title: [d.agency, d.live ? t('realtime') : t('scheduled')].filter(Boolean).join(' · '),
-          on: { click: () => startFollow(a.trip) },
-        },
-        h('span', { class: 'nm', text: d.name }),
-        h('span', { class: 'hd' }, ico('→ '), d.head),
-        h('span', { class: 'rt' + (d.live && d.delay > 2 ? ' late' : ''), text: statusText(d) }));
-        ul.append(h('li', null, b));
+        ul.append(h('li', null, vehicleButton(a, d, [
+          h('span', { class: 'nm', text: d.name }),
+          h('span', { class: 'hd' }, ico('→ '), d.head),
+          h('span', { class: 'rt' + (d.live && d.delay > 2 ? ' late' : ''), text: statusText(d) })])));
       }
       // where the times come from (this used to sit in the title box)
-      const live = rtState === 'live' && isLiveTime();
-      body.append(ul, h('p', { class: 'muted small', style: 'margin:8px 0 0',
-        text: live ? t('rtTitle', { t: new Date(rtAt).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'de-DE') }) : t('ttTitle') }));
+      body.append(ul, rtSource());
     },
   };
 }
@@ -1053,11 +1122,15 @@ function openVehicles(mode, push = false) {
   listTimer = 2;
 }
 
-function startFollow(trip) {
+function startFollow(trip, fromList = false) {
   if (loc && loc.state === 'follow') loc.setState('shown');
   follow = { trip, lost: 0 };
+  // phones: the list folds down to its title bar so the bus is in view (a tap on the bar opens it again)
+  if (fromList && SMALL.matches) sheet.setMini(true);
   const e = transit.active.find((x) => x.trip === trip);
   if (e) flyTo(e.pos, 230);
+  // screen readers: what the map now rides along with
+  if (e && fromList) { const d = transit.describe(e.mode, e.info); sheet.announce(t('following', { name: d.name, head: stopName(d.head), status: statusText(d) })); }
   if (sheet.current && sheet.current.key === 'vehicles') sheet.render();
 }
 function stopFollow() {
@@ -1065,6 +1138,7 @@ function stopFollow() {
   follow = null;
   followEl.classList.add('hidden');
   if (sheet.current && sheet.current.key === 'vehicles') sheet.render();
+  applyTraffic();
 }
 function updateFollow(dt) {
   if (!follow || !transit) return;
@@ -1157,6 +1231,8 @@ const app = {
   toggleCat(c) { if (activeCats.has(c)) activeCats.delete(c); else activeCats.add(c); hints.next(); },
   goTo: (go) => goTo(go),
   openVehicles,
+  // null while unknown (buses hidden, timetable not loaded yet)
+  busCount: () => (transit && transit.visible && !transit.fresh ? vehicleItems('bus').length : null),
   year: TODAY,
   setYear(y) {
     if (y === app.year) return;
@@ -1337,7 +1413,7 @@ function setHash(hash) {
   if (location.hash === want) return;
   try { history.replaceState(null, '', want || location.pathname + location.search); } catch { /* sandboxed */ }
 }
-sheet.onChange(() => { placeMapControls(); measureObstacles(); });
+sheet.onChange(() => { placeMapControls(); measureObstacles(); applyTraffic(); });
 if (window.ResizeObserver) new ResizeObserver(() => placeMapControls()).observe(sheetEl);
 window.addEventListener('resize', placeMapControls);
 // the sheet on phones was pulled up or let down: frame the landmark again in the space left
