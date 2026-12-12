@@ -231,8 +231,8 @@ export function loadContent(dist) {
       name: 'MiniCoburg',
       url: SITE + '/',
       description: {
-        de: 'MiniCoburg ist eine interaktive 3D-Karte der ganzen Stadt Coburg (Oberfranken, Bayern) im Low-Poly-Stil: Wahrzeichen mit Geschichte, Museen, Parkhäuser, Toiletten und Tourist-Information mit Öffnungszeiten, geführte und vorgelesene Rundgänge (auch für Kinder), eine Zeitreise in frühere Jahrhunderte und Busse und Züge nach Fahrplan. Kostenlos, ohne Anmeldung, auf Deutsch und Englisch.',
-        en: 'MiniCoburg is an interactive 3D map of the whole town of Coburg (Upper Franconia, Bavaria) in low-poly style: landmarks with their history, museums, car parks, toilets and tourist information with opening hours, guided walks with narration (also for children), a time travel into earlier centuries, and buses and trains running to the timetable. Free, no sign-up, in German and English.',
+        de: 'MiniCoburg ist eine interaktive 3D-Karte der ganzen Stadt Coburg (Oberfranken, Bayern) im Low-Poly-Stil: Wahrzeichen mit Geschichte, Museen, Parkhäuser, Toiletten und Tourist-Information mit Öffnungszeiten, geführte und vorgelesene Rundgänge, Rätseltouren für Kinder mit Türmer Hannes, Sammelpass und Urkunden, eine Rätselkarte zum Ausdrucken, eine Zeitreise in frühere Jahrhunderte und Busse und Züge live. Kostenlos, ohne Anmeldung, auf Deutsch und Englisch.',
+        en: 'MiniCoburg is an interactive 3D map of the whole town of Coburg (Upper Franconia, Bavaria) in low-poly style: landmarks with their history, museums, car parks, toilets and tourist information with opening hours, guided walks with narration, riddle tours for children with Hannes the watchman, a badge book and certificates, a printable riddle map, a time travel into earlier centuries, and live buses and trains. Free, no sign-up, in German and English.',
       },
       notice: {
         de: 'MiniCoburg ist ein privates Projekt und kein Angebot der Stadt Coburg oder des Freistaats Bayern.',
