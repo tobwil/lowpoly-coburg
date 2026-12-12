@@ -326,8 +326,21 @@ function behindHill(l, now) {
   }
   return (l.occ = occ);
 }
+// the screen edges that are hidden (notch in landscape, window bars): signs keep clear of them
+const safeProbe = document.createElement('div');
+safeProbe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)';
+document.body.append(safeProbe);
+const safe = { l: 0, r: 0, at: -1 };
+function safeEdges() {
+  if (safe.at !== window.innerWidth) {
+    const cs = getComputedStyle(safeProbe);
+    safe.l = parseFloat(cs.paddingLeft) || 0; safe.r = parseFloat(cs.paddingRight) || 0; safe.at = window.innerWidth;
+  }
+  return safe;
+}
 function updateLabels() {
   const w = window.innerWidth, h = window.innerHeight;
+  const se = safeEdges();
   const camDist = camera.position.distanceTo(controls.target);
   const names = showNames();
   const now = performance.now();
@@ -358,7 +371,7 @@ function updateLabels() {
     let x = c.x, dx = 0;
     if (c.l.kind !== 'poi') {
       const half = c.l.w / 2, m = 6;
-      x = Math.min(Math.max(c.x, half + m), w - half - m);
+      x = Math.min(Math.max(c.x, half + m + se.l), w - half - m - se.r);
       dx = THREE.MathUtils.clamp(c.x - x, -(half - 6), half - 6);
       if (Math.abs(c.x - x - dx) > 1) { c.l.el.classList.add('hidden'); continue; } // the building is off screen
     }
@@ -525,6 +538,51 @@ canvas.addEventListener('wheel', () => { orbit(false); framedLm = null; camCtl.h
 
 // Safari's own pinch would zoom the whole page when it starts on the map: the map zooms instead
 for (const ev of ['gesturestart', 'gesturechange']) document.getElementById('map').addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+// iPad/iPhone Safari can stay zoomed into the page (after a small text field, or a pinch on a panel
+// or the start page). The map is then cut off at every edge, and since a pinch on the map moves the
+// map, there is no way back. Touching the map, closing the keyboard, the start page or turning the
+// device sets the page back to its normal size.
+const vpMeta = document.querySelector('meta[name="viewport"]');
+const vpBase = vpMeta ? vpMeta.content : '';
+let unzoomTimer = 0;
+function pageZoomed() {
+  const vv = window.visualViewport;
+  return !!vv && (vv.scale > 1.01 || Math.abs(vv.offsetLeft) > 1 || window.scrollX !== 0 || window.scrollY !== 0);
+}
+function unzoomPage() {
+  if (!pageZoomed()) return;
+  window.scrollTo(0, 0);
+  if (!vpMeta || unzoomTimer) return;
+  // a new maximum scale makes Safari fit the page to the screen again; afterwards pinching is allowed again
+  vpMeta.content = vpBase + ', maximum-scale=1';
+  unzoomTimer = setTimeout(() => { vpMeta.content = vpBase; unzoomTimer = 0; }, 400);
+}
+document.getElementById('map').addEventListener('pointerdown', unzoomPage, { passive: true });
+document.addEventListener('focusout', (e) => {
+  if (e.target.matches && e.target.matches('input, select, textarea')) setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input, select, textarea')) unzoomPage(); }, 300);
+});
+window.addEventListener('orientationchange', () => setTimeout(unzoomPage, 500));
+// ?vp shows what the browser reports about the visible area (for reports like "cut off on the iPad")
+if (new URLSearchParams(location.search).has('vp')) {
+  const box = h('pre', { style: 'position:fixed;z-index:99;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:8px 10px;background:#000c;color:#fff;font:12px/1.4 monospace;pointer-events:none' });
+  document.body.append(box);
+  const probe = h('div', { style: 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)' });
+  document.body.append(probe);
+  const show = () => {
+    const vv = window.visualViewport || {};
+    const cs = getComputedStyle(probe);
+    box.textContent = [
+      `inner ${innerWidth}×${innerHeight}  client ${document.documentElement.clientWidth}×${document.documentElement.clientHeight}`,
+      `screen ${screen.width}×${screen.height}  dpr ${devicePixelRatio}`,
+      `visual ${Math.round(vv.width)}×${Math.round(vv.height)}  scale ${(vv.scale || 0).toFixed(3)}  off ${Math.round(vv.offsetLeft)},${Math.round(vv.offsetTop)}`,
+      `scroll ${scrollX},${scrollY}  safe t${cs.paddingTop} r${cs.paddingRight} b${cs.paddingBottom} l${cs.paddingLeft}`,
+    ].join('\n');
+  };
+  show();
+  window.addEventListener('resize', show);
+  if (window.visualViewport) { visualViewport.addEventListener('resize', show); visualViewport.addEventListener('scroll', show); }
+  setInterval(show, 1000);
+}
 // fingers on the phone: the gestures of the usual map apps (see touch.js)
 const gestures = new TouchGestures({
   el: document.getElementById('map'), canvas, camera, controls,
@@ -1435,6 +1493,7 @@ function setProgress(f) {
 const welcome = new Welcome((go) => {
   startGo = go;
   track('Startseite', { knopf: String(go).startsWith('lm:') ? 'Wahrzeichen' : { map: 'Karte', tours: 'Touren', kids: 'Kinder', time: 'Zeitreise', night: 'Nacht' }[go] || String(go) });
+  unzoomPage(); // a pinch on the start page must not leave the map zoomed in
   if (mapReady) mapShown();
   else loadingEl.focus({ preventScroll: true }); // the loading screen is what is left: let it be read
 });
