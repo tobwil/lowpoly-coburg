@@ -2485,6 +2485,8 @@ def labels(height_at, tops=None, detail_tops=None, walls=None):
                         pitch, o = min(opts, key=lambda po: po[0] + 0.3 * math.radians(abs(po[1])))
                         lab["view"] = round(math.atan2(math.sin(view + math.radians(o)), math.cos(view + math.radians(o))), 3)
                         lab["pitch"] = pitch
+                if name in FRONT_PITCH:
+                    lab["pitch"] = FRONT_PITCH[name]
             if year:
                 lab["from"] = year
             out.append(lab)
@@ -2532,7 +2534,10 @@ FRONT = {
     "Münzmeisterhaus": "Ketschengasse",  # Ketschengasse 7, the half-timbered front with the oriel
     "Marktplatz": (640039.0, 5569260.0),  # from the Stadthaus side across the square to the Rathaus
     "Globe Coburg": (639935.0, 5567985.0),  # the entrance block faces south-south-east (Coburg-Globe-2023-11.jpg)
+    "Naturkundemuseum": (640880.0, 5569478.0),  # from the Hofgarten in the south-east: dome on the left, the town behind (Tobias, 12.12.)
 }
+# Elevation angle (radians) for a few landmarks that look best from lower down than the map's usual 29-43 degrees
+FRONT_PITCH = {"Naturkundemuseum": 0.32}  # over the Hofgarten trees, the town up to the horizon behind
 STREETS = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "pedestrian"}
 
 
