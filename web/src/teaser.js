@@ -1,7 +1,7 @@
-// The film 'Coburger Geschichte to go' in two cuts: a one-minute short (also for social media) and the long
-// version of about 3½ minutes (a camera flight through the model from 1056 to today, St. Mauritius on the
-// Rathaus gable welcomes and says goodbye; Tobias' voice, music by Kevin MacLeod under CC BY 4.0, credited
-// below the transcript, subtitles burnt in).
+// The film 'Coburger Geschichte to go', 2:36: one camera flight through the model while the town grows
+// from 1056 to today, ending with a night flight to the lit Veste (Tobias' voice, music by Kevin MacLeod
+// under CC BY 4.0, credited below the transcript, subtitles burnt in). The short cut was dropped (Tobias,
+// 12.12.); FILMS can take a second cut again, the switch then shows up by itself.
 // Nothing of it loads with the page: only a small poster picture, and the film itself after a tap
 // (preload="none"). Phones and other portrait screens get the 9:16 version, the rest 16:9.
 // The text is there as a transcript too, for screen readers and for anyone who would rather read.
@@ -10,25 +10,18 @@ import { h } from './sheet.js';
 import { track } from './analytics.js';
 
 const DIR = import.meta.env.BASE_URL + 'video/';
+// Each film exists three times, all 540p: AV1 (smallest), HEVC (Apple devices without AV1) and H.264,
+// which every browser plays and which the share link points to. The browser takes the first it can play.
+const CODECS = [
+  ['.av1.mp4', 'video/mp4; codecs="av01.0.04M.08, mp4a.40.2"'],
+  ['.hevc.mp4', 'video/mp4; codecs="hvc1.1.6.L90.B0, mp4a.40.2"'],
+  ['.mp4', 'video/mp4'],
+];
 export const FILMS = {
-  kurz: {
-    dur: '1:00',
-    wide: { src: DIR + 'minicoburg-teaser-quer.mp4', poster: DIR + 'teaser-quer.webp', w: 1280, h: 720 },
-    tall: { src: DIR + 'minicoburg-teaser-hoch.mp4', poster: DIR + 'teaser-hoch.webp', w: 720, h: 1280 },
-    // what the voice says (German; the film is German only)
-    spoken: [
-      'Coburg, vor fast tausend Jahren.',
-      'Auf dem Berg die Veste, unten wächst die Stadt.',
-      '1530 wohnt Luther auf der Veste. 1632 hält sie Wallenstein stand.',
-      'Prinz Albert heiratet Queen Victoria. Und seit 1920 ist Coburg bayerisch.',
-      'Heute: Bratwurst, Samba und das neue Globe.',
-      'MiniCoburg. Coburgs Geschichte in 3D.',
-    ],
-  },
   lang: {
     dur: '2:36',
-    wide: { src: DIR + 'minicoburg-geschichte-quer.mp4', poster: DIR + 'geschichte-quer.webp', w: 1280, h: 720 },
-    tall: { src: DIR + 'minicoburg-geschichte-hoch.mp4', poster: DIR + 'geschichte-hoch.webp', w: 720, h: 1280 },
+    wide: { src: DIR + 'minicoburg-geschichte-quer.mp4', poster: DIR + 'geschichte-quer.webp', w: 960, h: 540 },
+    tall: { src: DIR + 'minicoburg-geschichte-hoch.mp4', poster: DIR + 'geschichte-hoch.webp', w: 540, h: 960 },
     spoken: [
       'Coburg, vor fast tausend Jahren.',
       '1056 steht der Name zum ersten Mal in einer Urkunde. Ein paar Höfe an der Itz, mehr ist hier noch nicht.',
@@ -50,23 +43,24 @@ export const FILMS = {
 
 const portrait = () => !!(window.matchMedia && window.matchMedia('(max-aspect-ratio: 4/5)').matches);
 /** the file of a cut for this screen */
-export const teaserFile = (cut = 'kurz') => (portrait() ? FILMS[cut].tall : FILMS[cut].wide);
+export const teaserFile = (cut = 'lang') => (portrait() ? FILMS[cut].tall : FILMS[cut].wide);
 /** absolute link to a film, for sharing */
-export const teaserUrl = (base, cut = 'kurz') => new URL(teaserFile(cut).src, base || location.href).href;
+export const teaserUrl = (base, cut = 'lang') => new URL(teaserFile(cut).src, base || location.href).href;
 
 /**
- * Poster with a play button and a switch between the short and the long cut; a tap on the poster puts the
+ * Poster with a play button (and a switch when there is more than one cut); a tap on the poster puts the
  * film in its place and starts it (with sound: the tap allows it).
  * opts.where: where it sits, for the statistics ('Startseite', 'Über'); opts.cls: extra class
  */
 export function teaserBlock(opts = {}) {
-  let cut = opts.cut || 'kurz';
+  let cut = opts.cut || 'lang';
   const box = h('div', { class: 'teaser' + (portrait() ? ' tall' : '') + (opts.cls ? ' ' + opts.cls : '') });
   const stage = h('div', { class: 'tstage' });
   const spoken = h('p', { lang: 'de' });
   const tabs = {};
   const pick = h('div', { class: 'tpick', role: 'group', 'aria-label': t('tvCut') });
-  for (const c of ['kurz', 'lang']) {
+  const cuts = Object.keys(FILMS);
+  for (const c of cuts.length > 1 ? cuts : []) {
     tabs[c] = h('button', { type: 'button', class: 'tcut', text: `${t(c === 'kurz' ? 'tvShort' : 'tvLong')} · ${FILMS[c].dur}` });
     tabs[c].addEventListener('click', () => { if (cut !== c) { cut = c; show(); track('Video-Fassung', { fassung: c, wo: opts.where || '' }); } });
     pick.append(tabs[c]);
@@ -84,7 +78,7 @@ export function teaserBlock(opts = {}) {
       const v = h('video', { controls: true, playsinline: true, preload: 'none', poster: f.poster, width: String(f.w), height: String(f.h),
         'aria-label': t('tvLabel') });
       v.setAttribute('playsinline', '');
-      v.append(h('source', { src: f.src, type: 'video/mp4' }));
+      for (const [ext, type] of CODECS) v.append(h('source', { src: f.src.replace(/\.mp4$/, ext), type }));
       // a panel that is redrawn or closed drops the element: then the film stops too
       v.addEventListener('timeupdate', () => { if (!v.isConnected) v.pause(); });
       play.replaceWith(v);
@@ -100,7 +94,7 @@ export function teaserBlock(opts = {}) {
     spoken,
     lang === 'de' ? null : h('p', { class: 'muted small', text: t('tvGerman') }),
     h('p', { class: 'muted small', text: t('tvMusic') }));
-  box.append(pick, stage, text);
+  box.append(...(cuts.length > 1 ? [pick] : []), stage, text);
   show();
   return box;
 }
