@@ -60,15 +60,15 @@
   "voice": "tobias_pitch"
  },
  "altstadt-05-de": {
-  "duration": 34.4,
-  "file": "altstadt-05-de-eb98030167.mp3",
-  "hash": "eb98030167",
+  "duration": 33.9,
+  "file": "altstadt-05-de-23f9dacd1a.mp3",
+  "hash": "23f9dacd1a",
   "voice": "tobias_pitch"
  },
  "altstadt-05-en": {
-  "duration": 31.8,
-  "file": "altstadt-05-en-8672cc7699.mp3",
-  "hash": "8672cc7699",
+  "duration": 30.8,
+  "file": "altstadt-05-en-8969317459.mp3",
+  "hash": "8969317459",
   "voice": "tobias_pitch"
  },
  "altstadt-06-de": {
@@ -192,15 +192,15 @@
   "voice": "tobias_pitch"
  },
  "altstadt-k05-de": {
-  "duration": 27.4,
-  "file": "altstadt-k05-de-e513fd375b.mp3",
-  "hash": "e513fd375b",
+  "duration": 27.2,
+  "file": "altstadt-k05-de-611f69eac6.mp3",
+  "hash": "611f69eac6",
   "voice": "tobias_pitch"
  },
  "altstadt-k05-en": {
-  "duration": 27.8,
-  "file": "altstadt-k05-en-0f443b1d34.mp3",
-  "hash": "0f443b1d34",
+  "duration": 28.3,
+  "file": "altstadt-k05-en-00297b497b.mp3",
+  "hash": "00297b497b",
   "voice": "tobias_pitch"
  },
  "altstadt-k06-de": {
@@ -588,15 +588,15 @@
   "voice": "tobias_pitch"
  },
  "lm-gymnasium-casimirianum-de": {
-  "duration": 29.1,
-  "file": "lm-gymnasium-casimirianum-de-68b73e530c.mp3",
-  "hash": "68b73e530c",
+  "duration": 29.9,
+  "file": "lm-gymnasium-casimirianum-de-5e616e0c15.mp3",
+  "hash": "5e616e0c15",
   "voice": "tobias_pitch"
  },
  "lm-gymnasium-casimirianum-en": {
-  "duration": 29.3,
-  "file": "lm-gymnasium-casimirianum-en-30270a8586.mp3",
-  "hash": "30270a8586",
+  "duration": 29.0,
+  "file": "lm-gymnasium-casimirianum-en-84ca642d45.mp3",
+  "hash": "84ca642d45",
   "voice": "tobias_pitch"
  },
  "lm-hahntor-de": {
@@ -708,15 +708,15 @@
   "voice": "tobias_pitch"
  },
  "lm-marktplatz-de": {
-  "duration": 32.8,
-  "file": "lm-marktplatz-de-cdf863707c.mp3",
-  "hash": "cdf863707c",
+  "duration": 32.4,
+  "file": "lm-marktplatz-de-c987544257.mp3",
+  "hash": "c987544257",
   "voice": "tobias_pitch"
  },
  "lm-marktplatz-en": {
-  "duration": 31.8,
-  "file": "lm-marktplatz-en-5e00411518.mp3",
-  "hash": "5e00411518",
+  "duration": 29.9,
+  "file": "lm-marktplatz-en-fdc1573b38.mp3",
+  "hash": "fdc1573b38",
   "voice": "tobias_pitch"
  },
  "lm-marstall-de": {
@@ -793,14 +793,14 @@
  },
  "lm-salvatorkirche-de": {
   "duration": 34.3,
-  "file": "lm-salvatorkirche-de-e158364283.mp3",
-  "hash": "e158364283",
+  "file": "lm-salvatorkirche-de-d1a134c57a.mp3",
+  "hash": "d1a134c57a",
   "voice": "tobias_pitch"
  },
  "lm-salvatorkirche-en": {
-  "duration": 33.3,
-  "file": "lm-salvatorkirche-en-26ec7d41b4.mp3",
-  "hash": "26ec7d41b4",
+  "duration": 33.0,
+  "file": "lm-salvatorkirche-en-1573439d67.mp3",
+  "hash": "1573439d67",
   "voice": "tobias_pitch"
  },
  "lm-schloss-callenberg-de": {
@@ -876,15 +876,15 @@
   "voice": "tobias_pitch"
  },
  "lm-st-moriz-de": {
-  "duration": 45.8,
-  "file": "lm-st-moriz-de-0e36eae9eb.mp3",
-  "hash": "0e36eae9eb",
+  "duration": 47.1,
+  "file": "lm-st-moriz-de-d2087246e1.mp3",
+  "hash": "d2087246e1",
   "voice": "tobias_pitch"
  },
  "lm-st-moriz-en": {
-  "duration": 45.5,
-  "file": "lm-st-moriz-en-3f79b74fee.mp3",
-  "hash": "3f79b74fee",
+  "duration": 45.1,
+  "file": "lm-st-moriz-en-8d72cc5992.mp3",
+  "hash": "8d72cc5992",
   "voice": "tobias_pitch"
  },
  "lm-stadthaus-de": {
@@ -948,15 +948,15 @@
   "voice": "tobias_pitch"
  },
  "luther-01-de": {
-  "duration": 30.5,
-  "file": "luther-01-de-614da91846.mp3",
-  "hash": "614da91846",
+  "duration": 30.1,
+  "file": "luther-01-de-3b227182ac.mp3",
+  "hash": "3b227182ac",
   "voice": "tobias_pitch"
  },
  "luther-01-en": {
-  "duration": 26.4,
-  "file": "luther-01-en-f55593b9ed.mp3",
-  "hash": "f55593b9ed",
+  "duration": 26.1,
+  "file": "luther-01-en-e59ad69176.mp3",
+  "hash": "e59ad69176",
   "voice": "tobias_pitch"
  },
  "luther-02-de": {
@@ -1008,15 +1008,15 @@
   "voice": "tobias_pitch"
  },
  "luther-k01-de": {
-  "duration": 28.9,
-  "file": "luther-k01-de-34f3e024e1.mp3",
-  "hash": "34f3e024e1",
+  "duration": 28.3,
+  "file": "luther-k01-de-0c9dc76bdc.mp3",
+  "hash": "0c9dc76bdc",
   "voice": "tobias_pitch"
  },
  "luther-k01-en": {
-  "duration": 28.2,
-  "file": "luther-k01-en-42a340449c.mp3",
-  "hash": "42a340449c",
+  "duration": 29.2,
+  "file": "luther-k01-en-a3691df89a.mp3",
+  "hash": "a3691df89a",
   "voice": "tobias_pitch"
  },
  "luther-k02-de": {
