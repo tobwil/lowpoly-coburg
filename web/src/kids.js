@@ -242,6 +242,10 @@ function printCert(tour, name) {
   const url = certCanvas(tour, name.trim()).toDataURL('image/png');
   const w = window.open('', '_blank');
   if (!w) return downloadCert(tour, name, true);
-  w.document.write(`<!doctype html><title>${t('certTitle')}</title><style>@page{size:A4 landscape;margin:10mm}body{margin:0}img{width:100%}</style><img src="${url}" onload="setTimeout(()=>print(),50)">`);
+  w.document.write(`<!doctype html><title>${t('certTitle')}</title><style>@page{size:A4 landscape;margin:10mm}body{margin:0}img{width:100%}</style><img src="${url}">`);
   w.document.close();
+  // print once the picture is there; set from here, not as onload="…" in the page, which the Content-Security-Policy blocks
+  const img = w.document.querySelector('img');
+  const go = () => setTimeout(() => w.print(), 50);
+  if (img.complete) go(); else img.addEventListener('load', go, { once: true });
 }

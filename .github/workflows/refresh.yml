@@ -8,6 +8,10 @@ on:
     - cron: '23 2 * * *' # 03:23 MEZ / 04:23 MESZ
   workflow_dispatch:
 
+# the job only reads the repository (the deploy goes to Netlify with its own token)
+permissions:
+  contents: read
+
 concurrency:
   group: refresh
   cancel-in-progress: false
@@ -18,8 +22,8 @@ jobs:
     timeout-minutes: 45
     env:
       TZ: Europe/Berlin
-      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      # the Netlify token is only handed to the deploy step below, not to pip/npm installs and the pipeline
+      HAS_NETLIFY_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -70,5 +74,9 @@ jobs:
         working-directory: web
 
       - name: Auf Netlify veröffentlichen
-        if: env.NETLIFY_AUTH_TOKEN != ''
-        run: npx --yes netlify-cli@latest deploy --prod --dir web/dist --functions web/netlify/functions --message "Daten $(date +%F)"
+        if: env.HAS_NETLIFY_TOKEN == 'true'
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        # a fixed version, not @latest: a new release cannot change what runs with the token unnoticed
+        run: npx --yes netlify-cli@27.29.0 deploy --prod --dir web/dist --functions web/netlify/functions --message "Daten $(date +%F)"

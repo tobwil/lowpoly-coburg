@@ -1,15 +1,22 @@
 /**
  * GET /api/weather – current weather in Coburg from Open-Meteo (https://open-meteo.com, CC BY 4.0).
- * Cached for 10 minutes in the shared CDN cache, so Open-Meteo sees one request per 10 minutes.
+ * Cached for 10 minutes in the shared CDN cache, so Open-Meteo sees one request per 10 minutes (a query string is
+ * redirected away, so it cannot skip the cache).
  */
 import type { Config } from '@netlify/functions';
+
+/** A query string (?x=1) would get its own CDN cache entry and run the function again: send it to the plain address. */
+const plainAddress = (url: URL) =>
+  new Response(null, { status: 301, headers: { Location: url.pathname, 'Cache-Control': 'public, max-age=86400', 'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=86400' } });
 
 const URL_ =
   'https://api.open-meteo.com/v1/forecast?latitude=50.258&longitude=10.964' +
   '&current=temperature_2m,weather_code,cloud_cover,precipitation,rain,showers,snowfall,wind_speed_10m,wind_direction_10m,is_day' +
   '&timezone=Europe%2FBerlin';
 
-export default async () => {
+export default async (req: Request) => {
+  const url = new URL(req.url);
+  if (url.search) return plainAddress(url);
   try {
     const res = await fetch(URL_, { headers: { 'User-Agent': 'lowpoly-coburg (https://github.com/tobwil/lowpoly-coburg)' } });
     if (!res.ok) throw new Error(`Open-Meteo: HTTP ${res.status}`);

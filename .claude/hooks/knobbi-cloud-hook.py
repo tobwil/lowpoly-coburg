@@ -10,7 +10,9 @@ is ignored and it always exits 0 without output.
 Environment:
   KNOBBI_NTFY_TOPIC   topic name (required); use a long random name
   KNOBBI_NTFY_SERVER  default https://ntfy.sh
-  KNOBBI_NTFY_TOKEN   optional access token for a protected topic
+  KNOBBI_NTFY_TOKEN   access token for a protected topic. Without it the topic is public on ntfy.sh (anyone who
+                      knows its name can read along), so only the event and the session name are sent, not the
+                      text of Claude's last answer, notifications or commands.
 """
 
 import json
@@ -36,15 +38,17 @@ def main():
         return
     name = payload.get("session_title") or os.path.basename(payload.get("cwd") or "") or "Claude"
     data = {"knobbi": 1, "event": event, "session": payload.get("session_id", ""), "name": clip(name, 40)}
+    token = os.environ.get("KNOBBI_NTFY_TOKEN")
+    texts = bool(token)  # public topic without a token: no texts (see KNOBBI_NTFY_TOKEN above)
     if event == "Stop":
-        data["text"] = clip(payload.get("last_assistant_message"), 300)
+        data["text"] = clip(payload.get("last_assistant_message"), 300) if texts else ""
     elif event == "Notification":
-        data["message"] = clip(payload.get("message"), 200)
+        data["message"] = clip(payload.get("message"), 200) if texts else ""
         data["ntype"] = payload.get("notification_type", "")
     elif event == "PermissionRequest":
         tool_input = payload.get("tool_input") or {}
         data["tool"] = payload.get("tool_name", "")
-        data["detail"] = clip(tool_input.get("command") or tool_input.get("file_path") or "", 200)
+        data["detail"] = clip(tool_input.get("command") or tool_input.get("file_path") or "", 200) if texts else ""
     elif event == "UserPromptSubmit":
         data["text"] = ""  # prompts stay private
     body = {"topic": topic, "title": f"Claude · {data['name']}", "message": json.dumps(data, ensure_ascii=False),
@@ -52,7 +56,7 @@ def main():
     server = os.environ.get("KNOBBI_NTFY_SERVER", "https://ntfy.sh").rstrip("/")
     req = urllib.request.Request(server + "/", data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "User-Agent": "knobbi-cloud-hook"})
-    if token := os.environ.get("KNOBBI_NTFY_TOKEN"):
+    if token:
         req.add_header("Authorization", f"Bearer {token}")
     urllib.request.urlopen(req, timeout=5).close()
 

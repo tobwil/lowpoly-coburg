@@ -11,6 +11,10 @@
  * - The narration recordings are Tobias's own voice and not under the content licence (LICENSE-CONTENT.md): tools
  *   give a link to listen, one stop at a time, together with that notice, and nothing for bulk download.
  * - Privacy: no logging of what is asked; Netlify sees the request like any page request (datenschutz.html).
+ * - Abuse limits (the site runs on Netlify's free plan, which pauses the whole site once the monthly allowance is used
+ *   up): requests over 16 KB are refused, search text and names are cut to a few words, normalised texts are cached,
+ *   and Netlify limits each IP address to 200 requests a minute (429
+ *   above that; generous, because AI assistants often call from shared server addresses).
  */
 import type { Config } from '@netlify/functions';
 
@@ -18,6 +22,10 @@ const MODERN = ['2026-07-28'];
 const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const SERVER = { name: 'de.minicoburg/mcp', title: 'MiniCoburg', version: '1.0.0' };
 const TTL = 60 * 60 * 1000;
+const MAX_BODY = 16 * 1024; // bytes: the largest real request (tools/call with a query) is well under 1 KB
+const MAX_QUERY = 200; // characters of a search text
+const MAX_WORDS = 12; // words of a search text that are looked for
+const MAX_NAME = 100; // characters of an id or name
 
 const INSTRUCTIONS = `MiniCoburg knows the town of Coburg (Upper Franconia, Bavaria, Germany): its landmarks and their history, four guided audio tours (each also as a children's version with riddles), museums with opening hours and prices, car parks, public toilets, tourist information, and what the town looked like around 1530, 1700 and 1900.
 Use "search" when you are not sure what fits, "nearby" for the closest car park, toilet or museum, and the list/get tools for details. Every result has map_url (opens the spot in MiniCoburg's interactive 3D map) and page_url (a readable web page): give these links to the user.
@@ -35,15 +43,30 @@ async function content(origin: string): Promise<Content> {
   const res = await fetch(origin + '/data/content.json');
   if (!res.ok) throw new Error(`content.json: HTTP ${res.status}`);
   cache = { at: Date.now(), data: await res.json() };
+  normCache.clear();
   return cache.data;
 }
 
 const pick = (v: any, l: L) => (v && typeof v === 'object' && ('de' in v || 'en' in v) ? v[l] ?? v.de : v);
-const norm = (s: string) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+const normRaw = (s: string) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
   .replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
+// the texts of content.json are normalised once per data version, not once per search word
+const normCache = new Map<string, string>();
+function norm(s: string) {
+  const k = String(s || '');
+  let v = normCache.get(k);
+  if (v === undefined) {
+    v = normRaw(k);
+    if (normCache.size > 20000) normCache.clear();
+    normCache.set(k, v);
+  }
+  return v;
+}
+/** an argument from the caller as a short string (error messages repeat it, searches use it) */
+const arg = (v: any, max = MAX_NAME) => String(v ?? '').slice(0, max);
 // "Schloß Ehrenburg", "ehrenburg", "schloss-ehrenburg" → the same id
 function find<T extends { id: string }>(list: T[], q: string, names: (x: T) => string[]): T | null {
-  const k = norm(q);
+  const k = normRaw(arg(q));
   if (!k) return null;
   return list.find((x) => norm(x.id) === k)
     || list.find((x) => names(x).some((n) => norm(n) === k))
@@ -211,7 +234,7 @@ const TOOLS = [
 class ToolError extends Error {}
 
 function search(c: Content, query: string, l: L, limit: number) {
-  const words = norm(query).split(' ').filter((w) => w.length > 1);
+  const words = [...new Set(normRaw(query).split(' ').filter((w) => w.length > 1))].slice(0, MAX_WORDS);
   if (!words.length) throw new ToolError('Empty query.');
   const hits: { score: number; r: any }[] = [];
   const score = (fields: [string, number][]) => {
@@ -250,7 +273,7 @@ function nearby(c: Content, args: any, l: L) {
   let origin: any = null;
   if (args.landmark) {
     const lm = find(c.landmarks, args.landmark, (x: any) => [x.name.de, x.name.en]);
-    if (!lm) throw new ToolError(`Unknown landmark "${args.landmark}". Use list_landmarks for the ids.`);
+    if (!lm) throw new ToolError(`Unknown landmark "${arg(args.landmark)}". Use list_landmarks for the ids.`);
     from = [lm.lat, lm.lon]; origin = { landmark: lm.id, name: pick(lm.name, l) };
   } else if (Number.isFinite(args.lat) && Number.isFinite(args.lon)) {
     from = [args.lat, args.lon]; origin = { lat: args.lat, lon: args.lon };
@@ -275,17 +298,17 @@ function callTool(c: Content, name: string, args: any) {
   const l: L = args && args.lang === 'en' ? 'en' : 'de';
   args = args || {};
   switch (name) {
-    case 'search': return search(c, String(args.query || ''), l, Math.min(Math.max(Number(args.limit) || 8, 1), 25));
+    case 'search': return search(c, arg(args.query, MAX_QUERY), l, Math.min(Math.max(Number(args.limit) || 8, 1), 25));
     case 'list_landmarks': return { landmarks: c.landmarks.map((x: any) => landmarkShort(x, l)) };
     case 'get_landmark': {
       const lm = find(c.landmarks, String(args.id || ''), (x: any) => [x.name.de, x.name.en]);
-      if (!lm) throw new ToolError(`Unknown landmark "${args.id}". Use list_landmarks or search.`);
+      if (!lm) throw new ToolError(`Unknown landmark "${arg(args.id)}". Use list_landmarks or search.`);
       return landmarkFull(c, lm, l);
     }
     case 'list_tours': return { tours: c.tours.map((x: any) => tourShort(x, l)), audio_notice: pick(c.site.license.audio, l) };
     case 'get_tour': {
       const t = find(c.tours, String(args.id || ''), (x: any) => [x.title.de, x.title.en, x.kids ? x.kids.title.de : '', x.kids ? x.kids.title.en : '']);
-      if (!t) throw new ToolError(`Unknown tour "${args.id}". Tours: ${c.tours.map((x: any) => x.id).join(', ')}.`);
+      if (!t) throw new ToolError(`Unknown tour "${arg(args.id)}". Tours: ${c.tours.map((x: any) => x.id).join(', ')}.`);
       return tourFull(c, t, l, ['adults', 'kids', 'both'].includes(args.version) ? args.version : 'adults');
     }
     case 'list_places': {
@@ -294,7 +317,7 @@ function callTool(c: Content, name: string, args: any) {
     }
     case 'get_place': {
       const p = find(c.places, String(args.id || ''), (x: any) => [x.name.de]);
-      if (!p) throw new ToolError(`Unknown place "${args.id}". Use list_places or search.`);
+      if (!p) throw new ToolError(`Unknown place "${arg(args.id)}". Use list_places or search.`);
       return placeOut(c, p, l);
     }
     case 'nearby': return nearby(c, args, l);
@@ -356,8 +379,13 @@ export default async (req: Request) => {
     { status: 405, headers: { Allow: 'POST, OPTIONS', 'Content-Type': html ? 'text/html; charset=utf-8' : 'text/plain; charset=utf-8', ...CORS } });
   }
 
+  if (Number(req.headers.get('content-length') || 0) > MAX_BODY) return json(rpcError(null, -32600, 'Request too large'), 413);
   let msg: any;
-  try { msg = await req.json(); } catch { return json(rpcError(null, -32700, 'Parse error'), 400); }
+  try {
+    const text = await req.text();
+    if (text.length > MAX_BODY) return json(rpcError(null, -32600, 'Request too large'), 413);
+    msg = JSON.parse(text);
+  } catch { return json(rpcError(null, -32700, 'Parse error'), 400); }
   if (Array.isArray(msg) || !msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0') return json(rpcError(msg && msg.id, -32600, 'Invalid Request: send one JSON-RPC 2.0 message per POST'), 400);
   if (!('method' in msg)) return new Response(null, { status: 202, headers: CORS }); // a response from the client: nothing to do
   const isNotification = !('id' in msg);
@@ -413,7 +441,7 @@ export default async (req: Request) => {
     case 'prompts/list': return json({ jsonrpc: '2.0', id, result: cacheable({ prompts: [] }) });
     case 'tools/call': {
       const name = String(params.name || '');
-      if (!TOOLS.some((t) => t.name === name)) return json(rpcError(id, -32602, `Unknown tool: ${name}`));
+      if (!TOOLS.some((t) => t.name === name)) return json(rpcError(id, -32602, `Unknown tool: ${arg(name)}`));
       try {
         const data = await content(origin);
         const out = callTool(data, name, params.arguments || {});
@@ -424,8 +452,12 @@ export default async (req: Request) => {
       }
     }
     default:
-      return json(rpcError(id, -32601, `Method not found: ${method}`), modern ? 404 : 200);
+      return json(rpcError(id, -32601, `Method not found: ${arg(method)}`), modern ? 404 : 200);
   }
 };
 
-export const config: Config = { path: ['/mcp', '/mcp/server-card'] };
+export const config: Config = {
+  path: ['/mcp', '/mcp/server-card'],
+  // literal values: Netlify reads this config without running the code. One of the two code-based rules the free plan allows (the other is /api/realtime)
+  rateLimit: { windowLimit: 200, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};
