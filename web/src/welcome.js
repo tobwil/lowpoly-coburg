@@ -251,6 +251,7 @@ export class Welcome {
         h('button', { class: 'btn primary wopen', on: { click: () => this.go('map') } }, t('wOpen'), h('span', { 'aria-hidden': 'true', text: ' →' })),
         h('p', { class: 'wstate', id: 'wState', text: this.stateText() })),
       h('footer', { class: 'wfoot' },
+        h('p', { class: 'wnotoff', text: t('notOfficial') }),
         t('credit') + ': Bayer. Vermessungsverwaltung · OpenStreetMap · gtfs.de · ',
         h('a', { href: 'impressum.html', text: t('imprint') }), ' · ',
         h('a', { href: 'datenschutz.html', text: t('privacyPolicy') }))));
