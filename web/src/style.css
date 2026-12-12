@@ -263,6 +263,24 @@ button.resume:hover { background: var(--accent); color: var(--paper); }
 .badgegrid .have .slot .nm { color: var(--ink); font-weight: bold; }
 .badgegrid input, .sec input[type="text"] { font: inherit; }
 .sec input[type="text"] { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 2px solid var(--ink); background: var(--paper); }
+.badgegrid .slot .site { position: absolute; top: 2px; right: 4px; font-size: 13px; }
+.riddle .won .stamp { color: #4f7a43; }
+.sec .tag { display: inline-block; margin-bottom: 4px; padding: 1px 6px; font-size: 11px; font-weight: bold; background: #fff4d6; border: 1px solid var(--ink); }
+/* collector's pass: one row per kids tour, then the special certificates */
+.passsum { font-size: 15px; }
+.passlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.passrow { width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 2px dashed var(--muted); background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.passlist .done .passrow { border: 2px solid var(--ink); background: #fff4d6; box-shadow: 2px 2px 0 var(--ink); }
+.passrow .ico { font-size: 26px; line-height: 1; width: 32px; text-align: center; flex: none; }
+.passrow .nm { flex: 1; min-width: 0; display: grid; gap: 4px; font-size: 13px; }
+.passrow .bar { display: block; height: 6px; background: var(--paper2); border: 1px solid var(--line); }
+.passrow .bar i { display: block; height: 100%; background: #4f7a43; }
+.passrow .cnt { flex: none; font-size: 13px; font-weight: bold; white-space: nowrap; }
+.tier { display: flex; gap: 10px; align-items: flex-start; padding: 8px; margin-top: 6px; border: 2px dashed var(--muted); }
+.tier.won { border: 2px solid var(--ink); background: #fff4d6; box-shadow: 2px 2px 0 var(--ink); }
+.tier .ico { font-size: 30px; line-height: 1; flex: none; }
+.tier .tx { flex: 1; min-width: 0; }
+.tier .actions { flex-wrap: wrap; }
 
 /* share */
 .sharebox { display: flex; gap: 6px; }

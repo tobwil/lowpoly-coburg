@@ -174,12 +174,13 @@ export function loadContent(dist) {
     const secs = (l, kids) => stops.reduce((n, s) => n + ((kids ? s.kids && s.kids.audio : s.audio)?.[l]?.seconds || 0), 0);
     const tour = {
       id: t.id,
+      kidsOnly: t.only === 'kids', // a tour only for children: title, intro and stop texts are the kids version
       title: { de: t.de.title, en: t.en.title },
       intro: { de: clean(t.de.intro), en: clean(t.en.intro) },
       kids: t.kids ? { title: { de: t.kids.de.title, en: t.kids.en.title }, intro: { de: clean(t.kids.de.intro), en: clean(t.kids.en.intro) } } : null,
       stops,
       walkMetres: pathLength(t.path),
-      listenMinutes: { de: Math.round(secs('de') / 60), en: Math.round(secs('en') / 60) },
+      listenMinutes: { de: Math.round(secs('de', t.only === 'kids') / 60), en: Math.round(secs('en', t.only === 'kids') / 60) },
       kidsListenMinutes: { de: Math.round(secs('de', true) / 60), en: Math.round(secs('en', true) / 60) },
       start: stops[0] && stops[0].landmark ? stops[0].landmark : null,
       image: image('tour-' + t.id),

@@ -1,5 +1,5 @@
 {
- "_about": "Kinderfassung der Touren (8 bis 11 Jahre), erzählt von Türmer Hannes vom Spitaltor (erfundene Figur). Pro Station: kurzer Text, ein Rätsel mit drei Antworten (ok = Index der richtigen), Tipp und Abzeichen. Stationen in derselben Reihenfolge wie in tours.json. Nur Fakten aus den Stationstexten verwenden.",
+ "_about": "Kinderfassung der Touren (8 bis 11 Jahre), erzählt von Türmer Hannes vom Spitaltor (erfundene Figur). Pro Station: kurzer Text, ein Rätsel mit drei Antworten (ok = Index der richtigen), Tipp und Abzeichen. Stationen in derselben Reihenfolge wie in tours.json. Nur Fakten aus den Stationstexten verwenden. Touren mit \"only\": \"kids\" gibt es nur als Kindertour (keine Erwachsenenfassung in tours.json); ihre Fakten stammen aus landmark_texts.json. \"year\": Epoche, in die die Karte während der Tour wechselt. \"d\": Kameraabstand pro Station.",
  "tours": {
   "altstadt": {
    "de": {
@@ -939,6 +939,642 @@
      }
     }
    ]
+  },
+  "mauer": {
+   "only": "kids",
+   "year": 1700,
+   "de": {
+    "title": "Mit Hannes rund um die Stadtmauer",
+    "intro": "Türmer Hannes zeigt dir, wo früher die Stadtmauer mit ihren Toren, Türmen und dem Wassergraben stand. Die Karte reist dabei in die Zeit um 1700 zurück. Acht Stationen, acht Rätsel, acht Abzeichen."
+   },
+   "en": {
+    "title": "Around the Town Wall with Hannes",
+    "intro": "Hannes the watchman shows you where the town wall once stood, with its gates, towers and moat. The map travels back to around 1700. Eight stops, eight riddles, eight badges."
+   },
+   "stops": [
+    {
+     "lm": "Spitaltor",
+     "icon": "🧱",
+     "ok": 0,
+     "de": {
+      "text": "Hallo, ich bin Hannes, der Türmer vom Spitaltor! Heute gehen wir einmal rund um die alte Stadtmauer. Schau auf die Karte: Sie zeigt Coburg jetzt so, wie es vor etwa 300 Jahren aussah. Damals lag um die ganze Altstadt eine dicke Mauer, fast so rund wie ein Kreis. Davor floss ein Wassergraben. Hinein kam man nur durch die Tore. Mein Spitaltor bewachte den Norden. Hier führte die Straße hinaus nach Erfurt. Heute stehen nur noch drei Tore.",
+      "q": "Was lag früher direkt vor der Stadtmauer?",
+      "a": [
+       "Ein Wassergraben",
+       "Ein Erdwall mit Hecken",
+       "Ein breiter Weg für Ritter"
+      ],
+      "hint": "Hannes hat erzählt, was vor der Mauer floss.",
+      "badge": "Mauerstein"
+     },
+     "en": {
+      "text": "Hello, I'm Hannes, the watchman of the Spitaltor! Today we'll walk all the way round the old town wall. Look at the map: it now shows Coburg as it looked about 300 years ago. Back then a thick wall ran round the whole old town, almost as round as a circle. In front of it was a moat full of water. The only way in was through the gates. My Spitaltor guarded the north. The road to Erfurt went out here. Today only three gates are left.",
+      "q": "What lay right in front of the town wall?",
+      "a": [
+       "A moat full of water",
+       "A bank of earth with hedges",
+       "A wide road for knights"
+      ],
+      "hint": "Hannes told you what flowed in front of the wall.",
+      "badge": "Wall Stone"
+     },
+     "d": 220
+    },
+    {
+     "lm": "Steintor",
+     "icon": "🪣",
+     "ok": 1,
+     "de": {
+      "text": "Wir stehen am Steintor. Siehst du es? Nein? Kein Wunder! Von diesem Tor ist heute gar nichts mehr übrig. Aber in der Karte steht es wieder, direkt neben dem Schloss Ehrenburg. Hier ging es nach Osten aus der Stadt hinaus. Früher trug das Tor einen spitzen Helm mit kleinen Ecktürmchen. Dann brach ein Feuer aus. Danach bekam es eine runde, geschwungene Kuppel. Vor fast 200 Jahren wurde es abgerissen, zusammen mit den Häusern daneben.",
+      "q": "Was bekam das Steintor nach dem Feuer auf den Turm?",
+      "a": [
+       "Einen spitzen Helm",
+       "Eine geschwungene Kuppel",
+       "Ein flaches Dach mit Zinnen"
+      ],
+      "hint": "Schau dir das Tor in der Karte genau an. So sah es nach dem Feuer aus.",
+      "badge": "Löscheimer"
+     },
+     "en": {
+      "text": "We're standing at the Steintor. Can you see it? No? No wonder! Nothing at all is left of this gate today. But on the map it is standing again, right next to Ehrenburg Palace. This was the way out of town to the east. At first the gate had a pointed spire with little corner turrets. Then a fire broke out. After that it got a round, curved dome. Almost 200 years ago it was pulled down, together with the houses next to it.",
+      "q": "What did the Steintor get on top after the fire?",
+      "a": [
+       "A pointed spire",
+       "A curved dome",
+       "A flat roof with battlements"
+      ],
+      "hint": "Look closely at the gate on the map. That is how it looked after the fire.",
+      "badge": "Fire Bucket"
+     },
+     "d": 200
+    },
+    {
+     "lm": "Bärenturm",
+     "icon": "🐻",
+     "ok": 0,
+     "de": {
+      "text": "Das hier ist die Südostecke der alten Stadtmauer. Hier stand ein starker, runder Turm: der Bärenturm. Was für ein Name! Stell dir einen Bären vor, der hier Wache hält. Oben war der Turm achteckig, mit einer geschwungenen Kuppel. Und weißt du was? Ein Stück von ihm gibt es heute noch! Es versteckt sich in einem Garten hinter der Gymnasiumsgasse, so hoch, wie die Mauer früher war. Die Mauer daneben wurde vor fast 200 Jahren abgebrochen.",
+      "q": "Wo kann man heute noch ein Stück vom Bärenturm finden?",
+      "a": [
+       "In einem Garten hinter der Gymnasiumsgasse",
+       "Im Museum auf der Veste",
+       "Unter dem Marktplatz"
+      ],
+      "hint": "Es ist ganz in der Nähe, draußen unter freiem Himmel.",
+      "badge": "Bärentatze"
+     },
+     "en": {
+      "text": "This is the south-east corner of the old town wall. A strong, round tower stood here: the Bear Tower. What a name! Imagine a bear keeping watch here. At the top the tower had eight sides and a curved dome. And guess what? A piece of it is still here today! It is hiding in a garden behind Gymnasiumsgasse, as high as the wall used to be. The wall next to it was pulled down almost 200 years ago.",
+      "q": "Where can you still find a piece of the Bear Tower today?",
+      "a": [
+       "In a garden behind Gymnasiumsgasse",
+       "In the museum up at the fortress",
+       "Under the Market Square"
+      ],
+      "hint": "It is very close by, outside in the open air.",
+      "badge": "Bear Paw"
+     },
+     "d": 200
+    },
+    {
+     "lm": "Ketschentor",
+     "icon": "🛡️",
+     "ok": 2,
+     "de": {
+      "text": "Jetzt sind wir am Ketschentor. Wusstest du, dass Coburg im Süden zwei Mauern hatte? Eine innere um die Altstadt und eine äußere um die Ketschenvorstadt. Das Ketschentor gehörte zur äußeren Mauer. Und es war besonders gut geschützt: Davor stand noch ein Vortor mit zwei eigenen Türmen. Wer mit seinem Wagen nach Nürnberg wollte, musste hier hindurch. Gleich gehen wir die Ketschengasse hinauf zum inneren Tor. Wie viele Tore ein Händler wohl passieren musste?",
+      "q": "Was schützte das Ketschentor zusätzlich?",
+      "a": [
+       "Ein Graben voller Dornen",
+       "Eine zweite Mauer aus Holz",
+       "Ein Vortor mit zwei Türmen"
+      ],
+      "hint": "Hör noch einmal hin: Was stand noch vor dem Tor?",
+      "badge": "Torschild"
+     },
+     "en": {
+      "text": "Now we're at the Ketschentor. Did you know that Coburg had two walls in the south? An inner one round the old town and an outer one round the Ketschen suburb. The Ketschentor belonged to the outer wall. And it was extra well protected: in front of it stood a fore-gate with two towers of its own. Anyone driving a cart to Nuremberg had to pass through here. Next we'll walk up Ketschengasse to the inner gate. How many gates did a trader have to pass, I wonder?",
+      "q": "What gave the Ketschentor extra protection?",
+      "a": [
+       "A ditch full of thorns",
+       "A second wall made of wood",
+       "A fore-gate with two towers"
+      ],
+      "hint": "Listen again: what else stood in front of the gate?",
+      "badge": "Gate Shield"
+     },
+     "d": 220
+    },
+    {
+     "lm": "Inneres Ketschentor",
+     "icon": "⛓️",
+     "ok": 1,
+     "de": {
+      "text": "Hier am Albertsplatz stand einmal das prächtigste Tor von ganz Coburg: das innere Ketschentor. In der Karte siehst du es wieder. Vor dem Tor lag der Wassergraben. Darüber führte eine Zugbrücke! Rechts und links davon standen zwei runde Türme. Oben waren sie mit einem Gang verbunden. So kamen die Wächter von einem Turm zum anderen, ohne hinunterzusteigen. Vor über 230 Jahren wurde das Tor abgerissen. Nur das äußere Ketschentor steht noch.",
+      "q": "Wie kamen die Wächter oben von einem Turm zum anderen?",
+      "a": [
+       "Über eine Strickleiter",
+       "Durch einen Gang zwischen den Türmen",
+       "Mit einem Korb an einem Seil"
+      ],
+      "hint": "Schau in der Karte genau hin, was die beiden Türme oben verbindet.",
+      "badge": "Zugbrücke"
+     },
+     "en": {
+      "text": "Here at Albertsplatz once stood the grandest gate in all of Coburg: the inner Ketschentor. On the map you can see it again. In front of the gate lay the moat. A drawbridge went across it! On the left and right stood two round towers. At the top they were joined by a passage. That way the guards could get from one tower to the other without climbing down. The gate was pulled down more than 230 years ago. Only the outer Ketschentor is still standing.",
+      "q": "How did the guards get from one tower to the other up at the top?",
+      "a": [
+       "Over a rope ladder",
+       "Through a passage between the towers",
+       "In a basket on a rope"
+      ],
+      "hint": "Look closely on the map at what joins the two towers at the top.",
+      "badge": "Drawbridge"
+     },
+     "d": 200
+    },
+    {
+     "lm": "Kiliansturm",
+     "icon": "🐑",
+     "ok": 0,
+     "de": {
+      "text": "Am Ernstplatz machte die Stadtmauer einen Bogen ganz weit nach Westen. Genau an dieser Spitze stand ein runder, starker Turm: der Kiliansturm. Später bekam er noch einen zweiten Namen: Hirtenturm. Und jetzt schau mal genau hin! Das Haus Ernstplatz 3 hat vorne eine runde Ecke. Die steht auf dem alten Turm! Sein Erdgeschoss ist nämlich bis heute erhalten. So steckt ein Stück Stadtmauer mitten in einem Wohnhaus. Gut versteckt, oder?",
+      "q": "Woran erkennst du heute noch, wo der Kiliansturm stand?",
+      "a": [
+       "An einer runden Hausecke",
+       "An einem hohen Holzpfahl",
+       "An einer alten Kanone"
+      ],
+      "hint": "Hannes hat dir ein Haus mit einer besonderen Form gezeigt.",
+      "badge": "Hirtenstab"
+     },
+     "en": {
+      "text": "At Ernstplatz the town wall bent out a long way to the west. Right at that point stood a strong, round tower: the Kilian Tower. Later it got a second name too: the Shepherds' Tower. And now look closely! The house at Ernstplatz 3 has a round corner at the front. It stands on the old tower! Its ground floor has survived to this day. So a piece of the town wall is hiding inside a house. Well hidden, isn't it?",
+      "q": "How can you still tell today where the Kilian Tower stood?",
+      "a": [
+       "By a round corner of a house",
+       "By a tall wooden post",
+       "By an old cannon"
+      ],
+      "hint": "Hannes showed you a house with a special shape.",
+      "badge": "Shepherd's Crook"
+     },
+     "d": 200
+    },
+    {
+     "lm": "Judentor",
+     "icon": "🌊",
+     "ok": 1,
+     "de": {
+      "text": "Jetzt sind wir am Judentor. Es ist wohl das älteste der drei Tore, die heute noch stehen, fast 800 Jahre alt. Seinen Namen hat es von den jüdischen Familien, die früher davor lebten. Hier endete die Stadt im Westen. Und zwar genau dort, wo das Hochwasser der Itz aufhörte. Die Itz ist der Fluss, der durch Coburg fließt. Hinter dem Tor ging es über die Judenbrücke. Weiter draußen gab es sogar noch ein äußeres Judentor. Such es in der Karte!",
+      "q": "Warum endete die Stadt genau hier?",
+      "a": [
+       "Hier war der Boden am weichsten",
+       "Hier hörte das Hochwasser der Itz auf",
+       "Hier stand ein uralter Baum"
+      ],
+      "hint": "Denk an den Fluss. Was passiert, wenn er zu viel Wasser hat?",
+      "badge": "Flusswelle"
+     },
+     "en": {
+      "text": "Now we're at the Judentor, the Jews' Gate. It is probably the oldest of the three gates still standing, almost 800 years old. It is named after the Jewish families who once lived in front of it. This is where the town ended in the west. Exactly where the floods of the river Itz stopped. The Itz is the river that flows through Coburg. Behind the gate a bridge led across it. Further out there was even an outer Jews' Gate. Look for it on the map!",
+      "q": "Why did the town end exactly here?",
+      "a": [
+       "The ground was softest here",
+       "This is where the floods of the Itz stopped",
+       "A very old tree stood here"
+      ],
+      "hint": "Think of the river. What happens when it has too much water?",
+      "badge": "River Wave"
+     },
+     "d": 200
+    },
+    {
+     "lm": "Stadtmauer",
+     "icon": "🗼",
+     "ok": 2,
+     "de": {
+      "text": "Fast geschafft! Hier lief die Stadtmauer entlang. Sie war bis zu acht Meter hoch, so hoch wie ein Haus mit drei Stockwerken. Und fast zwei Meter dick! Vor gut 200 Jahren wurde sie abgerissen, und die Gräben wurden mit Erde gefüllt. Aber die Mauer hat uns ein Geheimnis hinterlassen: Manche Straßen heißen bis heute Mauer, Kleine Mauer oder Grabengasse. Danke, dass du mit mir die ganze Runde gegangen bist! Jetzt kennst du meine Stadtmauer.",
+      "q": "Woran erkennst du heute noch, wo die Mauer war?",
+      "a": [
+       "An Laternen in Turmform",
+       "An alten Kanonenkugeln in den Wänden",
+       "An Straßennamen wie Grabengasse"
+      ],
+      "hint": "Hör dir noch einmal an, welches Geheimnis die Mauer hinterlassen hat.",
+      "badge": "Ehren-Türmerin/Ehren-Türmer"
+     },
+     "en": {
+      "text": "Nearly done! The town wall ran along here. It was up to eight metres high, as high as a house with three floors. And almost two metres thick! A little over 200 years ago it was pulled down, and the moats were filled with earth. But the wall left us a secret: some streets are still called Mauer, which means wall, or Kleine Mauer, or Grabengasse, which means moat lane. Thank you for walking all the way round with me! Now you know my town wall.",
+      "q": "How can you still tell today where the wall was?",
+      "a": [
+       "By lamp posts shaped like towers",
+       "By old cannonballs in the walls",
+       "By street names like Grabengasse"
+      ],
+      "hint": "Listen again to the secret the wall left behind.",
+      "badge": "Honorary Watchman"
+     },
+     "d": 260
+    }
+   ]
+  },
+  "schlossplatz": {
+   "only": "kids",
+   "de": {
+    "title": "Die Schlossplatz-Detektive",
+    "intro": "Türmer Hannes schickt dich auf Spurensuche rund um den Schlossplatz: ein Haus, das größer wurde, ein Pferdekopf aus Stein und eine Sternwarte, die keine wurde. Eine kurze Runde, sechs Rätsel, sechs Abzeichen."
+   },
+   "en": {
+    "title": "The Palace Square Detectives",
+    "intro": "Hannes the watchman sends you looking for clues around Schlossplatz: a house that grew, a horse's head made of stone and an observatory that never was. A short walk, six riddles, six badges."
+   },
+   "stops": [
+    {
+     "lm": "Landestheater",
+     "icon": "🔍",
+     "ok": 0,
+     "de": {
+      "text": "Hallo, ich bin Hannes, der Türmer vom Spitaltor! Heute bist du Detektiv. Am Schlossplatz verstecken sich viele Spuren aus der Zeit der Herzöge. Wir fangen am Landestheater an. Drinnen gibt es Platz für 480 Leute. Aber gerade wird hier nicht gespielt! Das Haus ist fast 200 Jahre alt und wird seit 2023 erneuert. So lange sind die Schauspieler, Sänger und Tänzer umgezogen, in ein rundes Theater aus Holz: das Globe. Detektive, aufgepasst!",
+      "q": "Wo wird gespielt, solange das Landestheater erneuert wird?",
+      "a": [
+       "Im Globe, einem runden Holztheater",
+       "Im Rathaus am Markt",
+       "Oben auf der Veste"
+      ],
+      "hint": "Hör noch einmal hin: Das Ersatz-Theater hat eine besondere Form.",
+      "badge": "Detektiv-Lupe"
+     },
+     "en": {
+      "text": "Hello, I'm Hannes, the watchman of the Spitaltor! Today you are a detective. Around Schlossplatz there are lots of clues from the time of the dukes. We'll start at the Landestheater, the town's theatre. Inside there is room for 480 people. But right now there are no shows here! The building is almost 200 years old and has been renewed since 2023. Meanwhile the actors, singers and dancers have moved into a round theatre made of wood: the Globe. Detectives, pay attention!",
+      "q": "Where are the shows while the Landestheater is being renewed?",
+      "a": [
+       "In the Globe, a round wooden theatre",
+       "In the town hall on the Market Square",
+       "Up at the fortress"
+      ],
+      "hint": "Listen again: the stand-in theatre has a special shape.",
+      "badge": "Detective's Magnifier"
+     },
+     "d": 220
+    },
+    {
+     "lm": "Palais Edinburgh",
+     "icon": "📏",
+     "ok": 0,
+     "de": {
+      "text": "Genau gegenüber vom Schloss Ehrenburg steht ein vornehmes Haus: das Palais Edinburgh. Ein Freiherr ließ es vor etwa 180 Jahren bauen. Dann kaufte es ein Prinz aus England: Prinz Alfred, ein Sohn von Königin Victoria. Er ließ es umbauen und ein ganzes Stockwerk obendrauf setzen! Danach wohnten hier Gäste des Hofes und der Prinz selbst. Heute arbeitet hier die Industrie- und Handelskammer. Detektiv-Aufgabe: Zähl die Stockwerke von heute. Wie viele waren es wohl am Anfang?",
+      "q": "Wie viele Stockwerke hatte das Palais, bevor Prinz Alfred es kaufte?",
+      "a": [
+       "Zwei",
+       "Drei",
+       "Vier"
+      ],
+      "hint": "Zähl die Stockwerke von heute und denk an das, was der Prinz obendrauf setzen ließ.",
+      "badge": "Zollstock"
+     },
+     "en": {
+      "text": "Right opposite Ehrenburg Palace stands a grand house: the Palais Edinburgh. A baron had it built about 180 years ago. Then a prince from England bought it: Prince Alfred, a son of Queen Victoria. He had it rebuilt and a whole extra floor put on top! After that, guests of the court lived here, and the prince himself. Today the chamber of commerce works here. Detective task: count the floors you see today. How many were there at the start?",
+      "q": "How many floors did the palace have before Prince Alfred bought it?",
+      "a": [
+       "Two",
+       "Three",
+       "Four"
+      ],
+      "hint": "Count today's floors and think of what the prince had put on top.",
+      "badge": "Folding Ruler"
+     },
+     "d": 200
+    },
+    {
+     "lm": "Arkaden",
+     "icon": "💂",
+     "ok": 2,
+     "de": {
+      "text": "Jetzt stehen wir vor den Arkaden. So nennt man eine Reihe von Bögen. Dahinter beginnt der Hofgarten. Die Arkaden sind fast 200 Jahre alt. Beim Bauen hat man sogar Teile von einem älteren Haus wiederverwendet: dem Ballhaus der Herzöge. Im Mittelteil war bis vor gut 100 Jahren die Hauptwache. Hier hatten die Soldaten der Schlosswache ihren Platz. Sie passten auf das Schloss auf. Später wurde daraus ein Ort, der an Soldaten erinnert, die im Krieg gestorben sind.",
+      "q": "Wer hatte früher im Mittelteil der Arkaden seinen Platz?",
+      "a": [
+       "Die Gärtner des Hofgartens",
+       "Die Musiker des Theaters",
+       "Die Schlosswache"
+      ],
+      "hint": "Diese Leute trugen eine Uniform.",
+      "badge": "Wachhelm"
+     },
+     "en": {
+      "text": "Now we're standing in front of the Arkaden, the arcades. That is what you call a row of arches. Behind them the Hofgarten park begins. The arcades are almost 200 years old. When they were built, parts of an older house were even used again: the dukes' ball house. Until a little over 100 years ago the main guardhouse was in the middle part. This is where the soldiers of the palace guard had their place. They kept watch over the palace. Later it became a place that remembers soldiers who died in the war.",
+      "q": "Who used to have their place in the middle of the arcades?",
+      "a": [
+       "The gardeners of the park",
+       "The musicians of the theatre",
+       "The palace guard"
+      ],
+      "hint": "These people wore a uniform.",
+      "badge": "Guard's Helmet"
+     },
+     "d": 200
+    },
+    {
+     "lm": "Marstall",
+     "icon": "🐴",
+     "ok": 1,
+     "de": {
+      "text": "Weißt du, was ein Marstall ist? Das ist ein großer Stall für die Pferde und Kutschen eines Herzogs. Hier, gleich neben dem Schloss Ehrenburg, standen sie. Wenn der Herzog ausfahren wollte, wurden hier die Pferde vor die Kutsche gespannt. Am Ende des Marstalls gab es früher sogar eine Reitbahn. Die wurde abgerissen. An ihrer Stelle baute man etwas Neues, und das ist unser nächstes Ziel. Detektive, folgt der Spur der Pferde!",
+      "q": "Was ist ein Marstall?",
+      "a": [
+       "Eine Werkstatt für Rüstungen",
+       "Ein Stall für Pferde und Kutschen",
+       "Ein Lager für Heu und Holz"
+      ],
+      "hint": "Hör dir noch einmal den Anfang an.",
+      "badge": "Hufeisen"
+     },
+     "en": {
+      "text": "Do you know what a Marstall is? It is a big stable for a duke's horses and carriages. This is where they were kept, right next to Ehrenburg Palace. When the duke wanted to go out, the horses were harnessed to the carriage here. At the end of the Marstall there used to be a riding ring. It was pulled down. Something new was built in its place, and that is where we're going next. Detectives, follow the horses' trail!",
+      "q": "What is a Marstall?",
+      "a": [
+       "A workshop for armour",
+       "A stable for horses and carriages",
+       "A store for hay and wood"
+      ],
+      "hint": "Listen to the beginning again.",
+      "badge": "Horseshoe"
+     },
+     "d": 220
+    },
+    {
+     "lm": "Reithalle",
+     "icon": "🐎",
+     "ok": 2,
+     "de": {
+      "text": "Hier ist die Reithalle. In ihr konnte man auch bei Regen reiten. Herzog Ernst der Zweite ließ sie vor über 170 Jahren bauen, dort, wo früher die alte Reitbahn war. Jetzt brauche ich deine Detektiv-Augen! An der Wand ist ein Tierkopf aus Stein. Und oben siehst du zwei kleine Türmchen mit Zinnen, wie bei einer Burg. Tafeln an der Wand erinnern an große Feste von Turnern und Sängern. Heute gehört die Reithalle zum Theater.",
+      "q": "Welches Tier siehst du als Steinkopf an der Reithalle?",
+      "a": [
+       "Einen Löwen",
+       "Einen Hirsch",
+       "Ein Pferd"
+      ],
+      "hint": "Denk daran, wofür die Halle gebaut wurde.",
+      "badge": "Pferdekopf"
+     },
+     "en": {
+      "text": "Here is the Reithalle, the riding hall. In here you could ride even when it rained. Duke Ernst the Second had it built more than 170 years ago, where the old riding ring used to be. Now I need your detective eyes! There is an animal's head made of stone on the wall. And at the top you can see two little turrets with battlements, like on a castle. Plaques on the wall remember big festivals of gymnasts and singers. Today the riding hall belongs to the theatre.",
+      "q": "Which animal's head made of stone can you see on the riding hall?",
+      "a": [
+       "A lion",
+       "A stag",
+       "A horse"
+      ],
+      "hint": "Think of what the hall was built for.",
+      "badge": "Horse's Head"
+     },
+     "d": 200
+    },
+    {
+     "lm": "Naturkundemuseum",
+     "icon": "🕵️",
+     "ok": 1,
+     "de": {
+      "text": "Letzte Spur! Wir sind durch den Hofgarten hinaufgestiegen, bis zum Naturkunde-Museum. Drinnen gibt es Schätze aus der Natur, gesammelt von zwei Brüdern: Prinz Albert und Herzog Ernst dem Zweiten. Das Haus ist über 110 Jahre alt. Damals war es eines der größten Naturkunde-Museen in ganz Deutschland. Schau mal nach oben auf die Kuppel! Dort sollte eigentlich eine Sternwarte hinein. Super, du hast alle Spuren gefunden! Danke, dass du mein Detektiv warst!",
+      "q": "Wofür war die Kuppel des Museums eigentlich gedacht?",
+      "a": [
+       "Als Glockenturm",
+       "Als Sternwarte",
+       "Als Taubenschlag"
+      ],
+      "hint": "Hannes hat gesagt, was eigentlich in die Kuppel hineinsollte.",
+      "badge": "Meisterdetektivin/Meisterdetektiv"
+     },
+     "en": {
+      "text": "Last clue! We have climbed up through the Hofgarten park to the natural history museum. Inside there are treasures from nature, collected by two brothers: Prince Albert and Duke Ernst the Second. The building is more than 110 years old. Back then it was one of the biggest natural history museums in all of Germany. Look up at the dome! An observatory for watching the stars was meant to go in there. Great, you've found every clue! Thank you for being my detective!",
+      "q": "What was the museum's dome really meant for?",
+      "a": [
+       "A bell tower",
+       "An observatory",
+       "A pigeon loft"
+      ],
+      "hint": "Hannes said what was meant to go into the dome.",
+      "badge": "Master Detective"
+     },
+     "d": 260
+    }
+   ]
+  },
+  "markt": {
+   "only": "kids",
+   "de": {
+    "title": "Gurken-Alex und die Marktgeschichten",
+    "intro": "Türmer Hannes erzählt dir Geschichten rund um den Markt: von einem Baumeister mit eigenem Bild, einer Kirche, die nach Süden zeigt, und einem Mann mit Eimern voller Gurken. Sechs Stationen, sechs Rätsel, sechs Abzeichen."
+   },
+   "en": {
+    "title": "Gherkin Alex and the Market Square Stories",
+    "intro": "Hannes the watchman tells you stories from around the Market Square: a builder with his own portrait, a church that points south, and a man with buckets full of gherkins. Six stops, six riddles, six badges."
+   },
+   "stops": [
+    {
+     "lm": "Stadthaus",
+     "icon": "🏠",
+     "ok": 2,
+     "de": {
+      "text": "Hallo, ich bin Hannes, der Türmer vom Spitaltor! Heute erzähle ich dir Geschichten rund um den Markt. Wir stehen vor dem Stadthaus. Es ist über 400 Jahre alt. Ein Herzog ließ es bauen, damit seine Beamten hier arbeiten konnten. Schau dir die beiden Ecken an: Dort hängen kleine Erker am Haus, wie Türmchen. Und oben auf dem Dach sitzen verzierte Giebel, wie kleine Häuschen. Wie viele sind es? Zähl genau!",
+      "q": "Wie viele verzierte Giebel sitzen auf dem Dach des Stadthauses?",
+      "a": [
+       "Zwei",
+       "Vier",
+       "Drei"
+      ],
+      "hint": "Zähl nur die großen Giebel auf dem Dach, nicht die Erker an den Ecken.",
+      "badge": "Dachgiebel"
+     },
+     "en": {
+      "text": "Hello, I'm Hannes, the watchman of the Spitaltor! Today I'll tell you stories from around the Market Square. We're standing in front of the Stadthaus. It is more than 400 years old. A duke had it built so that his officials could work here. Look at the two corners: little bay windows hang on the house there, like small towers. And up on the roof sit decorated gables, like little houses. How many are there? Count carefully!",
+      "q": "How many decorated gables sit on the roof of the Stadthaus?",
+      "a": [
+       "Two",
+       "Four",
+       "Three"
+      ],
+      "hint": "Only count the big gables on the roof, not the bay windows at the corners.",
+      "badge": "Roof Gable"
+     },
+     "d": 200
+    },
+    {
+     "lm": "Rathaus",
+     "icon": "🔨",
+     "ok": 0,
+     "de": {
+      "text": "Gegenüber steht das Rathaus. Früher war es auch ein Kaufhaus. Hier verkauften Handwerker und Händler ihre Waren. Vor fast 450 Jahren baute ein Baumeister namens Hans Schlachter einen neuen Teil an, bis hinüber zur Ketschengasse. Und an einem Erker ist sein Bild zu sehen! Ein Baumeister, der selbst an seinem Haus hängt. Ganz oben auf dem Dach siehst du ein offenes Türmchen mit einer Kuppel. So etwas nennt man Laterne.",
+      "q": "Wessen Bild ist am Erker des Rathauses zu sehen?",
+      "a": [
+       "Das Bild des Baumeisters",
+       "Das Bild eines Herzogs",
+       "Das Bild eines Bürgermeisters"
+      ],
+      "hint": "Hör noch einmal: Wer hat diesen Teil des Rathauses gebaut?",
+      "badge": "Baumeister-Hammer"
+     },
+     "en": {
+      "text": "Opposite stands the town hall. It used to be a market hall as well. Craftsmen and traders sold their goods here. Almost 450 years ago a master builder called Hans Schlachter added a new part, reaching across to Ketschengasse. And on one of the bay windows you can see his portrait! A builder who hangs on his own house. Right at the top of the roof you can see an open little tower with a dome. That is called a lantern.",
+      "q": "Whose portrait can you see on the town hall's bay window?",
+      "a": [
+       "The master builder's",
+       "A duke's",
+       "A mayor's"
+      ],
+      "hint": "Listen again: who built this part of the town hall?",
+      "badge": "Builder's Hammer"
+     },
+     "d": 200
+    },
+    {
+     "lm": "Münzmeisterhaus",
+     "icon": "📝",
+     "ok": 1,
+     "de": {
+      "text": "Jetzt sind wir in der Ketschengasse, am Münzmeisterhaus. Es ist fast 600 Jahre alt. Gebaut wurde es für den Münzmeister. Der stellte Geld her, also Münzen. Oben siehst du Fachwerk aus Holzbalken. Es war eines der ersten Häuser in Coburg, bei denen man jedes Stockwerk für sich gezimmert hat, eins auf das andere, wie Bauklötze. Und vor mehr als 100 Jahren saßen hier drinnen Kinder an ihren Pulten. Was meinst du, was hier damals war?",
+      "q": "Was war im Münzmeisterhaus vor mehr als 100 Jahren untergebracht?",
+      "a": [
+       "Eine Bäckerei",
+       "Eine Schule",
+       "Ein Gefängnis"
+      ],
+      "hint": "Denk an die Kinder an ihren Pulten.",
+      "badge": "Schiefertafel"
+     },
+     "en": {
+      "text": "Now we're in Ketschengasse, at the Mint Master's House. It is almost 600 years old. It was built for the mint master. He made money, that is, coins. Up top you can see a timber frame made of wooden beams. It was one of the first houses in Coburg where each floor was built on its own, one on top of the other, like building blocks. And more than 100 years ago, children sat at their desks in here. What do you think was here back then?",
+      "q": "What was in the Mint Master's House more than 100 years ago?",
+      "a": [
+       "A bakery",
+       "A school",
+       "A prison"
+      ],
+      "hint": "Think of the children at their desks.",
+      "badge": "Slate Board"
+     },
+     "d": 200
+    },
+    {
+     "lm": "Salvatorkirche",
+     "icon": "🧭",
+     "ok": 2,
+     "de": {
+      "text": "Hier ist es ganz still. Früher war dieser Park ein Friedhof. Vorher wurden die Toten bei St. Moriz begraben. Vor über 500 Jahren legte man dann hier einen neuen Friedhof an. Viel später kam diese Kirche dazu. Und jetzt ein Rätsel für Kompass-Profis: Fast alle alten Kirchen zeigen mit ihrem Altar nach Osten, dorthin, wo die Sonne aufgeht. Diese hier nicht! Hier war nämlich zu wenig Platz. Alte Grabplatten erinnern bis heute an den Friedhof.",
+      "q": "In welche Richtung zeigt die Salvatorkirche?",
+      "a": [
+       "Nach Osten",
+       "Nach Westen",
+       "Nach Süden"
+      ],
+      "hint": "Nicht dahin, wo die Sonne aufgeht. Denk an die Mittagssonne.",
+      "badge": "Kompassnadel"
+     },
+     "en": {
+      "text": "It's very quiet here. This park used to be a graveyard. Before that, people were buried at St. Moriz. More than 500 years ago a new graveyard was laid out here. Much later this church was built beside it. And now a riddle for compass experts: almost all old churches point their altar to the east, where the sun rises. Not this one! There wasn't enough room here. Old gravestones still remind us of the graveyard today.",
+      "q": "Which way does the Salvator Church point?",
+      "a": [
+       "East",
+       "West",
+       "South"
+      ],
+      "hint": "Not to where the sun rises. Think of the sun at midday.",
+      "badge": "Compass Needle"
+     },
+     "d": 220
+    },
+    {
+     "lm": "St. Moriz",
+     "icon": "🪶",
+     "ok": 0,
+     "de": {
+      "text": "Jetzt stehen wir vor St. Moriz, der ältesten Kirche der Stadt. Siehst du die zwei Türme? Der höhere hat oben eine Türmerstube. Da wohnte ein Kollege von mir! Der andere Turm wurde nie fertig. Er heißt Rabenturm. Der hintere Teil der Kirche, der Chor, ist mehr als 600 Jahre alt. Und im Boden stecken sogar noch die Grundmauern einer noch älteren Kirche. Stell dir vor, wie viele Türmer hier schon die Treppen hinaufgestiegen sind!",
+      "q": "Wie heißt der Turm von St. Moriz, der nie fertig wurde?",
+      "a": [
+       "Rabenturm",
+       "Krähenturm",
+       "Eulenturm"
+      ],
+      "hint": "Der Vogel ist schwarz und noch größer als eine Krähe.",
+      "badge": "Rabenfeder"
+     },
+     "en": {
+      "text": "Now we're standing in front of St. Moriz, the oldest church in town. Can you see the two towers? The taller one has a watchman's room at the top. A colleague of mine lived there! The other tower was never finished. It is called the Raven Tower. The back part of the church, the choir, is more than 600 years old. And in the ground there are even the foundations of an even older church. Imagine how many watchmen have climbed the stairs here!",
+      "q": "What is the name of the St. Moriz tower that was never finished?",
+      "a": [
+       "Raven Tower",
+       "Crow Tower",
+       "Owl Tower"
+      ],
+      "hint": "The bird is black and even bigger than a crow.",
+      "badge": "Raven Feather"
+     },
+     "d": 220
+    },
+    {
+     "lm": "Gurken-Alex-Brunnen",
+     "icon": "🥒",
+     "ok": 1,
+     "de": {
+      "text": "Zum Schluss zeige ich dir einen kleinen Brunnen. Siehst du den Mann aus Bronze mit seinem Eimer? Das ist der Gurken-Alex. Eigentlich hieß er Alexander Otto. Er zog mit Eimern voller eingelegter Gurken über die Feste und verkaufte sie. Bald kannte ihn die ganze Stadt. Viele Leute spendeten Geld für diesen Brunnen. Und im Sockel ist etwas versteckt: die Zeitung vom Tag, an dem der Brunnen eingeweiht wurde. Danke fürs Mitkommen! Jetzt kennst du meine Stadt richtig gut.",
+      "q": "Was liegt im Sockel des Gurken-Alex-Brunnens versteckt?",
+      "a": [
+       "Eine Gurke aus Gold",
+       "Die Zeitung vom Einweihungstag",
+       "Ein Schlüssel zur Stadt"
+      ],
+      "hint": "Hör noch einmal hin: Es ist etwas aus Papier.",
+      "badge": "Stadtkennerin/Stadtkenner"
+     },
+     "en": {
+      "text": "To finish, I'll show you a little fountain. Can you see the bronze man with his bucket? That is Gherkin Alex. His real name was Alexander Otto. He went round the town's festivals with buckets full of pickled gherkins and sold them. Soon the whole town knew him. Lots of people gave money for this fountain. And something is hidden in its base: the newspaper from the day the fountain was opened. Thank you for coming along! Now you really know my town.",
+      "q": "What is hidden in the base of the Gherkin Alex fountain?",
+      "a": [
+       "A golden gherkin",
+       "The newspaper from its opening day",
+       "A key to the town"
+      ],
+      "hint": "Listen again: it is made of paper.",
+      "badge": "Town Expert"
+     },
+     "d": 160
+    }
+   ]
+  }
+ },
+ "certs": {
+  "_about": "Sonder-Urkunden über alle Kindertouren: Stufe nach Zahl der fertigen Touren (alle Abzeichen einer Tour); Glückwunsch von Hannes, vertont (tts.py, Schlüssel hannes-<stufe>-<lang>).",
+  "bronze": {
+   "n": 2,
+   "de": {
+    "title": "Bronze-Türmer",
+    "say": "Hannes hier! Du hast schon zwei Touren mit mir geschafft, mit allen Abzeichen. Dafür bekommst du die Bronze-Urkunde. Weiter so, es warten noch mehr Rätsel auf dich!"
+   },
+   "en": {
+    "title": "Bronze Watchman",
+    "say": "Hannes here! You have finished two tours with me, with every badge. That earns you the bronze certificate. Keep going, there are more riddles waiting for you!"
+   }
+  },
+  "silber": {
+   "n": 4,
+   "de": {
+    "title": "Silber-Türmer",
+    "say": "Hannes hier! Vier Touren, alle Abzeichen! Du kennst Coburg schon richtig gut. Hier ist deine Silber-Urkunde. Schaffst du auch noch den Rest?"
+   },
+   "en": {
+    "title": "Silver Watchman",
+    "say": "Hannes here! Four tours, every badge! You already know Coburg really well. Here is your silver certificate. Can you do the rest as well?"
+   }
+  },
+  "gold": {
+   "n": "alle",
+   "de": {
+    "title": "Meister-Türmer",
+    "say": "Hannes hier! Unglaublich, du hast alle Touren geschafft und jedes Abzeichen gesammelt. Damit gehörst du zu den Meister-Türmern von Coburg! Von meinem Turm aus winke ich dir zu."
+   },
+   "en": {
+    "title": "Master Watchman",
+    "say": "Hannes here! Amazing, you have finished every tour and collected every badge. That makes you one of Coburg's master watchmen! I'm waving to you from my tower."
+   }
   }
  }
 }

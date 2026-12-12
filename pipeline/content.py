@@ -65,6 +65,46 @@ def add_kids(tours, kids):
             stop["kids"] = {"icon": ks["icon"], "ok": ks["ok"], "de": ks["de"], "en": ks["en"]}
 
 
+def kids_only_tours(kids):
+    """Tours that exist only for children ("only": "kids" in tours_kids.json). They get the same shape as
+    the others, so share pages, SEO pages and the MCP server need no special case: title, intro and the
+    text of each stop are the kids version, the stop's "kids" part holds riddle and badge."""
+    out = []
+    for tid, k in kids.items():
+        if k.get("only") != "kids":
+            continue
+        tour = {"id": tid, "only": "kids", "de": k["de"], "en": k["en"], "kids": {"de": k["de"], "en": k["en"]}, "stops": []}
+        if k.get("year"):
+            tour["year"] = k["year"]
+        for ks in k["stops"]:
+            for lang in ("de", "en"):
+                if not 0 <= ks["ok"] < len(ks[lang]["a"]):
+                    raise SystemExit(f"tours_kids {tid} {ks['lm']}: answer index out of range")
+            stop = {"lm": ks["lm"], "de": ks["de"]["text"], "en": ks["en"]["text"],
+                    "kids": {"icon": ks["icon"], "ok": ks["ok"], "de": ks["de"], "en": ks["en"]}}
+            if ks.get("d"):
+                stop["d"] = ks["d"]
+            tour["stops"].append(stop)
+        out.append(tour)
+    return out
+
+
+def kids_extras(kids_file, manifest):
+    """kids.json: the special certificates across all kids tours (bronze, silver, gold) with Hannes' recorded
+    congratulations; small, loaded by the app next to tours.json."""
+    certs = {}
+    for key, c in kids_file.get("certs", {}).items():
+        if key.startswith("_"):
+            continue
+        certs[key] = {"n": c["n"], "de": {"title": c["de"]["title"]}, "en": {"title": c["en"]["title"]}}
+        audio = {lang: r for lang in ("de", "en") if (r := recording(manifest, f"hannes-{key}-{lang}", "tours"))}
+        if audio:
+            certs[key]["audio"] = audio
+    with open(os.path.join(OUT, "kids.json"), "w", encoding="utf-8") as f:
+        json.dump({"certs": certs}, f, ensure_ascii=False, separators=(",", ":"))
+    print("kids certificates:", ", ".join(f"{k} ({len(v.get('audio', {}))} recordings)" for k, v in certs.items()))
+
+
 def main():
     meta_path = os.path.join(OUT, "meta.json")
     with open(meta_path, encoding="utf-8") as f:
@@ -87,7 +127,9 @@ def main():
     print("landmark audio files:", n_lm_audio)
 
     tours = load("tours.json")["tours"]
-    add_kids(tours, load("tours_kids.json")["tours"])
+    kids_file = load("tours_kids.json")
+    add_kids(tours, kids_file["tours"])
+    tours += kids_only_tours(kids_file["tours"])
     for tour in tours:
         for stop in tour["stops"]:
             if stop["lm"] not in names:
@@ -106,6 +148,7 @@ def main():
                     stop["kids"].setdefault("audio", {})[lang] = r
                     n_audio += 1
     print("tour audio files:", n_audio)
+    kids_extras(kids_file, manifest)
     tourpaths.add_paths(tours, meta["labels"])
     with open(os.path.join(OUT, "tours.json"), "w", encoding="utf-8") as f:
         json.dump(tours, f, ensure_ascii=False, separators=(",", ":"))

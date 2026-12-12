@@ -263,6 +263,42 @@
   "hash": "3b4a153093",
   "voice": "tobias_pitch"
  },
+ "hannes-bronze-de": {
+  "duration": 8.9,
+  "file": "hannes-bronze-de-2f0effd6e6.mp3",
+  "hash": "2f0effd6e6",
+  "voice": "tobias_pitch"
+ },
+ "hannes-bronze-en": {
+  "duration": 9.0,
+  "file": "hannes-bronze-en-1d72eb8077.mp3",
+  "hash": "1d72eb8077",
+  "voice": "tobias_pitch"
+ },
+ "hannes-gold-de": {
+  "duration": 10.0,
+  "file": "hannes-gold-de-2d2d477207.mp3",
+  "hash": "2d2d477207",
+  "voice": "tobias_pitch"
+ },
+ "hannes-gold-en": {
+  "duration": 10.2,
+  "file": "hannes-gold-en-d6605516e9.mp3",
+  "hash": "d6605516e9",
+  "voice": "tobias_pitch"
+ },
+ "hannes-silber-de": {
+  "duration": 7.6,
+  "file": "hannes-silber-de-6f7bc270ef.mp3",
+  "hash": "6f7bc270ef",
+  "voice": "tobias_pitch"
+ },
+ "hannes-silber-en": {
+  "duration": 8.5,
+  "file": "hannes-silber-en-dcef0f8c81.mp3",
+  "hash": "dcef0f8c81",
+  "voice": "tobias_pitch"
+ },
  "herzoge-00-de": {
   "duration": 30.8,
   "file": "herzoge-00-de-9ebd256644.mp3",
@@ -1055,6 +1091,174 @@
   "hash": "eda594ccdb",
   "voice": "tobias_pitch"
  },
+ "markt-k00-de": {
+  "duration": 28.5,
+  "file": "markt-k00-de-1c44e343e2.mp3",
+  "hash": "1c44e343e2",
+  "voice": "tobias_pitch"
+ },
+ "markt-k00-en": {
+  "duration": 28.8,
+  "file": "markt-k00-en-9b4ee4b291.mp3",
+  "hash": "9b4ee4b291",
+  "voice": "tobias_pitch"
+ },
+ "markt-k01-de": {
+  "duration": 28.0,
+  "file": "markt-k01-de-529cf4b866.mp3",
+  "hash": "529cf4b866",
+  "voice": "tobias_pitch"
+ },
+ "markt-k01-en": {
+  "duration": 30.3,
+  "file": "markt-k01-en-8bda40dcc1.mp3",
+  "hash": "8bda40dcc1",
+  "voice": "tobias_pitch"
+ },
+ "markt-k02-de": {
+  "duration": 29.9,
+  "file": "markt-k02-de-03017f4696.mp3",
+  "hash": "03017f4696",
+  "voice": "tobias_pitch"
+ },
+ "markt-k02-en": {
+  "duration": 30.8,
+  "file": "markt-k02-en-652bd146f6.mp3",
+  "hash": "652bd146f6",
+  "voice": "tobias_pitch"
+ },
+ "markt-k03-de": {
+  "duration": 29.9,
+  "file": "markt-k03-de-8c2b499ca4.mp3",
+  "hash": "8c2b499ca4",
+  "voice": "tobias_pitch"
+ },
+ "markt-k03-en": {
+  "duration": 29.8,
+  "file": "markt-k03-en-91bae75c7b.mp3",
+  "hash": "91bae75c7b",
+  "voice": "tobias_pitch"
+ },
+ "markt-k04-de": {
+  "duration": 28.9,
+  "file": "markt-k04-de-62484ee279.mp3",
+  "hash": "62484ee279",
+  "voice": "tobias_pitch"
+ },
+ "markt-k04-en": {
+  "duration": 30.2,
+  "file": "markt-k04-en-ec9fb15141.mp3",
+  "hash": "ec9fb15141",
+  "voice": "tobias_pitch"
+ },
+ "markt-k05-de": {
+  "duration": 30.9,
+  "file": "markt-k05-de-8a5179669f.mp3",
+  "hash": "8a5179669f",
+  "voice": "tobias_pitch"
+ },
+ "markt-k05-en": {
+  "duration": 31.2,
+  "file": "markt-k05-en-2521565559.mp3",
+  "hash": "2521565559",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k00-de": {
+  "duration": 30.7,
+  "file": "mauer-k00-de-46fbd9cde2.mp3",
+  "hash": "46fbd9cde2",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k00-en": {
+  "duration": 30.0,
+  "file": "mauer-k00-en-7940af77f9.mp3",
+  "hash": "7940af77f9",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k01-de": {
+  "duration": 29.1,
+  "file": "mauer-k01-de-c05b1f00ba.mp3",
+  "hash": "c05b1f00ba",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k01-en": {
+  "duration": 30.2,
+  "file": "mauer-k01-en-6a775d529c.mp3",
+  "hash": "6a775d529c",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k02-de": {
+  "duration": 30.7,
+  "file": "mauer-k02-de-1e71759d98.mp3",
+  "hash": "1e71759d98",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k02-en": {
+  "duration": 30.5,
+  "file": "mauer-k02-en-d57497484c.mp3",
+  "hash": "d57497484c",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k03-de": {
+  "duration": 29.1,
+  "file": "mauer-k03-de-7b2dcb2adb.mp3",
+  "hash": "7b2dcb2adb",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k03-en": {
+  "duration": 31.3,
+  "file": "mauer-k03-en-67960e2d62.mp3",
+  "hash": "67960e2d62",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k04-de": {
+  "duration": 30.5,
+  "file": "mauer-k04-de-d344dfc101.mp3",
+  "hash": "d344dfc101",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k04-en": {
+  "duration": 31.6,
+  "file": "mauer-k04-en-61a616fced.mp3",
+  "hash": "61a616fced",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k05-de": {
+  "duration": 29.5,
+  "file": "mauer-k05-de-f2f936d561.mp3",
+  "hash": "f2f936d561",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k05-en": {
+  "duration": 30.8,
+  "file": "mauer-k05-en-5d7e191a42.mp3",
+  "hash": "5d7e191a42",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k06-de": {
+  "duration": 29.3,
+  "file": "mauer-k06-de-814c003824.mp3",
+  "hash": "814c003824",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k06-en": {
+  "duration": 29.2,
+  "file": "mauer-k06-en-34b8f7e942.mp3",
+  "hash": "34b8f7e942",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k07-de": {
+  "duration": 29.2,
+  "file": "mauer-k07-de-c1dd7cccd8.mp3",
+  "hash": "c1dd7cccd8",
+  "voice": "tobias_pitch"
+ },
+ "mauer-k07-en": {
+  "duration": 31.5,
+  "file": "mauer-k07-en-712780c396.mp3",
+  "hash": "712780c396",
+  "voice": "tobias_pitch"
+ },
  "royals-00-de": {
   "duration": 29.7,
   "file": "royals-00-de-ccab1df8f6.mp3",
@@ -1245,6 +1449,78 @@
   "duration": 29.0,
   "file": "royals-k07-en-5df7ffc358.mp3",
   "hash": "5df7ffc358",
+  "voice": "tobias_pitch"
+ },
+ "schlossplatz-k00-de": {
+  "duration": 32.6,
+  "file": "schlossplatz-k00-de-fb4bd90f84.mp3",
+  "hash": "fb4bd90f84",
+  "voice": "tobias_pitch"
+ },
+ "schlossplatz-k00-en": {
+  "duration": 35.7,
+  "file": "schlossplatz-k00-en-f300b7f912.mp3",
+  "hash": "f300b7f912",
+  "voice": "tobias_pitch"
+ },
+ "schlossplatz-k01-de": {
+  "duration": 33.3,
+  "file": "schlossplatz-k01-de-2ba040c895.mp3",
+  "hash": "2ba040c895",
+  "voice": "tobias_pitch"
+ },
+ "schlossplatz-k01-en": {
+  "duration": 32.4,
+  "file": "schlossplatz-k01-en-f80056d4a5.mp3",
+  "hash": "f80056d4a5",
+  "voice": "tobias_pitch"
+ },
+ "schlossplatz-k02-de": {
+  "duration": 30.6,
+  "file": "schlossplatz-k02-de-87a6fa00ae.mp3",
+  "hash": "87a6fa00ae",
+  "voice": "tobias_pitch"
+ },
+ "schlossplatz-k02-en": {
+  "duration": 34.6,
+  "file": "schlossplatz-k02-en-21b5dc3439.mp3",
+  "hash": "21b5dc3439",
+  "voice": "tobias_pitch"
+ },
+ "schlossplatz-k03-de": {
+  "duration": 26.4,
+  "file": "schlossplatz-k03-de-9d1c9d1ef2.mp3",
+  "hash": "9d1c9d1ef2",
+  "voice": "tobias_pitch"
+ },
+ "schlossplatz-k03-en": {
+  "duration": 26.9,
+  "file": "schlossplatz-k03-en-9dd8594df6.mp3",
+  "hash": "9dd8594df6",
+  "voice": "tobias_pitch"
+ },
+ "schlossplatz-k04-de": {
+  "duration": 28.9,
+  "file": "schlossplatz-k04-de-f901ca2acd.mp3",
+  "hash": "f901ca2acd",
+  "voice": "tobias_pitch"
+ },
+ "schlossplatz-k04-en": {
+  "duration": 33.2,
+  "file": "schlossplatz-k04-en-5a9442374a.mp3",
+  "hash": "5a9442374a",
+  "voice": "tobias_pitch"
+ },
+ "schlossplatz-k05-de": {
+  "duration": 29.8,
+  "file": "schlossplatz-k05-de-2c03d434e0.mp3",
+  "hash": "2c03d434e0",
+  "voice": "tobias_pitch"
+ },
+ "schlossplatz-k05-en": {
+  "duration": 31.8,
+  "file": "schlossplatz-k05-en-e969a5f8a8.mp3",
+  "hash": "e969a5f8a8",
   "voice": "tobias_pitch"
  }
 }
