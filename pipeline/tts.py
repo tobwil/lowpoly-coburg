@@ -7,6 +7,8 @@ Only stops whose text changed are recorded again (hash of voice + language + tex
 The kids version (tours_kids.json, keys like altstadt-k00-de) is recorded too: story, then the riddle.
 Every landmark card is recorded as well (landmark_texts.json: name, description, history; keys like lm-hahntor-de),
 so the "Read aloud" button works outside the tours too:  python tts.py --tour landmarks
+Kids-only tours (tours_kids.json, "only": "kids") are recorded like the kids versions; Hannes' congratulations on
+the special certificates (tours_kids.json "certs", keys like hannes-gold-de):  python tts.py --tour certs
 Files go to web/public/audio/tours/ and web/public/audio/landmarks/, the list to pipeline/audio_manifest.json;
 content.py links them into tours.json and meta.json.
 """
@@ -124,8 +126,11 @@ def kids_text(ks, lang):
     return f"{k['text']} {RIDDLE[lang]} {k['q']}"
 
 
-def items(tours, kids, landmarks):
-    """(group, manifest key, language, text, kind, folder) for every recording; group: a tour id or landmarks"""
+def items(tours, kids, landmarks, certs=None):
+    """(group, manifest key, language, text, kind, folder) for every recording; group: a tour id, landmarks
+    or certs (Hannes' congratulations on the special certificates)"""
+    # tours that exist only in the kids version ("only": "kids") come after the others
+    tours = list(tours) + [{"id": tid, "stops": []} for tid, k in kids.items() if k.get("only") == "kids"]
     for tour in tours:
         for i, stop in enumerate(tour["stops"]):
             for lang in ["de", "en"]:
@@ -135,6 +140,10 @@ def items(tours, kids, landmarks):
             for i, ks in enumerate(k["stops"]):
                 for lang in ["de", "en"]:
                     yield tour["id"], f"{tour['id']}-k{i:02d}-{lang}", lang, kids_text(ks, lang), "kids", "tours"
+    for key, c in (certs or {}).items():
+        if not key.startswith("_"):
+            for lang in ["de", "en"]:
+                yield "certs", f"hannes-{key}-{lang}", lang, c[lang]["say"], "kids", "tours"
     for name, t in landmarks.items():
         if name.startswith("_"):
             continue
@@ -149,13 +158,14 @@ def main():
     args = ap.parse_args()
     langs = args.lang or ["de", "en"]
     tours = json.load(open(os.path.join(HERE, "tours.json"), encoding="utf-8"))["tours"]
-    kids = json.load(open(os.path.join(HERE, "tours_kids.json"), encoding="utf-8"))["tours"]
+    kids_file = json.load(open(os.path.join(HERE, "tours_kids.json"), encoding="utf-8"))
+    kids, certs = kids_file["tours"], kids_file.get("certs", {})
     landmarks = json.load(open(os.path.join(HERE, "landmark_texts.json"), encoding="utf-8"))
     manifest = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
     for d in DIRS:
         os.makedirs(os.path.join(AUDIO_ROOT, d), exist_ok=True)
     wanted = set()
-    for tour_id, key, lang, text, kind, folder in items(tours, kids, landmarks):
+    for tour_id, key, lang, text, kind, folder in items(tours, kids, landmarks, certs):
         AUDIO = os.path.join(AUDIO_ROOT, folder)
         text = spoken(text, lang)
         speed = SPEED.get((kind, lang), 1.0)

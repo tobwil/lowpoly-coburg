@@ -1646,6 +1646,7 @@ async function main() {
   const extrasP = Promise.all([
     fetchJSON(BASE + 'poi.json').catch(() => ({ cats: [], items: [] })),
     fetchJSON(BASE + 'tours.json').catch(() => []),
+    fetchJSON(BASE + 'kids.json').catch(() => ({})), // special certificates of the kids tours (Hannes' congratulations)
   ]);
   // The loading screen waits only for the city around the start view (about 3 of 11 MB); the
   // outer chunks, the near detail, buses and trains and the time-travel walls follow behind it.
@@ -1656,11 +1657,12 @@ async function main() {
   floods.setLandmarks(app.landmarks);
   app.districts = meta.labels.filter((l) => l.kind === 'place');
   addLandmarkLabels(meta.labels);
-  const [poi, tourList] = await extrasP;
+  const [poi, tourList, kidsExtra] = await extrasP;
   // only categories the app knows (food and hotels are left out, even from an older poi.json)
   app.pois = poi.items.filter((p) => ICON[p.c]);
   app.poiCats = poi.cats.filter((c) => ICON[c]);
   app.tours = tourList;
+  app.kidsExtra = kidsExtra;
   addPoiMarkers(app.pois);
   setupLocator();
   setProgress(1);

@@ -3,7 +3,7 @@ import { t, pick, lang } from './i18n.js';
 import { h, ico } from './sheet.js';
 import { lmName } from './places.js';
 import { track } from './analytics.js';
-import { kidsOn, setKidsOn, kidsActive, kidsSpeech, riddleCard, badgeBookView, badgeCount, badgeTotal } from './kids.js';
+import { kidsOn, setKidsOn, kidsActive, kidsSpeech, riddleCard, badgeBookView, badgeCount, badgeTotal, passView, passBadges, passTotal, allBadges, smartTour } from './kids.js';
 
 const AUDIO_BASE = import.meta.env.BASE_URL;
 const speech = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
@@ -72,9 +72,14 @@ export function toursListView(app) {
           h('label', { class: 'check', style: 'display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:bold' },
             h('input', { type: 'checkbox', checked: kidsOn(), on: { change: (e) => { setKidsOn(e.target.checked); track('Kindermodus', { an: e.target.checked ? 'ja' : 'nein' }); app.sheet.render(); } } }),
             ico('🧒'), ' ' + t('kidsMode')),
-          h('div', { class: 'muted small', style: 'margin-top:2px', text: t('kidsModeHint') })));
+          h('div', { class: 'muted small', style: 'margin-top:2px', text: t('kidsModeHint') }),
+          kidsOn() ? h('button', { class: 'btn', style: 'margin-top:8px', on: { click: () => app.sheet.show(passView(app)) } }, ico('🎒'), ' ' + t('passBtn', { n: passBadges(app), m: passTotal(app) })) : null));
       }
+      // tours just for kids are listed in the kids mode only (a shared link still opens them)
+      const only = app.tours.filter((x) => x.only === 'kids');
+      if (!kidsOn() && only.length) body.append(h('div', { class: 'sec muted small', text: '🧒 ' + t('kidsOnlyHint', { n: only.length }) }));
       for (const tour of app.tours) {
+        if (tour.only === 'kids' && !kidsOn()) continue;
         const kids = kidsActive(tour);
         const tx = kids ? pick(tour.kids) : pick(tour);
         const km = walkKm(tour);
@@ -85,6 +90,7 @@ export function toursListView(app) {
           return h('li', {}, h('button', { class: 'link', on: { click: () => app.startTour(tour, i, { push: true }) }, text: lm ? lmName(lm) : stop.lm }));
         }));
         body.append(h('div', { class: 'sec' },
+          tour.only === 'kids' ? h('div', { class: 'tag', text: '🧒 ' + t('kidsOnlyTag') }) : null,
           h('h3', { style: 'font-size:14px', text: tx.title }),
           h('p', { style: 'margin:0 0 8px', text: tx.intro }),
           stops,
@@ -93,7 +99,7 @@ export function toursListView(app) {
             h('span', { class: 'muted', style: 'align-self:center', text: km ? t('tourWalk', { n, d: km }) : t('tourStops', { n }) })),
           kids ? h('div', { class: 'actions', style: 'margin-top:8px' },
             h('button', { class: 'btn', 'aria-label': t('badges') + ': ' + tx.title, on: { click: () => app.sheet.show(badgeBookView(app, tour)) } }, ico('🏅'), ' ' + t('badges')),
-            h('span', { class: 'muted', style: 'align-self:center', text: t('badgeCount', { n: badgeCount(tour), m: badgeTotal(tour) }) })) : null));
+            h('span', { class: 'muted', style: 'align-self:center', text: t('badgeCount', { n: badgeCount(tour), m: badgeTotal(tour) }) + (allBadges(tour) ? ' 📜' : '') + (smartTour(tour) ? ' ⭐' : '') })) : null));
       }
     },
   };
@@ -177,12 +183,21 @@ export class TourPlayer {
 
   start(tour, i = 0, opts = {}) {
     this.stopSpeech();
+    const prev = this.tour;
     this.tour = null;
     // showing the view may close an earlier tour (onClose → stop), so set the new one afterwards
     const v = this.view(tour);
     this.app.sheet.show(v, { root: !opts.push });
     this.tour = tour;
     this.finished = false;
+    // a tour can show the town in another era (the town wall walk: around 1700); back to the year before when it ends
+    if (tour.year && this.app.setYear && this.app.year !== tour.year) {
+      if (this.yearBefore == null) this.yearBefore = this.app.year;
+      this.app.setYear(tour.year);
+    } else if (!tour.year && this.yearBefore != null) {
+      if (prev && prev.year && this.app.year === prev.year) this.app.setYear(this.yearBefore);
+      this.yearBefore = null;
+    }
     if (!opts.resume) track('Tour gestartet', { tour: tour.id, kinder: kidsActive(tour) ? 'ja' : 'nein' }); // not again after a reload
     this.arrived = -1;
     this.unlock(); // usually inside the tap on "Start"
@@ -468,6 +483,8 @@ export class TourPlayer {
   stop() {
     clearTimeout(this.timer);
     this.stopSpeech();
+    if (this.yearBefore != null && this.tour && this.tour.year && this.app.year === this.tour.year) this.app.setYear(this.yearBefore);
+    this.yearBefore = null;
     this.tour = null;
     this.auto = false;
     this.arrived = -1;

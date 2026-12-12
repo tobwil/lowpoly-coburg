@@ -42,7 +42,7 @@ const T = {
     imprint: 'Impressum', privacy: 'Datenschutz', code: 'Quellcode', license: 'Texte',
     madeBy: 'MiniCoburg ist ein privates Projekt von Tobias Wilhelm, Coburg, und kein Angebot der Stadt Coburg oder des Freistaats Bayern.',
     km: 'Länge', all: 'Alle', lmIntro: 'Die Wahrzeichen von Coburg, jedes mit kurzer Beschreibung und Geschichte. Jede Seite führt direkt zum Gebäude in der 3D-Karte.',
-    toursIntro: 'Geführte Rundgänge durch Coburg mit Erzähltext und Sprecherstimme, jeweils auch als Kinderfassung mit Türmer Hannes und Rätseln. In der 3D-Karte fliegt die Kamera von Station zu Station.',
+    toursIntro: 'Geführte Rundgänge durch Coburg mit Erzähltext und Sprecherstimme, jeweils auch als Kinderfassung mit Türmer Hannes und Rätseln, dazu Touren nur für Kinder. In der 3D-Karte fliegt die Kamera von Station zu Station.',
     placesIntro: 'Museen, Parkhäuser, öffentliche Toiletten und Tourist-Information in Coburg, mit Öffnungszeiten, Preisen und Adresse. Die Angaben stammen aus amtlichen Quellen und von den Betreibern.',
     erasIntro: 'Wie sah Coburg früher aus? Die Zeitreise der 3D-Karte zeigt die Stadt um 1530, 1700 und 1900.',
     kidsVersion: 'Kinderfassung', of: 'von',
@@ -62,7 +62,7 @@ const T = {
     imprint: 'Imprint', privacy: 'Privacy', code: 'Source code', license: 'Texts',
     madeBy: 'MiniCoburg is a private project by Tobias Wilhelm, Coburg, and not a service of the City of Coburg or the Free State of Bavaria.',
     km: 'Length', all: 'All', lmIntro: 'The landmarks of Coburg, each with a short description and its history. Every page leads straight to the building in the 3D map.',
-    toursIntro: 'Guided walks through Coburg with narration, each also in a children’s version with Hannes the watchman and riddles. In the 3D map the camera flies from stop to stop.',
+    toursIntro: 'Guided walks through Coburg with narration, each also in a children’s version with Hannes the watchman and riddles, plus tours just for children. In the 3D map the camera flies from stop to stop.',
     placesIntro: 'Museums, car parks, public toilets and tourist information in Coburg, with opening hours, prices and address. The details come from official sources and the operators.',
     erasIntro: 'What did Coburg look like in the past? The time travel of the 3D map shows the town around 1530, 1700 and 1900.',
     kidsVersion: 'Children’s version', of: 'of',
@@ -196,14 +196,15 @@ ${facts}
 ${btn(tour.map[l], t.startTour)}
 ${fig(tour.image, title)}
 <p class="small muted">${esc(t.audioNote)}</p>
-<ol class="stops">`;
-  for (const s of tour.stops) {
+${tour.kidsOnly ? '' : '<ol class="stops">'}`;
+  // a tour only for children has no grown-up version: its stops are the kids section below
+  for (const s of tour.kidsOnly ? [] : tour.stops) {
     const lm = c.landmarks.find((x) => x.id === s.landmark);
     body += `\n<li><h2>${lm ? `<a href="${rel(lm.page[l])}">${esc(s.name[l])}</a>` : esc(s.name[l])}</h2>\n${player(s.audio, l, `${t.stop} ${s.n}: ${s.name[l]}`)}\n<p>${esc(s.text[l])}</p></li>`;
   }
-  body += '\n</ol>';
+  if (!tour.kidsOnly) body += '\n</ol>';
   if (tour.kids) {
-    body += `\n<section class="kids"><h2>${t.kids}: ${esc(tour.kids.title[l])}</h2>\n<p>${esc(tour.kids.intro[l])}</p>\n<ol class="stops">`;
+    body += tour.kidsOnly ? '\n<section class="kids"><ol class="stops">' : `\n<section class="kids"><h2>${t.kids}: ${esc(tour.kids.title[l])}</h2>\n<p>${esc(tour.kids.intro[l])}</p>\n<ol class="stops">`;
     for (const s of tour.stops) {
       if (!s.kids) continue;
       const q = s.kids.quiz[l];
