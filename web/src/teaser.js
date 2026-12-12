@@ -10,18 +10,61 @@ import { h } from './sheet.js';
 import { track } from './analytics.js';
 
 const DIR = import.meta.env.BASE_URL + 'video/';
-// Each film exists three times, all 540p: AV1 (smallest), HEVC (Apple devices without AV1) and H.264,
-// which every browser plays and which the share link points to. The browser takes the first it can play.
-const CODECS = [
-  ['.av1.mp4', 'video/mp4; codecs="av01.0.04M.08, mp4a.40.2"'],
-  ['.hevc.mp4', 'video/mp4; codecs="hvc1.1.6.L90.B0, mp4a.40.2"'],
-  ['.mp4', 'video/mp4'],
-];
+// Playback: adaptive streaming (HLS) in three steps, 216p, 360p and 540p, in 4-second pieces. It starts at 360p
+// right away and gets sharper when the line allows it, or drops to 216p on a slow one. Safari (iPhone, iPad,
+// Mac) plays HLS itself; other browsers load hls.js (light build) only when the film is about to be played.
+// Without either, the plain H.264 file plays (it is also what the share link points to).
+const HLS = DIR + 'hls/v1/';
+const START = '360'; // the step a film starts with
+let hlsMod = null;
+const loadHls = () => (hlsMod ||= import('hls.js/dist/hls.light.mjs').then((m) => m.default).catch(() => null));
+const nativeHls = () => !!document.createElement('video').canPlayType('application/vnd.apple.mpegurl');
+const apple = () => /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+const hasMse = () => !!(window.ManagedMediaSource || window.MediaSource);
+/** how this browser plays the film: 'native' HLS, 'hlsjs' or the plain 'mp4' */
+function mode() {
+  if (nativeHls() && (apple() || !hasMse())) return 'native';
+  if (hasMse()) return 'hlsjs';
+  return 'mp4';
+}
+// slow or metered lines get nothing in advance
+const frugal = () => { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))); };
+const warmed = new Set();
+/** load the first seconds (360p: playlist, header and the first piece, about 200 KB) while the page is read */
+function warm(f) {
+  if (warmed.has(f.hls) || frugal()) return;
+  warmed.add(f.hls);
+  const base = f.hls.replace(/master\.m3u8$/, '');
+  const get = (u) => fetch(u, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => {});
+  if (mode() === 'hlsjs') loadHls();
+  if (mode() === 'mp4') return;
+  get(f.hls); get(base + START + '/index.m3u8'); get(base + START + '/init.mp4'); get(base + START + '/000.mp4');
+}
+function attach(v, f) {
+  const m = mode();
+  if (m === 'native') { v.src = f.hls; return Promise.resolve(); }
+  const plain = () => { v.append(h('source', { src: f.src, type: 'video/mp4' })); v.load(); };
+  if (m === 'mp4') { plain(); return Promise.resolve(); }
+  return loadHls().then((Hls) => {
+    if (!Hls || !Hls.isSupported()) { plain(); return; }
+    // capLevelToPlayerSize: no 540p for a small player; maxBufferLength: load ahead only 20 s, not the whole film
+    const hls = new Hls({ capLevelToPlayerSize: true, maxBufferLength: 20, enableWorker: true });
+    hls.on(Hls.Events.MANIFEST_PARSED, (_, d) => {
+      const i = d.levels.findIndex((l) => Math.min(l.width, l.height) === Number(START));
+      if (i >= 0) hls.startLevel = i;
+    });
+    hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) { hls.destroy(); plain(); v.play().catch(() => {}); } });
+    hls.loadSource(f.hls);
+    hls.attachMedia(v);
+    v.addEventListener('emptied', () => { if (!v.isConnected) hls.destroy(); });
+    v._hls = hls;
+  });
+}
 export const FILMS = {
   lang: {
     dur: '2:36',
-    wide: { src: DIR + 'minicoburg-geschichte-quer.mp4', poster: DIR + 'geschichte-quer.webp', w: 960, h: 540 },
-    tall: { src: DIR + 'minicoburg-geschichte-hoch.mp4', poster: DIR + 'geschichte-hoch.webp', w: 540, h: 960 },
+    wide: { src: DIR + 'minicoburg-geschichte-quer.mp4', hls: HLS + 'quer/master.m3u8', poster: DIR + 'geschichte-quer.webp', w: 960, h: 540 },
+    tall: { src: DIR + 'minicoburg-geschichte-hoch.mp4', hls: HLS + 'hoch/master.m3u8', poster: DIR + 'geschichte-hoch.webp', w: 540, h: 960 },
     spoken: [
       'Coburg, vor fast tausend Jahren.',
       '1056 steht der Name zum ersten Mal in einer Urkunde. Ein paar Höfe an der Itz, mehr ist hier noch nicht.',
@@ -78,15 +121,22 @@ export function teaserBlock(opts = {}) {
       const v = h('video', { controls: true, playsinline: true, preload: 'none', poster: f.poster, width: String(f.w), height: String(f.h),
         'aria-label': t('tvLabel') });
       v.setAttribute('playsinline', '');
-      for (const [ext, type] of CODECS) v.append(h('source', { src: f.src.replace(/\.mp4$/, ext), type }));
       // a panel that is redrawn or closed drops the element: then the film stops too
-      v.addEventListener('timeupdate', () => { if (!v.isConnected) v.pause(); });
+      v.addEventListener('timeupdate', () => { if (!v.isConnected) { v.pause(); if (v._hls) v._hls.destroy(); } });
       play.replaceWith(v);
       v.focus({ preventScroll: true });
-      v.play().catch(() => { /* the controls are there to start it by hand */ });
+      const go = () => v.play().catch(() => { /* the controls are there to start it by hand */ });
+      // Safari: src is set at once, so play() still counts as part of the tap (sound allowed)
+      const ready = attach(v, f);
+      if (mode() !== 'hlsjs') go(); else ready.then(go);
       track('Video', { wo: opts.where || '', fassung: cut });
     });
     stage.replaceChildren(play);
+    // the first seconds load as soon as the film comes into view (or right away without IntersectionObserver)
+    if (window.IntersectionObserver) {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); warm(f); } }, { rootMargin: '300px' });
+      io.observe(play);
+    } else warm(f);
     spoken.textContent = F.spoken.join(' ');
   }
   const text = h('details', { class: 'ttext' },
