@@ -341,7 +341,8 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
 
 #tip {
   position: fixed; pointer-events: none; z-index: 20;
-  background: var(--ink); color: var(--paper); padding: 4px 8px; font-size: 12px; white-space: nowrap;
+  background: var(--ink); color: var(--paper); padding: 4px 8px; font-size: 12px;
+  max-width: min(340px, calc(100vw - 16px)); box-sizing: border-box; overflow-wrap: anywhere;
 }
 #tip b { color: #ffd27a; font-weight: normal; }
 
