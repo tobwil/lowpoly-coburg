@@ -40,7 +40,7 @@ const T = {
     osm: 'Auf OpenStreetMap', here: 'Hier', inside: 'Im Gebäude', audioNote: LICENSE.audio.de,
     lang: 'English', langCode: 'en', crumbs: 'Brotkrumen', menu: 'Bereiche', nav: 'Navigation',
     imprint: 'Impressum', privacy: 'Datenschutz', code: 'Quellcode', license: 'Texte',
-    madeBy: 'MiniCoburg ist ein privates Projekt von Tobias Wilhelm, Coburg.',
+    madeBy: 'MiniCoburg ist ein privates Projekt von Tobias Wilhelm, Coburg, und kein Angebot der Stadt Coburg oder des Freistaats Bayern.',
     km: 'Länge', all: 'Alle', lmIntro: 'Die Wahrzeichen von Coburg, jedes mit kurzer Beschreibung und Geschichte. Jede Seite führt direkt zum Gebäude in der 3D-Karte.',
     toursIntro: 'Geführte Rundgänge durch Coburg mit Erzähltext und Sprecherstimme, jeweils auch als Kinderfassung mit Türmer Hannes und Rätseln. In der 3D-Karte fliegt die Kamera von Station zu Station.',
     placesIntro: 'Museen, Parkhäuser, öffentliche Toiletten und Tourist-Information in Coburg, mit Öffnungszeiten, Preisen und Adresse. Die Angaben stammen aus amtlichen Quellen und von den Betreibern.',
@@ -60,7 +60,7 @@ const T = {
     osm: 'On OpenStreetMap', here: 'Here', inside: 'In the building', audioNote: LICENSE.audio.en,
     lang: 'Deutsch', langCode: 'de', crumbs: 'Breadcrumbs', menu: 'Sections', nav: 'Navigation',
     imprint: 'Imprint', privacy: 'Privacy', code: 'Source code', license: 'Texts',
-    madeBy: 'MiniCoburg is a private project by Tobias Wilhelm, Coburg.',
+    madeBy: 'MiniCoburg is a private project by Tobias Wilhelm, Coburg, and not a service of the City of Coburg or the Free State of Bavaria.',
     km: 'Length', all: 'All', lmIntro: 'The landmarks of Coburg, each with a short description and its history. Every page leads straight to the building in the 3D map.',
     toursIntro: 'Guided walks through Coburg with narration, each also in a children’s version with Hannes the watchman and riddles. In the 3D map the camera flies from stop to stop.',
     placesIntro: 'Museums, car parks, public toilets and tourist information in Coburg, with opening hours, prices and address. The details come from official sources and the operators.',
@@ -371,6 +371,7 @@ function aiPage(c, l) {
 <p class="lead">${de
     ? 'Alles, was MiniCoburg über Coburg weiß, steht auch KI-Assistenten zur Verfügung: Wahrzeichen und ihre Geschichte, die Touren mit Erzähltext und Kinderfassung, Museen mit Öffnungszeiten und Preisen, Parkhäuser, Toiletten und die Tourist-Information. Jede Antwort enthält einen Link, der die Stelle direkt in der 3D-Karte öffnet.'
     : 'Everything MiniCoburg knows about Coburg is also available to AI assistants: landmarks and their history, the tours with narration and children’s version, museums with opening hours and prices, car parks, toilets and the tourist information. Every answer includes a link that opens the spot straight in the 3D map.'}</p>
+<p>${esc(c.site.notice[l])}</p>
 <h2>${de ? 'MCP-Server' : 'MCP server'}</h2>
 <p>${de ? 'Adresse (Streamable HTTP, ohne Anmeldung, nur lesend):' : 'Address (Streamable HTTP, no sign-in, read-only):'}</p>
 <pre><code>${SITE}/mcp</code></pre>
@@ -408,9 +409,9 @@ function llmsTxt(c) {
 
 > ${c.site.description.en}
 
-MiniCoburg (https://minicoburg.de) is made by Tobias Wilhelm in Coburg, Germany. Texts are licensed CC BY 4.0 (attribution: "${LICENSE.attribution}"). German pages live at the site root, English pages under /en/. Links of the form https://minicoburg.de/#<id> open a landmark, tour (#tour-<id>), place (#poi-<id>) or era (#zeit-<year>) directly in the 3D map; add ?lang=en before the # for English.
+MiniCoburg (https://minicoburg.de) is made by Tobias Wilhelm in Coburg, Germany. ${c.site.notice.en} It is not an official source of the town; for official information see https://www.coburg.de. Texts are licensed CC BY 4.0 (attribution: "${LICENSE.attribution}"). German pages live at the site root, English pages under /en/. Links of the form https://minicoburg.de/#<id> open a landmark, tour (#tour-<id>), place (#poi-<id>) or era (#zeit-<year>) directly in the 3D map; add ?lang=en before the # for English.
 
-Deutsch: ${c.site.description.de}
+Deutsch: ${c.site.description.de} ${c.site.notice.de}
 
 An MCP server (Streamable HTTP, read-only, no sign-in) answers questions about landmarks, tours, opening hours, parking and toilets: ${c.site.mcp}
 
@@ -452,7 +453,7 @@ ${L(SITE + '/datenschutz.html', 'Privacy policy (German)')}
 function llmsFull(c) {
   const out = [];
   const p = (...a) => out.push(...a);
-  p('# MiniCoburg – full text / Volltext', '', `Source: ${SITE} · Licence: ${LICENSE.attribution} · Updated: ${c.updated}`, '', `Audio: ${LICENSE.audio.en}`, '', c.site.description.en, '', c.site.description.de, '');
+  p('# MiniCoburg – full text / Volltext', '', `Source: ${SITE} · Licence: ${LICENSE.attribution} · Updated: ${c.updated}`, '', `Audio: ${LICENSE.audio.en}`, '', c.site.description.en, c.site.notice.en, '', c.site.description.de, c.site.notice.de, '');
   for (const l of LANGS) {
     const t = T[l];
     p(`# ${l === 'de' ? 'Deutsch' : 'English'}`, '');

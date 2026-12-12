@@ -23,6 +23,8 @@ MiniCoburg ist die ganze Stadt Coburg als kleines 3D-Diorama zum Anfassen. Man f
 
 Alles entsteht aus offenen Daten: den amtlichen 3D-Gebäuden und dem Gelände der Bayerischen Vermessungsverwaltung, OpenStreetMap und den Fahrplänen von gtfs.de. MiniCoburg ist kostenlos, werbefrei und braucht keine Anmeldung. Gedacht ist es für Besucherinnen und Besucher, Familien, Schulen und alle, die Coburg einmal von oben sehen wollen.
 
+> **Hinweis:** MiniCoburg ist ein privates Projekt und kein Angebot der Stadt Coburg oder des Freistaats Bayern.
+
 ## Funktionen
 
 - 🏰 **Die ganze Stadt in 3D**: rund 27.600 Gebäude mit echten Dachformen auf 48 km², dazu Gelände, Straßen, Flüsse und Bäume im Low-Poly-Look.
@@ -59,6 +61,8 @@ Alles entsteht aus offenen Daten: den amtlichen 3D-Gebäuden und dem Gelände de
 ## In English
 
 **MiniCoburg** is the whole town of Coburg, Bavaria, as a low-poly 3D diorama in your browser: [minicoburg.de](https://minicoburg.de). Fly over the old town and up to the Veste fortress, tap a landmark to hear its story, follow narrated walking tours (Luther, the dukes, Coburg and the British royal family), solve riddles with Hannes the tower keeper in the kids' mode, and travel back in time to 1530. Buses and trains run on the live timetable, and the landmarks light up at night. Built entirely from open data (official LoD2 buildings and terrain, OpenStreetMap, GTFS), free, with no sign-up. Everything is available in German and English.
+
+MiniCoburg is a private project and not a service of the City of Coburg or the Free State of Bavaria.
 
 ## Technik und Pipeline
 

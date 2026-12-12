@@ -1205,7 +1205,7 @@ const aboutView = {
         h('p', { style: 'margin:0 0 6px', text: (meta ? meta.attribution : '') + ' · Wetter/Weather: Open-Meteo (CC BY 4.0)' }),
         h('p', { class: 'muted', style: 'margin:0', text: t('disclaimer') })),
       h('div', { class: 'sec small' }, h('h3', { text: t('projectTitle') }),
-        h('p', { style: 'margin:0 0 6px', text: t('projectText') }),
+        h('p', { style: 'margin:0 0 6px', text: t('notOfficial') + ' ' + t('projectText') }),
         h('p', { style: 'margin:0' },
           h('a', { href: 'https://github.com/tobwil/lowpoly-coburg', target: '_blank', rel: 'noopener', text: t('sourceCode') }), ' · ',
           h('a', { href: 'https://github.com/tobwil/lowpoly-coburg#lizenz-impressum-datenschutz', target: '_blank', rel: 'noopener', text: t('license') }), ' · ',

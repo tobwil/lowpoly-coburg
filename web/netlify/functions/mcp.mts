@@ -28,6 +28,7 @@ const MAX_WORDS = 12; // words of a search text that are looked for
 const MAX_NAME = 100; // characters of an id or name
 
 const INSTRUCTIONS = `MiniCoburg knows the town of Coburg (Upper Franconia, Bavaria, Germany): its landmarks and their history, four guided audio tours (each also as a children's version with riddles), museums with opening hours and prices, car parks, public toilets, tourist information, and what the town looked like around 1530, 1700 and 1900.
+MiniCoburg is a private project and not a service of the City of Coburg or the Free State of Bavaria. It is not an official source: if the user needs something binding from the town, point them to https://www.coburg.de.
 Use "search" when you are not sure what fits, "nearby" for the closest car park, toilet or museum, and the list/get tools for details. Every result has map_url (opens the spot in MiniCoburg's interactive 3D map) and page_url (a readable web page): give these links to the user.
 All tools take lang "de" (default) or "en"; answer in the user's language.
 Texts: CC BY 4.0, attribution "Tobias Wilhelm, MiniCoburg – https://minicoburg.de". Opening hours and prices were checked on the date given in "checked"; recommend confirming on the operator's website before a visit.
@@ -352,7 +353,7 @@ function serverCard(origin: string) {
   return {
     $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
     name: SERVER.name, title: SERVER.title, version: SERVER.version,
-    description: 'Coburg (Bavaria) for AI assistants: landmarks and their history, guided audio tours with children’s version, museums with opening hours and prices, car parks, toilets, tourist information, time travel to 1530/1700/1900, with links into the interactive 3D map. Read-only, no sign-in.',
+    description: 'Coburg (Bavaria) for AI assistants: landmarks and their history, guided audio tours with children’s version, museums with opening hours and prices, car parks, toilets, tourist information, time travel to 1530/1700/1900, with links into the interactive 3D map. Read-only, no sign-in. A private project, not a service of the City of Coburg or the Free State of Bavaria.',
     websiteUrl: origin + '/en/ai/',
     repository: { url: 'https://github.com/tobwil/lowpoly-coburg', source: 'github', subfolder: 'web/netlify/functions' },
     icons: [{ src: origin + '/og/start.jpg', mimeType: 'image/jpeg' }],

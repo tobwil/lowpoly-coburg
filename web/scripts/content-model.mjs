@@ -233,6 +233,10 @@ export function loadContent(dist) {
         de: 'MiniCoburg ist eine interaktive 3D-Karte der ganzen Stadt Coburg (Oberfranken, Bayern) im Low-Poly-Stil: Wahrzeichen mit Geschichte, Museen, Parkhäuser, Toiletten und Tourist-Information mit Öffnungszeiten, geführte und vorgelesene Rundgänge (auch für Kinder), eine Zeitreise in frühere Jahrhunderte und Busse und Züge nach Fahrplan. Kostenlos, ohne Anmeldung, auf Deutsch und Englisch.',
         en: 'MiniCoburg is an interactive 3D map of the whole town of Coburg (Upper Franconia, Bavaria) in low-poly style: landmarks with their history, museums, car parks, toilets and tourist information with opening hours, guided walks with narration (also for children), a time travel into earlier centuries, and buses and trains running to the timetable. Free, no sign-up, in German and English.',
       },
+      notice: {
+        de: 'MiniCoburg ist ein privates Projekt und kein Angebot der Stadt Coburg oder des Freistaats Bayern.',
+        en: 'MiniCoburg is a private project and not a service of the City of Coburg or the Free State of Bavaria.',
+      },
       author: 'Tobias Wilhelm',
       source: 'https://github.com/tobwil/lowpoly-coburg',
       license: LICENSE,
