@@ -15,6 +15,7 @@ import { History, TODAY, EPOCHS, existsIn, timeView, tt } from './timetravel.js'
 import { Hints } from './hints.js';
 import { Welcome } from './welcome.js';
 import { setKidsOn } from './kids.js';
+import { paperView } from './paper.js';
 import { teaserBlock } from './teaser.js';
 import { track } from './analytics.js';
 import { Quality } from './quality.js';
@@ -1461,6 +1462,7 @@ function openHash(first) {
   else if (r.kind === 'poi') app.showPoi(r.item);
   else if (r.kind === 'tour') app.startTour(r.item);
   else if (r.kind === 'arrival') app.showArrival();
+  else if (r.kind === 'paper') sheet.show(paperView(app), { root: true });
 }
 window.addEventListener('hashchange', openHash);
 

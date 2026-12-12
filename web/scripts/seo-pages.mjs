@@ -529,6 +529,8 @@ function sitemap(pairs, updated) {
     <priority>${prio}</priority>
   </url>`;
   const rows = [`  <url>\n    <loc>${SITE}/</loc>\n    <lastmod>${updated}</lastmod>\n    <priority>1.0</priority>\n  </url>`];
+  // the printable riddle maps (public/raetselkarte/, German only)
+  for (const p of ['', 'klein.html', 'gross.html', 'veste.html']) rows.push(`  <url>\n    <loc>${SITE}/raetselkarte/${p}</loc>\n    <lastmod>${updated}</lastmod>\n    <priority>${p ? '0.5' : '0.7'}</priority>\n  </url>`);
   for (const [de, en, prio] of pairs) { rows.push(url(de, de, en, prio)); rows.push(url(en, de, en, prio)); }
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
