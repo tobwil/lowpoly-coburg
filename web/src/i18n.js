@@ -90,7 +90,7 @@ const STR = {
     wEnd: 'Bereit für den Rundflug?', wStop: 'Anhalten',
     wMore: 'Außerdem: Museen, Parken, Toiletten und Tourist-Info mit Öffnungszeiten, Anreise mit Bahn und Bus, Busse und Züge nach Fahrplan.',
     tvPlay: 'Film abspielen, {d} Minuten, mit Ton', tvWatch: 'Film ansehen', tvLabel: 'Film: Coburger Geschichte to go', tvCut: 'Fassung', tvShort: 'Kurz', tvLong: 'Lang', tvText: 'Text zum Video', tvGerman: '', tvMusic: 'Musik: „Five Armies“ von Kevin MacLeod (incompetech.com), CC BY 4.0. Stimme: Tobias Wilhelm (KI-generiert mit HeyGen).', tvKick: 'Der Film', tvTitle: 'Coburger Geschichte to go', tvShare: 'Film', tvShareHint: 'Coburger Geschichte in zweieinhalb Minuten: Die Stadt wächst von 1056 bis heute, von Luther bis Bratwurst.', tvSend: 'Video schicken…',
-    wOpen: 'Karte öffnen', wLoadingBg: 'Die Karte lädt schon im Hintergrund: {p}', wReady: 'Die Karte ist bereit.', wHome: 'Startseite zeigen',
+    wOpen: 'Karte öffnen', wLoadingBg: 'Die Karte lädt schon im Hintergrund: {p}', wReady: 'Die Karte ist bereit.', wHome: 'Startseite zeigen', homeBtn: 'MiniCoburg, Startseite zeigen',
   },
   en: {
     title: 'MiniCoburg – explore the town in 3D',
@@ -181,7 +181,7 @@ const STR = {
     wEnd: 'Ready to fly over Coburg?', wStop: 'Stop',
     wMore: 'Also: museums, parking, toilets and tourist information with opening hours, getting here by train and bus, buses and trains by timetable.',
     tvPlay: 'Play the film, {d} minutes, with sound', tvWatch: 'Watch the film', tvLabel: 'Film: Coburg history to go', tvCut: 'Version', tvShort: 'Short', tvLong: 'Long', tvText: 'Transcript', tvGerman: 'The film is in German, with German subtitles.', tvMusic: 'Music: “Five Armies” by Kevin MacLeod (incompetech.com), CC BY 4.0. Voice: Tobias Wilhelm (AI-generated with HeyGen).', tvKick: 'The film', tvTitle: 'Coburg history to go', tvShare: 'Film', tvShareHint: 'Coburg history in two and a half minutes: watch the town grow from 1056 to today, from Luther to bratwurst (in German).', tvSend: 'Send video…',
-    wOpen: 'Open the map', wLoadingBg: 'The map is already loading in the background: {p}', wReady: 'The map is ready.', wHome: 'Show the start page',
+    wOpen: 'Open the map', wLoadingBg: 'The map is already loading in the background: {p}', wReady: 'The map is ready.', wHome: 'Show the start page', homeBtn: 'MiniCoburg, show the start page',
   },
 };
 

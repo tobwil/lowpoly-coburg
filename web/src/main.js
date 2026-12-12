@@ -1218,6 +1218,7 @@ const aboutView = {
 };
 document.getElementById('btnSettings').addEventListener('click', () => sheet.toggle(settingsView));
 document.getElementById('btnAbout').addEventListener('click', () => sheet.toggle(aboutView));
+document.getElementById('btnHome').addEventListener('click', () => { sheet.close(); welcome.open(); });
 document.getElementById('creditBtn').addEventListener('click', () => sheet.show(aboutView, { root: true }));
 document.getElementById('btnShare').addEventListener('click', () => {
   if (sheet.section && sheet.section.key === 'share') return sheet.dismiss();
