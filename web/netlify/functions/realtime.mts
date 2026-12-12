@@ -5,8 +5,8 @@
  * trips listed in /data/rt-ids.json (written by pipeline/transit.py) and answers with
  *   { t: feed timestamp, n: trips matched, trips: { "<trip_id>|<YYYYMMDD>": { c?: 1, u: [[seq, arr, dep, skipped], ...] } } }
  * where arr/dep are delays in seconds (null if unknown). The CDN keeps the answer for a minute,
- * so the 20+ MB feed is fetched at most about once a minute no matter how many people watch. A query string is redirected
- * to the plain address (it would skip the cache), and Netlify limits each IP address to 60 requests a minute.
+ * so the 20+ MB feed is fetched at most about once a minute no matter how many people watch. A query string is refused
+ * with a cached 400 (it would skip the cache), and Netlify limits each IP address to 60 requests a minute.
  */
 import type { Config } from '@netlify/functions';
 import GtfsRealtimeBindings from 'gtfs-realtime-bindings';
@@ -16,9 +16,12 @@ const { transit_realtime: rt } = GtfsRealtimeBindings;
 const TRIP_CANCELED = 3;
 const STOP_SKIPPED = 1;
 
-/** A query string (?x=1) would get its own CDN cache entry and run the function again: send it to the plain address. */
+/**
+ * A query string (?x=1) would get its own CDN cache entry and run the function again, so it is refused with a cheap,
+ * cached 400. (Not a redirect: Netlify appends the query string to a redirect's Location again, which loops.)
+ */
 const plainAddress = (url: URL) =>
-  new Response(null, { status: 301, headers: { Location: url.pathname, 'Cache-Control': 'public, max-age=86400', 'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=86400' } });
+  new Response(`Use ${url.pathname} without a query string.\n`, { status: 400, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400', 'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=86400' } });
 
 let idCache: { ids: Set<string>; at: number } | null = null;
 
