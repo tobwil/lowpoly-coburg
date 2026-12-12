@@ -204,6 +204,16 @@ button.resume:hover { background: var(--accent); color: var(--paper); }
 .vlist > li > button { grid-template-columns: 5.5em minmax(0, 1fr) auto; }
 .vlist .hd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .late { color: var(--accent); }
+/* buses live: one block per line, the number on a sign like the ones over the buses on the map */
+.busline { border-top: 1px solid var(--line); }
+.busline h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0; padding: 10px 12px 4px; font-size: 13px; }
+.lineno { display: inline-block; min-width: 2.6em; text-align: center; padding: 1px 6px; font: bold 14px ui-monospace, Menlo, Consolas, monospace;
+  background: #f2c12e; color: #1d2228; border: 2px solid #1d2228; }
+.busline .cnt { color: var(--ink); font-weight: normal; }
+.busline .ag { flex-basis: 100%; color: var(--muted); font-weight: normal; font-size: 12px; }
+.blist > li > button { padding-left: 16px; }
+.livebus { border-top: 1px solid var(--line); }
+.livebus .nm { color: var(--accent); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {

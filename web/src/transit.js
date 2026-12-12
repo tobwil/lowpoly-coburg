@@ -72,9 +72,11 @@ export class Transit {
       return { xyz, cum, len: cum[n - 1], vis: p.v };
     });
     this.dates = data.dates;
-    this.trips = data.trips.map((t) => {
+    // stop names for "next stop" (transit.json from before December 2026 has none)
+    this.stopNames = data.stops || null;
+    this.trips = data.trips.map((t, i) => {
       const s = t.slice(4);
-      return { r: t[0], h: t[1], id: data.ids[t[2]], mask: t[3], s, t0: s[1], t1: s[s.length - SEG + 2] };
+      return { r: t[0], h: t[1], id: data.ids[t[2]], mask: t[3], s, t0: s[1], t1: s[s.length - SEG + 2], e: data.ts ? data.ts[i] : null };
     });
     this.rt = null; // { t, trips: {"id|date": {c, u}} }
     this.rtCache = new Map();
@@ -103,11 +105,16 @@ export class Transit {
     this.visible = true;
     this.live = false;
     this.active = [];
+    this.fresh = true;
+    this.labels = new BusLabels(scene, this.routes);
   }
 
   setVisible(v) {
+    // just switched on: the vehicle list is not computed yet (update() clears this)
+    if (v && !this.visible) this.fresh = true;
     this.visible = v;
     for (const m of Object.values(this.meshes)) m.visible = v;
+    this.labels.group.visible = v;
   }
 
   setRealtime(rt) {
@@ -248,6 +255,7 @@ export class Transit {
     this.counts = counts;
     this.liveCount = liveCount;
     this.active = active;
+    this.fresh = false;
   }
 
   describe(mode, info) {
@@ -263,6 +271,121 @@ export class Transit {
       const f = this.paths[s[k]].len ? loc.d / this.paths[s[k]].len : 1;
       delay = Math.round((d0 + (d1 - d0) * f) / 60);
     }
-    return { name, head: this.data.heads[trip.h] || '', agency: r.a, live: !!s.live, delay };
+    // the stop at the end of the current segment: the next one, or the one the vehicle stands at
+    let next = '', atStop = false;
+    if (trip.e && this.stopNames) {
+      const i = trip.e[loc.k / SEG];
+      if (i != null) next = this.stopNames[i] || '';
+      atStop = loc.d >= this.paths[s[loc.k]].len - 0.5;
+    }
+    return { name, line: r.n, head: this.data.heads[trip.h] || '', agency: r.a, live: !!s.live, delay, next, atStop };
+  }
+
+  /** line numbers over the buses nearest to the camera */
+  updateLabels(camera, viewH, skip) {
+    if (!this.visible) return;
+    this.labels.update(this.active, camera, viewH, skip);
+  }
+}
+
+// ---------------------------------------------------------------- line numbers over the buses
+const LABEL_MAX = 36; // the nearest buses only; further away they would cover the town
+const LABEL_FAR = 1600; // m
+const LABEL_PX = 18; // height on screen, CSS pixels
+
+/** A sign with the line number, in the yellow of the buses; one texture per line, shared by its sprites. */
+function lineTexture(n) {
+  const c = document.createElement('canvas');
+  const H = 48, pad = 12;
+  const g = c.getContext('2d');
+  const font = 'bold 34px ui-monospace, Menlo, Consolas, monospace';
+  g.font = font;
+  const w = Math.ceil(g.measureText(n).width) + pad * 2 + 6;
+  c.width = w;
+  c.height = H + 10; // room for the little pointer under the sign
+  g.font = font;
+  g.fillStyle = '#1d2228';
+  g.fillRect(0, 0, w, H);
+  g.beginPath();
+  g.moveTo(w / 2 - 8, H); g.lineTo(w / 2 + 8, H); g.lineTo(w / 2, H + 10); g.closePath();
+  g.fill();
+  g.fillStyle = '#f2c12e';
+  g.fillRect(3, 3, w - 6, H - 6);
+  g.fillStyle = '#1d2228';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(n, w / 2, H / 2 + 2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return { tex, aspect: w / c.height };
+}
+
+class BusLabels {
+  constructor(scene, routes) {
+    this.routes = routes;
+    this.group = new THREE.Group();
+    this.group.name = 'busLabels';
+    scene.add(this.group);
+    this.mats = new Map(); // line -> { mat, aspect }
+    this.sprites = [];
+    this._v = new THREE.Vector3();
+  }
+
+  material(line) {
+    let m = this.mats.get(line);
+    if (!m) {
+      const { tex, aspect } = lineTexture(line);
+      // over the bus roofs and in front of houses (a bus in a narrow street still shows where it is); unlit, so readable at night
+      m = { mat: new THREE.SpriteMaterial({ map: tex, sizeAttenuation: false, depthTest: false, depthWrite: false, fog: false }), aspect };
+      this.mats.set(line, m);
+    }
+    return m;
+  }
+
+  update(active, camera, viewH, skip) {
+    const cam = camera.position;
+    const near = [];
+    for (const a of active) {
+      if (a.mode !== 'bus' || a.trip === skip) continue;
+      const d = a.pos.distanceTo(cam);
+      if (d < LABEL_FAR) near.push({ a, d });
+    }
+    near.sort((x, y) => x.d - y.d);
+    const n = Math.min(near.length, LABEL_MAX);
+    // sizeAttenuation off: scale is in clip space, so the sign keeps its size on screen
+    const sy = (LABEL_PX * 2) / Math.max(1, viewH) / camera.projectionMatrix.elements[5];
+    // signs that would overlap on screen (buses waiting together at Theaterplatz) stack upwards
+    const placed = [];
+    const W = viewH * camera.aspect;
+    for (let i = 0; i < n; i++) {
+      let sp = this.sprites[i];
+      if (!sp) {
+        sp = new THREE.Sprite();
+        sp.center.set(0.5, 0);
+        sp.renderOrder = 5;
+        this.sprites.push(sp);
+        this.group.add(sp);
+      }
+      const { a } = near[i];
+      const m = this.material(this.routes[a.trip.r].n);
+      sp.material = m.mat;
+      sp.position.copy(a.pos).setY(a.pos.y + 4.2);
+      sp.scale.set(sy * m.aspect, sy, 1);
+      this._v.copy(sp.position).project(camera);
+      const x = (this._v.x * 0.5 + 0.5) * W, y = (-this._v.y * 0.5 + 0.5) * viewH;
+      const w = LABEL_PX * m.aspect;
+      let lift = 0;
+      for (let again = true, k = 0; again && k < 12; k++) {
+        again = false;
+        for (const p of placed) {
+          if (Math.abs(p.x - x) < (p.w + w) / 2 && Math.abs(p.y - (y - lift)) < LABEL_PX) { lift = y - p.y + LABEL_PX + 1; again = true; }
+        }
+      }
+      placed.push({ x, y: y - lift, w });
+      sp.center.set(0.5, -lift / LABEL_PX);
+      sp.visible = this._v.z < 1;
+    }
+    for (let i = n; i < this.sprites.length; i++) this.sprites[i].visible = false;
   }
 }

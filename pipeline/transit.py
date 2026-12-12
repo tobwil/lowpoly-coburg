@@ -12,6 +12,8 @@ Output: web/public/data/transit.json
   dates   service dates (YYYYMMDD, Europe/Berlin) covered, starting today
   trips   [[route, head, id index, date bitmask, path, t0, t1, seq_from, seq_to, ...], ...]  t in s after midnight
   ids     GTFS trip_id per trip (also written to rt-ids.json for the realtime function)
+  stops   stop names
+  ts      per trip: the stop (index into stops) at the end of each of its segments, for "next stop"
 """
 import csv
 import io
@@ -147,7 +149,8 @@ def load_feed(feed, kind, poly, big):
         name = (route["route_short_name"] or route["route_long_name"] or "").strip()
         head = next((s[4] for s in lst if s[4]), "") or names.get(last_stop, "")
         out.append({"id": tid, "mode": mode, "name": name, "agency": agencies.get(route["agency_id"], ""),
-                    "head": head, "days": services[trips[tid][1]], "stops": [(s[3], s[1], s[2], s[0]) for s in lst]})
+                    "head": head, "days": services[trips[tid][1]],
+                    "stops": [(s[3], s[1], s[2], s[0], names.get(s[3], "")) for s in lst]})
     return out, stops
 
 
@@ -306,6 +309,7 @@ def main():
     route_index, routes = {}, []
     head_index, heads = {}, []
     ids, records = [], []
+    stop_index, stop_names, trip_stops = {}, [], []
     t = time.time()
     for tr in trips:
         rail = tr["mode"] != "bus"
@@ -319,7 +323,8 @@ def main():
         # [route, head, trip id index, date mask, (path, t0, t1, seq_from, seq_to) ...]
         rec = [route_index[key_r], head_index[tr["head"]], len(ids), tr["days"]]
         st = tr["stops"]
-        for (sa, _, dep, qa), (sb, arr, _, qb) in zip(st[:-1], st[1:]):
+        ends = []
+        for (sa, _, dep, qa, _), (sb, arr, _, qb, nb) in zip(st[:-1], st[1:]):
             a = stops[(tr["feed"], sa)]
             b = stops[(tr["feed"], sb)]
             if not (a[2] or b[2]):
@@ -340,14 +345,19 @@ def main():
             pi = path_index[pk]
             if pi >= 0 and arr >= dep:
                 rec += [pi, dep, arr, qa, qb]
+                if nb not in stop_index:
+                    stop_index[nb] = len(stop_names)
+                    stop_names.append(nb)
+                ends.append(stop_index[nb])
         if len(rec) > 4:
             ids.append(tr["id"])
             records.append(rec)
+            trip_stops.append(ends)
     log(f"routed {len(paths)} paths in {time.time() - t:.0f}s: {dict(STATS)}")
     for k, d in enumerate(DATES):
         log(f"  {d}: {sum(1 for r in records if r[3] >> k & 1)} trips")
     out = {"routes": routes, "heads": heads, "paths": paths, "dates": DATES, "trips": records, "ids": ids,
-           "source": "Fahrplan: gtfs.de / DELFI e.V. (CC BY 4.0)"}
+           "stops": stop_names, "ts": trip_stops, "source": "Fahrplan: gtfs.de / DELFI e.V. (CC BY 4.0)"}
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "transit.json"), "w") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
