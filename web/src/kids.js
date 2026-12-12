@@ -86,6 +86,11 @@ export function riddleCard(app, tour, i, rerender) {
     solved && allBadges(tour) ? h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: () => app.sheet.show(badgeBookView(app, tour)) } }, ico('📜'), ' ' + t('certReady')) : null);
 }
 
+/** a badge name that may wrap after "/" and "-" (Burgfräulein/<wbr>Burgherr) in a narrow tile */
+function breakable(s) {
+  return String(s).split(/(?<=[/-])/).flatMap((part, i) => (i ? [h('wbr'), part] : [part]));
+}
+
 /** "Mein Abzeichen-Heft": the badges of one tour, and the certificate once all are there */
 export function badgeBookView(app, tour) {
   // "Veste Coburg (Coburg Fortress)": the certificate has room for the English part only
@@ -114,7 +119,7 @@ export function badgeBookView(app, tour) {
             'aria-label': t('badgeSlot', { i: i + 1, name: lm ? lmName(lm) : stop.lm, badge: have ? k.badge : t('badgeMissing') }),
             on: { click: () => app.startTour(tour, i, { push: true }) } },
             h('span', { class: 'ico', 'aria-hidden': 'true', text: have ? stop.kids.icon : '?' }),
-            h('span', { class: 'nm', text: have ? k.badge : t('badgeMissing') }),
+            h('span', { class: 'nm' }, breakable(have ? k.badge : t('badgeMissing'))),
             h('span', { class: 'no', text: String(i + 1) })));
       }));
       body.append(h('div', { class: 'sec' }, grid));

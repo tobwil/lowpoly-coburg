@@ -78,6 +78,7 @@ button.link:hover, button.link[aria-expanded="true"] { color: var(--accent); }
   right: var(--ctl-r, var(--gap)); bottom: var(--ctl-b, calc(var(--dock-h) + var(--gap) + 10px + var(--safe-b)));
   display: flex; flex-direction: column; padding: 0; z-index: 12; background: var(--paper);
 }
+#mapctl.squeezed { visibility: hidden; }
 #mapctl button { width: 36px; height: 36px; display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
 #mapctl button + button { border-top: 2px solid var(--ink); }
 #mapctl button:hover { background: var(--paper2); }
@@ -233,7 +234,7 @@ button.resume:hover { background: var(--accent); color: var(--paper); }
 .badgegrid .slot { position: relative; width: 100%; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   padding: 8px 4px; border: 2px dashed var(--muted); background: var(--paper); cursor: pointer; text-align: center; }
 .badgegrid .slot .ico { color: var(--muted); font-weight: bold; }
-.badgegrid .slot .nm { font-size: 11px; color: var(--muted); }
+.badgegrid .slot .nm { max-width: 100%; font-size: 11px; line-height: 1.25; color: var(--muted); overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
 .badgegrid .slot .no { position: absolute; top: 3px; left: 6px; font-size: 10px; color: var(--muted); }
 .badgegrid .have .slot { border: 2px solid var(--ink); background: #fff4d6; box-shadow: 2px 2px 0 var(--ink); }
 .badgegrid .have .slot .nm { color: var(--ink); font-weight: bold; }
