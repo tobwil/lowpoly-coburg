@@ -5,7 +5,11 @@
   --ink: #2b2622; --paper: #fbf6ec; --paper2: #f1e6d3; --line: #d9cfbf; --muted: #6b6258; --accent: #a94a35; --accent-dark: #8f3e2c;
   --gap: 12px; --dock-h: 50px;
   --safe-b: env(safe-area-inset-bottom, 0px);
+  /* the other edges: notch in landscape, iPad window bars; every fixed thing at an edge keeps clear of them */
+  --safe-t: env(safe-area-inset-top, 0px); --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
 }
+/* edge distances; phones set a smaller --gap on :root, which these follow */
+:root { --gt: calc(var(--gap) + var(--safe-t)); --gl: calc(var(--gap) + var(--safe-l)); --gr: calc(var(--gap) + var(--safe-r)); }
 /* paper behind everything: shows under the phone's status bar and before the map has drawn */
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); }
 /* in the browser: a double tap must not zoom the page (pinching a panel still can, for reading) */
@@ -33,7 +37,7 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 .hidden, [hidden] { display: none !important; }
 
 /* ---------------------------------------------------------------- top bar */
-#title { top: var(--gap); left: var(--gap); max-width: calc(100vw - 2 * var(--gap) - 200px); }
+#title { top: var(--gt); left: var(--gl); max-width: calc(100vw - var(--gl) - var(--gr) - 200px); }
 #title h1 { margin: 0; font-size: 20px; letter-spacing: 0.02em; white-space: nowrap; }
 #title h1 .wm1 { color: var(--accent); }
 /* the name opens the start page again (welcome.js) */
@@ -47,7 +51,7 @@ button.link {
 }
 button.link:hover, button.link[aria-expanded="true"] { color: var(--accent); }
 
-#tools { top: var(--gap); right: var(--gap); display: flex; padding: 0; }
+#tools { top: var(--gt); right: var(--gr); display: flex; padding: 0; }
 #tools button {
   display: flex; align-items: center; gap: 6px; min-height: 38px; min-width: 40px; justify-content: center;
   background: none; border: 0; padding: 0 10px; cursor: pointer; font-weight: bold;
@@ -78,7 +82,7 @@ button.link:hover, button.link[aria-expanded="true"] { color: var(--accent); }
 
 /* map buttons: zoom and compass, bottom right above the dock line; moved by JS off an open panel */
 #mapctl {
-  right: var(--ctl-r, var(--gap)); bottom: var(--ctl-b, calc(var(--dock-h) + var(--gap) + 10px + var(--safe-b)));
+  right: var(--ctl-r, var(--gr)); bottom: var(--ctl-b, calc(var(--dock-h) + var(--gap) + 10px + var(--safe-b)));
   display: flex; flex-direction: column; padding: 0; z-index: 12; background: var(--paper);
 }
 #mapctl.squeezed { visibility: hidden; }
@@ -99,14 +103,14 @@ button.link:hover, button.link[aria-expanded="true"] { color: var(--accent); }
 
 /* time slider: which era is shown, one tap back to today */
 #era {
-  top: calc(var(--gap) + 66px); left: var(--gap); padding: 5px 10px; background: #f3e6c8; white-space: nowrap;
+  top: calc(var(--gt) + 66px); left: var(--gl); padding: 5px 10px; background: #f3e6c8; white-space: nowrap;
 }
 #era .eraOpen { font-weight: bold; }
 .seg.era { display: flex; }
 .seg.era button { flex: 1; min-height: 36px; font-size: 14px; }
 
 #toast {
-  position: fixed; z-index: 40; left: 50%; top: 84px; transform: translateX(-50%);
+  position: fixed; z-index: 40; left: 50%; top: calc(84px + var(--safe-t)); transform: translateX(-50%);
   max-width: min(440px, calc(100vw - 24px)); padding: 8px 12px;
   background: var(--ink); color: var(--paper); box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
 }
@@ -114,7 +118,7 @@ button.link:hover, button.link[aria-expanded="true"] { color: var(--accent); }
 .dist .arrow { display: inline-block; width: 18px; text-align: center; transition: transform 0.4s; }
 
 #credit {
-  position: fixed; z-index: 9; right: var(--gap); bottom: calc(var(--gap) + var(--safe-b));
+  position: fixed; z-index: 9; right: var(--gr); bottom: calc(var(--gap) + var(--safe-b));
   max-width: calc(50vw - 200px); text-align: right;
   background: rgba(251, 246, 236, 0.8); border: 0; padding: 2px 6px; font-size: 10px; color: var(--muted);
 }
@@ -124,9 +128,9 @@ button.link:hover, button.link[aria-expanded="true"] { color: var(--accent); }
 
 /* ---------------------------------------------------------------- sheet: side panel on wide screens, bottom sheet below */
 #sheet {
-  top: 70px; right: var(--gap); width: 400px;
-  max-height: calc(100vh - 70px - var(--dock-h) - 2 * var(--gap) - 12px);
-  max-height: calc(100dvh - 70px - var(--dock-h) - 2 * var(--gap) - 12px);
+  top: calc(70px + var(--safe-t)); right: var(--gr); width: 400px;
+  max-height: calc(100vh - 70px - var(--safe-t) - var(--safe-b) - var(--dock-h) - 2 * var(--gap) - 12px);
+  max-height: calc(100dvh - 70px - var(--safe-t) - var(--safe-b) - var(--dock-h) - 2 * var(--gap) - 12px);
   display: flex; flex-direction: column; padding: 0; z-index: 30;
 }
 #sheetGrip { display: none; }
@@ -533,7 +537,7 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
 /* ---------------------------------------------------------------- medium and small screens: bottom sheet */
 @media (max-width: 899px) {
   #sheet {
-    top: auto; right: max(8px, calc(50% - 300px)); left: max(8px, calc(50% - 300px)); width: auto;
+    top: auto; right: max(calc(8px + var(--safe-r)), calc(50% - 300px)); left: max(calc(8px + var(--safe-l)), calc(50% - 300px)); width: auto;
     bottom: calc(var(--dock-h) + var(--gap) + 8px + var(--safe-b));
     max-height: min(56vh, calc(100vh - 170px));
     max-height: min(56dvh, calc(100dvh - 170px));
@@ -553,7 +557,7 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
   #sheetGrip::before { content: ""; display: block; width: 40px; height: 4px; margin: 6px auto 0; border-radius: 2px; background: var(--muted); }
   #sheetGrip:focus-visible::before { background: var(--accent); }
   #sheet .shead { touch-action: none; }
-  #credit { right: auto; left: var(--gap); bottom: calc(var(--dock-h) + var(--gap) + 6px + var(--safe-b)); max-width: 60vw; text-align: left; }
+  #credit { right: auto; left: var(--gl); bottom: calc(var(--dock-h) + var(--gap) + 6px + var(--safe-b)); max-width: 60vw; text-align: left; }
   #credit .long { display: none; }
 }
 @media (max-width: 560px) {
@@ -561,7 +565,7 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
   /* one line, as high as the buttons beside it: "MiniCoburg · 19:52 · 3 °C 🌧" */
   #title {
     display: flex; align-items: center; gap: 0; height: var(--top-h); padding: 0 9px;
-    max-width: calc(100vw - 2 * var(--gap) - 144px); white-space: nowrap; overflow: hidden;
+    max-width: calc(100vw - var(--gl) - var(--gr) - 144px); white-space: nowrap; overflow: hidden;
   }
   #title h1 { font-size: 14px; flex: none; letter-spacing: 0; }
   /* the whole height of the bar is the button, a large enough target */
@@ -581,11 +585,11 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
   #tools button { min-width: 32px; min-height: 34px; padding: 0 5px; }
   #tools svg { width: 15px; height: 15px; }
   #tools #btnLang { font-size: 12px; }
-  #dock { left: var(--gap); right: var(--gap); transform: none; }
+  #dock { left: var(--gl); right: var(--gr); transform: none; }
   #dock button { flex: 1; justify-content: center; padding: 0 4px; font-size: 12px; flex-direction: column; gap: 2px; min-width: 0; }
   #dock button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-  #toast { top: calc(var(--gap) + var(--top-h) + 10px); }
-  #era { top: calc(var(--gap) + var(--top-h) + 8px); font-size: 12px; }
+  #toast { top: calc(var(--gt) + var(--top-h) + 10px); }
+  #era { top: calc(var(--gt) + var(--top-h) + 8px); font-size: 12px; }
   #dock svg { width: 17px; height: 17px; }
   #sheet { max-height: 52vh; }
   .prose { font-size: 14px; }
@@ -595,7 +599,7 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
 }
 @media (max-height: 520px) and (max-width: 899px) {
   /* phones in landscape: sheet on the right instead of covering the map */
-  #sheet { top: 60px; bottom: calc(var(--dock-h) + var(--gap) + 8px); left: auto; right: var(--gap); width: min(380px, 55vw); max-height: none; }
+  #sheet { top: calc(60px + var(--safe-t)); bottom: calc(var(--dock-h) + var(--gap) + 8px + var(--safe-b)); left: auto; right: var(--gr); width: min(380px, 55vw); max-height: none; }
   #sheetGrip { display: none; }
   #sheet .shead { touch-action: auto; }
 }
@@ -627,7 +631,7 @@ details.qrsec summary { cursor: pointer; font-weight: bold; font-size: 13px; col
 
 /* first-use hints (how to move the map, what the symbols mean): below the title, away from panel and dock */
 #hint {
-  top: calc(var(--gap) + var(--top-h, 66px) + 10px); left: var(--gap); width: min(360px, calc(100vw - 2 * var(--gap)));
+  top: calc(var(--gt) + var(--top-h, 66px) + 10px); left: var(--gl); width: min(360px, calc(100vw - var(--gl) - var(--gr)));
   z-index: 25; padding: 10px 12px 12px;
 }
 #hint h2 { margin: 0 0 8px; font-size: 14px; color: var(--accent); }
@@ -679,3 +683,9 @@ details.qrsec summary { cursor: pointer; font-weight: bold; font-size: 13px; col
 .teaser .tcut[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .teaser .tcut:hover, .teaser .tcut:focus-visible { box-shadow: 2px 2px 0 var(--accent); }
 .teaser.tall .tpick { justify-content: center; }
+
+/* iPad and iPhone Safari zoom the whole page into a field with text under 16 px and stay zoomed:
+   the map was then cut off at every edge. Fields on touch screens get 16 px. */
+@media (pointer: coarse) {
+  input[type="text"], input[type="search"], input:not([type]), select, textarea { font-size: 16px; }
+}
