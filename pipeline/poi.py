@@ -101,8 +101,9 @@ def build():
                 if t.get(k):
                     it[key] = t[k].strip('"')
                     break
-        if "w" in it and not re.fullmatch(r"https?://[^\s\"']+", it["w"]):
-            del it["w"]
+        for key in ("w", "ohu"):  # only plain web addresses become links (never javascript: or data:)
+            if key in it and not re.fullmatch(r"https?://[^\s\"'<>]+", it[key]):
+                del it[key]
         a = address(t)
         if a:
             it["a"] = a

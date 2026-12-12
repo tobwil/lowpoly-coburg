@@ -303,6 +303,8 @@ export function paragraphs(text) {
 }
 
 export function extLink(href, label, cls = '') {
+  // links come partly from OpenStreetMap: only web addresses become links (never javascript: or data:)
+  if (!/^https?:\/\//i.test(String(href || ''))) return h('span', { class: cls, text: String(label).replace(/\s*↗$/, '') });
   // arrows such as "➜ Route" or "Website ↗" are decoration
   const m = String(label).match(/^([➜▶]\s)?(.*?)(\s↗)?$/s);
   return h('a', { href, target: '_blank', rel: 'noopener', class: cls }, m[1] ? ico(m[1]) : null, m[2], m[3] ? ico(m[3]) : null);

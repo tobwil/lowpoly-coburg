@@ -5,7 +5,8 @@
  * trips listed in /data/rt-ids.json (written by pipeline/transit.py) and answers with
  *   { t: feed timestamp, n: trips matched, trips: { "<trip_id>|<YYYYMMDD>": { c?: 1, u: [[seq, arr, dep, skipped], ...] } } }
  * where arr/dep are delays in seconds (null if unknown). The CDN keeps the answer for a minute,
- * so the 20+ MB feed is fetched at most about once a minute no matter how many people watch.
+ * so the 20+ MB feed is fetched at most about once a minute no matter how many people watch. A query string is redirected
+ * to the plain address (it would skip the cache), and Netlify limits each IP address to 60 requests a minute.
  */
 import type { Config } from '@netlify/functions';
 import GtfsRealtimeBindings from 'gtfs-realtime-bindings';
@@ -14,6 +15,10 @@ const FEED_URL = 'https://realtime.gtfs.de/realtime-free.pb';
 const { transit_realtime: rt } = GtfsRealtimeBindings;
 const TRIP_CANCELED = 3;
 const STOP_SKIPPED = 1;
+
+/** A query string (?x=1) would get its own CDN cache entry and run the function again: send it to the plain address. */
+const plainAddress = (url: URL) =>
+  new Response(null, { status: 301, headers: { Location: url.pathname, 'Cache-Control': 'public, max-age=86400', 'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=86400' } });
 
 let idCache: { ids: Set<string>; at: number } | null = null;
 
@@ -52,7 +57,9 @@ function* entities(buf: Uint8Array): Generator<[number, Uint8Array]> {
 }
 
 export default async (req: Request) => {
-  const origin = new URL(req.url).origin;
+  const url = new URL(req.url);
+  if (url.search) return plainAddress(url);
+  const origin = url.origin;
   try {
     const [ids, feed] = await Promise.all([
       tripIds(origin),
@@ -97,4 +104,8 @@ export default async (req: Request) => {
   }
 };
 
-export const config: Config = { path: '/api/realtime' };
+export const config: Config = {
+  path: '/api/realtime',
+  // literal values (read without running the code); the map asks once a minute per open tab; one of the two code-based rules the free plan allows (the other is /mcp)
+  rateLimit: { windowLimit: 60, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};

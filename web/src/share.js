@@ -48,7 +48,8 @@ const ARRIVAL = new Set(['anreise', 'arrival', 'getting-here', 'gettinghere', 'a
 
 /** Resolve a location hash to { kind, item }; accepts short forms such as #ehrenburg or #veste */
 export function resolveHash(app, raw) {
-  const s = decodeURIComponent(raw.replace(/^#/, '')).toLowerCase().trim();
+  let s;
+  try { s = decodeURIComponent(raw.replace(/^#/, '')).toLowerCase().trim(); } catch { return null; } // a broken link such as #%
   if (!s) return null;
   const view = s.match(VIEW_RE);
   if (view) {

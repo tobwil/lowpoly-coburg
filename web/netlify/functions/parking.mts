@@ -10,6 +10,10 @@
  */
 import type { Config } from '@netlify/functions';
 
+/** A query string (?x=1) would get its own CDN cache entry and run the function again: send it to the plain address. */
+const plainAddress = (url: URL) =>
+  new Response(null, { status: 301, headers: { Location: url.pathname, 'Cache-Control': 'public, max-age=86400', 'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=86400' } });
+
 type Garage = { free: number; total?: number };
 
 function normalise(data: any): Record<string, Garage> {
@@ -23,7 +27,9 @@ function normalise(data: any): Record<string, Garage> {
   return out;
 }
 
-export default async () => {
+export default async (req: Request) => {
+  const url = new URL(req.url);
+  if (url.search) return plainAddress(url);
   const feed = Netlify.env.get('PARKING_FEED_URL');
   const headers = { 'Cache-Control': 'public, max-age=60', 'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=120' };
   if (!feed) return Response.json({ t: Math.floor(Date.now() / 1000), source: null, garages: {} }, { headers });

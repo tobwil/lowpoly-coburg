@@ -45,6 +45,8 @@ const asset = (f) => (f ? `${SITE}/${String(f).replace(/^\.?\//, '')}` : null);
 
 const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 const r6 = (v) => Math.round(v * 1e6) / 1e6;
+// links partly come from OpenStreetMap: only plain web addresses are passed on (never javascript: or data:)
+const webUrl = (u) => (typeof u === 'string' && /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : null);
 
 /** great-circle distance in metres */
 export function distance(a, b) {
@@ -92,7 +94,7 @@ export function loadContent(dist) {
       name: { de: l.name, en: en.n || l.name },
       summary: { de: clean(info.x), en: clean(en.x) || clean(info.x) },
       history: { de: clean(info.h), en: clean(en.h) || clean(info.h) },
-      sources: (info.s || []).map(([title, url]) => ({ title, url })),
+      sources: (info.s || []).filter(([, url]) => webUrl(url)).map(([title, url]) => ({ title, url })),
       lat: l.ll ? r6(l.ll[0]) : null,
       lon: l.ll ? r6(l.ll[1]) : null,
       station: /^bahnhof-/.test(l.id),
@@ -118,13 +120,13 @@ export function loadContent(dist) {
       address: p.a ? `${p.a}, Coburg` : 'Coburg',
       lat: r6(p.ll[0]), lon: r6(p.ll[1]),
       hours: p.hrs ? { de: p.hrs.de || [], en: p.hrs.en || p.hrs.de || [] } : null,
-      hoursUrl: p.ohu || null,
+      hoursUrl: webUrl(p.ohu),
       openingHoursOsm: p.oh || null,
       price: p.price ? { de: p.price.de, en: p.price.en || p.price.de } : null,
-      priceUrl: p.t ? (typeof p.t === 'string' ? { de: p.t, en: p.t } : { de: p.t.de, en: p.t.en || p.t.de }) : null,
+      priceUrl: webUrl(typeof p.t === 'string' ? p.t : p.t && p.t.de) ? (typeof p.t === 'string' ? { de: p.t, en: p.t } : { de: p.t.de, en: webUrl(p.t.en) || p.t.de }) : null,
       note: p.note ? { de: p.note.de, en: p.note.en || p.note.de } : null,
       phone: p.ph || null,
-      website: p.w || null,
+      website: webUrl(p.w),
       operator: p.op || null,
       capacity: p.cap ? Number(p.cap) || null : null,
       fee: yes(p.fee),

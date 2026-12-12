@@ -8,6 +8,20 @@
 [functions]
   directory = "netlify/functions"
 
+# Security headers for every page. The Content-Security-Policy runs as "Report-Only" first: browsers only report
+# what it would block (in the developer console) and block nothing. Once the site has been checked with it on desktop
+# and phone, the same value moves to Content-Security-Policy. frame-ancestors (no embedding in other sites) is
+# enforced right away. Allowed: own files, Umami (script from cloud.umami.is, counts to gateway.umami.is),
+# data:/blob: pictures and workers (map tiles, share pictures, certificate).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(self), camera=(), microphone=(), payment=(), usb=(), interest-cohort=()"
+    Content-Security-Policy = "frame-ancestors 'self'"
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' https://cloud.umami.is; connect-src 'self' https://cloud.umami.is https://gateway.umami.is; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+
 # Script and style files carry a content hash in their name (assets/index-<hash>.js), so a new
 # version always has a new name: browsers may keep them for a year without asking again.
 # Everything else (index.html, data/) keeps Netlify's default and is revalidated on each visit.

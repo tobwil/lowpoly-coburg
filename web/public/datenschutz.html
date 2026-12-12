@@ -98,25 +98,6 @@
     <p>No cookies, no ads, no accounts. The site is hosted by Netlify, which processes technical access data such as your IP address to deliver the pages (Art. 6(1)(f) GDPR; Netlify is certified under the EU-U.S. Data Privacy Framework). Timetable, real-time and weather data are fetched by this site's own server, so no data about you reaches those providers. Your settings (language, live weather, kids mode) and the kids' badges are kept in your browser's local storage only. Sharing a link, picture, badge or certificate goes through your device's share menu, clipboard or a download; the picture, any name and the recipient are never sent to me or to third parties (the statistics only count that something was shared), and there are no social media buttons, counters or tracking parameters. Your location is used only on your device, with your permission, and is never sent or stored. Visitor statistics: the site uses Umami Cloud (Umami Software, Inc., USA; data stored in Umami's EU region; data processing agreement and EU standard contractual clauses for any transfer to the USA) to count page views and which features are used, such as starting a tour or opening a landmark. Umami sets no cookies and does not store IP addresses; search text, names, your location and the map's camera position are never counted. Legal basis Art. 6(1)(f) GDPR. Do Not Track is honoured, and you can switch the statistics off for this browser with the checkbox in the German section above. The same content is available as text pages and through an interface for AI assistants at <code>/mcp</code> (MCP); it needs no sign-in or personal data and stores no queries. Contact and requests regarding your rights: <a href="mailto:tobias@wilhelm.digital">tobias@wilhelm.digital</a>.</p>
   </div>
 </main>
-<script>
-  // opt-out switch for the visitor statistics (Umami reads localStorage 'umami.disabled')
-  (function () {
-    var box = document.getElementById('statsOn'), out = document.getElementById('statsState');
-    var dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1';
-    function off() { try { return !!localStorage.getItem('umami.disabled'); } catch (e) { return false; } }
-    function show(announce) {
-      box.checked = !off();
-      var txt = dnt ? 'Dein Browser sendet „Do Not Track“: Es wird ohnehin nichts gezählt.'
-        : box.checked ? 'Die Statistik ist in diesem Browser eingeschaltet.' : 'Die Statistik ist in diesem Browser abgeschaltet.';
-      if (announce || dnt || !box.checked) out.textContent = txt;
-    }
-    box.addEventListener('change', function () {
-      try { if (box.checked) localStorage.removeItem('umami.disabled'); else localStorage.setItem('umami.disabled', '1'); }
-      catch (e) { out.textContent = 'Dein Browser erlaubt keinen lokalen Speicher; nutze stattdessen „Do Not Track“ oder einen Inhaltsblocker.'; return; }
-      show(true);
-    });
-    show(false);
-  })();
-</script>
+<script src="datenschutz.js"></script>
 </body>
 </html>

@@ -47,7 +47,7 @@ function page({ id, lang, title, desc, image, alt }) {
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="${en ? 'de' : 'en'}" href="${SITE}/s/${id}/${en ? '' : 'en/'}">
 <meta http-equiv="refresh" content="0; url=${esc(target)}">
-<script>location.replace(${JSON.stringify(target)});</script>
+<script src="/s/go.js" data-to="${esc(target)}"></script>
 </head>
 <body style="font:16px/1.4 system-ui,sans-serif;margin:2em">
 <p><a href="${esc(target)}">${esc(title)}</a> · ${site}</p>
@@ -92,6 +92,10 @@ export function writeSharePages(dist) {
     const t = (l) => ({ title: p.n, desc: short(p.a ? `${p.a}, Coburg` : T[l].place) });
     items.push({ id, image: 'start', de: t('de'), en: t('en') });
   }
+  // the jump into the map, as a file of its own: the Content-Security-Policy allows no inline scripts
+  // (location.replace keeps the share page out of the back button's history; the meta refresh is the fallback)
+  fs.mkdirSync(path.join(dist, 's'), { recursive: true });
+  fs.writeFileSync(path.join(dist, 's', 'go.js'), "location.replace(document.currentScript.dataset.to);\n");
   let n = 0;
   for (const it of items) {
     for (const lang of ['de', 'en']) {
