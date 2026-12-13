@@ -293,6 +293,25 @@
    "history": "It was built in 1444 as the three-storey home of the mint master ‘von Rosenau’ and was one of the first Gothic half-timbered buildings in the town to be constructed storey by storey. The ground floor, of dressed sandstone blocks, opens onto the lane with six arcade arches. In the 19th century it housed the Alexandrinenschule (Alexandrine School), and later shops, medical practices and flats."
   }
  },
+ "Hof-Apotheke": {
+  "lead": "Die Hof-Apotheke am Markt 15, an der Ecke zur Steingasse, gehört zu den ältesten Häusern am Coburger Marktplatz und ist seit 1543 eine Apotheke.",
+  "history": "Das Vorderhaus am Markt wird schon Mitte des 15. Jahrhunderts erwähnt. Ein Zwischenbau von um 1500 verbindet es mit dem Rückgebäude in der Steingasse. 1543 gründete Cyriakus Schnauß hier die „Apotheke zum goldenen Strauß“, sein Grabstein steht noch heute im Hof. 1911 ließ der Architekt Leopold Oelenheinz den Putz entfernen, legte den Sandstein frei und setzte die sechs Dachgauben auf. An der Hausecke steht eine Muttergottes auf der Mondsichel von um 1500, dahinter ein bemalter Erker. In der Steingasse wacht ein 1,5 Meter großer heiliger Christophorus über der Seitenpforte. Seit 1864 führt die Familie Priesner die Apotheke. Eine Spezialität des Hauses ist der Hoflikör, ein Kräuterlikör nach geheimer Rezeptur.",
+  "sources": [
+   [
+    "Wikipedia: Hof-Apotheke (Coburg)",
+    "https://de.wikipedia.org/wiki/Hof-Apotheke_(Coburg)"
+   ],
+   [
+    "Hof-Apotheke Coburg: Über uns",
+    "https://www.hofapo.com/ueber-uns"
+   ]
+  ],
+  "en": {
+   "name": "Hof-Apotheke (Court Pharmacy)",
+   "lead": "The Hof-Apotheke at Markt 15, on the corner of Steingasse, is one of the oldest houses on Coburg’s market square and has been a pharmacy since 1543.",
+   "history": "The front house on the square is first mentioned in the mid-15th century. A middle building from around 1500 links it to the back house in Steingasse. In 1543 Cyriakus Schnauß founded the ‘Golden Ostrich Pharmacy’ here, and his gravestone still stands in the courtyard. In 1911 the architect Leopold Oelenheinz had the plaster removed, laid bare the sandstone and added the six dormers. On the corner stands a Madonna on the crescent moon from around 1500, with a painted oriel window behind her. In Steingasse a 1.5-metre statue of St. Christopher watches over the side door. The Priesner family has run the pharmacy since 1864. A speciality of the house is the Hoflikör, a herbal liqueur made to a secret recipe."
+  }
+ },
  "Naturkundemuseum": {
   "lead": "Das Naturkunde-Museum am Rand des Hofgartens geht auf die Sammlungen der Coburger Herzöge zurück.",
   "history": "Den Grundstock legten Herzog Ernst II. und sein Bruder Prinz Albert; 1844 wurde das „Herzogliche Kunst- und Naturaliencabinet“ erstmals öffentlich gezeigt. Herzog Carl Eduard ließ ab 1912 das heutige Gebäude des Berliner Architekten Rudolf Zahn bauen, eröffnet 1914 – damals einer der größten Museumsneubauten für Naturkunde in Deutschland. Die Kuppel war als Observatorium gedacht. Seit 1919 gehört das Haus dem Freistaat Bayern.",
