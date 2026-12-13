@@ -1,5 +1,5 @@
 {
- "_quelle": "Wikipedia, Liste der Baudenkmäler in Coburg (Stand 12/2026): Lage und Beschreibung. Fachwerk nur, wo die Beschreibung sichtbares/freigelegtes Fachwerk nennt; die meisten Fachwerkhäuser der Altstadt sind verputzt.",
+ "_quelle": "Wikipedia, Liste der Baudenkmäler in Coburg (Stand 12/2026): Lage und Beschreibung. Fachwerk nur, wo die Beschreibung sichtbares/freigelegtes Fachwerk nennt; die meisten Fachwerkhäuser der Altstadt sind verputzt. Markt 14 (neben der Hof-Apotheke) ist auf Fotos rosa verputzt und steht deshalb nicht unter fachwerk, Farbe siehe altstadt.WALL_FIXED.",
  "fachwerk": [
   {
    "name": "Badergasse 5",
@@ -41,12 +41,6 @@
    "name": "Markt 11",
    "lat": 50.25837,
    "lon": 10.96533,
-   "teil": "og"
-  },
-  {
-   "name": "Markt 14",
-   "lat": 50.25815,
-   "lon": 10.96522,
    "teil": "og"
   },
   {
