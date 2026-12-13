@@ -1608,7 +1608,7 @@ function goTo(go) {
     sheet.show(toursListView(app), { root: true });
     return true;
   }
-  if (go === 'time') { app.showTime(1530); return true; }
+  if (go === 'time') { app.showTime(1056); return true; } // from the first mention on: the slider leads forward
   if (go === 'night') {
     setNight(true);
     // the market square and the palace, as in the start page's picture
