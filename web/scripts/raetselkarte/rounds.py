@@ -45,11 +45,12 @@ HINT = {'Münzmeisterhaus': "Stell dich vor das Haus und zähl unten die runden 
 STATION_STICKER = {'Marktplatz': 'rathaus', 'Judentor': 'judentor', 'Spitaltor': 'spitaltor', 'Landestheater': 'landestheater',
                    'Schloss Ehrenburg': 'schloss-ehrenburg', 'St. Moriz': 'st-moriz', 'Gymnasium Casimirianum': 'gymnasium-casimirianum',
                    'Münzmeisterhaus': 'muenzmeisterhaus', 'Ketschentor': 'ketschentor', 'Veste Coburg': 'veste-coburg'}
-DECO = ['Stadthaus', 'Rathaus', 'Gymnasium Casimirianum', 'Judentor', 'Ketschentor', 'Spitaltor', 'Landestheater', 'Schloss Ehrenburg',
+# at the market square only the Rathaus and Albert (Tobias, 13.12.: the Stadthaus made it crowded)
+DECO = ['Rathaus', 'Gymnasium Casimirianum', 'Judentor', 'Ketschentor', 'Spitaltor', 'Landestheater', 'Schloss Ehrenburg',
         'St. Moriz', 'Münzmeisterhaus', 'Palais Edinburgh', 'Bürglaß-Schlösschen', 'Salvatorkirche', 'Veste Coburg', 'Naturkundemuseum',
         'Albert-Denkmal', 'Ernst-I-Denkmal', 'Ernst-II-Denkmal', 'Josias-Denkmal', 'Gurken-Alex']
 # slim towers and small monuments are drawn bigger than the map scale, or nobody would see them
-BIG = {'Spitaltor': 1.7, 'Judentor': 1.7, 'Ketschentor': 1.6, 'Albert-Denkmal': 2.4, 'Ernst-I-Denkmal': 2.4, 'Ernst-II-Denkmal': 2.4,
+BIG = {'Spitaltor': 1.7, 'Judentor': 1.7, 'Ketschentor': 1.6, 'Albert-Denkmal': 3.4, 'Ernst-I-Denkmal': 2.4, 'Ernst-II-Denkmal': 2.4,
        'Josias-Denkmal': 2.4, 'Gurken-Alex': 2.4}
 
 # hand-written directions where the names along the way say little (paths in the park)
