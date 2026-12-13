@@ -3635,7 +3635,8 @@ FRONT = {
     "Naturkundemuseum": (640880.0, 5569478.0),  # from the Hofgarten in the south-east: dome on the left, the town behind (Tobias, 12.12.)
 }
 # Elevation angle (radians) for a few landmarks that look best from lower down than the map's usual 29-43 degrees
-FRONT_PITCH = {"Naturkundemuseum": 0.32}  # over the Hofgarten trees, the town up to the horizon behind
+FRONT_PITCH = {"Naturkundemuseum": 0.32,  # over the Hofgarten trees, the town up to the horizon behind
+               "Hof-Apotheke": 0.32}  # across the open market square: the front, not just its roof
 STREETS = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "pedestrian"}
 
 
