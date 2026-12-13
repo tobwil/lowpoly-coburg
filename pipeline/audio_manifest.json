@@ -647,6 +647,18 @@
   "hash": "ecc1060c2c",
   "voice": "tobias_pitch"
  },
+ "lm-hof-apotheke-de": {
+  "duration": 55.7,
+  "file": "lm-hof-apotheke-de-ee7ecde4a5.mp3",
+  "hash": "ee7ecde4a5",
+  "voice": "tobias_pitch"
+ },
+ "lm-hof-apotheke-en": {
+  "duration": 52.8,
+  "file": "lm-hof-apotheke-en-f41e665871.mp3",
+  "hash": "f41e665871",
+  "voice": "tobias_pitch"
+ },
  "lm-hofgarten-de": {
   "duration": 32.3,
   "file": "lm-hofgarten-de-f5c14270c5.mp3",

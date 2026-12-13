@@ -137,6 +137,11 @@ LANDMARKS = [
     {"key": "eichhof", "built": 1676, "label": "Schloss Eichhof", "osm": ("way", 95071692), "wall": "#8f9399", "roof": "#7a4838",
      "openings": {"storey": 3.2, "spacing": 2.4, "trim": "#f1ede4", "off": 0.22}, "dormers": True,
      "paint": {"spacing": 2.4, "plinth": ("#e4dccb", 3.4)}},
+    # Hof-Apotheke (Coburg-Hofapotheke1-3.jpg; de.wikipedia Hof-Apotheke (Coburg)): Markt 15 on the corner of
+    # the Steingasse, front house first named in the mid-15th century, a pharmacy since 1543; bare grey-beige
+    # sandstone since 1911, steep red tile roof. Windows, arches, dormers, figures, oriel: details_hofapo
+    {"key": "hofapo", "built": 1450, "label": "Hof-Apotheke", "osm": ("way", 359569727), "wall": "#ae9e84",
+     "roof": "#b4553b", "no_windows": True},
     # Globe Coburg (Coburg-Globe-2023-11.jpg; de.wikipedia Globe_Coburg): round theatre of 2023, 36 m
     # across and 18 m high, wrapped in vertical grey glulam slats on a steel frame with thin ring bands,
     # a glazed foyer behind the slats above the entrance and a flat light concrete entrance block
@@ -2730,6 +2735,213 @@ def details_muenz(fp, sh, parts):
         _tri(roof, (*b, zt - 0.1), tb, (*(b + back), zt - 0.1))
 
 
+HOFAPO_GASSE = (640082.0, 5569158.0)  # in the Steingasse, south of the Hof-Apotheke
+
+
+def _madonna(stone, gold, fr):
+    """Gothic Madonna (about 1500) on the corner of the Hof-Apotheke: standing on the crescent moon,
+    long robe, the Child on her right arm, crowned; about 1.5 m."""
+    fr.limb(gold, (-0.24, 0.04, 0.03), (0.24, 0.04, 0.03), 0.06, 0.06, 5)  # crescent moon
+    fr.limb(stone, (0, 0, 0.05), (0, 0, 1.05), 0.27, 0.19, 8)  # robe
+    fr.limb(stone, (0, 0, 1.05), (0, 0, 1.3), 0.19, 0.15, 8)  # bodice
+    fr.blob(stone, (0, 0, 1.3), 0.19, 0.11, 0.06)  # shoulders
+    fr.blob(stone, (0, 0.02, 1.42), 0.085, 0.09, 0.1, 8, 4)  # head
+    fr.limb(gold, (0, 0.01, 1.5), (0, 0.01, 1.58), 0.08, 0.1, 6)  # crown
+    fr.limb(stone, (-0.17, 0, 1.25), (-0.16, 0.14, 1.02), 0.05, 0.045)  # arm carrying the Child
+    fr.blob(stone, (-0.12, 0.17, 1.1), 0.09, 0.08, 0.13)  # the Child
+    fr.blob(stone, (-0.12, 0.18, 1.27), 0.06, 0.06, 0.065, 6, 3)
+    fr.limb(stone, (0.17, 0, 1.25), (0.08, 0.14, 1.05), 0.05, 0.045)  # left hand on the Child
+
+
+def _christophorus(stone, dark, fr):
+    """St. Christopher (about 1510, 1.5 m) over the side door in the Steingasse: striding giant with a
+    staff, the Christ Child on his shoulder."""
+    for sd in (-1, 1):
+        fr.limb(stone, (sd * 0.09, sd * 0.06, 0.02), (sd * 0.08, 0.0, 0.62), 0.07, 0.09)  # legs, striding
+    fr.limb(stone, (0, 0, 0.55), (0, 0, 0.85), 0.2, 0.18, 8)  # tunic, tucked up
+    fr.limb(stone, (0, 0, 0.85), (0, 0, 1.22), 0.18, 0.2, 8)  # chest
+    fr.blob(stone, (0, 0, 1.22), 0.24, 0.12, 0.07)
+    fr.blob(stone, (0, 0.03, 1.36), 0.09, 0.1, 0.11, 8, 4)  # head with beard
+    fr.limb(stone, (-0.22, 0, 1.2), (-0.3, 0.12, 1.0), 0.055, 0.05)  # right arm on the staff
+    fr.limb(dark, (-0.32, 0.16, 0.0), (-0.3, 0.14, 1.55), 0.035, 0.03, 5)  # staff
+    fr.limb(stone, (0.22, 0, 1.2), (0.22, 0.05, 1.38), 0.05, 0.045)  # left arm up to the Child
+    fr.blob(stone, (0.17, -0.02, 1.38), 0.07, 0.06, 0.1)  # the Child on the shoulder
+    fr.blob(stone, (0.17, -0.02, 1.52), 0.055, 0.055, 0.06, 6, 3)
+
+
+def _lane_windows(glass, trim, w, xs, rows, top_at, ww=1.0, h=1.5):
+    """Square windows on a lane wall w at the given distances xs, sills `rows` (absolute z), only where
+    the wall reaches at least 0.6 m over the window head (gables)."""
+    for x in xs:
+        for z in rows:
+            hx = top_at(x)
+            if hx is None or hx < z + h + 0.6:
+                continue
+            c = w["a"] + w["u"] * x
+            _face_quad(trim, c, w["u"], ww / 2 + 0.14, z - 0.14, z + h + 0.14, 0.18, w["n"])
+            _face_quad(glass, c, w["u"], ww / 2, z, z + h, 0.28, w["n"])
+
+
+def details_hofapo(fp, sh, parts):
+    """Hof-Apotheke, Markt 15 (Coburg-Hofapotheke1-3.jpg, Störfix, CC BY-SA 3.0; de.wikipedia Hof-Apotheke
+    (Coburg)): bare sandstone since 1911. Market front: two round arches (door, shop window) under the
+    sign, two storeys of three green windows in red and ochre Gothic painting with flower boxes, six small
+    dormers in three rows (3, 2, 1). On the corner to the Steingasse the Madonna under a copper hood, behind
+    her the gilded rectangular oriel on a corbel. Along the Steingasse: the Vorderhaus gable, the middle
+    building with two green arched gates and the pointed side door with St. Christopher, then the back
+    house, rebuilt above its old ground floor and rendered light."""
+    f = _merged_front(sh, MARKT)
+    s = _merged_front(sh, HOFAPO_GASSE)  # LoD2 splits the lane front at the back house
+    if f is None or s is None:
+        return
+    a, u, n, L, g = f["a"], f["u"], f["n"], f["L"], f["g"]
+    if np.dot(u, s["n"]) > 0:  # x = 0 at the corner to the Steingasse
+        a, u = a + u * L, -u
+    sa, su, sn, sL = s["a"], s["u"], s["n"], s["L"]
+    if np.dot(su, n) > 0:  # along the lane from the corner eastwards
+        sa, su = sa + su * sL, -su
+    sw = {"a": sa, "u": su, "n": sn, "L": sL}
+
+    def lane_top(x):
+        p = sa + su * x
+        hs = []
+        for w in s["walls"]:
+            t = float(np.dot(p - w["a"], w["u"]))
+            if -0.05 <= t <= w["L"] + 0.05:
+                h = _wall_height_at(w, min(max(t, 0.01), w["L"] - 0.01))
+                if h is not None:
+                    hs.append(h)
+        return max(hs) if hs else None
+
+    _, glass = parts("#2c2f36")
+    _, green = parts("#3f6e5c")
+    _, red = parts("#9e5444")  # the Gothic painting is faded: muted red and ochre on the stone
+    _, ochre = parts("#bb9a62")
+    _, gold = parts("#c9a24a")
+    _, light = parts("#cdbd9d")  # dressed sandstone of arches and consoles
+    _, flower = parts("#c8323a")
+    _, copper = parts("#5f8f78")
+    _, slate = parts(SLATE)
+    _, figure = parts("#b9b09f")
+    _, cream = parts("#e6dcc2")
+    _, white = parts("#f0ece2")
+    _, door = parts("#4a3326")
+    _, board = parts("#ebe4cc")
+
+    # ---- market front
+    xs = [L * 0.2, L * 0.5, L * 0.8]
+    rows = [(5.6, 1.75), (9.3, 1.75)]
+    ww = 1.25
+    for zs, h in rows:
+        z0 = g + zs
+        _beam(red, a, u, n, 0.4, z0 - 0.95, L - 0.4, z0 - 0.95, 0.16, off=0.12)  # painted band under the row
+        for x in xs:
+            c = a + u * x
+            _face_quad(red, c, u, ww / 2 + 0.45, z0 - 0.55, z0 + h + 0.55, 0.13, n)  # painted Gothic frame
+            _face_quad(ochre, c, u, ww / 2 + 0.33, z0 - 0.43, z0 + h + 0.43, 0.15, n)
+            _face_quad(red, c, u, 0.1, z0 + h + 0.43, z0 + h + 0.95, 0.13, n)  # little finial over the window
+            _face_quad(green, c, u, ww / 2 + 0.15, z0 - 0.15, z0 + h + 0.15, 0.2, n)
+            _face_quad(glass, c, u, ww / 2, z0, z0 + h, 0.3, n)
+            _face_quad(green, c, u, 0.05, z0, z0 + h, 0.34, n)  # mullion
+            obox(green, c + n * 0.18, u, n, ww + 0.2, 0.0, 0.35, z0 - 0.4, z0 - 0.08)  # flower box
+            obox(flower, c + n * 0.2, u, n, ww + 0.05, 0.0, 0.33, z0 - 0.08, z0 + 0.18)
+    for x in (L * 0.35, L * 0.65):  # painted pinnacle strips between the axes
+        _beam(red, a, u, n, x, g + 4.8, x, g + 12.4, 0.16, off=0.12)
+    # ground floor: shop window (lane side) and door under round arches, sign board between them
+    for x, wa in ((L * 0.27, 2.5), (L * 0.73, 2.7)):
+        c = a + u * x
+        _arch(light, c, u, n, wa + 0.6, 3.9, g - 0.2, 0.12, pointed=False, k=4)
+        _arch(glass, c, u, n, wa, 3.6, g, 0.2, pointed=False, k=4)
+        zs = g + 3.6 - wa / 2  # springing line: transom, and the fanlight grille as rays
+        _beam(green, a, u, n, x - wa / 2, zs, x + wa / 2, zs, 0.14, off=0.26)
+        for ang in (math.pi / 4, math.pi / 2, 3 * math.pi / 4):
+            _beam(green, a, u, n, x, zs, x + wa * 0.47 * math.cos(ang), zs + wa * 0.47 * math.sin(ang), 0.07, off=0.27)
+    cb = a + u * L * 0.5
+    _face_quad(gold, cb, u, 1.7, g + 4.05, g + 4.75, 0.14, n)
+    _face_quad(board, cb, u, 1.6, g + 4.12, g + 4.68, 0.18, n)
+    _face_quad(green, cb, u, 1.2, g + 4.3, g + 4.5, 0.22, n)  # the lettering "Hof-Apotheke"
+
+    # dormers: 3, 2, 1 for the three attic storeys (Oelenheinz 1911)
+    for setback, H, W, fr_ in ((1.1, 1.5, 1.15, (0.2, 0.5, 0.8)), (3.1, 1.35, 1.05, (0.35, 0.65)), (4.9, 1.15, 0.95, (0.5,))):
+        for t in fr_:
+            roof_dormer(parts, sh, {"a": a, "u": u, "n": n}, L * t, setback, W=W, H=H, cap="gable",
+                        wall_col="#e6dfd0", trim="#f2eee6")
+
+    # ---- corner: Madonna under her copper hood
+    d = n + sn
+    d /= np.linalg.norm(d)
+    cp = a + d * 0.45
+    lathe(light, *cp, [(0.12, g + 3.7), (0.3, g + 4.4), (0.36, g + 4.75), (0.0, g + 4.76)], 8)  # console
+    _madonna(figure, gold, _Frame(cp[0], cp[1], g + 4.75, d, 1.0))
+    lathe(copper, *cp, [(0.5, g + 6.55), (0.42, g + 6.75), (0.0, g + 7.9)], 6, math.pi / 6)  # hood
+    _limb(copper, (*a, g + 6.6), (*cp, g + 6.6), 0.04, 0.04, 4)
+    lathe(gold, *cp, [(0.05, g + 7.85), (0.12, g + 7.98), (0.0, g + 8.15)], 6)
+
+    # ---- oriel on the Steingasse gable, just behind the Madonna
+    oc, W, D = sa + su * 2.4, 1.7, 0.85
+    z0, z1 = g + 4.7, g + 8.3
+    obox(light, oc, su, sn, W * 0.75, 0.0, D * 0.75, z0 - 0.7, z0)  # corbel in steps
+    obox(light, oc, su, sn, W * 0.4, 0.0, D * 0.45, z0 - 1.5, z0 - 0.7)
+    _limb(gold, (*(oc + sn * 0.2), z0 - 1.5), (*(oc + sn * 0.15), z0 - 1.95), 0.15, 0.03, 6)
+    obox(light, oc, su, sn, W, 0.0, D, z0, z1)
+    obox(light, oc, su, sn, W + 0.2, 0.0, D + 0.12, z1, z1 + 0.25)  # cornice
+    # faces: front and both sides; gilded tracery panels below, leaded windows above
+    for fc, fu, fn, fw in ((oc + sn * D, su, sn, W), (oc - su * W / 2 + sn * D / 2, sn, -su, D), (oc + su * W / 2 + sn * D / 2, sn, su, D)):
+        _face_quad(red, fc, fu, fw / 2 - 0.08, z0 + 0.1, z0 + 1.4, 0.02, fn)
+        _face_quad(gold, fc, fu, fw / 2 - 0.2, z0 + 0.22, z0 + 1.28, 0.05, fn)
+        _face_quad(gold, fc, fu, fw / 2 - 0.08, z0 + 1.55, z1 - 0.2, 0.02, fn)
+        _face_quad(glass, fc, fu, fw / 2 - 0.2, z0 + 1.65, z1 - 0.3, 0.05, fn)
+    zt = z1 + 0.25  # lean-to cap with a gilded cresting
+    p0, p1 = oc - su * (W / 2 + 0.1) + sn * (D + 0.12), oc + su * (W / 2 + 0.1) + sn * (D + 0.12)
+    w0, w1 = oc - su * (W / 2 + 0.1), oc + su * (W / 2 + 0.1)
+    _tri(slate, (*p0, zt), (*p1, zt), (*w1, zt + 0.9))
+    _tri(slate, (*p0, zt), (*w1, zt + 0.9), (*w0, zt + 0.9))
+    _tri(slate, (*p0, zt), (*w0, zt + 0.9), (*w0, zt))
+    _tri(slate, (*p1, zt), (*w1, zt), (*w1, zt + 0.9))
+    for k in range(6):
+        q = p0 + (p1 - p0) * (k + 0.5) / 6 + sn * 0.02
+        _tri(gold, (*(q - su * 0.14), zt), (*(q + su * 0.14), zt), (*q, zt + 0.32))
+
+    # ---- Steingasse front
+    _lane_windows(glass, green, sw, (6.2, 9.6), (g + 5.6, g + 9.3), lane_top, 1.1, 1.6)  # Vorderhaus
+    _lane_windows(glass, green, sw, (4.0, 8.6), (g + 14.6,), lane_top, 0.8, 1.2)  # its gable
+    _lane_windows(glass, green, sw, (6.3,), (g + 17.4,), lane_top, 0.6, 0.9)
+    # middle building: two green round-arched gates, a small arched window, the pointed side door
+    for x in (13.6, 16.6):
+        c = sa + su * x
+        _arch(light, c, su, sn, 2.0, 2.95, g - 0.2, 0.12, pointed=False, k=4)
+        _arch(green, c, su, sn, 1.7, 2.75, g, 0.2, pointed=False, k=4)
+        for o in (-0.42, 0.0, 0.42):
+            _beam(light, sa, su, sn, x + o, g + 0.2, x + o, g + 2.3, 0.06, off=0.24)
+    c = sa + su * 11.0
+    _arch(light, c, su, sn, 1.0, 1.75, g + 1.6, 0.12, pointed=False, k=3)
+    _arch(glass, c, su, sn, 0.75, 1.55, g + 1.7, 0.2, pointed=False, k=3)
+    c = sa + su * 19.8
+    _arch(light, c, su, sn, 1.7, 3.2, g - 0.2, 0.12, pointed=True, k=4)
+    _arch(door, c, su, sn, 1.3, 2.9, g, 0.2, pointed=True, k=4)
+    for o in (-0.55, 0.55):  # twisted columns of the 17th-century door
+        _limb(light, (*(c + su * o + sn * 0.3), g), (*(c + su * o + sn * 0.3), g + 2.2), 0.09, 0.09, 6)
+    ck = sa + su * 21.0 + sn * 0.45  # St. Christopher on a console to the right of the door
+    lathe(light, *ck, [(0.1, g + 2.5), (0.28, g + 3.0), (0.34, g + 3.3), (0.0, g + 3.31)], 8)
+    _christophorus(figure, door, _Frame(ck[0], ck[1], g + 3.3, sn, 1.0))
+    lathe(copper, *ck, [(0.45, g + 5.0), (0.38, g + 5.15), (0.0, g + 6.0)], 6, math.pi / 6)
+    _lane_windows(glass, green, sw, (13.6, 16.6), (g + 5.2, g + 8.4), lane_top, 0.9, 1.3)
+    # back house: light render above the old sandstone ground floor, white windows
+    x0, x1 = 22.4, sL - 0.05
+    for k in range(int((x1 - x0) / 0.5)):
+        xa, xb = x0 + k * 0.5, min(x1, x0 + (k + 1) * 0.5)
+        ht = [lane_top(xa + 0.01), lane_top(xb - 0.01)]
+        if None in ht:
+            continue
+        za, zb = ht[0] - 0.15, ht[1] - 0.15
+        if min(za, zb) < g + 4.0:
+            continue
+        pa, pb = sa + su * xa + sn * 0.12, sa + su * xb + sn * 0.12
+        _tri(cream, (*pa, g + 3.4), (*pb, g + 3.4), (*pb, zb))
+        _tri(cream, (*pa, g + 3.4), (*pb, zb), (*pa, za))
+    _lane_windows(glass, white, sw, (24.2, 26.8, 29.4), (g + 4.8, g + 8.0), lane_top, 1.0, 1.45)
+
+
 def details_features(fp, sh, parts, lm):
     if lm.get("zwerchhaus"):
         zwerchhaus(parts, sh)
@@ -3259,7 +3471,7 @@ DETAILS = {"ehrenburg": details_ehrenburg, "veste": details_veste,
            "ketschentor": lambda fp, sh, parts: details_gate(fp, sh, parts, "ketschentor"),
            "callenberg": details_callenberg, "marstall": details_marstall,
            "reithalle": details_reithalle, "edinburgh": details_edinburgh,
-           "buerglass": details_buerglass, "muenz": details_muenz}
+           "buerglass": details_buerglass, "muenz": details_muenz, "hofapo": details_hofapo}
 
 
 # --------------------------------------------------------------------------- interface used by build.py
@@ -3416,7 +3628,8 @@ FRONT = {
     "Veste Coburg": MARKT,               # the side the town sees
     "Schloss Callenberg": (637018.0, 5570900.0),  # from the south, towards Coburg
     "Bahnhof Coburg": (639612.0, 5569728.0),  # Bahnhofsplatz, the station hall faces east
-    "Münzmeisterhaus": "Ketschengasse",  # Ketschengasse 7, the half-timbered front with the oriel
+    "Münzmeisterhaus": "Ketschengasse",
+    "Hof-Apotheke": MARKT,  # the market front with the two arches; the Madonna on the corner to the right  # Ketschengasse 7, the half-timbered front with the oriel
     "Marktplatz": (640039.0, 5569260.0),  # from the Stadthaus side across the square to the Rathaus
     "Globe Coburg": (639935.0, 5567985.0),  # the entrance block faces south-south-east (Coburg-Globe-2023-11.jpg)
     "Naturkundemuseum": (640880.0, 5569478.0),  # from the Hofgarten in the south-east: dome on the left, the town behind (Tobias, 12.12.)
