@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { addFloodlight } from './floodlight.js';
+import { addFields } from './fields.js';
 import { loadChunk } from './loader.js';
 
 const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
@@ -266,7 +267,7 @@ export class World {
     this.overview.colorSpace = THREE.SRGBColorSpace;
     this.overview.channel = 1;
     this.overview.anisotropy = this.maxAniso;
-    this.overviewMat = addFloodlight(new THREE.MeshLambertMaterial({ map: this.overview, flatShading: true }), true);
+    this.overviewMat = addFields(addFloodlight(new THREE.MeshLambertMaterial({ map: this.overview, flatShading: true }), true), timeUniform);
     // the loading bar: the overview picture and the ring around the town count for a fifth, the near chunks for the rest
     onProgress(0.12);
     const ring = await fetchJSON(base + 'ring.json');
@@ -516,6 +517,7 @@ export class World {
         );
     };
     mat.customProgramCacheKey = () => 'ring-v1';
+    addFields(mat, timeUniform);
     const mesh = new THREE.Mesh(g, mat);
     mesh.receiveShadow = true;
     return mesh;
@@ -827,7 +829,7 @@ export class World {
               ch.nearMat.needsUpdate = true;
               old.dispose();
             } else {
-              ch.nearMat = addFloodlight(new THREE.MeshLambertMaterial({ map: tex, flatShading: true }), true);
+              ch.nearMat = addFields(addFloodlight(new THREE.MeshLambertMaterial({ map: tex, flatShading: true }), true), timeUniform);
               ch.terrainNear = new THREE.Mesh(this.terrainGeometry(ch, 1), ch.nearMat);
               ch.terrainNear.receiveShadow = true;
               this.scene.add(ch.terrainNear);

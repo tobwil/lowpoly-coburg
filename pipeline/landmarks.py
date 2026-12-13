@@ -27,10 +27,10 @@ LANDMARKS = [
      "wall": "#e4dac3", "roof": "#5a5e66", "caps": [{"at": (640226.7, 5569169.8), "style": "welsch"}]},
     # grey-beige sandstone, orange tile roofs; both west towers are rebuilt above the square shafts
     # (towers: approximate UTM centre, height from Wikipedia), see details_moriz
-    {"key": "moriz", "label": "St. Moriz", "osm": ("way", 368306188),
+    {"key": "moriz", "built": 1380, "label_from": 0, "label": "St. Moriz", "osm": ("way", 368306188),
      "wall": "#b5a991", "roof": "#b05a3e",
      "towers": [{"at": (640135.8, 5569090.2), "height": 72.0}, {"at": (640133.7, 5569072.0), "height": 42.0}]},
-    {"key": "rathaus", "label": "Rathaus", "osm": ("way", 359569707),
+    {"key": "rathaus", "built": 1414, "label": "Rathaus", "osm": ("way", 359569707),
      "wall": "#d3dae4", "roof": "#7a4a3d",
      # Baroque front (Coburg-Rathaus.jpg): tall windows in white sandstone surrounds, three storeys
      "openings": {"storey": 4.2, "spacing": 2.9, "trim": "#f3efe6", "ground": True, "ground_shape": "round",
@@ -42,7 +42,7 @@ LANDMARKS = [
                   "ground": True, "ground_shape": "round", "bands": "#b5473b", "gable_windows": True}},
     # Veste (Veste_Coburg_Luftbild-20240811-RM-163947.jpg): weathered grey-beige sandstone, red-brown tile
     # roofs, slate roof on the Fürstenbau, slate onion on the round Blauer Turm (LoD2: a low dome)
-    {"key": "veste", "label": "Veste Coburg", "osm": ("way", 28077969), "wall": "#cdb892", "roof": "#a9553b",
+    {"key": "veste", "built": 1225, "label_from": 0, "label": "Veste Coburg", "osm": ("way", 28077969), "wall": "#cdb892", "roof": "#a9553b",
      "roof_at": [((641230.0, 5569821.0), "#4f535b")],
      "caps": [{"at": (641107.0, 5569850.0), "style": "onion_plain"}, {"at": (641224.2, 5569818.5), "style": "helm"},
               {"at": (641120.5, 5569887.9), "style": "helm"}],
@@ -54,13 +54,13 @@ LANDMARKS = [
     # city gate towers: square shaft with a pointed-arch passage, (chamfered) octagonal clock storey,
     # slate "welsche Haube", open lantern, small cap and gilded ball. The LoD2 shell above the shaft is
     # replaced by a cleaner low-poly version measured from that shell (see details_gate).
-    {"key": "spitaltor", "label": "Spitaltor", "osm": ("way", 23262611), "wall": "#b9a891", "roof": "#4c4f57",
+    {"key": "spitaltor", "built": 1250, "label": "Spitaltor", "osm": ("way", 23262611), "wall": "#b9a891", "roof": "#4c4f57",
      "gate": {"arch_w": 3.6, "arch_h": 5.4, "pointed": True, "clock": "drum", "windows": 4, "slits": 0,
               "split": (0.28, 0.74, 0.91), "haube": "welsch"}},
-    {"key": "judentor", "label": "Judentor", "osm": ("way", 23397411), "wall": "#cdbb9c", "roof": "#4c4f57",
+    {"key": "judentor", "built": 1200, "label": "Judentor", "osm": ("way", 23397411), "wall": "#cdbb9c", "roof": "#4c4f57",
      "gate": {"arch_w": 3.1, "arch_h": 4.3, "pointed": True, "clock": "dormer", "windows": 0, "slits": 0,
               "storey_windows": 2, "split": (0.0, 0.5, 0.78), "haube": "judentor", "lantern": "open"}},
-    {"key": "ketschentor", "label": "Ketschentor", "osm": ("way", 23707203), "wall": "#b3a18b", "roof": "#4c4f57",
+    {"key": "ketschentor", "built": 1320, "label": "Ketschentor", "osm": ("way", 23707203), "wall": "#b3a18b", "roof": "#4c4f57",
      "gate": {"arch_w": 3.4, "arch_h": 4.8, "pointed": False, "clock": "drum", "windows": 0, "slits": 2,
               "split": (0.41, 0.71, 0.88), "haube": "dome"}},
     # Arkaden (1840s, Schlossplatz east side): sandstone terrace with two nine-bay pier arcades (OSM walls)
@@ -71,7 +71,7 @@ LANDMARKS = [
     {"key": "bahnhof", "built": 1858, "label": None, "osm": ("way", 48659538), "wall": "#d9d1be", "roof": "#76726c",
      "openings": {"storey": 5.0, "spacing": 3.2, "trim": "#e8e2d2"}},
     # neo-gothic castle: light walls, slate roofs, square clock tower with a tall onion dome and lantern
-    {"key": "callenberg", "label": "Schloss Callenberg", "osm": ("node", 5362979095), "wall": "#ece7dc",
+    {"key": "callenberg", "built": 1122, "label": "Schloss Callenberg", "osm": ("node", 5362979095), "wall": "#ece7dc",
      "roof": "#50545c", "caps": [{"at": (636996.3, 5571301.8), "style": "onion"}],
      "openings": {"storey": 3.8, "spacing": 2.6, "trim": "#f6f3ec"}},
     # ---- further landmarks: colours from the photos named, plus their most characteristic feature
@@ -86,7 +86,7 @@ LANDMARKS = [
     {"key": "salvator", "built": 1660, "label": "Salvatorkirche", "osm": ("way", 338286608), "wall": "#e2d29c", "roof": "#55585f",
      "dachreiter": True},
     # Bürglaß-Schlösschen (Coburg-Buerglass-Schloss.jpg): yellow, red tiles, balcony on four white columns
-    {"key": "buerglass", "label_from": 1794, "label": "Bürglaß-Schlösschen", "osm": ("way", 254993676), "wall": "#e0bc62",
+    {"key": "buerglass", "built": 1200, "label_from": 1794, "label": "Bürglaß-Schlösschen", "osm": ("way", 254993676), "wall": "#e0bc62",
      "roof": "#ad4632", "portico": True, "dormers": True,
      # white-framed windows on the yellow render (two storeys), three dormers on the roof
      "openings": {"storey": 3.9, "spacing": 3.0, "trim": "#f4f1ea"}},
@@ -107,7 +107,7 @@ LANDMARKS = [
     # Münzmeisterhaus (Coburg-Ketschengasse7.jpg): sandstone arcade ground floor, timber frame above
     # three storeys: red sandstone ground floor with six round arches to the lane, two jutting
     # half-timbered storeys with rows of windows, steep tile roof with dormers
-    {"key": "muenz", "label": "Münzmeisterhaus", "osm": ("way", 90531828), "wall": "#f2eee4", "roof": "#8e4a38",
+    {"key": "muenz", "built": 1444, "label": "Münzmeisterhaus", "osm": ("way", 90531828), "wall": "#f2eee4", "roof": "#8e4a38",
      "fachwerk": {"stone": "#9a7a62", "arcades": 6, "storey": 3.0, "jetty": 0.25, "ground": 4.2},
      "front_street": "Ketschengasse", "no_windows": True},
     # Naturkundemuseum (Hofgartenmai_34.jpg): cream render, red tile roofs
@@ -134,7 +134,7 @@ LANDMARKS = [
               "portal_half": 24.0, "portal_depth": 4.6, "portal_h": 5.7, "glass_half": 26.0, "bands": (5.7, 9.6, 13.5)}},
 ]
 LABEL_ONLY = [
-    ("Marktplatz", ("way", 23290009), 0),
+    ("Marktplatz", ("way", 23290009), 1400),  # laid out in the early 15th century (market before: churchyard of St. Moriz)
     ("Hofgarten", ("relation", 5736706), 1680),
 ]
 # small landmarks (fountains, figures) on an OSM node: sign this far (m) above the ground, framed close up
@@ -143,7 +143,12 @@ SMALL_LABELS = [
 ]
 # Year each landmark was built ("built", hides its building before that in the time slider; sources in
 # landmark_texts.json). Earlier buildings on the same spot (the Franciscan friary before the Ehrenburg,
-# the first station before 1914) are not modelled. "label_from": the name only applies from then on.
+# the first station before 1914) are not modelled, except the early castle on the Veste hill and the church
+# before today's St. Moriz (history.py). "label_from": the name only applies from then on (0: always, for
+# the Veste and St. Moriz, whose forerunners stand in the 1056 and 1331 eras).
+# Years: Veste first named 1225, St. Moriz Gothic choir about 1380, Rathaus first named 1414, Judentor
+# early 13th c., Spitaltor 13th/14th c., Ketschentor with the Ketschen suburb's wall in the early 14th c.,
+# Callenberg named 1122; Bürglaß: houses of the old town stood there (13th c. town).
 STATIONS_FROM = {"Coburg": 1858, "Coburg Nord": 2005, "Coburg-Neuses": 1892}
 
 RED = "#c4553a"
@@ -1907,8 +1912,9 @@ MONUMENTS = [
     {"kind": "statue", "pose": "albert", "osm": 257040514, "built": 1865, "face": "rathaus", "stone": "#77746f", "steps": "#8c8983",
      "pedestal": 4.3, "figure": 3.0, "width": 2.1},
     # Renaissance box fountains beside the Rathaus: octagonal basin, column with a lion
-    {"kind": "brunnen", "osm": 252301632},
-    {"kind": "brunnen", "osm": 252301631},
+    # (16th century, exact year not known; the market square itself was laid out in the early 15th)
+    {"kind": "brunnen", "osm": 252301632, "built": 1500},
+    {"kind": "brunnen", "osm": 252301631, "built": 1500},
     # Herzog-Ernst-I.-Denkmal on the Schlossplatz (1849, Schwanthaler): bronze on a light stone
     # pedestal, looking towards the Hofgarten (east); proportions from Coburg-Schloß-Ehrenburg.jpg
     {"kind": "statue", "pose": "ernst1", "osm": 309791358, "built": 1849, "face": (1.0, 0.0), "stone": "#cdc2aa", "steps": "#bdb29b",
@@ -2289,14 +2295,14 @@ FOUNTAINS = {"gurken": _fountain_gurken, "saeule": _fountain_saeule, "sturms": _
              "obelisk": _fountain_obelisk}
 
 
-def _markt_brunnen(parts, x, y, g, m):
+def _markt_brunnen(parts, x, y, g, m, yr=0):
     """Renaissance box fountains on the Marktplatz (Coburg-Marktplatz-Brunnen-W/O.jpg): tall octagonal
     sandstone trough with framed panels and corner pilasters under a heavy rim, a baluster stock with
     rings, a slim column and the heraldic lion with the town shield on top; spout pipe to the trough."""
-    _, sand = parts("#c3bcae")
-    _, sand_d = parts("#a9a193")
-    _, water = parts("#5f7f8f")
-    _, metal = parts("#3c3f40")
+    _, sand = parts("#c3bcae", year=yr)
+    _, sand_d = parts("#a9a193", year=yr)
+    _, water = parts("#5f7f8f", year=yr)
+    _, metal = parts("#3c3f40", year=yr)
     R, rot = 2.1, math.pi / 8
     lathe(sand_d, x, y, [(R + 0.15, g - 1.0), (R + 0.15, g + 0.12), (R + 0.22, g + 0.12)], 8, rot)
     lathe(sand, x, y, [(R, g + 0.12), (R, g + 1.0), (R + 0.12, g + 1.08), (R + 0.12, g + 1.22), (R - 0.2, g + 1.22)], 8, rot)
@@ -2319,7 +2325,7 @@ def _markt_brunnen(parts, x, y, g, m):
         a = math.pi / 2 * k + math.pi / 4
         _limb(metal, (x + 0.3 * math.cos(a), y + 0.3 * math.sin(a), g + 1.45),
               (x + 0.95 * math.cos(a), y + 0.95 * math.sin(a), g + 1.35), 0.03, 0.03, 4)
-    _, arms = parts("#d2c9b5")
+    _, arms = parts("#d2c9b5", year=yr)
     _lion(sand, _Frame(x, y, g + 3.85, (0.0, -1.0), 1.0), arms)
 
 
@@ -2358,7 +2364,7 @@ def monument_details(parts, height_at, rathaus_fp):
             else:
                 _rider(bronze, x, y, f, g + m["pedestal"], m["figure"])
         else:
-            _markt_brunnen(parts, x, y, g, m)
+            _markt_brunnen(parts, x, y, g, m, yr)
         out.append((x, y))
     return out
 

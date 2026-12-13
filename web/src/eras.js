@@ -1,9 +1,53 @@
 // Era texts of the time slider, without browser dependencies: also read at build time (share pages).
 export const TODAY = 9999;
-export const EPOCHS = [1530, 1700, 1900, TODAY];
+export const EPOCHS = [1056, 1331, 1530, 1700, 1900, TODAY];
 
 // Texts per epoch. "items": what the map shows differently. Keep them short: they are read on a phone.
 export const ERA_TEXT = {
+  1056: {
+    de: {
+      title: 'Coburg um 1056',
+      lead: 'Zum ersten Mal steht der Name Coburg in einer Urkunde: Die polnische Königin Richeza schenkt 1056 ihren Besitz um Coburg dem Kölner Erzbischof Anno. Auf dem Berg steht eine Burg, im Tal eine kleine Siedlung. Eine Stadt gibt es noch nicht.',
+      items: ['Auf dem Berg eine frühe Burg. Wie sie aussah, ist nicht überliefert; die Karte zeigt ein einfaches Modell mit Turm, Saal und Ringmauer',
+        'Im Tal einige Höfe um eine erste Kirche, vermutlich dort, wo heute St. Moriz steht. 1075 heißt die Siedlung Truftelstat',
+        'Keine Stadtmauer, kein Markt, kein Rathaus',
+        '1074/75 gründen Benediktiner aus Saalfeld auf dem Berg eine Propstei; dabei werden Kapelle und Kornspeicher der Burg genannt',
+        'Ringsum Wald und Felder. Die Dörfer der Umgebung werden meist erst später erwähnt'],
+      note: 'Wie Coburg 1056 aussah, ist kaum überliefert. Burg, Kirche und Höfe sind einfache Modelle nach dem, was die Urkunden nennen; Lage und Zahl der Höfe sind geschätzt, die Felder nur angedeutet.',
+    },
+    en: {
+      title: 'Coburg around 1056',
+      lead: 'The name Coburg appears in a charter for the first time: in 1056 the Polish queen Richeza gives her lands around Coburg to Archbishop Anno of Cologne. A castle stands on the hill and a small settlement in the valley. There is no town yet.',
+      items: ['An early castle on the hill. Nobody knows what it looked like; the map shows a simple model with a tower, a hall and a ring wall',
+        'In the valley a few farmsteads round a first church, probably where St. Moriz stands today. In 1075 the settlement is called Truftelstat',
+        'No town wall, no market, no town hall',
+        'In 1074/75 Benedictine monks from Saalfeld found a priory on the hill; the record names the castle chapel and granary',
+        'Forest and fields all around. Most villages nearby are only mentioned later'],
+      note: 'Little is known about Coburg in 1056. Castle, church and farmsteads are simple models based on what the records name; where and how many farmsteads stood is estimated, and the fields are only hinted at.',
+    },
+    src: ['residenzen', 'coburg', 'veste', 'moriz'],
+  },
+  1331: {
+    de: {
+      title: 'Coburg um 1331',
+      lead: 'Kaiser Ludwig der Bayer verleiht Coburg 1331 das Stadtrecht. Im 13. Jahrhundert ist eine planmäßig angelegte Stadt mit Ringmauer und Toren entstanden. Die Burg auf dem Berg gehört den Grafen von Henneberg, 1353 erben die Wettiner die Herrschaft.',
+      items: ['Innere Stadtmauer mit Graben, Judentor, Spitaltor, Steintor und Inneres Ketschentor',
+        'Vor den Toren wachsen Vorstädte. Die Ketschenvorstadt im Süden bekommt gerade ihre Mauer mit dem Ketschentor; 1321 wird die jüdische Vorstadt erstmals genannt',
+        'Den Marktplatz gibt es noch nicht: Markt ist auf dem Kirchhof von St. Moriz. St. Moriz ist noch die kleinere romanische Kirche',
+        'Noch nicht gebaut: Rathaus, Münzmeisterhaus, Heilig-Kreuz-Kirche, Ehrenburg. Wo später die Ehrenburg steht, liegt seit etwa 1250 das Franziskanerkloster'],
+      note: 'Rekonstruktion, vereinfacht. Häuser zeigt die Karte in ihrer heutigen Form; die Veste war damals kleiner, die Kirche vor St. Moriz ist ein einfaches Modell.',
+    },
+    en: {
+      title: 'Coburg around 1331',
+      lead: 'In 1331 Emperor Louis the Bavarian grants Coburg its town charter. In the 13th century a planned town with a ring wall and gates has grown up. The castle on the hill belongs to the counts of Henneberg; in 1353 the Wettins inherit the lordship.',
+      items: ['Inner town wall with moat, Judentor, Spitaltor, Steintor and inner Ketschentor',
+        'Suburbs grow in front of the gates. The Ketschen suburb in the south is just getting its wall with the Ketschentor; the Jewish suburb is first named in 1321',
+        'There is no market square yet: the market is held in the churchyard of St. Moriz, which is still the smaller Romanesque church',
+        'Not built yet: town hall, Münzmeisterhaus, Holy Cross church, Ehrenburg. Where the Ehrenburg will stand, there has been a Franciscan friary since about 1250'],
+      note: 'Simplified reconstruction. Houses are shown in their present form; the Veste was smaller then, and the church before St. Moriz is a simple model.',
+    },
+    src: ['residenzen', 'coburg', 'veste', 'moriz'],
+  },
   1530: {
     de: {
       title: 'Coburg um 1530',

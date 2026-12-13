@@ -387,7 +387,7 @@ def load_buildings(poly):
             # so the road, path or river below stays visible
             is_bridge = (not override and function == "53001_1800"
                          and bridge(lod0, lod1, ch, surfaces, zmin, PAL(hexrgb(BRIDGE_SIDE), 0),
-                                    PAL(hexrgb(BRIDGE_TOP), 0)))
+                                    PAL(hexrgb(BRIDGE_TOP), 0), BRIDGE_YEAR))
             if is_bridge:
                 surfaces = []
             kept = [(kind, rings) for kind, rings in surfaces if not (cut and landmarks.is_cut(kind, rings[0], cut))]
@@ -517,6 +517,8 @@ def canopy(acc, ch, surfaces, zmin, roof_i, year=0):
 DECK = 1.3
 BRIDGE_TOP = "#80818a"   # road surface on the deck
 BRIDGE_SIDE = "#b3ada2"  # concrete / sandstone edge and piers
+# bridges stand from the 13th-century town on (time slider: not in 1056, when the valley is still open)
+BRIDGE_YEAR = ages.TOWN_YEAR
 BRIDGE_STONE = "#b5a685"  # short masonry bridges (Veste, Itz footbridges): abutments and piers
 
 
@@ -534,7 +536,7 @@ def _below_lines():
     return shapely.STRtree(lines), lines
 
 
-def bridge(lod0, lod1, ch, surfaces, zmin, wall_i, roof_i):
+def bridge(lod0, lod1, ch, surfaces, zmin, wall_i, roof_i, year=0):
     """Bridge deck: the LoD2 top surface as a DECK m slab, plus piers every ~20 m where the deck stands
     more than 3.5 m above the terrain and nothing runs below. False if there is no usable top."""
     roofs = [r for k, r in surfaces if k == "RoofSurface"]
@@ -549,10 +551,10 @@ def bridge(lod0, lod1, ch, surfaces, zmin, wall_i, roof_i):
             continue
         verts, tris = res
         for acc in (lod0, lod1):
-            acc.add(ch, verts[tris.ravel()], roof_i)
+            acc.add(ch, verts[tris.ravel()], roof_i, year)
             under = verts.copy()
             under[:, 2] -= DECK
-            acc.add(ch, under[tris[:, ::-1].ravel()], wall_i)
+            acc.add(ch, under[tris[:, ::-1].ravel()], wall_i, year)
     for poly in getattr(fp, "geoms", [fp]):  # slab edges along the outline of the deck
         o = np.asarray(poly.exterior.coords)[:-1]
         z = np.array([_deck_z(roofs, x, y) for x, y in o])
@@ -561,7 +563,7 @@ def bridge(lod0, lod1, ch, surfaces, zmin, wall_i, roof_i):
             p, q = [*o[k], z[k]], [*o[j], z[j]]
             pd, qd = [*o[k], z[k] - DECK], [*o[j], z[j] - DECK]
             for acc in (lod0, lod1):
-                acc.add(ch, np.array([p, pd, qd, p, qd, q]), wall_i)
+                acc.add(ch, np.array([p, pd, qd, p, qd, q]), wall_i, year)
     rect = np.array(fp.minimum_rotated_rectangle.exterior.coords)[:-1]
     e0, e1 = rect[1] - rect[0], rect[2] - rect[1]
     if np.linalg.norm(e0) < np.linalg.norm(e1):
@@ -582,7 +584,7 @@ def bridge(lod0, lod1, ch, surfaces, zmin, wall_i, roof_i):
             a, b = [*p, zg - 2.0], [*q, zg - 2.0]
             cc, d = [*q, z], [*p, z]
             for acc in (lod0, lod1):
-                acc.add(ch, np.array([a, b, cc, a, cc, d]), wall_i)
+                acc.add(ch, np.array([a, b, cc, a, cc, d]), wall_i, year)
 
     short = L < 45.0
     if short:
