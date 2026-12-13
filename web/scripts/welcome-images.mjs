@@ -5,6 +5,7 @@
 //   node scripts/welcome-images.mjs                 the night pictures
 //   node scripts/welcome-images.mjs tag             the day pictures
 //   node scripts/welcome-images.mjs nacht g-rathaus only these
+// Also the pictures of the time slider chapter (zeit-heute, zeit-1530: with `tag`) and the night chapter (nacht).
 // The pictures are committed, so the nightly build does not need a browser. Needs Python with Pillow.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,7 +42,13 @@ const GALLERY = ['veste-coburg', 'schloss-ehrenburg', 'marktplatz', 'rathaus', '
 // camera height (radians) as in the day pictures: frameLandmark would keep the current one for buildings without a
 // pitch of their own
 const LOW = { 'schloss-ehrenburg': 0.5, rathaus: 0.5, landestheater: 0.5, spitaltor: 0.5, arkaden: 0.5, 'schloss-callenberg': 0.5 };
-const JOBS = [...HERO, ...GALLERY.map((id) => ['g-' + id, 1200, 900, 600, OWN[id] || id])]
+// the time slider chapter (day only: today and 1530, the old town from the south-west, as the era share pictures)
+// and the night chapter (night only); these files carry no -nacht ending
+const OLD_TOWN = { x: -560, y: 47, z: 210, d: 750, h: 40, p: 36 };
+const SINGLE = night
+  ? [['nacht', 1650, 1100, 1100, { x: -480, y: 50, z: 250, d: 440, h: 22, p: 24 }]]
+  : [['zeit-heute', 1440, 960, 960, OLD_TOWN], ['zeit-1530', 1440, 960, 960, { ...OLD_TOWN, year: 1530 }]];
+const JOBS = [...HERO, ...GALLERY.map((id) => ['g-' + id, 1200, 900, 600, OWN[id] || id]), ...SINGLE.map((j) => [...j, true])]
   .filter(([f]) => !only.length || only.includes(f));
 
 // scale down (sharper than rendering small) and save as WebP
@@ -81,7 +88,7 @@ async function settle() {
   await page.waitForTimeout(1500); // the floodlights fade in
 }
 
-for (const [file, vw, vh, ow, target] of JOBS) {
+for (const [file, vw, vh, ow, target, single] of JOBS) {
   await page.setViewportSize({ width: vw, height: vh });
   await page.waitForTimeout(300);
   await page.evaluate(([target, LOW]) => {
@@ -104,7 +111,7 @@ for (const [file, vw, vh, ow, target] of JOBS) {
   await settle();
   const png = path.join(TMP, file + '.png');
   await page.screenshot({ path: png });
-  const name = file + (night ? '-nacht' : '') + '.webp';
+  const name = file + (night && !single ? '-nacht' : '') + '.webp';
   fs.mkdirSync(OUT, { recursive: true });
   execFileSync('python3', ['-c', SHRINK, png, path.join(OUT, name), String(ow)]);
   console.log('welcome', name);
