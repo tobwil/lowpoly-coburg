@@ -12,6 +12,9 @@ const WEB = path.resolve(HERE, '..', '..');
 const CACHE = process.env.RK_CACHE || '/tmp/raetselkarte';
 // statues are seen from lower down, buildings more from above (they stand on a map seen from above)
 const LOW = new Set(['albert-denkmal', 'ernst-i-denkmal', 'ernst-ii-denkmal', 'josias-denkmal', 'gurken-alex']);
+// seen from another side (radians, 0 = from the south): the Rathaus from the market square, so its front shows and the
+// back wings round its courtyard hide behind it (Tobias, 13.12.: from the south they crowded the square)
+const AZ = { rathaus: 2.76 };
 
 const types = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json' };
 const srv = http.createServer((q, s) => {
@@ -29,7 +32,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const pg = await b.newPage({ viewport: { width: 900, height: 900 } });
 pg.on('pageerror', (e) => console.log(e.message));
 for (const f of names) {
-  await pg.goto(`http://localhost:8767/view.html?f=${f}&az=0&el=${LOW.has(f) ? 30 : 55}`);
+  await pg.goto(`http://localhost:8767/view.html?f=${f}&az=${AZ[f] || 0}&el=${LOW.has(f) ? 30 : 55}`);
   await pg.waitForFunction('window.DONE', null, { timeout: 180000 });
   await pg.locator('canvas').screenshot({ path: path.join(out, f + '.png'), omitBackground: true });
   fs.writeFileSync(path.join(out, f + '.json'), JSON.stringify(await pg.evaluate('window.META')));
