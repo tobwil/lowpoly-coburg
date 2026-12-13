@@ -9,7 +9,7 @@ import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from shapely import contains_xy
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
@@ -22,6 +22,10 @@ LANDMARKS = ['Rathaus', 'Stadthaus', 'Spitaltor', 'Judentor', 'Ketschentor', 'Sc
 CIRCLE = {'Spitaltor': 1.45, 'Judentor': 1.6, 'Ketschentor': 1.9, 'Schloss Ehrenburg': 0.88, 'Veste Coburg': 1.0}
 # (buffer around the OSM outline in m, share of a piece that must lie inside)
 TUNE = {'St. Moriz': (2.0, 0.8), 'Münzmeisterhaus': (1.5, 0.8), 'Gymnasium Casimirianum': (2.0, 0.75)}
+# only the front building along this line (scene x, z) and this deep, cut triangle by triangle: in OSM and in the model the
+# Rathaus is one piece with its wings round the courtyard, which crowded the market square on paper (Tobias, 13.12.);
+# it is drawn from the market side (render.AZ), so the cut faces stay behind
+CLIP = {'Rathaus': ([(-586, 235.6), (-549, 250.5)], 16.0)}
 
 
 def main():
@@ -53,6 +57,7 @@ def main():
         buf, share_min = TUNE.get(name, (2.5, 0.6))
         zone = unary_union(mine).buffer(buf) if mine and name not in CIRCLE else Point(fx, fz).buffer(fr * CIRCLE.get(name, 1.0))
         tris, cols = [], []
+        clip = LineString(CLIP[name][0]).buffer(CLIP[name][1], cap_style='flat') if name in CLIP else None
         for p, i, c in chunks:
             cen = p[i].mean(axis=1)
             sel = np.where((np.abs(cen[:, 0] - fx) < fr * 1.6 + 25) & (np.abs(cen[:, 2] - fz) < fr * 1.6 + 25))[0]
@@ -64,6 +69,8 @@ def main():
             inside = contains_xy(zone, cen[sel, 0], cen[sel, 2]).astype(float)
             share = np.bincount(lab, weights=inside, minlength=k) / np.bincount(lab, minlength=k)
             keep = sel[share[lab] >= share_min]
+            if clip is not None:
+                keep = keep[contains_xy(clip, p[i[keep]].mean(axis=1)[:, 0], p[i[keep]].mean(axis=1)[:, 2])]
             tris.append(p[i[keep]]); cols.append(pal[c[i[keep][:, 0]]])
         t = np.concatenate(tris); c = np.concatenate(cols)
         with open(os.path.join(CACHE, 'lm', slug(name) + '.json'), 'w') as fh:
