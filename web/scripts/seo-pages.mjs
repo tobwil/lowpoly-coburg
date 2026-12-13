@@ -44,7 +44,7 @@ const T = {
     km: 'Länge', all: 'Alle', lmIntro: 'Die Wahrzeichen von Coburg, jedes mit kurzer Beschreibung und Geschichte. Jede Seite führt direkt zum Gebäude in der 3D-Karte.',
     toursIntro: 'Geführte Rundgänge durch Coburg mit Erzähltext und Sprecherstimme, jeweils auch als Kinderfassung mit Türmer Hannes und Rätseln, dazu Touren nur für Kinder. In der 3D-Karte fliegt die Kamera von Station zu Station.',
     placesIntro: 'Museen, Parkhäuser, öffentliche Toiletten und Tourist-Information in Coburg, mit Öffnungszeiten, Preisen und Adresse. Die Angaben stammen aus amtlichen Quellen und von den Betreibern.',
-    erasIntro: 'Wie sah Coburg früher aus? Die Zeitreise der 3D-Karte zeigt die Stadt um 1530, 1700 und 1900.',
+    erasIntro: 'Wie sah Coburg früher aus? Die Zeitreise der 3D-Karte zeigt die Stadt um 1056, 1331, 1530, 1700 und 1900.',
     kidsVersion: 'Kinderfassung', of: 'von',
     lmType: 'Wahrzeichen in Coburg', station: 'Bahnhof in Coburg',
   },
@@ -64,7 +64,7 @@ const T = {
     km: 'Length', all: 'All', lmIntro: 'The landmarks of Coburg, each with a short description and its history. Every page leads straight to the building in the 3D map.',
     toursIntro: 'Guided walks through Coburg with narration, each also in a children’s version with Hannes the watchman and riddles, plus tours just for children. In the 3D map the camera flies from stop to stop.',
     placesIntro: 'Museums, car parks, public toilets and tourist information in Coburg, with opening hours, prices and address. The details come from official sources and the operators.',
-    erasIntro: 'What did Coburg look like in the past? The time travel of the 3D map shows the town around 1530, 1700 and 1900.',
+    erasIntro: 'What did Coburg look like in the past? The time travel of the 3D map shows the town around 1056, 1331, 1530, 1700 and 1900.',
     kidsVersion: 'Children’s version', of: 'of',
     lmType: 'Landmark in Coburg', station: 'Railway station in Coburg',
   },
@@ -387,7 +387,7 @@ function aiPage(c, l) {
 <li><code>list_tours</code>, <code>get_tour</code> – ${de ? 'Audio-Touren mit allen Stationen und Erzähltexten, auch in der Kinderfassung mit Rätseln, und Links zum Anhören' : 'audio tours with all stops and narration, also in the children’s version with riddles, and links to listen'}</li>
 <li><code>list_places</code>, <code>get_place</code> – ${de ? 'Museen, Parkhäuser, Toiletten, Tourist-Information mit Öffnungszeiten, Preisen und Hinweisen' : 'museums, car parks, toilets, tourist information with opening hours, prices and notes'}</li>
 <li><code>nearby</code> – ${de ? 'was in der Nähe eines Punkts oder Wahrzeichens liegt, etwa das nächste Parkhaus oder WC' : 'what is near a point or landmark, such as the closest car park or toilet'}</li>
-<li><code>time_travel</code> – ${de ? 'Coburg um 1530, 1700 und 1900' : 'Coburg around 1530, 1700 and 1900'}</li>
+<li><code>time_travel</code> – ${de ? 'Coburg um 1056, 1331, 1530, 1700 und 1900' : 'Coburg around 1056, 1331, 1530, 1700 and 1900'}</li>
 </ul>
 <p class="small muted">${de ? 'Der Server speichert keine Anfragen und braucht keine persönlichen Daten.' : 'The server stores no requests and needs no personal data.'} <a href="/datenschutz.html">${t.privacy}</a></p>
 <h2>${de ? 'Textfassung' : 'Plain text'}</h2>

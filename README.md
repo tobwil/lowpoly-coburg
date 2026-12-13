@@ -19,7 +19,7 @@ Ohne Installation, auf Handy, Tablet und Computer.</p>
 
 ## Was ist MiniCoburg?
 
-MiniCoburg ist die ganze Stadt Coburg als kleines 3D-Diorama zum Anfassen. Man fliegt über die Dächer der Altstadt, hinauf zur Veste und hinüber zum Schlossplatz, klickt auf ein Wahrzeichen und hört seine Geschichte. Geführte Touren erzählen von Luther, den Herzögen und dem britischen Königshaus, und für Kinder führt Türmer Hannes mit Rätseln durch die Stadt, in sieben Touren und auf einer Rätselkarte zum Ausdrucken. Ein Regler reist zurück bis ins Jahr 1530.
+MiniCoburg ist die ganze Stadt Coburg als kleines 3D-Diorama zum Anfassen. Man fliegt über die Dächer der Altstadt, hinauf zur Veste und hinüber zum Schlossplatz, klickt auf ein Wahrzeichen und hört seine Geschichte. Geführte Touren erzählen von Luther, den Herzögen und dem britischen Königshaus, und für Kinder führt Türmer Hannes mit Rätseln durch die Stadt, in sieben Touren und auf einer Rätselkarte zum Ausdrucken. Ein Regler reist zurück bis ins Jahr 1056, als Coburg zum ersten Mal erwähnt wird.
 
 Alles entsteht aus offenen Daten: den amtlichen 3D-Gebäuden und dem Gelände der Bayerischen Vermessungsverwaltung, OpenStreetMap und den Fahrplänen von gtfs.de. MiniCoburg ist kostenlos, werbefrei und braucht keine Anmeldung. Gedacht ist es für Besucherinnen und Besucher, Familien, Schulen und alle, die Coburg einmal von oben sehen wollen.
 
@@ -33,7 +33,7 @@ Alles entsteht aus offenen Daten: den amtlichen 3D-Gebäuden und dem Gelände de
 - 🧒 **Kinder-Rätsel mit Türmer Hannes**: Für 8- bis 11-Jährige erzählt Türmer Hannes vom Spitaltor jede der vier Touren neu, dazu kommen drei eigene Kindertouren: rund um die Stadtmauer (mit der Karte um 1700), die Schlossplatz-Detektive und Gurken-Alex mit seinen Marktgeschichten. An jeder Station gibt es ein Rätsel und ein Abzeichen, am Ende eine Urkunde.
 - 🏅 **Sammelpass und Sonder-Urkunden**: Alle Abzeichen aus allen Kindertouren an einem Ort, mit Schlaukopf-Stern für Rätsel beim ersten Versuch und Vor-Ort-Stempel für Rätsel, die direkt an der Station gelöst wurden. Für zwei, vier oder alle Touren gibt es Sonder-Urkunden in Bronze, Silber und als Meister-Türmer.
 - 🖨️ **Rätselkarte zum Ausdrucken**: drei Runden durch die Stadt auf Papier, von der kleinen Stadtrunde bis zum Abenteuer hinauf zur Veste, auch als Schatzsuche zum Kindergeburtstag. Das Lösungswort bringt in der App eine Urkunde ([minicoburg.de/raetselkarte](https://minicoburg.de/raetselkarte/)).
-- 🕰️ **Zeitreise**: Coburg um 1530, 1700, 1900 und heute. Neuere Häuser verschwinden, Stadtmauer, Gräben und verschwundene Tore tauchen wieder auf.
+- 🕰️ **Zeitreise**: Coburg um 1056, 1331, 1530, 1700, 1900 und heute. Neuere Häuser verschwinden, Stadtmauer, Gräben und verschwundene Tore tauchen wieder auf. 1056, im Jahr der ersten Erwähnung, stehen nur eine frühe Burg auf dem Berg und ein paar Höfe um die Kirche, ringsum Felder.
 - 🌙 **Tag und Nacht**: Sonnenstand passend zur Uhrzeit, auf Wunsch das echte Wetter. Der Mond-Knopf schaltet die Nacht ein: Dann werden Veste, Marktplatz, Schlossplatz und die Wahrzeichen warm angestrahlt.
 - 🚌 **Busse und Züge live**: Unter „Orte“ listen „Busse live“ und „Züge live“ jede Fahrt mit Ziel, nächstem Halt und Verspätung in Echtzeit. Ein Tipp, und die Karte fliegt hin und fährt mit. Auf der Karte selbst lassen sich Stadtbus, Regionalbusse und Bahn zuschalten.
 - 📍 **Orte für den Besuch**: Museen, Parkhäuser, Toiletten und Tourist-Info mit Öffnungszeiten, Preisen und Anreise.
@@ -62,7 +62,7 @@ Alles entsteht aus offenen Daten: den amtlichen 3D-Gebäuden und dem Gelände de
 
 ## In English
 
-**MiniCoburg** is the whole town of Coburg, Bavaria, as a low-poly 3D diorama in your browser: [minicoburg.de](https://minicoburg.de). Fly over the old town and up to the Veste fortress, tap a landmark to hear its story, follow narrated walking tours (Luther, the dukes, Coburg and the British royal family), solve riddles with Hannes the tower keeper in seven kids' tours with a badge book and certificates (plus a printable riddle map in German), and travel back in time to 1530. Live lists show where every bus and train is right now, and the landmarks light up at night. Built entirely from open data (official LoD2 buildings and terrain, OpenStreetMap, GTFS), free, with no sign-up. Everything is available in German and English.
+**MiniCoburg** is the whole town of Coburg, Bavaria, as a low-poly 3D diorama in your browser: [minicoburg.de](https://minicoburg.de). Fly over the old town and up to the Veste fortress, tap a landmark to hear its story, follow narrated walking tours (Luther, the dukes, Coburg and the British royal family), solve riddles with Hannes the tower keeper in seven kids' tours with a badge book and certificates (plus a printable riddle map in German), and travel back in time to 1056, the year Coburg is first mentioned. Live lists show where every bus and train is right now, and the landmarks light up at night. Built entirely from open data (official LoD2 buildings and terrain, OpenStreetMap, GTFS), free, with no sign-up. Everything is available in German and English.
 
 MiniCoburg is a private project and not a service of the City of Coburg or the Free State of Bavaria.
 

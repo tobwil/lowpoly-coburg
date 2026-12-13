@@ -15,6 +15,8 @@ const OUT = path.resolve(process.env.OG_OUT || 'public/og'); // OG_OUT: try out 
 const W = 1200, H = 630;
 // eras: the old town from the south-west, where wall, moat and gates show best
 const OLD_TOWN = { x: -560, y: 47, z: 210, d: 750, h: 40, p: 36 };
+// the early eras (1056, 1331): wider, the valley with the hill, so castle and town (or farmsteads) both show
+const EARLY = { x: -200, y: 70, z: 40, d: 1150, h: 46, p: 24 };
 
 const server = await preview({ preview: { port: 4179, strictPort: true }, logLevel: 'warn' });
 const base = 'http://localhost:4179/';
@@ -55,7 +57,7 @@ const targets = await page.evaluate(() => ({
   lms: window.__app.app.landmarks.map((l) => l.id),
   tours: window.__app.app.tours.map((t) => 'tour-' + t.id),
 }));
-const all = ['start', ...targets.lms, ...targets.tours, 'zeit-1530', 'zeit-1700', 'zeit-1900'];
+const all = ['start', ...targets.lms, ...targets.tours, 'zeit-1056', 'zeit-1331', 'zeit-1530', 'zeit-1700', 'zeit-1900'];
 const only = process.argv.slice(2);
 // a few pictures need more than the tap view: the Veste is framed with its whole hill (the same view as the
 // start page instead: south front, Bergfried left, Fürstenbau right)
@@ -64,14 +66,14 @@ const OWN_AZ = {}; // the Naturkundemuseum now has a tap view over the Hofgarten
 // landmarks: the same view as after a tap on them (frameLandmark in main.js: towards the main front,
 // close enough that the whole building fills the picture; small ones from low down and near)
 for (const id of only.length ? all.filter((x) => only.includes(x)) : all) {
-  await page.evaluate(([id, oldTown, own, az]) => {
+  await page.evaluate(([id, oldTown, own, az, early]) => {
     const { app, tours, frameLandmark } = window.__app;
     tours.stop();
     app.sheet.close();
     app.setYear(9999);
     const lmById = (x) => app.landmarks.find((l) => l.id === x);
     if (id === 'start') app.showView({ x: -150, y: 70, z: -60, d: 1706, h: 47, p: 17 }); // the map's start view
-    else if (id.startsWith('zeit-')) app.showView({ ...oldTown, year: Number(id.slice(5)) });
+    else if (id.startsWith('zeit-')) app.showView({ ...(Number(id.slice(5)) < 1500 ? early : oldTown), year: Number(id.slice(5)) });
     else if (id.startsWith('tour-')) {
       // the tour with its route, seen from above its first stop
       const tour = app.tours.find((t) => 'tour-' + t.id === id);
@@ -88,7 +90,7 @@ for (const id of only.length ? all.filter((x) => only.includes(x)) : all) {
       const fix = { ...lm, ...(lm.view == null ? { view: -0.7 } : {}), ...(lm.fit || !lm.to ? {} : { fit: [lm.x, lm.z, id === 'stadtmauer' ? 50 : 12], pitch: 0.45 }), ...(az[id] != null ? { view: az[id] } : {}) };
       frameLandmark(fix);
     }
-  }, [id, OLD_TOWN, OWN_VIEW, OWN_AZ]);
+  }, [id, OLD_TOWN, OWN_VIEW, OWN_AZ, EARLY]);
   await page.waitForTimeout(800);
   await page.evaluate(() => { const { app } = window.__app; app.orbit(false); });
   await settle();

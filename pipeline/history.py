@@ -34,6 +34,11 @@ SLATE = "#4c4f57"
 DARK = "#3a332c"      # gate passages
 WATER = "#6b8a86"     # moat (water or wet ditch)
 WALL_END = 1830       # walls were pulled down from the end of the 18th century into the 1830s
+WALL_FROM = 1200      # inner ring wall, moat and gates: early 13th century (Stadtmauer, Judentor)
+OUTER_FROM = 1320     # outer wall in the south: with the Ketschen suburb, first third of the 14th century
+VESTE_FROM = 1225     # the Veste in its later form (landmarks.py "built"); before it the early castle
+MORIZ_FROM = 1380     # today's St. Moriz (Gothic choir); before it the earlier church
+TOWN_FROM = 1200      # the planned town (ages.TOWN_YEAR); before it the farmsteads round the church
 MOAT_END = 1815       # ditches filled 1808 (Schloss) to 1815 (Spitaltor)
 
 INNER = [  # closed ring, counter-clockwise from the Steintor
@@ -55,15 +60,15 @@ CROSSINGS = [(640262, 5569103), (640068, 5569400), (639905, 5569229), (640010, 5
 # lost gates: position, passage direction (unit-ish), size, roof versions [(from, until, style, height)]
 GATES = [
     {"name": "Steintor", "at": (640262, 5569103), "dir": (1.0, -0.35), "w": 8.5, "d": 8.5, "h": 21.0,
-     "from": 0, "to": 1834, "roofs": [(0, 1670, "helm", 12.0), (1670, 1834, "welsch", 9.0)], "turrets": True},
+     "from": WALL_FROM, "to": 1834, "roofs": [(WALL_FROM, 1670, "helm", 12.0), (1670, 1834, "welsch", 9.0)], "turrets": True},
     {"name": "Inneres Ketschentor", "at": (640010, 5569012), "dir": (0.05, -1.0), "w": 10.0, "d": 9.0, "h": 19.0,
-     "from": 0, "to": 1791, "roofs": [(0, 1791, "halfhip", 8.0)], "drawbridge": True},
+     "from": WALL_FROM, "to": 1791, "roofs": [(WALL_FROM, 1791, "halfhip", 8.0)], "drawbridge": True},
     {"name": "Hahntor", "at": (640150, 5569705), "dir": (0.25, 1.0), "w": 7.0, "d": 7.0, "h": 17.0,
      "from": 1465, "to": 1803, "roofs": [(1465, 1663, "helm", 11.0), (1663, 1803, "welsch", 8.0)]},
     {"name": "Kreuztor", "at": (640072, 5569912), "dir": (0.15, 1.0), "w": 5.5, "d": 5.5, "h": 11.0,
-     "from": 0, "to": 1821, "roofs": [(0, 1821, "pyramid", 5.0)]},
+     "from": 1400, "to": 1821, "roofs": [(1400, 1821, "pyramid", 5.0)]},  # suburb gate: date not known, after 1331
     {"name": "Äußeres Judentor", "at": (639762, 5569288), "dir": (-0.95, 0.3), "w": 7.5, "d": 7.5, "h": 15.0,
-     "from": 0, "to": 1859, "roofs": [(0, 1859, "saddle", 7.0)]},
+     "from": OUTER_FROM, "to": 1859, "roofs": [(OUTER_FROM, 1859, "saddle", 7.0)]},
 ]
 # half-round towers on the inner wall (outward side); named ones get a label
 TOWERS = [
@@ -229,12 +234,12 @@ def tower(parts, tw, height_at, centre):
     c = c + out_dir * tw["r"] * 0.4
     z0 = float(height_at(*c))
     r, h = tw["r"], tw["h"]
-    lathe(parts(SAND, 0, WALL_END), c[0], c[1], [(r, z0 - 1.5), (r, z0 + h), (0.0, z0 + h)], 12)
+    lathe(parts(SAND, WALL_FROM, WALL_END), c[0], c[1], [(r, z0 - 1.5), (r, z0 + h), (0.0, z0 + h)], 12)
     if tw["roof"] == "welsch":
-        welsch_cap(parts(SLATE, 0, WALL_END), c[0], c[1], r * 0.9, z0 + h, r * 2.2, 8)
+        welsch_cap(parts(SLATE, WALL_FROM, WALL_END), c[0], c[1], r * 0.9, z0 + h, r * 2.2, 8)
         top = z0 + h + r * 2.2
     else:
-        lathe(parts(TILE, 0, WALL_END), c[0], c[1], [(r * 1.08, z0 + h), (0.0, z0 + h + r * 1.4)], 10)
+        lathe(parts(TILE, WALL_FROM, WALL_END), c[0], c[1], [(r * 1.08, z0 + h), (0.0, z0 + h + r * 1.4)], 10)
         top = z0 + h + r * 1.4
     return c, z0, top
 
@@ -250,12 +255,12 @@ def label(name, c, z0, top, f, t):
 def build(height_at):
     parts = Parts()
     centre = np.array(Polygon(INNER).centroid.coords[0])
-    wall(parts(SAND, 0, WALL_END), parts(SAND_D, 0, WALL_END), INNER, True, 8.0, 1.7, height_at, 0, WALL_END)
-    wall(parts(SAND, 0, WALL_END), parts(SAND_D, 0, WALL_END), OUTER, False, 6.0, 1.3, height_at, 0, WALL_END)
+    wall(parts(SAND, WALL_FROM, WALL_END), parts(SAND_D, WALL_FROM, WALL_END), INNER, True, 8.0, 1.7, height_at, WALL_FROM, WALL_END)
+    wall(parts(SAND, OUTER_FROM, WALL_END), parts(SAND_D, OUTER_FROM, WALL_END), OUTER, False, 6.0, 1.3, height_at, OUTER_FROM, WALL_END)
     # both lines run counter-clockwise round the town, so the left-hand normal points inwards and
     # the ditch lies at negative offsets
-    moat(parts(WATER, 0, MOAT_END), INNER, True, -3.0, -15.0, height_at, CROSSINGS)
-    moat(parts(WATER, 0, MOAT_END), OUTER, False, -2.5, -10.0, height_at, CROSSINGS + [(639762, 5569288)])
+    moat(parts(WATER, WALL_FROM, MOAT_END), INNER, True, -3.0, -15.0, height_at, CROSSINGS)
+    moat(parts(WATER, OUTER_FROM, MOAT_END), OUTER, False, -2.5, -10.0, height_at, CROSSINGS + [(639762, 5569288)])
     labels = []
     for g in GATES:
         c, z0, top = gate(parts, g, height_at)
@@ -263,15 +268,107 @@ def build(height_at):
     for tw in TOWERS:
         c, z0, top = tower(parts, tw, height_at, centre)
         if tw["name"]:
-            labels.append(label(tw["name"], c, z0, top, 0, WALL_END))
+            labels.append(label(tw["name"], c, z0, top, WALL_FROM, WALL_END))
     z = float(height_at(*WALL_LABEL))
-    labels.append(label("Stadtmauer", np.array(WALL_LABEL), z, z + 9.0, 0, WALL_END))
+    labels.append(label("Stadtmauer", np.array(WALL_LABEL), z, z + 9.0, WALL_FROM, WALL_END))
+    early(parts, height_at)
     data = parts.export()
     with open(os.path.join(OUT, "history.json"), "w") as fh:
         json.dump(data, fh, separators=(",", ":"))
     ntri = sum(len(p["p"]) // 9 for p in data["parts"])
     print(f"history: {ntri} triangles, {len(labels)} labels")
     return labels
+
+
+# ---- before the town (eras 1056 and 1331) ----
+# Coburg is first named in 1056. What stood then is barely known: a castle on the hill (its beginnings lie
+# in the 11th century; chapel and granary are named in 1075, when monks from Saalfeld founded a priory up
+# there) and a settlement in the valley (Truftelstat 1075), whose core is thought to lie round today's
+# St. Moriz. A church there is named in 1189, a Romanesque one followed about 1250 (Nöth, Höfe und
+# Residenzen 2003; Wikipedia Veste Coburg, Morizkirche). So these are simple models, not reconstructions.
+STONE = "#b9a27f"
+STONE_D = "#a08a69"
+ROOF = "#8a5a3c"
+SHINGLE = "#6e5a48"
+WOOD = "#8b6b4a"
+PLASTER = "#d9cdb2"
+THATCH = "#a68d5e"
+CASTLE = (641198.0, 5569899.0)   # middle of the Veste hilltop
+CASTLE_U = (0.814, 0.581)         # along the ridge
+MORIZ = (640159.4, 5569078.4)    # St. Moriz
+
+
+def house(parts, c, u, L, W, H, RH, wall_c, roof_c, f, t, height_at, over=0.4, gable_c=None):
+    """Box L (along u) x W with a saddle roof along u, standing on the lowest corner."""
+    c, u = np.asarray(c, dtype=np.float64), np.asarray(u, dtype=np.float64)
+    v = np.array([-u[1], u[0]])
+    corners = [c + u * su * L / 2 + v * sv * W / 2 for su in (-1, 1) for sv in (-1, 1)]
+    z0 = min(float(height_at(*p)) for p in corners)
+    obox(parts(wall_c, f, t), c, u, v, L, -W / 2, W / 2, z0 - 1.5, z0 + H, top=False)
+    zr = z0 + H
+    a0, a1 = c - u * (L / 2 + over), c + u * (L / 2 + over)
+    e = [a0 - v * (W / 2 + over), a1 - v * (W / 2 + over), a1 + v * (W / 2 + over), a0 + v * (W / 2 + over)]
+    P = lambda p, zz: (float(p[0]), float(p[1]), zz)
+    out = parts(roof_c, f, t)
+    out.append((P(e[0], zr), P(e[1], zr), P(a1, zr + RH)))
+    out.append((P(e[0], zr), P(a1, zr + RH), P(a0, zr + RH)))
+    out.append((P(e[2], zr), P(e[3], zr), P(a0, zr + RH)))
+    out.append((P(e[2], zr), P(a0, zr + RH), P(a1, zr + RH)))
+    g = parts(gable_c or wall_c, f, t)
+    for s in (-1, 1):
+        q = c + u * s * L / 2
+        g.append((P(q - v * W / 2, zr), P(q + v * W / 2, zr), P(q, zr + RH)))
+    return z0
+
+
+def keep(parts, c, u, w, H, RH, wall_c, roof_c, f, t, height_at):
+    """Square tower w x w with a pyramid roof."""
+    c, u = np.asarray(c, dtype=np.float64), np.asarray(u, dtype=np.float64)
+    v = np.array([-u[1], u[0]])
+    sq = [c + u * su * w / 2 + v * sv * w / 2 for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    z0 = min(float(height_at(*p)) for p in sq)
+    obox(parts(wall_c, f, t), c, u, v, w, -w / 2, w / 2, z0 - 1.5, z0 + H)
+    big = [tuple(c + (p - c) * (w + 0.8) / w) for p in sq]
+    pyramid(parts(roof_c, f, t), big, z0 + H, RH)
+
+
+def early(parts, height_at):
+    # the early castle: ring wall, gate tower, keep, hall, chapel, granary and outbuildings
+    c0, u = np.array(CASTLE), np.array(CASTLE_U)
+    v = np.array([-u[1], u[0]])
+    at = lambda x, y: c0 + u * x + v * y
+    f, t = 0, VESTE_FROM
+    ring = [tuple(at(62 * math.cos(a), 30 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
+    wall(parts(STONE, f, t), parts(STONE_D, f, t), ring, True, 6.0, 1.8, height_at, f, t)
+    keep(parts, at(-61, 0), u, 8.0, 12.0, 5.0, STONE, SHINGLE, f, t, height_at)       # gate tower
+    keep(parts, at(34, 6), u, 13.0, 28.0, 9.0, STONE_D, SHINGLE, f, t, height_at)     # keep
+    house(parts, at(4, -14), u, 28, 12, 10, 7, PLASTER, ROOF, f, t, height_at)         # hall
+    house(parts, at(8, 16), u, 15, 9, 9, 5.5, STONE, ROOF, f, t, height_at)            # chapel
+    house(parts, at(-26, -12), u, 14, 8, 6, 5, WOOD, SHINGLE, f, t, height_at)         # granary
+    house(parts, at(-30, 12), u, 9, 6, 4.5, 3.5, WOOD, SHINGLE, f, t, height_at)
+    house(parts, at(-14, 2), u, 9, 6, 4.5, 3.5, WOOD, SHINGLE, f, t, height_at)
+    # the church before today's St. Moriz: nave, choir and one west tower, east-facing
+    m, e = np.array(MORIZ), np.array([1.0, 0.0])
+    house(parts, m + e * 4, e, 30, 13, 11, 7, STONE, ROOF, 0, MORIZ_FROM, height_at)
+    house(parts, m + e * 22, e, 9, 9, 8, 4.5, STONE, ROOF, 0, MORIZ_FROM, height_at)
+    keep(parts, m - e * 15, e, 8.0, 26.0, 9.0, STONE_D, SHINGLE, 0, MORIZ_FROM, height_at)
+    # 1056: farmsteads of timber with thatched roofs round the church
+    rnd = np.random.default_rng(7)
+    n = 0
+    for _ in range(400):
+        if n >= 22:
+            break
+        a, r = rnd.uniform(0, 2 * math.pi), 32 + rnd.uniform(0, 75)
+        x, y = math.cos(a) * r, math.sin(a) * r * 0.8
+        if abs(y) < 14 and -30 < x < 40:
+            continue
+        L, W, ang = 8 + rnd.uniform(0, 6), 5 + rnd.uniform(0, 2), round(rnd.uniform(0, 3)) * math.pi / 2 + rnd.uniform(-0.15, 0.15)
+        d = np.array([math.cos(ang), math.sin(ang)])
+        c = m + np.array([x, y])
+        house(parts, c, d, L, W, 3.2, 4.5, WOOD, THATCH, 0, TOWN_FROM, height_at, over=0.5)
+        if rnd.uniform() < 0.5:
+            house(parts, c + d * (L / 2 + 5), d, 5, 4, 2.6, 2.5, WOOD, THATCH, 0, TOWN_FROM, height_at)
+        n += 1
 
 
 def main():
