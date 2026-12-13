@@ -100,10 +100,10 @@ LANDMARKS = [
      "openings": {"storey": 4.0, "spacing": 2.7}},
     # Marstall (Coburg-Hinterm-Marstall1.jpg): ochre render over a sandstone ground floor, slate roof
     {"key": "marstall", "built": 1685, "label": "Marstall", "osm": ("way", 48701287), "wall": "#e2c27f", "roof": "#56595f",
-     "gable_pinnacles": "#d6c8a8"},
+     "no_windows": True},  # windows, gables, brick fronts: details_marstall
     # Reithalle (Coburg-Schlossplatz3.jpg): neo-gothic sandstone, crenellated front with two turrets
     {"key": "reithalle", "built": 1852, "label": "Reithalle", "osm": ("way", 28315970), "wall": "#ab9a7e", "roof": "#5a5d64",
-     "turrets": (640290.0, 5569280.0)},
+     "turrets": (640290.0, 5569280.0), "no_windows": True},
     # Münzmeisterhaus (Coburg-Ketschengasse7.jpg): sandstone arcade ground floor, timber frame above
     # three storeys: red sandstone ground floor with six round arches to the lane, two jutting
     # half-timbered storeys with rows of windows, steep tile roof with dormers
@@ -1302,60 +1302,146 @@ def gable_pinnacles(parts, sh, colour):
 
 
 def front_turrets(parts, sh, toward):
-    """Reithalle: two crenellated octagonal turrets on the corners of the front gable, and a crenellated
-    screen wall between them rising above the gable."""
+    """Reithalle (Coburg-Schlossplatz3.jpg, Coburg-Reithalle-03.jpg): the tower-like centre of the west
+    gable (the highest LoD2 front wall) between two slim octagonal turrets with a set-off, corbelled
+    crenellated crowns and flag poles; a crenellated screen wall rising above the gable; a broad pointed
+    portal with white doors and iron hinges, the horse-head roundel, three lancets under a hood mould,
+    the coat of arms, and the memorial plaques beside the turrets."""
     _, wall = parts("wall")
-    rect = _ccw(np.array(_hull(sh.wall_pts).minimum_rotated_rectangle.exterior.coords)[:-1])
-    edges = []
-    for k in range(4):
-        p0, p1 = rect[k], rect[(k + 1) % 4]
-        edges.append((np.linalg.norm(p1 - p0), np.hypot(*((p0 + p1) / 2 - np.asarray(toward))), p0, p1))
-    short = sorted(edges, key=lambda e: e[0])[:2]
-    _, _, p0, p1 = min(short, key=lambda e: e[1])
-    L = float(np.linalg.norm(p1 - p0))
-    u = (p1 - p0) / L
-    c = np.array(_hull(sh.wall_pts).centroid.coords[0])
-    n = np.array([u[1], -u[0]])
-    if np.dot((p0 + p1) / 2 - c, n) < 0:
-        n = -n
+    _, dark = parts("#2b2a2c")
+    _, trim = parts("#c7b796")
+    _, door = parts("#ebe7dc")
+    _, plaque = parts("#eeebe4")
+    _, iron = parts("#3a3b3f")
+    hull = _hull(sh.wall_pts)
+    c = np.array(hull.centroid.coords[0])
+    to = np.asarray(toward) - c
+    to /= np.linalg.norm(to)
+    front = [w for w in _walls(sh) if w["n"] @ to > 0.8]
+    if not front:
+        return
+    cw = max(front, key=lambda w: (w["z1"], w["L"]))  # the tower-like centre: highest front wall
+    u, n = cw["u"], cw["n"]
+    off = max(float((w["a"] - cw["a"]) @ n) for w in front)
+    p0 = cw["a"] + n * max(off, 0.0)
+    p1 = p0 + u * cw["L"]
+    L = cw["L"]
+    allf = np.vstack([w["ring"] for w in front])
+    tt = (allf[:, :2] - p0) @ u
+    FL, F0 = float(np.ptp(tt)), float(tt.min())  # whole front, for the plaques
     g, top = sh.ground, sh.top
-    r = 1.3
-    for p in (p0 + u * r * 0.6, p1 - u * r * 0.6):
-        q = p + n * 0.3
-        prism(wall, ngon(q[0], q[1], r, 8, math.pi / 8), g - 1.0, top + 1.2, cap=True)
-        lathe(wall, q[0], q[1], [(r, top + 1.2), (r * 1.15, top + 1.5), (r * 1.15, top + 1.9), (r * 0.95, top + 1.9)], 8, math.pi / 8)
+    h = top - g
+    # turrets on the corners of the centre: octagonal, a set-off at 45 % of the height, corbelled crown
+    for p in (p0, p1):
+        q = p + n * 0.25
+        zs = g + h * 0.45
+        prism(wall, ngon(q[0], q[1], 1.05, 8, math.pi / 8), g - 1.0, zs, cap=True)
+        lathe(trim, q[0], q[1], [(1.12, zs - 0.15), (1.12, zs + 0.1), (0.85, zs + 0.45)], 8, math.pi / 8)
+        prism(wall, ngon(q[0], q[1], 0.85, 8, math.pi / 8), zs, top + 1.3, cap=True)
+        lathe(wall, q[0], q[1], [(0.85, top + 1.3), (1.12, top + 1.75), (1.12, top + 2.45), (0.95, top + 2.45)], 8, math.pi / 8)
         for k in range(8):
             ang = math.pi / 8 + 2 * math.pi * k / 8 + math.pi / 8
             if k % 2 == 0:
-                m = q + np.array([math.cos(ang), math.sin(ang)]) * r * 1.0
-                prism(wall, ngon(m[0], m[1], 0.32, 4, ang + math.pi / 4), top + 1.9, top + 2.6, cap=True)
-    # screen wall between the turrets with merlons
+                m = q + np.array([math.cos(ang), math.sin(ang)]) * 1.0
+                prism(wall, ngon(m[0], m[1], 0.28, 4, ang + math.pi / 4), top + 2.45, top + 3.05, cap=True)
+        lathe(iron, q[0], q[1], [(0.06, top + 2.45), (0.05, top + 4.4), (0.12, top + 4.5), (0.0, top + 4.8)], 4)
+    # screen wall between the turrets, with merlons, rising above the gable
     zt = top - 0.4
-    obox(wall, (p0 + p1) / 2 + n * 0.1, u, n, L - 2 * r, -0.9, 0.0, g - 1.0, zt)
-    # front (Coburg-Schlossplatz3.jpg): pointed portal on a stepped frame, three lancets and a roundel above
-    _, dark = parts("#2b2a2c")
-    _, trim = parts("#c7b796")
     mid = (p0 + p1) / 2 + n * 0.1
-    h = zt - g
-    _arch(trim, mid, u, n, 4.2, min(6.2, h * 0.38), g, 0.06, pointed=True, k=4)
-    _arch(dark, mid, u, n, 3.2, min(5.4, h * 0.33), g, 0.14, pointed=True, k=4)
-    zw = g + h * 0.5
-    for dx in (-1.25, 0.0, 1.25):
-        _arch(trim, mid + u * dx, u, n, 1.05, h * 0.2 + 0.3, zw - 0.15, 0.06, pointed=True, k=3)
-        _arch(dark, mid + u * dx, u, n, 0.75, h * 0.2, zw, 0.14, pointed=True, k=3)
-    zr = g + h * 0.4
-    for ring_r, col, off in ((0.95, trim, 0.06), (0.7, dark, 0.14)):
-        pts = [mid + u * math.cos(2 * math.pi * k / 10) * ring_r for k in range(10)]
-        zs = [zr + math.sin(2 * math.pi * k / 10) * ring_r for k in range(10)]
-        for k in range(10):
-            a1, a2 = pts[k] + n * off, pts[(k + 1) % 10] + n * off
-            _tri(col, (*(mid + n * off), zr), (*a1, zs[k]), (*a2, zs[(k + 1) % 10]))
-            _tri(col, (*(mid + n * off), zr), (*a2, zs[(k + 1) % 10]), (*a1, zs[k]))
-    k = int((L - 2 * r) // 1.4)
+    obox(wall, mid, u, n, L - 1.6, -0.9, 0.0, g - 1.0, zt)
+    k = int((L - 2.0) // 0.9)
     for j in range(k):
         if j % 2 == 0:
-            m = p0 + u * (r + 0.7 + j * 1.4) + n * 0.1
-            obox(wall, m, u, n, 0.7, -0.9, 0.0, zt, zt + 0.7)
+            m = p0 + u * (1.0 + 0.45 + j * 0.9) + n * 0.1
+            hi = 1.0 if abs(j - (k - 1) / 2) < 1.6 else 0.7  # the middle merlons stand higher
+            obox(wall, m, u, n, 0.55, -0.9, 0.0, zt, zt + hi)
+    # portal: pointed, on a stepped frame, white doors with iron hinges
+    _arch(trim, mid, u, n, 4.2, min(6.2, h * 0.42), g, 0.12, pointed=True, k=4)
+    _arch(door, mid, u, n, 3.1, min(5.3, h * 0.36), g, 0.25, pointed=True, k=4)
+    _face_quad(iron, mid, u, 0.05, g, g + min(5.3, h * 0.36) - 0.3, 0.35, n)
+    for zz in (g + 0.7, g + 1.7, g + 2.7):
+        for sg in (-1, 1):
+            _face_quad(iron, mid + u * sg * 0.75, u, 0.5, zz, zz + 0.2, 0.35, n)
+    # horse-head roundel
+    zr = g + h * 0.5
+    for ring_r, col, off_ in ((0.95, trim, 0.12), (0.7, dark, 0.25), (0.4, trim, 0.38)):
+        pts = [mid + u * math.cos(2 * math.pi * k / 10) * ring_r for k in range(10)]
+        zs_ = [zr + math.sin(2 * math.pi * k / 10) * ring_r for k in range(10)]
+        for k in range(10):
+            a1, a2 = pts[k] + n * off_, pts[(k + 1) % 10] + n * off_
+            _tri(col, (*(mid + n * off_), zr), (*a1, zs_[k]), (*a2, zs_[(k + 1) % 10]))
+            _tri(col, (*(mid + n * off_), zr), (*a2, zs_[(k + 1) % 10]), (*a1, zs_[k]))
+    # three lancets under a rectangular hood mould
+    zw = g + h * 0.62
+    hw = h * 0.17
+    for dx in (-1.2, 0.0, 1.2):
+        _arch(trim, mid + u * dx, u, n, 1.0, hw + 0.3, zw - 0.15, 0.12, pointed=True, k=3)
+        _arch(dark, mid + u * dx, u, n, 0.72, hw, zw, 0.25, pointed=True, k=3)
+    zh = zw + hw + 0.6
+    _beam(trim, mid, u, n, -2.2, zh, 2.2, zh, 0.28, off=0.16)
+    for sg in (-1, 1):
+        _beam(trim, mid, u, n, sg * 2.2, zh, sg * 2.2, zh - 0.9, 0.28, off=0.16)
+    # coat of arms under the merlons
+    zs_ = zt - 1.9
+    sh_ = [(-0.45, zs_ + 0.9), (0.45, zs_ + 0.9), (0.45, zs_ + 0.3), (0.0, zs_ - 0.2), (-0.45, zs_ + 0.3)]
+    _extrude(trim, mid, u, n, sh_, 0.0, 0.16)
+    # memorial plaques on the gable beside the turrets
+    for x, z0_, w_ in ((F0 + FL * 0.12, g + 3.0, 1.3), (F0 + FL * 0.83, g + 3.4, 1.2), (F0 + FL * 0.9, g + 3.4, 1.0), (F0 + FL * 0.88, g + 2.2, 0.8)):
+        _face_quad(plaque, p0 + u * x - n * max(off, 0.0), u, w_ / 2, z0_, z0_ + 0.75, 0.15, n)
+
+
+def details_reithalle(fp, sh, parts):
+    """Reithalle (Coburg-Reithalle-01.jpg, Reithalle_in_Coburg.jpg): buttresses with sloped set-offs along
+    both long walls (in LoD2 only shallow steps between the wall pieces), stone coping and kneelers on the
+    gables, three small lancets high in the east gable."""
+    _, wall = parts("wall")
+    _, trim = parts("#c7b796")
+    _, dark = parts("#2b2a2c")
+    c, ax, Lb, t0 = _long_axis(sh)
+    g, eave = sh.ground, sh.eave
+    walls = _walls(sh)
+    for side in (-1, 1):
+        nv = np.array([ax[1], -ax[0]]) * side
+        pieces = [w for w in walls if w["n"] @ nv > 0.9 and w["L"] > 2.5]
+        if not pieces:
+            continue
+        span = []
+        for w in pieces:
+            t = sorted(float((q - c) @ ax) for q in (w["a"], w["a"] + w["u"] * w["L"]))
+            span.append((t[0], t[1], float((w["a"] - c) @ nv)))
+        span.sort()
+        face = max(s[2] for s in span)
+        bt = [(a[1] + b[0]) / 2 for a, b in zip(span[:-1], span[1:]) if b[0] - a[1] > 0.2]
+        if len(bt) < 3:  # no steps in LoD2: even bays
+            lo, hi = span[0][0], span[-1][1]
+            bt = [lo + (hi - lo) * j / 7 for j in range(1, 7)]
+        for t in bt:
+            p = c + ax * t + nv * face
+            zm, zt = g + (eave - g) * 0.45, eave - 0.9
+            for d, z0, z1 in ((0.95, g - 1.0, zm), (0.65, zm, zt)):
+                obox(wall, p, ax, nv, 0.9, -0.2, d, z0, z1)
+                # sloped set-off back to the wall
+                a_, b_ = p - ax * 0.45, p + ax * 0.45
+                _tri(trim, (*(a_ + nv * d), z1), (*(b_ + nv * d), z1), (*(b_ - nv * 0.2), z1 + d * 0.9))
+                _tri(trim, (*(a_ + nv * d), z1), (*(b_ - nv * 0.2), z1 + d * 0.9), (*(a_ - nv * 0.2), z1 + d * 0.9))
+                _tri(trim, (*(a_ + nv * d), z1), (*(a_ - nv * 0.2), z1 + d * 0.9), (*(a_ - nv * 0.2), z1))
+                _tri(trim, (*(b_ + nv * d), z1), (*(b_ - nv * 0.2), z1), (*(b_ - nv * 0.2), z1 + d * 0.9))
+    # gables: coping along the rakes, kneelers at the feet; lancets in the east gable
+    for w in walls:
+        if abs(w["n"] @ ax) < 0.8 or w["z1"] < eave + 3.0 or w["L"] < 10.0:
+            continue
+        r = w["ring"]
+        apex = r[np.argmax(r[:, 2])]
+        t = (r[:, :2] - w["a"]) @ w["u"]
+        for sel in (t < w["L"] * 0.1, t > w["L"] * 0.9):
+            foot = r[sel][np.argmax(r[sel][:, 2])]
+            _limb(trim, [*(foot[:2] + w["n"] * 0.15), foot[2] + 0.2], [*(apex[:2] + w["n"] * 0.15), apex[2] + 0.25], 0.32, 0.32, 4)
+            obox(trim, foot[:2] + w["n"] * 0.1, w["u"], w["n"], 0.9, -0.5, 0.35, foot[2] - 0.6, foot[2] + 0.35)
+        mid = w["a"] + w["u"] * float((apex[:2] - w["a"]) @ w["u"])
+        zl = eave + 0.3
+        for dx in (-0.9, 0.0, 0.9):
+            _arch(trim, mid + w["u"] * dx, w["u"], w["n"], 0.75, 2.1, zl - 0.1, 0.12, pointed=True, k=3)
+            _arch(dark, mid + w["u"] * dx, w["u"], w["n"], 0.5, 1.9, zl, 0.25, pointed=True, k=3)
 
 
 def dachreiter(parts, sh):
@@ -1400,6 +1486,266 @@ def portico(parts, sh, front_pt):
     c0, c1 = base - u * 3.1 + n * 3.0, base + u * 3.1 + n * 3.0  # wrought-iron railing
     for p0, p1 in ((base - u * 3.1, c0), (c0, c1), (c1, base + u * 3.1)):
         balustrade(dark, p0, p1, zt + 0.35, h=1.0, step=0.5)
+
+
+# --------------------------------------------------------------------------- Marstall and Reithalle
+def _extrude(out, o, u, n, poly, d0, d1):
+    """Convex polygon [(x along u, z), ...] in a facade plane through o, extruded from d0 to d1 along n."""
+    o = np.asarray(o, dtype=np.float64)
+    m = len(poly)
+    f = [(*(o + u * x + n * d1), z) for x, z in poly]
+    b = [(*(o + u * x + n * d0), z) for x, z in poly]
+    for k in range(1, m - 1):  # front and back faces (fans)
+        _tri(out, f[0], f[k], f[k + 1])
+        _tri(out, b[0], b[k + 1], b[k])
+    for k in range(m):
+        k2 = (k + 1) % m
+        _tri(out, f[k], b[k], b[k2])
+        _tri(out, f[k], b[k2], f[k2])
+
+
+def _long_axis(sh):
+    """Centre, unit vector of the long axis (pointing north), its length, and the along-axis start."""
+    hull = _hull(sh.wall_pts)
+    rect = np.array(hull.minimum_rotated_rectangle.exterior.coords)[:-1]
+    L, k = max((float(np.linalg.norm(rect[(k + 1) % 4] - rect[k])), k) for k in range(4))
+    u = (rect[(k + 1) % 4] - rect[k]) / L
+    if u[1] < 0:
+        u = -u
+    c = np.array(hull.centroid.coords[0])
+    t = (sh.wall_pts[:, :2] - c) @ u
+    return c, u, float(np.ptp(t)), float(t.min())
+
+
+def _wall_top(w):
+    """Eaves line of a wall: the lower of its two ends (gables and wall dormers rise above it)."""
+    r = w["ring"]
+    t = (r[:, :2] - w["a"]) @ w["u"]
+    return float(min(r[t < w["L"] * 0.1][:, 2].max(), r[t > w["L"] * 0.9][:, 2].max()))
+
+
+MARSTALL_WINGS = (24.0, 68.0)  # m from the south gable: south wing (7 axes) | middle wing (13 axes) | north wing
+MARSTALL_AXIS = 3.4  # window axis spacing
+
+
+def details_marstall(fp, sh, parts):
+    """Marstall (Coburg-Schlossplatz2.jpg, Coburg-Hinterm-Marstall1.jpg, Coburg-Marstall.jpg; Wikipedia:
+    106 m long, 15 m high, three two-storey wings under a mansard roof). North and south wings: sandstone
+    ground floor with rusticated corners, ochre upper floor, green shutters; the middle wing towards the
+    Hofgarten and the east front in red brick with sandstone frames. Neo-Renaissance show gables on both
+    ends (three windows, scrolls, obelisks, aedicule), a five-axis centre bay with a wall dormer on the
+    west front, five round-arched carriage gates in the north wing, an arched passage in the south wing,
+    small slate dormers along the roof."""
+    _, stone = parts("#d9d0bb")
+    _, brick = parts("#a4513d")
+    _, glass = parts("#2c2f36")
+    _, shutter = parts("#3e5a42")
+    _, wall = parts("wall")
+    _, slate = parts("roof")
+    _, dark = parts("#2a2b2f")
+    c, ax, Lb, t0 = _long_axis(sh)
+    east = np.array([ax[1], -ax[0]])
+    S, N = MARSTALL_WINGS
+    g = sh.ground
+    z1 = g + 4.9  # floor line: top of the sandstone ground floor
+
+    def along(p):
+        return float((np.asarray(p) - c) @ ax) - t0
+
+    def axes(t_a, t_b):
+        """Window axes (along-axis positions) of the wing grid between t_a and t_b."""
+        out = []
+        for lo, hi, n_ax in ((0.0, S, 7), (S, N, 13), (N, Lb, max(1, round((Lb - N) / MARSTALL_AXIS)))):
+            for j in range(n_ax):
+                t = lo + (hi - lo) * (j + 0.5) / n_ax
+                if t_a + 0.9 < t < t_b - 0.9:
+                    out.append(t)
+        return out
+
+    def window(p, u, n, z, ww, h, shutters=False, seg=False):
+        _face_quad(stone, p, u, ww / 2 + 0.2, z - 0.25, z + h + 0.2, 0.25, n)
+        if seg:  # segmental head: a flat arch above the frame
+            _arch(stone, p, u, n, ww + 0.4, 0.55, z + h + 0.1, 0.25, pointed=False, k=3)
+        _face_quad(glass, p, u, ww / 2, z, z + h, 0.35, n)
+        _face_quad(stone, p, u, ww / 2 + 0.3, z - 0.35, z - 0.15, 0.4, n)  # sill
+        if shutters:
+            for sg in (-1, 1):
+                _face_quad(shutter, p + u * sg * (ww / 2 + 0.38), u, 0.33, z - 0.05, z + h + 0.05, 0.35, n)
+
+    def obelisk(p, z, s=1.0):
+        q = ngon(p[0], p[1], 0.32 * s, 4, math.pi / 4 + math.atan2(ax[1], ax[0]))
+        prism(stone, q, z, z + 0.5 * s, cap=True)
+        pyramid(stone, ngon(p[0], p[1], 0.22 * s, 4, math.pi / 4 + math.atan2(ax[1], ax[0])), z + 0.5 * s, 1.9 * s)
+
+    passage = []
+    walls = _walls(sh)
+    eave = float(np.median([_wall_top(w) for w in walls if abs(w["n"] @ ax) < 0.3]))
+    for w in walls:
+        u, n = w["u"], w["n"]
+        top = _wall_top(w)
+        mid = w["a"] + u * w["L"] / 2
+        gable = abs(n @ ax) > 0.7
+        if gable:
+            # ---------------------------------------------------------------- show gable
+            north = n @ ax > 0
+            W = w["L"]
+            # sandstone ground floor, rusticated corners, cornices
+            _face_quad(stone, mid, u, W / 2, g - 0.5, z1, 0.15, n)
+            for sg in (-1, 1):
+                for k in range(int((z1 - g) / 0.55)):
+                    wq = 1.0 if k % 2 == 0 else 0.65
+                    q = mid + u * sg * (W / 2 - wq / 2 + 0.1)
+                    obox(stone, q, u, n, wq, 0.0, 0.3, g + k * 0.55 + 0.04, g + (k + 1) * 0.55 - 0.04)
+                q = mid + u * sg * (W / 2 - 0.3)
+                obox(stone, q, u, n, 0.7, 0.0, 0.3, z1, eave)  # corner pilasters
+            obox(stone, mid, u, n, W + 0.3, -0.2, 0.3, z1 - 0.1, z1 + 0.25)
+            obox(stone, mid, u, n, W + 0.8, -0.2, 0.55, eave - 0.45, eave)
+            obox(stone, mid, u, n, W + 0.5, -0.2, 0.4, eave - 0.9, eave - 0.6)
+            for dx in (-W * 0.3, 0.0, W * 0.3):
+                p = mid + u * dx
+                if north and dx == 0.0:  # portal with fanlight
+                    _face_quad(stone, p, u, 1.05, g, g + 3.7, 0.25, n)
+                    _face_quad(dark, p, u, 0.75, g, g + 2.6, 0.35, n)
+                    _face_quad(glass, p, u, 0.75, g + 2.75, g + 3.4, 0.35, n)
+                else:
+                    window(p, u, n, g + 1.2, 1.15, 2.3, seg=north)
+                window(p, u, n, z1 + 0.9, 1.2, 2.5, shutters=True)
+            # the show gable above the eaves: body with three windows, scrolls, obelisks, aedicule
+            Wb, Hb = min(W * 0.62, 7.4), 5.0
+            zb = eave
+            _extrude(wall, mid, u, n, [(-Wb / 2, zb), (Wb / 2, zb), (Wb / 2, zb + Hb), (-Wb / 2, zb + Hb)], -3.0, 0.05)
+            for sg in (-1, 1):  # pilasters on the body
+                obox(stone, mid + u * sg * (Wb / 2 - 0.25), u, n, 0.5, 0.0, 0.3, zb, zb + Hb)
+            for dx in (-Wb / 3, 0.0, Wb / 3):
+                p = mid + u * dx
+                _face_quad(stone, p, u, 0.75, zb + 0.95, zb + 3.55, 0.2, n)
+                _face_quad(glass, p, u, 0.52, zb + 1.15, zb + 3.3, 0.32, n)
+                obox(stone, p, u, n, 1.7, 0.0, 0.45, zb + 3.55, zb + 3.8)  # window cornice
+            obox(stone, mid, u, n, Wb + 0.6, -3.0, 0.4, zb + Hb, zb + Hb + 0.35)
+            for sg in (-1, 1):
+                # scroll: a quarter disc from the body down to the eaves cornice
+                R = min(1.9, (W - Wb) / 2 - 0.3)
+                pts = [(sg * Wb / 2, zb)]
+                for k in range(7):
+                    a = math.pi / 2 * k / 6
+                    pts.append((sg * (Wb / 2 + R * math.cos(a)), zb + R * math.sin(a)))
+                pts.append((sg * Wb / 2, zb + R))
+                if sg < 0:
+                    pts = pts[::-1]
+                _extrude(stone, mid, u, n, pts, -0.4, 0.05)
+                obelisk(mid + u * sg * (W / 2 - 0.35) + n * 0.15, eave, 1.0)
+                obelisk(mid + u * sg * (Wb / 2 - 0.1) + n * 0.15, zb + Hb + 0.35, 0.8)
+            # aedicule on top: two small pilasters, a curved pediment and a finial
+            za = zb + Hb + 0.35
+            _extrude(wall, mid, u, n, [(-1.3, za), (1.3, za), (1.3, za + 2.0), (-1.3, za + 2.0)], -0.8, 0.0)
+            _face_quad(stone, mid, u, 0.5, za + 0.4, za + 1.6, 0.15, n)
+            for sg in (-1, 1):
+                obox(stone, mid + u * sg * 1.15, u, n, 0.35, -0.8, 0.2, za, za + 2.0)
+            arc = [(-1.6, za + 2.0)] + [(1.6 * math.cos(math.pi * (1 - k / 8)), za + 2.0 + 0.9 * math.sin(math.pi * k / 8)) for k in range(1, 8)] + [(1.6, za + 2.0)]
+            _extrude(stone, mid, u, n, arc, -0.9, 0.25)
+            obelisk(mid + n * 0.0, za + 2.85, 0.6)
+            continue
+        if abs(n @ ax) > 0.3 or w["L"] < 2.0:
+            continue
+        # -------------------------------------------------------------------- long fronts
+        west = n @ east < 0
+        ua = 1.0 if u @ ax > 0 else -1.0
+        ta = along(w["a"]) if ua > 0 else along(w["a"] + u * w["L"])
+        tb = ta + w["L"]
+
+        def pos(t):
+            return w["a"] + u * ((t - along(w["a"])) * ua)
+
+        def span(lo, hi):
+            lo, hi = max(lo, ta), min(hi, tb)
+            return (lo, hi) if hi - lo > 0.3 else None
+
+        # brick: the middle wing on the west front, north and middle wings on the east front
+        for lo, hi in ((S, N),) if west else ((S, Lb + 1.0),):
+            sp = span(lo, hi)
+            if sp:
+                p = (pos(sp[0]) + pos(sp[1])) / 2
+                _face_quad(brick, p, u, (sp[1] - sp[0]) / 2, g + 0.8, top - 0.5, 0.15, n)
+                _face_quad(stone, p, u, (sp[1] - sp[0]) / 2, g - 0.5, g + 0.8, 0.15, n)
+        for lo, hi in ((-1.0, S), (N, Lb + 1.0)) if west else ((-1.0, S),):
+            sp = span(lo, hi)
+            if sp:  # sandstone ground floor under the ochre upper floor
+                p = (pos(sp[0]) + pos(sp[1])) / 2
+                _face_quad(stone, p, u, (sp[1] - sp[0]) / 2, g - 0.5, z1, 0.15, n)
+        # string course and the double eaves cornice
+        obox(stone, mid, u, n, w["L"] + 0.2, -0.2, 0.3, z1 - 0.1, z1 + 0.25)
+        obox(stone, mid, u, n, w["L"] + 0.4, -0.2, 0.55, top - 0.45, top)
+        obox(stone, mid, u, n, w["L"] + 0.3, -0.2, 0.4, top - 0.9, top - 0.6)
+        wing = lambda t: 0 if t < S else 1 if t < N else 2  # noqa: E731
+        risalit = west and w["z1"] > eave + 1.5  # the centre bay's wall dormer (LoD2 gable above the eaves)
+        for t in axes(ta, tb):
+            p, k = pos(t), wing(t)
+            shut = k != 1 and west
+            if west and k == 2:
+                pass  # north wing: carriage gates instead, below
+            elif west and k == 0 and not passage:  # south wing: arched passage in the first axis
+                passage.append(t)
+                _arch(stone, p, u, n, 3.2, 4.3, g, 0.25, pointed=False, k=5)
+                _arch(dark, p, u, n, 2.5, 3.9, g, 0.35, pointed=False, k=5)
+            else:
+                window(p, u, n, g + 1.2, 1.15, 2.2)
+            window(p, u, n, z1 + 0.9, 1.2, 2.5, shutters=shut)
+        if west and span(N, Lb):  # north wing: five round-arched gates with keystones
+            lo, hi = span(N, Lb)
+            for j in range(5):
+                t = N + (Lb - N) * (j + 0.5) / 5
+                if lo + 1.5 < t < hi - 1.5:
+                    p = pos(t)
+                    _arch(stone, p, u, n, 3.4, 4.3, g, 0.25, pointed=False, k=5)
+                    _arch(dark, p, u, n, 2.8, 3.95, g, 0.35, pointed=False, k=5)
+                    obox(stone, p, u, n, 0.45, 0.0, 0.45, g + 3.75, g + 4.45)
+                if j < 4:
+                    q = N + (Lb - N) * (j + 1) / 5
+                    if lo + 0.8 < q < hi - 0.8:
+                        window(pos(q), u, n, g + 2.5, 0.9, 1.1)
+        if risalit:
+            # five-axis centre bay: pilasters, cornice and the decorated wall dormer with its name plate
+            ts = axes(ta, tb)
+            if len(ts) > 1:  # pilasters between the window axes
+                d = ts[1] - ts[0]
+                for q in [ts[0] - d / 2] + [(x + y) / 2 for x, y in zip(ts[:-1], ts[1:])] + [ts[-1] + d / 2]:
+                    obox(stone, pos(q), u, n, 0.55, 0.0, 0.35, g + 0.8, top - 0.45)
+            Wd = min(w["L"] * 0.45, 6.0)
+            zd = top
+            _extrude(brick, mid, u, n, [(-Wd / 2, zd), (Wd / 2, zd), (Wd / 2, zd + 2.6), (-Wd / 2, zd + 2.6)], -2.5, 0.05)
+            for sg in (-1, 1):  # scrolls over the rest of the LoD2 gable
+                R = min(2.2, (w["L"] - Wd) / 2 - 0.2)
+                pts = [(sg * Wd / 2, zd)] + [(sg * (Wd / 2 + R * math.cos(math.pi / 2 * k / 6)), zd + R * math.sin(math.pi / 2 * k / 6))
+                                            for k in range(7)]
+                _extrude(stone, mid, u, n, pts if sg > 0 else pts[::-1], -0.4, 0.08)
+            _face_quad(stone, mid, u, 1.6, zd + 0.7, zd + 1.6, 0.2, n)  # "MARSTALL"
+            _face_quad(dark, mid, u, 1.3, zd + 0.95, zd + 1.35, 0.32, n)
+            obox(stone, mid, u, n, Wd + 0.5, -2.5, 0.35, zd + 2.6, zd + 2.9)
+            for sg in (-1, 1):
+                obox(stone, mid + u * sg * (Wd / 2 - 0.2), u, n, 0.45, 0.0, 0.3, zd, zd + 2.6)
+                obelisk(mid + u * sg * (w["L"] / 2 - 0.3) + n * 0.15, top, 0.9)
+                obelisk(mid + u * sg * (Wd / 2 - 0.2) + n * 0.15, zd + 2.9, 0.7)
+            arc = [(-1.5, zd + 2.9)] + [(1.5 * math.cos(math.pi * (1 - k / 8)), zd + 2.9 + 1.0 * math.sin(math.pi * k / 8)) for k in range(1, 8)] + [(1.5, zd + 2.9)]
+            _extrude(stone, mid, u, n, arc, -0.8, 0.25)
+            obelisk(mid, zd + 3.9, 0.6)
+            continue
+        # dormers on the lower roof slope, every other axis, clear of gables and the centre bay
+        for i, t in enumerate(axes(ta, tb)):
+            if i % 2 or t < 4.0 or t > Lb - 4.0:
+                continue
+            p = pos(t) - n * 0.9
+            zt = top + 1.9
+            obox(slate, p, u, n, 1.4, -1.8, 0.0, top - 0.2, zt)
+            _face_quad(stone, p, u, 0.5, top + 0.35, zt - 0.2, 0.12, n)
+            _face_quad(glass, p, u, 0.36, top + 0.5, zt - 0.35, 0.24, n)
+            a_, b_ = p - u * 0.85 + n * 0.15, p + u * 0.85 + n * 0.15
+            back, ap = -n * 1.95, zt + 0.7
+            m_ = p + n * 0.15
+            _tri(slate, (*a_, zt), (*(a_ + back), zt), (*(m_ + back), ap))
+            _tri(slate, (*a_, zt), (*(m_ + back), ap), (*m_, ap))
+            _tri(slate, (*b_, zt), (*m_, ap), (*(m_ + back), ap))
+            _tri(slate, (*b_, zt), (*(m_ + back), ap), (*(b_ + back), zt))
+            _tri(slate, (*a_, zt), (*m_, ap), (*b_, zt))
 
 
 _BLD = []
@@ -2386,7 +2732,8 @@ DETAILS = {"ehrenburg": details_ehrenburg, "veste": details_veste, "rathaus": de
            "spitaltor": lambda fp, sh, parts: details_gate(fp, sh, parts, "spitaltor"),
            "judentor": lambda fp, sh, parts: details_gate(fp, sh, parts, "judentor"),
            "ketschentor": lambda fp, sh, parts: details_gate(fp, sh, parts, "ketschentor"),
-           "callenberg": details_callenberg}
+           "callenberg": details_callenberg, "marstall": details_marstall,
+           "reithalle": details_reithalle}
 
 
 # --------------------------------------------------------------------------- interface used by build.py
