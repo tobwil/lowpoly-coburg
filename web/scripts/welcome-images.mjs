@@ -20,7 +20,7 @@ const OUT = path.resolve(process.env.WELCOME_OUT || 'public/welcome'); // WELCOM
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'welcome-'));
 const args = process.argv.slice(2);
 const night = args[0] !== 'tag';
-const only = args.filter((a) => a !== 'tag' && a !== 'nacht');
+const only = args.filter((a, i) => !(i === 0 && (a === 'tag' || a === 'nacht'))); // `nacht nacht`: only the night chapter's picture
 // the evening: the windows and the landmarks are lit (floodlight.js), the sky dark
 const NIGHT_MS = Date.parse('2026-12-12T18:30:00+01:00');
 
