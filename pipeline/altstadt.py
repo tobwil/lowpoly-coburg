@@ -38,6 +38,10 @@ WALLS = ["#efe3c4", "#e8cf96", "#dcb57c", "#ecd2c2", "#ddb3a1", "#d7dcc0", "#c6d
          "#e6dccb", "#d9c4a5", "#cfd6d6", "#e9c9a0"]
 ROOFS = ["#a9492f", "#b4553a", "#9b4331", "#ba633f", "#8e4333", "#a65a43", "#b04c36"]
 FACHWERK_WALL = "#efe7d6"
+# houses whose render colour is known from photos (lat, lon of the Denkmal list entry): this wall colour
+# instead of the palette. Markt 14, the "Kaffeehaus" next to the Hof-Apotheke (Coburg-Hofapotheke1.jpg):
+# salmon pink render with white window frames, no visible timber frame
+WALL_FIXED = [((50.25815, 10.96522), "#e3a596")]
 CHIMNEY = "#94624f"
 GLASS = "#2e333a"
 COBBLE = "#b3a791"  # drawn into the ground image, then replaced by the cobble pattern
@@ -63,6 +67,7 @@ class Altstadt:
         with open(os.path.join(HERE, "altstadt_denkmal.json"), encoding="utf-8") as f:
             dm = json.load(f)
         self.fachwerk = [(to_utm(r["lon"], r["lat"]), r["teil"]) for r in dm["fachwerk"]]
+        self.fixed = [(to_utm(lon, lat), col) for (lat, lon), col in WALL_FIXED]
         shops = [to_utm(r["lon"], r["lat"]) for r in dm["laden"]]
         for lon, lat, tags in nodes.values():
             if tags and (tags.get("shop") or tags.get("amenity") in ("pharmacy", "bank", "cafe", "restaurant", "pub",
@@ -93,8 +98,14 @@ class Altstadt:
                 if fp.distance(Point(e, n)) < 1.5:
                     fw = part
                     break
+        fixed = None
+        if fp is not None and not fp.is_empty:
+            fixed = next((col for (e, n), col in self.fixed if fp.distance(Point(e, n)) < 1.5), None)
         if fw:
             wall = hexrgb(FACHWERK_WALL)
+        elif fixed:
+            wall = hexrgb(fixed)
+            self.assigned.setdefault((int(fp.centroid.x // 40), int(fp.centroid.y // 40)), []).append((fp, fixed))
         else:
             wall = self._wall(bid, fp)
         shop = False
