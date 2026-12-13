@@ -294,9 +294,10 @@ export class TourPlayer {
       loc && loc.hasFix && this.canSpeak(stop) ? h('label', { class: 'check', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' },
         h('input', { type: 'checkbox', checked: this.onSite, on: { change: (e) => { this.onSite = e.target.checked; this.unlock(); this.keepAwake(); } } }),
         t('onSite')) : null,
-      kids ? null : h('label', { class: 'check', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' },
+      // kids mode: each stop is read aloud as soon as it opens, but the tour waits for the riddle (advance() stops there)
+      this.canSpeak(stop) || !kids ? h('label', { class: 'check', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' },
         h('input', { type: 'checkbox', checked: this.auto, on: { change: (e) => { this.auto = e.target.checked; if (this.auto && !this.speaking) this.speakOrWait(); if (!this.auto) clearTimeout(this.timer); } } }),
-        t('autoplay')),
+        t(kids ? 'autoRead' : 'autoplay')) : null,
       lm ? h('button', { class: 'btn', style: 'margin-left:auto', on: { click: () => this.app.showLandmark(lm, { push: true, keepCamera: true }) }, text: t('moreAbout') }) : null);
     if (kids) body.append(riddleCard(this.app, tour, this.i, () => this.app.sheet.render()));
     body.append(h('div', { class: 'sec' }, opts));
