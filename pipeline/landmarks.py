@@ -31,10 +31,13 @@ LANDMARKS = [
      "wall": "#b5a991", "roof": "#b05a3e",
      "towers": [{"at": (640135.8, 5569090.2), "height": 72.0}, {"at": (640133.7, 5569072.0), "height": 42.0}]},
     {"key": "rathaus", "built": 1414, "label": "Rathaus", "osm": ("way", 359569707),
-     "wall": "#d3dae4", "roof": "#7a4a3d",
-     # Baroque front (Coburg-Rathaus.jpg): tall windows in white sandstone surrounds, three storeys
+     "wall": "#eef0f1", "roof": "#7a4a3d",
+     # Rococo front (Coburg-Rathaus-2020.jpg, Tobias' photos 13.12.): the market front is dressed by
+     # details_rathaus_front; the side fronts: grey ground floor, light blue fields, white pilasters
      "openings": {"storey": 4.2, "spacing": 2.9, "trim": "#f3efe6", "ground": True, "ground_shape": "round",
-                  "min_len": 3.0, "bands": "#eef0f2"}},
+                  "min_len": 3.0, "off": 0.22, "skip_toward": MARKT},
+     "paint": {"spacing": 2.9, "plinth": ("#a9acaf", 4.6), "field": "#b8cbee", "pilasters": "#f4f2ee",
+               "cornice": "#d8b75c", "min_len": 3.0, "skip_toward": MARKT}},
     {"key": "stadthaus", "built": 1597, "label": "Stadthaus", "osm": ("way", 39224062),
      "wall": "#f1ede6", "roof": "#43464d",
      # Renaissance front (Coburg-Stadthaus.jpg): paired windows in red-painted sandstone frames
@@ -68,8 +71,10 @@ LANDMARKS = [
     {"key": "arkaden", "built": 1843, "label": "Arkaden", "osm": ("way", 372704754), "wall": "#d5c5a2", "roof": "#c4b590",
      "no_windows": True, "wings": [372703238, 372703239]},
     # station building (1911-23, "late-baroque palace" style): light sandstone render, grey roofs
-    {"key": "bahnhof", "built": 1858, "label": None, "osm": ("way", 48659538), "wall": "#d9d1be", "roof": "#76726c",
-     "openings": {"storey": 5.0, "spacing": 3.2, "trim": "#e8e2d2"}},
+    # (Tobias' photos 13.12.): cream render, sandstone plinth and corners, red-brown tile roofs
+    {"key": "bahnhof", "built": 1858, "label": None, "osm": ("way", 48659538), "wall": "#ebe4d2", "roof": "#9b5843",
+     "openings": {"storey": 5.0, "spacing": 3.2, "trim": "#d9ccab", "min_len": 3.0, "off": 0.22},
+     "paint": {"spacing": 3.2, "plinth": ("#c4b28c", 0.9), "corners": "#cdbb92", "cornice": "#d4c49e", "min_len": 3.0}},
     # neo-gothic castle: light walls, slate roofs, square clock tower with a tall onion dome and lantern
     {"key": "callenberg", "built": 1122, "label": "Schloss Callenberg", "osm": ("node", 5362979095), "wall": "#ece7dc",
      "roof": "#50545c", "caps": [{"at": (636996.3, 5571301.8), "style": "onion"}],
@@ -78,7 +83,8 @@ LANDMARKS = [
     # Landestheater (LandestheaterCO.jpg): yellow sandstone, slate roof
     {"key": "theater", "built": 1837, "label": "Landestheater", "osm": ("way", 106392393), "wall": "#cfba92", "roof": "#5b5e66",
      "openings": {"storey": 5.2, "spacing": 3.4, "shape": "round", "ground": True},
-     "classic_front": ((640240.0, 5569450.0), "#d9c7a0")},
+     # the pedimented front looks down the Schlossplatz (south-east gable, see the DOP aerial)
+     "classic_front": ((640262.0, 5569267.0), "#d9c7a0")},
     # Kongresshaus Rosengarten (Coburg-Kongresszentrum.jpg): white steel-and-glass building, flat roofs
     {"key": "rosengarten", "built": 1962, "label": "Kongresshaus Rosengarten", "osm": ("way", 28317194), "wall": "#eef0ee",
      "roof": "#c3c6c4", "curtain_wall": True},
@@ -87,9 +93,12 @@ LANDMARKS = [
      "dachreiter": True},
     # Bürglaß-Schlösschen (Coburg-Buerglass-Schloss.jpg): yellow, red tiles, balcony on four white columns
     {"key": "buerglass", "built": 1200, "label_from": 1794, "label": "Bürglaß-Schlösschen", "osm": ("way", 254993676), "wall": "#e0bc62",
-     "roof": "#ad4632", "portico": True, "dormers": True,
-     # white-framed windows on the yellow render (two storeys), three dormers on the roof
-     "openings": {"storey": 3.9, "spacing": 3.0, "trim": "#f4f1ea"}},
+     # the balcony stands before the middle risalit of the east front, towards the street (not the
+     # nearest street, which is the lane to the south)
+     "roof": "#ad4632", "portico": (640230.0, 5569415.0), "dormers": True,
+     # white-framed windows on the yellow render (two storeys), dormers on the roof, white lisenes
+     "openings": {"storey": 3.9, "spacing": 3.0, "trim": "#f4f1ea", "off": 0.22},
+     "paint": {"spacing": 3.0, "plinth": ("#ab9c80", 0.8), "corners": "#f3f0e8"}},
     # Casimirianum (Coburg-Casimirianum.jpg): ochre sandstone, tile roof, Renaissance gables with pinnacles
     {"key": "casimir", "built": 1601, "label": "Gymnasium Casimirianum", "osm": ("way", 23696949), "wall": "#c9aa7c",
      "roof": "#94493a", "gable_pinnacles": "#d9c6a0",
@@ -97,7 +106,9 @@ LANDMARKS = [
      "openings": {"storey": 4.2, "spacing": 3.3, "trim": "#e0cfa8", "glass": "#26292f"}},
     # Palais Edinburgh (Edinburgh-Palais.jpg): light sandstone, slate roof
     {"key": "edinburgh", "built": 1845, "label": "Palais Edinburgh", "osm": ("way", 28279152), "wall": "#dccfb4", "roof": "#56595f",
-     "openings": {"storey": 4.0, "spacing": 2.7}},
+     # the seven-axis Schlossplatz front is dressed by details_edinburgh; the long sides keep plain rows
+     "openings": {"storey": 4.0, "spacing": 2.7, "pediment": True, "bands": "#e6dcc6", "trim": "#efe8d6",
+                  "skip_toward": (640262.0, 5569267.0)}},
     # Marstall (Coburg-Hinterm-Marstall1.jpg): ochre render over a sandstone ground floor, slate roof
     {"key": "marstall", "built": 1685, "label": "Marstall", "osm": ("way", 48701287), "wall": "#e2c27f", "roof": "#56595f",
      "no_windows": True},  # windows, gables, brick fronts: details_marstall
@@ -108,12 +119,12 @@ LANDMARKS = [
     # three storeys: red sandstone ground floor with six round arches to the lane, two jutting
     # half-timbered storeys with rows of windows, steep tile roof with dormers
     {"key": "muenz", "built": 1444, "label": "Münzmeisterhaus", "osm": ("way", 90531828), "wall": "#f2eee4", "roof": "#8e4a38",
-     "fachwerk": {"stone": "#9a7a62", "arcades": 6, "storey": 3.0, "jetty": 0.25, "ground": 4.2},
+     "fachwerk": {"stone": "#9a7a62", "arcades": 4, "storey": 3.0, "jetty": 0.25, "ground": 4.2},
      "front_street": "Ketschengasse", "no_windows": True},
     # Naturkundemuseum (Hofgartenmai_34.jpg): cream render, red tile roofs
     {"key": "natur", "built": 1912, "label": "Naturkundemuseum", "osm": ("way", 28315237), "wall": "#efe6c9", "roof": "#b2503a",
      "openings": {"storey": 3.8, "spacing": 2.6, "trim": "#f7f2e4"},
-     "tower_crown": ("dome", "#efe6c9")},
+     "tower_crown": ("belvedere", "#efe6c9")},
     # Schloss Hohenfels (Coburg-Schloss-Hohenfels.jpg): Italianate villa in light sandstone, slate roofs
     {"key": "hohenfels", "built": 1837, "label": "Schloss Hohenfels", "osm": ("way", 366969978), "wall": "#d3c19e", "roof": "#585b62",
      "openings": {"storey": 3.8, "spacing": 2.4, "shape": "round"}, "eave_balustrade": "#c9b791"},
@@ -124,7 +135,8 @@ LANDMARKS = [
     # Schloss Eichhof (Coburg-Schloss-Eichhof1.jpg): light render and slate cladding, brown tile hip roof
     # Eichhof (photo): upper storey clad in grey slate, steep hip roof with dormers
     {"key": "eichhof", "built": 1676, "label": "Schloss Eichhof", "osm": ("way", 95071692), "wall": "#8f9399", "roof": "#7a4838",
-     "openings": {"storey": 3.2, "spacing": 2.4, "trim": "#f1ede4"}, "dormers": True},
+     "openings": {"storey": 3.2, "spacing": 2.4, "trim": "#f1ede4", "off": 0.22}, "dormers": True,
+     "paint": {"spacing": 2.4, "plinth": ("#e4dccb", 3.4)}},
     # Globe Coburg (Coburg-Globe-2023-11.jpg; de.wikipedia Globe_Coburg): round theatre of 2023, 36 m
     # across and 18 m high, wrapped in vertical grey glulam slats on a steel frame with thin ring bands,
     # a glazed foyer behind the slats above the entrance and a flat light concrete entrance block
@@ -1782,6 +1794,14 @@ def _wall_height_at(w, x):
         return None
 
 
+def _faces(w, pt):
+    """True if wall w looks at the point pt (a front that a detail generator dresses itself)."""
+    if pt is None:
+        return False
+    d = np.asarray(pt, dtype=np.float64) - (w["a"] + w["u"] * w["L"] / 2)
+    return float(np.dot(d, w["n"])) > 0.8 * float(np.linalg.norm(d))
+
+
 def openings(parts, sh, cfg):
     """Window rows on every outer wall: one row per storey from the ground to the eaves line of the wall,
     evenly spaced, round-arched (Italianate / classicist fronts), pointed (neo-gothic) or square, each on a
@@ -1797,25 +1817,27 @@ def openings(parts, sh, cfg):
     shape = cfg.get("shape", "square")
     pair = cfg.get("pair", False)
 
+    dz = cfg.get("off", 0.0)  # windows on painted fronts (facade_paint) stand this much further out
+
     def window(c, u, n, ww, z_w, h, shp, ped=False):
         offs = (-ww * 0.27, ww * 0.27) if pair else (0.0,)
         wi = ww * 0.42 if pair else ww
         if shp == "square":
-            _face_quad(trim, c, u, ww / 2 + 0.15, z_w - 0.15, z_w + h + 0.15, 0.12, n)
+            _face_quad(trim, c, u, ww / 2 + 0.15, z_w - 0.15, z_w + h + 0.15, 0.12 + dz, n)
             for o in offs:
-                _face_quad(glass, c + u * o, u, wi / 2, z_w, z_w + h, 0.22, n)
+                _face_quad(glass, c + u * o, u, wi / 2, z_w, z_w + h, 0.22 + dz, n)
         else:
-            _arch(trim, c, u, n, ww + 0.3, h + 0.3, z_w - 0.15, 0.12, pointed=shp == "pointed", k=3)
+            _arch(trim, c, u, n, ww + 0.3, h + 0.3, z_w - 0.15, 0.12 + dz, pointed=shp == "pointed", k=3)
             for o in offs:
-                _arch(glass, c + u * o, u, n, wi, h, z_w, 0.22, pointed=shp == "pointed", k=3)
+                _arch(glass, c + u * o, u, n, wi, h, z_w, 0.22 + dz, pointed=shp == "pointed", k=3)
         if ped:  # small triangular gable over the window
-            o = np.asarray(c) + n * 0.16
+            o = np.asarray(c) + n * (0.16 + dz)
             a, b = o - u * (ww / 2 + 0.3), o + u * (ww / 2 + 0.3)
             zt = z_w + h + 0.2
             _tri(trim, (*a, zt), (*b, zt), (*o, zt + 0.55))
 
     for w in _walls(sh):
-        if w["L"] < cfg.get("min_len", 4.0):
+        if w["L"] < cfg.get("min_len", 4.0) or _faces(w, cfg.get("skip_toward")):
             continue
         # wall against a neighbour: no windows (they would flicker in its wall)
         if any(_party_wall(w["a"] + w["u"] * w["L"] * f, w["n"], gap) for f in (0.2, 0.5, 0.8) for gap in (0.6, 1.5)):
@@ -1847,7 +1869,7 @@ def openings(parts, sh, cfg):
                 c = w["a"] + w["u"] * w["L"] * (j + 0.5) / nb
                 window(c, w["u"], w["n"], ww, z_w, h, shp, cfg.get("pediment") and not tall)
             if cfg.get("bands") and row > 0:  # string course under the row
-                _beam(band, w["a"], w["u"], w["n"], 0.0, z - 0.45, w["L"], z - 0.45, 0.22, off=0.14)
+                _beam(band, w["a"], w["u"], w["n"], 0.0, z - 0.45, w["L"], z - 0.45, 0.22, off=0.14 + dz)
             z += storey
             row += 1
         if cfg.get("gable_windows"):
@@ -1989,7 +2011,7 @@ def tower_crown(parts, sh, style, colour, at=None):
         d = np.hypot(sh.wall_pts[:, 0] - x, sh.wall_pts[:, 1] - y)
         near = sh.wall_pts[(d > r - 0.8) & (d < r + 0.8)]
         towers = [(np.array([x, y]), r + 0.1, float(near[:, 2].max()))] if len(near) else []
-    elif style == "dome":
+    elif style in ("dome", "belvedere"):
         towers = [t for t in towers if t[1] < 4.0]  # the slim turret, not the wide bay
     for c, r, z in towers:
         if style == "crenel":  # brick shaft raised a storey above the roofs, corbelled stone cornice
@@ -2003,6 +2025,18 @@ def tower_crown(parts, sh, style, colour, at=None):
                 ang = 2 * math.pi * (k + 0.5) / n
                 d = np.array([math.cos(ang), math.sin(ang)])
                 obox(col, c + d * (r + 0.1), (-d[1], d[0]), d, 0.25, -0.1, 0.3, zt - 0.6, zt)
+        elif style == "belvedere":  # glazed lookout storey with slim mullions under a flat cap (Hofgartenmai_34.jpg)
+            _, glass = parts("#46525c")
+            _, dark = parts("#55595f")
+            n = 12
+            lathe(col, c[0], c[1], [(r, z - 0.3), (r + 0.2, z), (r + 0.2, z + 0.25), (r * 0.92, z + 0.25)], n)
+            prism(glass, ngon(c[0], c[1], r * 0.92, n), z + 0.25, z + 2.2, cap=False)
+            for k in range(n):
+                ang = 2 * math.pi * k / n
+                d = np.array([math.cos(ang), math.sin(ang)])
+                obox(col, c + d * r * 0.93, (-d[1], d[0]), d, 0.18, -0.08, 0.08, z + 0.25, z + 2.2)
+            lathe(dark, c[0], c[1], [(r * 0.92, z + 2.2), (r + 0.25, z + 2.25), (r + 0.25, z + 2.55), (r * 0.6, z + 2.8),
+                                     (0.0, z + 2.9)], n)
         else:
             lathe(col, c[0], c[1], [(r, z - 0.3), (r + 0.2, z), (r + 0.2, z + 0.3), (r, z + 0.3)], 12)
             lathe(slate, c[0], c[1], [(r, z + 0.3), (r * 0.95, z + 0.3 + r * 0.45), (r * 0.6, z + 0.3 + r * 0.85),
@@ -2089,7 +2123,7 @@ def classic_front(parts, sh, front_pt, colour):
     nb = 7
     for k in range(nb):  # arcade portals
         q = a + u * (L * (k + 0.5) / nb)
-        _arch(dark, q, u, nrm, L / nb * 0.6, 4.2, g + 0.4, 0.06, pointed=False, k=4)
+        _arch(dark, q, u, nrm, L / nb * 0.6, 4.2, g + 0.4, 0.4, pointed=False, k=4)
     for st in range(3):  # steps
         obox(stone, mid, u, nrm, L * 0.8, 0.0, 1.6 - st * 0.5, g - 0.6, g + 0.15 * (st + 1))
     # pediment cornice along the gable above the eaves
@@ -2181,6 +2215,521 @@ def drum(parts, sh, cfg):
         obox(slat, c, u, v, 0.18, R + 0.45, R + 0.85, z0, top + 0.45)
 
 
+# --------------------------------------------------------------------------- painted fronts, dormers, pediments
+PAINT_OFF = (0.12, 0.2, 0.26)  # in front of the wall: colour field / centre section / strips and lisenes;
+                               # windows on painted fronts use openings "off" 0.22 so they stay in front
+
+
+def _outer_walls(sh, min_len=4.0):
+    """Walls that face the street: long enough and not against a neighbour (the test openings uses)."""
+    out = []
+    for w in _walls(sh):
+        if w["L"] < min_len:
+            continue
+        if any(_party_wall(w["a"] + w["u"] * w["L"] * f, w["n"], gap) for f in (0.2, 0.5, 0.8) for gap in (0.6, 1.5)):
+            continue
+        out.append(w)
+    return out
+
+
+def _front_wall(walls, toward, min_len=6.0):
+    """The wall of `walls` that looks at the point `toward` and lies closest to it."""
+    best = None
+    for w in walls:
+        if w["L"] < min_len:
+            continue
+        mid = w["a"] + w["u"] * w["L"] / 2
+        d = np.asarray(toward, dtype=np.float64) - mid
+        dist = float(np.linalg.norm(d))
+        if np.dot(d, w["n"]) < 0.5 * dist:
+            continue
+        if best is None or dist < best[0]:
+            best = (dist, w)
+    return best[1] if best else None
+
+
+def facade_paint(parts, sh, cfg):
+    """Painted and stone-dressed fronts as flat layers in front of the LoD2 walls: a plinth or ground-floor
+    band, a coloured field above it, lighter pilaster strips between the window bays (the bays openings
+    uses), corner lisenes, a cornice under the eaves and a differently coloured centre section on the main
+    front. cfg: "spacing" (bay width, as in openings), "plinth" (colour, height), "field", "pilasters",
+    "corners", "cornice" (colours), "centre" (point the front looks at, width as a share of it, colour)."""
+    sp = cfg.get("spacing", 3.0)
+    f0, f1, f2 = PAINT_OFF
+    walls = [w for w in _outer_walls(sh, cfg.get("min_len", 4.0)) if not _faces(w, cfg.get("skip_toward"))]
+    centre = None
+    if cfg.get("centre"):
+        pt, frac, colour = cfg["centre"]
+        fw = _front_wall(walls, pt)
+        if fw is not None:
+            centre = (fw, frac, colour)
+    for w in walls:
+        top = _wall_top(w)
+        g0 = max(w["z0"], sh.ground - 0.5)
+        if top - g0 < 2.5:
+            continue
+        mid = w["a"] + w["u"] * w["L"] / 2
+        zp = g0
+        if cfg.get("plinth"):
+            col, h = cfg["plinth"]
+            _, pc = parts(col)
+            zp = min(g0 + h, top - 0.5)
+            _face_quad(pc, mid, w["u"], w["L"] / 2, w["z0"] - 0.3, zp, f0, w["n"])
+        if cfg.get("field"):
+            _, fc = parts(cfg["field"])
+            _face_quad(fc, mid, w["u"], w["L"] / 2, zp, top, f0, w["n"])
+        if centre is not None and w is centre[0]:
+            _, cc = parts(centre[2])
+            _face_quad(cc, mid, w["u"], w["L"] * centre[1] / 2, zp, top, f1, w["n"])
+        nb = max(1, int(w["L"] // sp))
+        if cfg.get("pilasters"):
+            _, pc = parts(cfg["pilasters"])
+            for k in range(1, nb):
+                _face_quad(pc, w["a"] + w["u"] * w["L"] * k / nb, w["u"], 0.4, zp, top, f2, w["n"])
+        if cfg.get("corners"):
+            _, kc = parts(cfg["corners"])
+            for x in (0.35, w["L"] - 0.35):
+                _face_quad(kc, w["a"] + w["u"] * x, w["u"], 0.35, w["z0"] - 0.3, top, f2, w["n"])
+        if cfg.get("cornice"):
+            _, cc = parts(cfg["cornice"])
+            obox(cc, mid, w["u"], w["n"], w["L"] + 0.3, -0.1, 0.45, top - 0.5, top)
+
+
+def _roof_z(sh, x, y):
+    """Height of the LoD2 roof over (x, y): the highest roof face there, None beside the roof."""
+    if not hasattr(sh, "_roofs"):
+        sh._roofs = []
+        for kind, rings in sh.surfaces:
+            r = rings[0]
+            if kind != "RoofSurface" or len(r) < 3:
+                continue
+            poly = Polygon(r[:, :2]).buffer(0)
+            if poly.area < 0.5:
+                continue
+            coef = np.linalg.lstsq(np.c_[r[:, 0], r[:, 1], np.ones(len(r))], r[:, 2], rcond=None)[0]
+            sh._roofs.append((poly, coef))
+    p = Point(x, y)
+    zs = [c[0] * x + c[1] * y + c[2] for poly, c in sh._roofs if poly.contains(p)]
+    return max(zs) if zs else None
+
+
+def roof_dormer(parts, sh, w, x, setback, W=1.6, H=1.9, cap="gable", wall_col="wall", roof_col="roof",
+                trim=None, glass="#2c2f36"):
+    """Dormer on the roof above wall w, x along it, its front `setback` m behind the wall line, reaching back
+    until it meets the roof: cheeks and front in the wall colour, a window (in a light frame if `trim`),
+    cap "gable" (saddle roof with a little gable), "hip" (low hipped cap, the segment-headed dormers of the
+    Rathaus) or "oculus" (small round window under a hipped cap)."""
+    u, n = w["u"], w["n"]
+    p = w["a"] + u * x - n * setback
+    z = _roof_z(sh, *p)
+    if z is None:
+        return
+    zb = _roof_z(sh, *(p - n * 1.0))
+    slope = max(0.35, (zb - z) if zb is not None else 1.0)
+    D = min(8.0, (H + 0.4) / slope + 0.5)  # deep enough to end inside the roof
+    _, wc = parts(wall_col)
+    _, rc = parts(roof_col)
+    _, gc = parts(glass)
+    obox(wc, p, u, n, W, -D, 0.0, z - 0.4, z + H)
+    if cap == "oculus":
+        zc, rr = z + H * 0.5, min(W, H) * 0.3
+        if trim:
+            _, tc = parts(trim)
+            ring = [(*(p + n * 0.08 + u * rr * 1.35 * math.cos(t)), zc + rr * 1.35 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 11)[:-1]]
+            for j in range(10):
+                _tri(tc, (*(p + n * 0.08), zc), ring[j], ring[(j + 1) % 10])
+        ring = [(*(p + n * 0.16 + u * rr * math.cos(t)), zc + rr * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 11)[:-1]]
+        for j in range(10):
+            _tri(gc, (*(p + n * 0.16), zc), ring[j], ring[(j + 1) % 10])
+    else:
+        if trim:
+            _, tc = parts(trim)
+            _face_quad(tc, p, u, W * 0.32 + 0.12, z + 0.25, z + H - 0.15, 0.08, n)
+        _face_quad(gc, p, u, W * 0.32, z + 0.35, z + H - 0.25, 0.16, n)
+    ov = 0.15
+    a, b = p - u * (W / 2 + ov) + n * ov, p + u * (W / 2 + ov) + n * ov
+    back = -n * (D + ov)
+    zt = z + H
+    ap = zt + (W * 0.45 if cap == "gable" else W * 0.3)
+    m_f = p + n * ov if cap == "gable" else p - n * min(0.5, D / 3)
+    top_f, top_b = (*m_f, ap), (*(p + back), ap)
+    _tri(rc, (*a, zt), (*(a + back), zt), top_b)
+    _tri(rc, (*a, zt), top_b, top_f)
+    _tri(rc, (*b, zt), top_f, top_b)
+    _tri(rc, (*b, zt), top_b, (*(b + back), zt))
+    if cap == "gable":
+        _tri(wc, (*a, zt), top_f, (*b, zt))
+    else:  # hipped front
+        _tri(rc, (*a, zt), (*b, zt), top_f)
+
+
+def _pediment(face, trim, roof, o, u, n, W, zb, H, back=5.0):
+    """Triangular pediment standing on a front at the base height zb (o: middle of its base on the wall
+    face, u along the front, n outward): face, a moulded cornice along the base and the raking edges, and
+    two roof planes running back into the main roof."""
+    pl, pr, top = o - u * W / 2, o + u * W / 2, (*o, zb + H)
+    _tri(face, (*pl, zb), (*pr, zb), top)
+    _tri(face, (*pr, zb), (*pl, zb), top)
+    obox(trim, o, u, n, W + 0.5, -0.2, 0.4, zb - 0.4, zb)
+    for end in (pl, pr):
+        out_dir = (end - o) / max(np.linalg.norm(end - o), 1e-6)
+        _limb(trim, [*(end + n * 0.2 + out_dir * 0.25), zb], [*(o + n * 0.2), zb + H + 0.15], 0.24, 0.24, 4)
+    ob = o - n * back
+    for p0 in (pl, pr):
+        q0 = p0 - n * back
+        _tri(roof, (*(p0 + n * 0.25), zb), top, (*ob, zb + H))
+        _tri(roof, (*(p0 + n * 0.25), zb), (*ob, zb + H), (*q0, zb))
+        _tri(roof, (*ob, zb + H), top, (*(p0 + n * 0.25), zb))
+        _tri(roof, (*q0, zb), (*ob, zb + H), (*(p0 + n * 0.25), zb))
+
+
+def _balcony(stone, iron, o, u, n, W, D, z, consoles=4):
+    """Stone balcony slab on consoles at height z in front of a wall (o on the wall face), iron railing."""
+    obox(stone, o, u, n, W, 0.0, D, z - 0.3, z)
+    for k in range(consoles):
+        q = o + u * W * ((k + 0.5) / consoles - 0.5)
+        obox(stone, q, u, n, 0.3, 0.0, D * 0.8, z - 0.9, z - 0.3)
+    c0, c1 = o - u * W / 2 + n * (D - 0.1), o + u * W / 2 + n * (D - 0.1)
+    for p0, p1 in ((o - u * W / 2, c0), (c0, c1), (c1, o + u * W / 2)):
+        balustrade(iron, p0, p1, z, h=1.0, step=0.45)
+
+
+def _merged_front(sh, toward, walls=None):
+    """The front looking at `toward` as one line over all wall rings in its plane (LoD2 often splits a front
+    at gables and pilasters): start point, unit u along it, outward n, length, ground and eaves."""
+    walls = walls if walls is not None else _outer_walls(sh, 2.0)
+    fw = _front_wall(walls, toward, min_len=2.0)
+    if fw is None:
+        return None
+    nf = fw["n"]
+    ref = fw["a"]
+    sel = [w for w in walls if np.dot(w["n"], nf) > 0.95 and abs(np.dot(w["a"] - ref, nf)) < 1.5 and w["z0"] < sh.ground + 3.0]
+    u = fw["u"]
+    ts = [t for w in sel for t in (np.dot(w["a"] - ref, u), np.dot(w["a"] + w["u"] * w["L"] - ref, u))]
+    t0, t1 = min(ts), max(ts)
+    plane = max(np.dot(w["a"] - ref, nf) for w in sel)
+    a = ref + u * t0 + nf * plane
+    top = float(np.median([_wall_top(w) for w in sel]))
+    return {"a": a, "u": u, "n": nf, "L": t1 - t0, "g": sh.ground, "top": top, "walls": sel}
+
+
+def _pilasters(sh, f, depth=0.3):
+    """Pilasters or lisenes that the LoD2 model has on a merged front f: vertical strips of wall standing
+    at least `depth` m out of it. [(start, end along the front, how far out)] sorted along the front."""
+    P = sh.wall_pts
+    off = (P[:, :2] - f["a"]) @ f["n"]
+    t = (P[:, :2] - f["a"]) @ f["u"]
+    sel = (off > depth) & (off < 2.0) & (t > 0.3) & (t < f["L"] - 0.3) & (P[:, 2] > f["g"] + 5.0)
+    ts = np.sort(np.unique(np.round(t[sel], 2)))
+    out = []
+    k = 0
+    while k + 1 < len(ts):
+        if ts[k + 1] - ts[k] < 1.2:  # the two edges of one pilaster
+            m = sel & (np.abs(t - ts[k]) < 0.05)
+            out.append((float(ts[k]), float(ts[k + 1]), float(off[m].max())))
+            k += 2
+        else:
+            k += 1
+    return out
+
+
+def front_windows(parts, f, axes, rows, trim="#ece4d2", glass="#2c2f36", off=0.22, skip=()):
+    """Window rows on a merged front f (see _merged_front), `axes` evenly spaced bays. rows: dicts with
+    z (sill above the ground), h, w (width), shape ("square" / "round" / "seg"), hood (None, "cornice",
+    "tri", "seg": straight, triangular or segmental hood over the window) and optional "only" (bays)."""
+    _, tc = parts(trim)
+    _, gc = parts(glass)
+    u, n = f["u"], f["n"]
+    xs = list(axes) if isinstance(axes, (list, tuple)) else [f["L"] * (j + 0.5) / axes for j in range(axes)]
+    for r in rows:
+        for j, x in enumerate(xs):
+            if j in skip or (r.get("only") is not None and j not in r["only"]):
+                continue
+            c = f["a"] + u * x
+            z0, h, ww = f["g"] + r["z"], r["h"], r["w"]
+            if r.get("shape", "square") == "square":
+                _face_quad(tc, c, u, ww / 2 + 0.16, z0 - 0.16, z0 + h + 0.16, off, n)
+                _face_quad(gc, c, u, ww / 2, z0, z0 + h, off + 0.1, n)
+            else:
+                _arch(tc, c, u, n, ww + 0.32, h + 0.32, z0 - 0.16, off, pointed=False, k=3)
+                _arch(gc, c, u, n, ww, h, z0, off + 0.1, pointed=False, k=3)
+            hood = r.get("hood")
+            o = np.asarray(c) + n * (off + 0.04)
+            zt = z0 + h + 0.25
+            if hood == "cornice":
+                obox(tc, o, u, n, ww + 0.6, 0.0, 0.25, zt, zt + 0.2)
+            elif hood == "tri":
+                obox(tc, o, u, n, ww + 0.6, 0.0, 0.25, zt, zt + 0.15)
+                _tri(tc, (*(o + n * 0.25 - u * (ww / 2 + 0.3)), zt + 0.15), (*(o + n * 0.25 + u * (ww / 2 + 0.3)), zt + 0.15), (*(o + n * 0.25), zt + 0.75))
+            elif hood == "seg":
+                obox(tc, o, u, n, ww + 0.6, 0.0, 0.25, zt, zt + 0.15)
+                pts = [(*(o + n * 0.25 + u * (ww / 2 + 0.3) * math.cos(t)), zt + 0.15 + 0.45 * math.sin(t)) for t in np.linspace(0, math.pi, 7)]
+                for k in range(6):
+                    _tri(tc, (*(o + n * 0.25), zt + 0.15), pts[k], pts[k + 1])
+
+
+def details_rathaus_front(fp, sh, parts):
+    """Rathaus market front after the 1750 Rococo remodelling (Coburg-Rathaus-2020.jpg, Tobias' photos 13.12.):
+    grey ground floor with round-arched windows, above it twelve window axes on a white front with light
+    blue fields and white pilasters, the four middle axes in yellow under the pediment, gilded cornice;
+    balcony on four red columns over the main door; dormers in two rows (windows below, oculi above);
+    the octagonal turret under the lantern clad in slate."""
+    f = _merged_front(sh, MARKT)
+    if f is None:
+        return
+    a, u, n, L, g, top = f["a"], f["u"], f["n"], f["L"], f["g"], f["top"]
+    f0, f1, f2 = PAINT_OFF
+    mid = a + u * L / 2
+    _, grey = parts("#a9acaf")
+    _, blue = parts("#b8cbee")
+    _, white = parts("#f4f2ee")
+    _, yellow = parts("#eed98a")
+    _, gold = parts("#d8b75c")
+    _, red = parts("#b8533a")
+    _, iron = parts("#2b2c30")
+    _, stone = parts("#d9d6cf")
+    zg = g + 4.6  # top of the grey ground floor
+    _face_quad(grey, mid, u, L / 2, g - 0.3, zg, f0, n)
+    _face_quad(blue, mid, u, L / 2, zg, top, f0, n)
+    # the risalit's four pilasters stand out of the LoD2 front (about 0.55 m): the yellow centre between
+    # the outer two, its four windows in the three fields between them, four axes on each wing
+    pil = _pilasters(sh, f)
+    if len(pil) == 4:
+        r0, r1 = pil[0][0], pil[-1][1]
+        f_mid = [(pil[k][1] + pil[k + 1][0]) / 2 for k in range(3)]
+        w_mid = pil[1][1], pil[2][0]
+        xs = ([r0 * (j + 0.5) / 4 for j in range(4)] + [f_mid[0], w_mid[0] + (w_mid[1] - w_mid[0]) * 0.27,
+              w_mid[0] + (w_mid[1] - w_mid[0]) * 0.73, f_mid[2]] + [r1 + (L - r1) * (j + 0.5) / 4 for j in range(4)])
+        for x0, x1, d in pil:
+            _face_quad(grey, a + u * (x0 + x1) / 2, u, (x1 - x0) / 2 + 0.02, zg, top, d + 0.12, n)
+    else:
+        r0, r1 = L * 4 / 12, L * 8 / 12
+        xs = [L * (j + 0.5) / 12 for j in range(12)]
+    bay = L / 12
+    _face_quad(yellow, a + u * (r0 + r1) / 2, u, (r1 - r0) / 2, zg, top, f1, n)
+    for k in range(5):  # white pilasters on the wings, between the window axes
+        for x in (r0 * k / 4, r1 + (L - r1) * k / 4):
+            _face_quad(white, a + u * x, u, 0.4, zg, top, f2, n)
+    axes = xs
+    obox(gold, mid, u, n, L + 0.3, -0.1, 0.4, top - 0.6, top)  # gilded cornice
+    obox(stone, mid, u, n, L + 0.3, -0.1, 0.35, zg - 0.25, zg + 0.1)  # cornice over the ground floor
+    rows = [{"z": 5.3, "h": 2.3, "w": 1.35, "hood": "cornice"},
+            {"z": 9.5, "h": 2.3, "w": 1.35, "hood": "seg"},
+            {"z": 13.5, "h": 2.0, "w": 1.35, "hood": "cornice"},
+            {"z": 0.6, "h": 3.0, "w": 1.9, "shape": "round", "only": [1, 2, 4, 7, 9, 10, 11]},
+            {"z": 0.2, "h": 3.4, "w": 1.6, "shape": "round", "only": [0]}]
+    front_windows(parts, f, axes, rows, trim="#f1ead2")
+    # main door between the columns
+    _, door = parts("#5a3a2a")
+    _arch(stone, mid, u, n, 2.3, 3.9, g, f2 + 0.05, pointed=False, k=3)
+    _arch(door, mid, u, n, 1.8, 3.5, g, f2 + 0.12, pointed=False, k=3)
+    # balcony on four red columns (Tuscan, red sandstone) over the main door
+    D = 2.2
+    zb = g + 4.9
+    for s in (-1.5, -0.5, 0.5, 1.5):
+        q = mid + u * s * bay * 0.95 + n * (D - 0.35)
+        lathe(red, q[0], q[1], [(0.34, g), (0.28, g + 0.35), (0.24, zb - 0.6), (0.34, zb - 0.3), (0.34, zb)], 8)
+        q2 = mid + u * s * bay * 0.95 + n * 0.25
+        obox(red, q2, u, n, 0.55, 0.0, 0.2, g, zb - 0.3)  # pilaster behind
+    _balcony(stone, iron, mid + n * f2, u, n, r1 - r0 + 0.4, D, zb, consoles=0)
+    obox(red, mid, u, n, r1 - r0 + 0.4, 0.0, D, zb - 0.6, zb - 0.3)  # architrave over the columns
+    # dormers: four with segmental heads beside the pediment, four oculi above
+    wf = {"a": a, "u": u, "n": n, "L": L}
+    for x in (0.09, 0.23, 0.77, 0.91):
+        roof_dormer(parts, sh, wf, L * x, 1.6, W=1.7, H=2.1, cap="hip", wall_col="#f1efe9", roof_col="roof", trim="#f4f2ee")
+    for x in (0.2, 0.4, 0.6, 0.8):
+        roof_dormer(parts, sh, wf, L * x, 7.0, W=1.2, H=1.2, cap="hip", wall_col="#f1efe9", roof_col="roof")
+    # side walls: a row of dormers each
+    for w in _outer_walls(sh, 10.0):
+        if np.dot(w["n"], n) > 0.5 or np.dot(w["n"], n) < -0.5:
+            continue
+        k = max(1, int((w["L"] - 3.0) // 4.5))
+        for j in range(k):
+            roof_dormer(parts, sh, w, 1.5 + (w["L"] - 3.0) * (j + 0.5) / k, 1.6, W=1.6, H=2.0, cap="hip",
+                        wall_col="#f1efe9", roof_col="roof", trim="#f4f2ee")
+    # slate cladding of the turret body under the lantern
+    _, slate = parts(SLATE)
+    top_pts = sh.roof_pts[sh.roof_pts[:, 2] > sh.top - 0.5]
+    cx, cy = top_pts[:, 0].mean(), top_pts[:, 1].mean()
+    d = np.hypot(sh.wall_pts[:, 0] - cx, sh.wall_pts[:, 1] - cy)
+    body = sh.wall_pts[(d < 3.0) & (sh.wall_pts[:, 2] > top + 3.0)]
+    if len(body) >= 4:
+        r = float(np.hypot(body[:, 0] - cx, body[:, 1] - cy).max()) + 0.12
+        prism(slate, ngon(cx, cy, r / math.cos(math.pi / 8), 8, math.pi / 8), float(body[:, 2].min()) - 0.3, sh.top - 0.05, cap=False)
+
+
+def details_edinburgh(fp, sh, parts):
+    """Palais Edinburgh (Edinburgh-Palais.jpg): Schlossplatz front of seven axes, rusticated corner lisenes,
+    string courses, ground-floor windows under straight hoods, the piano nobile with segmental hoods and
+    a balcony on consoles over the three middle axes, the top floor with straight hoods, a heavy cornice,
+    and a Baroque-style attic aedicula with two windows over the middle."""
+    f = _merged_front(sh, (640262.0, 5569267.0))
+    if f is None:
+        return
+    a, u, n, L, g, top = f["a"], f["u"], f["n"], f["L"], f["g"], f["top"]
+    mid = a + u * L / 2
+    _, stone = parts("#e6dcc6")
+    _, iron = parts("#2b2c30")
+    _, wall = parts("wall")
+    _, roof = parts("roof")
+    _, glass = parts("#2c2f36")
+    f0, f1, f2 = PAINT_OFF
+    axes = 7
+    bay = L / axes
+    rows = [{"z": 1.1, "h": 2.3, "w": bay * 0.48, "hood": "cornice"},
+            {"z": 5.4, "h": 2.6, "w": bay * 0.48, "hood": "seg"},
+            {"z": 9.6, "h": 2.0, "w": bay * 0.48, "hood": "cornice"}]
+    front_windows(parts, f, axes, rows, trim="#efe8d6")
+    for z in (g + 4.7, g + 9.0):
+        obox(stone, mid, u, n, L + 0.3, -0.1, 0.35, z - 0.3, z)
+    obox(stone, mid, u, n, L + 0.5, -0.1, 0.6, top - 0.8, top)  # main cornice
+    for x in (0.4, L - 0.4, bay * 2, bay * 5):  # corner lisenes and the pilasters of the middle
+        _face_quad(stone, a + u * x, u, 0.4, g - 0.3, top - 0.8, f2, n)
+    _balcony(stone, iron, mid + n * 0.1, u, n, bay * 3.0, 1.0, g + 5.1)
+    # attic aedicula: two windows, a curved gable, on the front of the roof over the middle
+    Wa, Ha = bay * 2.2, 3.0
+    obox(wall, mid - n * 0.2, u, n, Wa, -3.5, 0.0, top - 0.3, top + Ha)
+    for s in (-1, 1):
+        _face_quad(stone, mid - n * 0.2 + u * s * (Wa / 2 - 0.25), u, 0.25, top, top + Ha, 0.1, n)
+        c = mid - n * 0.2 + u * s * Wa * 0.2
+        _face_quad(stone, c, u, 0.5, top + 0.4, top + 2.3, 0.08, n)
+        _face_quad(glass, c, u, 0.36, top + 0.5, top + 2.2, 0.16, n)
+    _pediment(wall, stone, roof, mid - n * 0.2, u, n, Wa + 0.3, top + Ha, 1.1, back=3.5)
+
+
+def details_buerglass(fp, sh, parts):
+    """Bürglaß-Schlösschen (Coburg-Buerglass-Schloss.jpg): the three-storey middle risalit of the east front
+    ends in a triangular pediment with a white cornice."""
+    walls = _outer_walls(sh, 4.0)
+    east = [w for w in walls if w["n"][0] > 0.9]
+    if not east:
+        return
+    ris = max(east, key=lambda w: _wall_top(w))
+    if _wall_top(ris) < sh.eave + 2.0:
+        return
+    _, wall = parts("wall")
+    _, white = parts("#f3f0e8")
+    _, roof = parts("roof")
+    o = ris["a"] + ris["u"] * ris["L"] / 2 + ris["n"] * 0.05
+    _pediment(wall, white, roof, o, ris["u"], ris["n"], ris["L"] + 0.2, _wall_top(ris), ris["L"] * 0.3, back=4.0)
+    _, glass = parts("#2c2f36")
+    obox(white, o, ris["u"], ris["n"], ris["L"] + 0.4, -0.1, 0.35, sh.eave - 0.4, sh.eave)  # cornice across
+
+
+BAHNHOF_ENTRANCE = (639555.0, 5569706.0)  # middle of the curved entrance block (Tobias' photo 13.12.)
+BAHNHOF_PAVILION = (639555.0, 5569668.0)  # south pavilion with the temple front and the clock
+
+
+def details_bahnhof(fp, sh, parts):
+    """Coburg station (1914, Tobias' photos 13.12.): cream render with sandstone dressings; the entrance
+    block in sandstone with three round windows in its attic and a flat canopy over the doors; the
+    station clock on the attic of the south pavilion with its temple front."""
+    _, sand = parts("#cdbb92")
+    _, white = parts("#f4f1ea")
+    _, dark = parts("#2b2c30")
+    _, trim = parts("#c7bda8")
+    _, glass = parts("#2c2f36")
+    f0, f1, f2 = PAINT_OFF
+    walls = _outer_walls(sh, 2.5)
+    east = np.array([0.97, 0.24])
+    # entrance block: sandstone dressing on its walls, oculi, canopy
+    ent = [w for w in walls if np.hypot(*(w["a"] + w["u"] * w["L"] / 2 - BAHNHOF_ENTRANCE)) < 9.0 and np.dot(w["n"], east) > 0.3]
+    for w in ent:
+        _face_quad(sand, w["a"] + w["u"] * w["L"] / 2, w["u"], w["L"] / 2, w["z0"] - 0.3, _wall_top(w), f0, w["n"])
+    if ent:
+        fw = max(ent, key=lambda w: np.dot(w["a"], east))
+        u, n = fw["u"], fw["n"]
+        base = fw["a"] + u * fw["L"] / 2
+        plane = max(np.dot(w["a"] - base, n) for w in ent)
+        o = base + n * max(plane, 0.0)
+        top = max(_wall_top(w) for w in ent)
+        g = sh.ground
+        for s in (-3.2, 0.0, 3.2):  # three round windows in the attic
+            c = o + u * s
+            zc = top - 1.4
+            ring = [(*(c + n * f1 + u * 0.75 * math.cos(t)), zc + 0.55 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 13)[:-1]]
+            inner = [(*(c + n * (f1 + 0.08) + u * 0.5 * math.cos(t)), zc + 0.36 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 13)[:-1]]
+            for j in range(12):
+                _tri(white, (*(c + n * f1), zc), ring[j], ring[(j + 1) % 12])
+                _tri(glass, (*(c + n * (f1 + 0.08)), zc), inner[j], inner[(j + 1) % 12])
+        obox(sand, o, u, n, 12.0, -0.1, 0.5, top - 0.5, top)  # attic cornice
+        obox(dark, o, u, n, 11.0, 0.0, 3.2, g + 3.6, g + 3.85)  # flat canopy over the doors
+        for s in (-5.0, 5.0):
+            _limb(dark, [*(o + u * s + n * 3.0), g + 3.85], [*(o + u * s * 0.9 + n * 0.2), g + 5.6], 0.06, 0.06, 4)
+        for s in (-3.0, 0.0, 3.0):  # doors
+            _face_quad(dark, o + u * s, u, 1.0, g, g + 3.0, f2, n)
+    # clock: on the attic of the south pavilion, facing the forecourt
+    pav = [w for w in walls if np.hypot(*(w["a"] + w["u"] * w["L"] / 2 - BAHNHOF_PAVILION)) < 14.0 and np.dot(w["n"], east) > 0.9]
+    if pav:
+        w = max(pav, key=lambda w: w["z1"])
+        o = w["a"] + w["u"] * w["L"] / 2 + w["n"] * (f2 + 0.05)
+        zc, rc = w["z1"] - 1.5, 1.0
+        pts = [(*(o + w["u"] * rc * math.cos(t)), zc + rc * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 13)[:-1]]
+        ring2 = [(*(o - w["n"] * 0.04 + w["u"] * rc * 1.25 * math.cos(t)), zc + rc * 1.25 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 13)[:-1]]
+        for j in range(12):
+            _tri(trim, (*(o - w["n"] * 0.04), zc), ring2[j], ring2[(j + 1) % 12])
+            _tri(white, (*o, zc), pts[j], pts[(j + 1) % 12])
+        _face_quad(dark, o + w["n"] * 0.03, w["u"], 0.07, zc, zc + rc * 0.75, 0.0, w["n"])
+        _face_quad(dark, o + w["n"] * 0.03 + w["u"] * rc * 0.3, w["u"], rc * 0.3, zc - 0.06, zc + 0.06, 0.0, w["n"])
+
+
+def details_muenz(fp, sh, parts):
+    """Münzmeisterhaus (Coburg-Ketschengasse7.jpg): two half-timbered wall dormers (Zwerchhäuser) on the
+    lane front, the big one two storeys high, the small one a single storey, each with a gable."""
+    front = _nearest_street(fp, load_osm()[1], load_osm()[3], "Ketschengasse")[0] or street_point(fp)
+    walls = [w for w in _walls(sh) if w["L"] > 8.0]
+    dirv = np.asarray(front, dtype=np.float64) - sh.wall_pts[:, :2].mean(axis=0)
+    dirv /= max(np.linalg.norm(dirv), 1e-6)
+    walls = [w for w in walls if np.dot(w["n"], dirv) > 0.8]  # the street point can lie on the wall itself
+    if not walls:
+        return
+    fw = max(walls, key=lambda w: w["L"])
+    _, wood = parts("#3f2c22")
+    _, frame = parts("#efe9dc")
+    _, glass = parts("#2c2f36")
+    _, roof = parts("roof")
+    u, n = fw["u"], fw["n"]
+    top = _wall_top(fw)
+    jet = 0.75  # the top storey's frame stands this far out (fachwerk jetty)
+    for x, W, storeys in ((fw["L"] * 0.64, 6.4, 2), (fw["L"] * 0.17, 4.2, 1)):
+        c = fw["a"] + u * x + n * jet
+        H = 2.6 * storeys
+        z0 = top - 0.2
+        zr = _roof_z(sh, *(c - n * 3.0))
+        D = 6.0 if zr is None else min(9.0, max(3.5, 3.0 * (H + 1.5) / max(0.5, zr - z0)))
+        obox(frame, c, u, n, W, -D, 0.0, z0, z0 + H)
+        xs = np.linspace(-W / 2 + 0.1, W / 2 - 0.1, max(3, int(round(W / 1.3))) + 1)
+        for k in range(storeys + 1):
+            _beam(wood, c - u * 0, u, n, -W / 2, z0 + 2.6 * k, W / 2, z0 + 2.6 * k, 0.24, off=0.08)
+        for k in range(storeys):
+            za, zb = z0 + 2.6 * k, z0 + 2.6 * (k + 1)
+            for xx in xs:
+                _beam(wood, c, u, n, xx, za, xx, zb, 0.18, off=0.08)
+            for j in range(len(xs) - 1):
+                if (j + k) % 3 == 1:
+                    _beam(wood, c, u, n, xs[j], za, xs[j + 1], zb, 0.14, off=0.09)
+                    _beam(wood, c, u, n, xs[j], zb, xs[j + 1], za, 0.14, off=0.09)
+                else:
+                    cc = c + u * (xs[j] + xs[j + 1]) / 2
+                    hw = (xs[j + 1] - xs[j]) * 0.34
+                    _face_quad(frame, cc, u, hw + 0.08, za + 0.7, za + 2.1, 0.1, n)
+                    _face_quad(glass, cc, u, hw, za + 0.8, za + 2.0, 0.2, n)
+        # gable with king post and struts, saddle roof back into the main roof
+        zt, ap = z0 + H, z0 + H + W * 0.55
+        _tri(frame, (*(c - u * W / 2), zt), (*(c + u * W / 2), zt), (*c, ap))
+        _beam(wood, c, u, n, 0.0, zt, 0.0, ap - 0.2, 0.2, off=0.08)
+        _beam(wood, c, u, n, -W / 4, zt, 0.0, zt + (ap - zt) * 0.55, 0.16, off=0.09)
+        _beam(wood, c, u, n, W / 4, zt, 0.0, zt + (ap - zt) * 0.55, 0.16, off=0.09)
+        ov = 0.3
+        a, b = c - u * (W / 2 + ov) + n * ov, c + u * (W / 2 + ov) + n * ov
+        back = -n * (D + ov)
+        tf, tb = (*(c + n * ov), ap + 0.15), (*(c + back), ap + 0.15)
+        _tri(roof, (*a, zt - 0.1), (*(a + back), zt - 0.1), tb)
+        _tri(roof, (*a, zt - 0.1), tb, tf)
+        _tri(roof, (*b, zt - 0.1), tf, tb)
+        _tri(roof, (*b, zt - 0.1), tb, (*(b + back), zt - 0.1))
+
+
 def details_features(fp, sh, parts, lm):
     if lm.get("zwerchhaus"):
         zwerchhaus(parts, sh)
@@ -2196,6 +2745,8 @@ def details_features(fp, sh, parts, lm):
         tower_crown(parts, sh, *lm["tower_crown"])
     if lm.get("eave_balustrade"):
         eave_balustrade(parts, sh, lm["eave_balustrade"])
+    if lm.get("paint"):
+        facade_paint(parts, sh, lm["paint"])
     if lm.get("openings"):
         rest = sh
         if lm.get("zones"):  # buildings with their own zone get their own windows
@@ -2221,35 +2772,8 @@ def details_features(fp, sh, parts, lm):
     if lm.get("dachreiter"):
         dachreiter(parts, sh)
     if lm.get("portico"):
-        portico(parts, sh, street_point(fp))
-
-
-# --------------------------------------------------------------------------- station
-def details_bahnhof(fp, sh, parts):
-    """Station clock on the front towards the Bahnhofsplatz (Coburg-Bahnhof1.jpg): on the attic of the
-    centre section between the two corner pavilions."""
-    _, white = parts("#f4f1ea")
-    _, dark = parts("#2b2c30")
-    _, trim = parts("#c7bda8")
-    a, b, u, nrm = shell_front(sh, toward=(sh.wall_pts[:, 0].max() + 100, sh.wall_pts[:, 1].mean()))
-    L = float(np.linalg.norm(b - a))
-    base = a + u * L / 2
-    rel = sh.wall_pts[:, :2] - base
-    near = sh.wall_pts[(np.abs(rel @ u) < 4.0) & ((rel @ nrm) > -4.0)]
-    if not len(near):
-        return
-    p = (None, None, float(near[:, 2].max()))
-    off = float(np.max((sh.wall_pts[:, :2] - a) @ nrm))  # front plane (outermost wall)
-    o = base + nrm * (min(off, 2.5) + 0.12)
-    zc = p[2] - 1.6
-    rc = 1.05
-    pts = [(*(o + u * rc * math.cos(t)), zc + rc * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 13)[:-1]]
-    ring2 = [(*(o - nrm * 0.04 + u * rc * 1.25 * math.cos(t)), zc + rc * 1.25 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 13)[:-1]]
-    for j in range(12):
-        _tri(trim, (*(o - nrm * 0.04), zc), ring2[j], ring2[(j + 1) % 12])
-        _tri(white, (*o, zc), pts[j], pts[(j + 1) % 12])
-    _face_quad(dark, o + nrm * 0.03, u, 0.07, zc, zc + rc * 0.75, 0.0, nrm)
-    _face_quad(dark, o + nrm * 0.03 + u * rc * 0.3, u, rc * 0.3, zc - 0.06, zc + 0.06, 0.0, nrm)
+        pt = lm["portico"]
+        portico(parts, sh, pt if isinstance(pt, tuple) else street_point(fp))
 
 
 # --------------------------------------------------------------------------- market square furniture
@@ -2727,13 +3251,15 @@ def details_veste(fp, sh, parts):
         tower_haube(parts, t["poly"], t["z"], t["style"])
 
 
-DETAILS = {"ehrenburg": details_ehrenburg, "veste": details_veste, "rathaus": details_rathaus, "stadthaus": details_stadthaus,
+DETAILS = {"ehrenburg": details_ehrenburg, "veste": details_veste,
+           "rathaus": lambda fp, sh, parts: (details_rathaus(fp, sh, parts), details_rathaus_front(fp, sh, parts)), "stadthaus": details_stadthaus,
            "moriz": details_moriz, "bahnhof": details_bahnhof, "arkaden": details_arkaden,
            "spitaltor": lambda fp, sh, parts: details_gate(fp, sh, parts, "spitaltor"),
            "judentor": lambda fp, sh, parts: details_gate(fp, sh, parts, "judentor"),
            "ketschentor": lambda fp, sh, parts: details_gate(fp, sh, parts, "ketschentor"),
            "callenberg": details_callenberg, "marstall": details_marstall,
-           "reithalle": details_reithalle}
+           "reithalle": details_reithalle, "edinburgh": details_edinburgh,
+           "buerglass": details_buerglass, "muenz": details_muenz}
 
 
 # --------------------------------------------------------------------------- interface used by build.py
@@ -2757,6 +3283,12 @@ class Landmarks:
             if it["fpb"].contains(p):
                 return it
         return None
+
+    def replaces_canopy(self, e, n):
+        """True for a LoD2 canopy (roof on posts) in front of a landmark whose porch is modelled (the
+        Bürglaß balcony on columns): the plain slab would stand in the middle of it."""
+        p = Point(e, n)
+        return any(it.get("portico") and it["fp"].buffer(6.0).contains(p) for it in self.items)
 
     def collect(self, it, surfaces, ch):
         it["surfaces"] += surfaces

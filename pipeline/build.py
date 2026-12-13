@@ -381,7 +381,8 @@ def load_buildings(poly):
             # (landmarks.details_gate, landmarks.details_moriz)
             cut = landmarks.cuts(override, surfaces) if override else []
             # roofed structures (platform canopies, bus station, carports): roof slab on posts, not a block
-            if not override and function == "51009_1610" and canopy(lod0, ch, surfaces, zmin, roof_i, year):
+            if not override and function == "51009_1610" and (lm.replaces_canopy(cx, cy)
+                                                               or canopy(lod0, ch, surfaces, zmin, roof_i, year)):
                 surfaces = []
             # bridges (ALKIS 53001_1800) come as solid blocks down to the ground: deck and piers instead,
             # so the road, path or river below stays visible
