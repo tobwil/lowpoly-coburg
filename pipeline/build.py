@@ -730,8 +730,10 @@ def ground_features():
                 markt = outers  # drawn again on top of the paths, see below
         tv = 255 if (tags.get("landuse") == "forest" or tags.get("natural") == "wood") else \
             (70 if (tags.get("leisure") in ("park", "garden") or tags.get("landuse") == "cemetery") else 0)
+        # lakes and rivers lie on top of parks and woods in OSM: no trees in the water (islands keep theirs)
+        wet = layer == 7
 
-        def fn(d, dm, tf, scale, outers=outers, inners=inners, colr=colr, tv=tv):
+        def fn(d, dm, tf, scale, outers=outers, inners=inners, colr=colr, tv=tv, wet=wet):
             for r in outers:
                 d.polygon(tf(r), fill=colr)
                 if dm is not None and tv:
@@ -740,6 +742,14 @@ def ground_features():
                 d.polygon(tf(r), fill=BASE)
                 if dm is not None and tv:
                     dm.polygon(tf(r), fill=0)
+            if dm is not None and wet:
+                water = Image.new("L", dm.mask_img.size, 0)
+                wd = ImageDraw.Draw(water)
+                for r in outers:
+                    wd.polygon(tf(r), fill=255)
+                for r in inners:
+                    wd.polygon(tf(r), fill=0)
+                dm.mask_img.paste(0, mask=water)
         add(outers, fn)
 
     for refs, tags in ways.values():
@@ -751,6 +761,8 @@ def ground_features():
 
                 def fn(d, dm, tf, scale, c=c, w=w):
                     d.line(tf(c), fill=WATER, width=max(1, round(w * scale)), joint="curve")
+                    if dm is not None:  # no trees in the stream
+                        dm.line(tf(c), fill=0, width=max(1, round(w * scale)))
                 add([c], fn)
     for refs, tags in ways.values():
         if tags.get("railway") in ("rail", "light_rail") and tags.get("tunnel") != "yes":
@@ -859,6 +871,8 @@ def render_ground(feats, tree, e0, n0, size_m, px, with_mask):
     mask = Image.new("L", img.size, 0) if with_mask else None
     d = ImageDraw.Draw(img)
     dm = ImageDraw.Draw(mask) if mask is not None else None
+    if dm is not None:
+        dm.mask_img = mask  # for shapes with holes (lakes with islands)
     n_top = n0 + size_m[1]
 
     def tf(c):

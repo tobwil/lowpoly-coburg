@@ -64,10 +64,9 @@ sun.shadow.bias = -0.0002;
 sun.shadow.normalBias = 0.6;
 scene.add(sun, sun.target);
 
-// ---------------------------------------------------------------- pixel post-processing
-// The scene renders into a low-resolution target; a full-screen pass adds depth outlines
-// and the canvas is upscaled with nearest-neighbour filtering (CSS image-rendering: pixelated).
-let pixelSize = 1; // pixel look is optional
+// ---------------------------------------------------------------- post-processing
+// The scene renders into a target the size of the canvas; a full-screen pass adds the sky gradient,
+// depth outlines and the sepia tone of the time slider.
 let route = null; // walking route of the open tour (loaded with the first tour, see app.showRoute)
 const rt = new THREE.WebGLRenderTarget(1, 1, {
   type: THREE.HalfFloatType,
@@ -82,7 +81,7 @@ const post = new THREE.ShaderMaterial({
     texel: { value: new THREE.Vector2() },
     near: { value: camera.near },
     far: { value: camera.far },
-    edge: { value: 1 },
+    edge: { value: 0.6 },
     sky: { value: new THREE.Color() },
     skyTop: { value: ZEN_DAY.clone() },
     // to find the direction of a sky pixel: how high above the horizon it is sets its colour
@@ -141,22 +140,17 @@ postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
 function resize() {
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const ratio = pixelSize === 1 ? Math.min(window.devicePixelRatio, quality.q.dpr) : 1 / pixelSize;
+  const ratio = Math.min(window.devicePixelRatio, quality.q.dpr);
   renderer.setPixelRatio(ratio);
   renderer.setSize(w, h, false);
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   rt.setSize(size.x, size.y);
   post.uniforms.texel.value.set(1 / size.x, 1 / size.y);
-  post.uniforms.edge.value = pixelSize === 1 ? 0.6 : 1;
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   if (route) route.resize(size.x, size.y, ratio);
 }
 window.addEventListener('resize', resize);
-document.getElementById('pixel').addEventListener('change', (e) => {
-  pixelSize = Number(e.target.value);
-  resize();
-});
 
 // ---------------------------------------------------------------- sun
 // sun: real position for the shown time (default) or the manual slider
@@ -1314,11 +1308,10 @@ const app = {
       renderer.setRenderTarget(null);
       renderer.render(postScene, postCam);
       const src = renderer.domElement;
-      const s = src.width < 1200 ? Math.ceil(1200 / src.width) : 1; // the pixel look renders small: scale up
+      const s = src.width < 1200 ? Math.ceil(1200 / src.width) : 1; // small screens (lite mode): scale up
       const c = document.createElement('canvas');
       c.width = src.width * s; c.height = src.height * s;
       const g = c.getContext('2d');
-      g.imageSmoothingEnabled = false; // keep the pixel look crisp
       g.drawImage(src, 0, 0, c.width, c.height);
       return c;
     } catch (e) { console.warn('snapshot', e); return null; }

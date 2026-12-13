@@ -33,7 +33,7 @@ export class TourRoute {
     this.setWidths();
   }
 
-  /** drawing-buffer size and its ratio to CSS pixels (low-res pixel look) */
+  /** drawing-buffer size and its ratio to CSS pixels (lower in lite mode) */
   resize(w, h, ratio) {
     this.size.set(w, h);
     this.scale = ratio;
