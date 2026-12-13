@@ -33,8 +33,9 @@ PRONOUNCE = {
     # (Globe) Theatre: English, not "Te-a-ter"; HUK(-Coburg): one word like "hook", not spelled H-U-K;
     # Torturm: "Tor-Turm" with the stress on "Tor", not "Tortur-m" (the voice stresses it like "Tortur");
     # Callenberg: like "Kallenberg" (the German voice says "Kollenberg"; English already says it with K);
-    # Turner (gymnasts, Reithalle): German "Turner", not the English name (the voice said "Törner")
-    "de": {"Veste": "Feste", "Globe": "Glohb", "Moriz": "Moritz", "Theatre": "Thiäter", "HUK": "Huhk", "Torturm": "Tor-Turm", "Callenberg": "Kallenberg", "Callenberger": "Kallenberger", "Turner": "Turrner"},
+    # Turner (gymnasts, Reithalle): German "Turner", not the English name (the voice said "Törner");
+    # Ruggaber (Egon, Gurken-Alex-Brunnen): German "Ruggaber", the voice read it as English "Rugger-ber"
+    "de": {"Veste": "Feste", "Globe": "Glohb", "Moriz": "Moritz", "Theatre": "Thiäter", "HUK": "Huhk", "Torturm": "Tor-Turm", "Callenberg": "Kallenberg", "Callenberger": "Kallenberger", "Turner": "Turrner", "Ruggaber": "Ruckgaber"},
     "en": {"Veste": "Fes-teh", "Moriz": "Moritz", "HUK": "Hook"},
 }
 # Speaking rate per recording kind ("adult"/"kids") and language; HeyGen allows 0.75 to 1.25.
