@@ -80,7 +80,7 @@ flowchart LR
 ```
 
 - **Pipeline** (Python, `pipeline/`): lädt die Rohdaten, baut Gelände und Gebäude in zwei Detailstufen, modelliert die Wahrzeichen nach, routet Busse, Züge und Tourwege über das OSM-Netz und schreibt alles als Kacheln.
-- **Web-App** (`web/`): [three.js](https://threejs.org) mit eigenem Pixel-Look, Fenster- und Nachtlicht-Shadern, gebaut mit [Vite](https://vite.dev). Ohne UI-Framework, ohne Anmeldung.
+- **Web-App** (`web/`): [three.js](https://threejs.org) mit eigenem Low-Poly-Look, Fenster- und Nachtlicht-Shadern, gebaut mit [Vite](https://vite.dev). Ohne UI-Framework, ohne Anmeldung.
 - **Hosting**: [Netlify](https://www.netlify.com) mit kleinen Funktionen für Echtzeit-Verspätungen und Wetter. Eine GitHub Action baut die Fahrplandaten jeden Morgen neu.
 - **Stimme**: Touren und Wahrzeichen sind mit HeyGen vertont, mit einer KI-Nachbildung von Tobias Wilhelms eigener Stimme.
 

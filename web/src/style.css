@@ -23,7 +23,6 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
   /* exactly the visible area: 100vh is taller than the screen on phones while the browser bar shows,
      which stretched the picture and left the map signs above their buildings */
   position: fixed; inset: 0; width: 100%; height: 100%; display: block;
-  image-rendering: pixelated;
   touch-action: none;
 }
 
