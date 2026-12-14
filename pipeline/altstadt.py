@@ -333,18 +333,56 @@ def markt_pattern(e, n, ix, iy):
     return out
 
 
+# Albertsplatz (redesigned 2010/11, aerial image DOP40): light granite paving, a grove of eight trees on a
+# darker water-bound surface in the middle, and at the east end, towards the Ketschengasse, a square field
+# of ground-level fountains with a light frame and a grid of nozzles.
+ALBERT = "#bcb9b1"  # marker colour, replaced by albert_pattern()
+ALBERT_GROVE = [(639940.0, 5569011.0), (639979.0, 5569010.0), (639976.5, 5568993.5), (639943.0, 5568988.0)]
+ALBERT_FOUNTAINS = [(639982.0, 5569005.5), (639991.0, 5569005.5), (639990.5, 5568996.0), (639981.5, 5568996.2)]
+ALBERT_GROVE_TONES = [(172, 169, 161), (166, 163, 156), (177, 174, 166), (169, 166, 159)]
+ALBERT_WATER_TONES = [(132, 136, 138), (138, 142, 144)]  # the wet stone of the fountain field
+ALBERT_NOZZLE = (96, 104, 112)
+
+
+def albert_pattern(e, n, ix, iy):
+    """RGB per ground pixel of the Albertsplatz (see markt_pattern)."""
+    hsh = ((ix.astype(np.int64) * 73856093) ^ (iy.astype(np.int64) * 19349663)) & 0xFFFF
+    out = np.array(MARKT_FIELD_TONES, dtype=np.uint8)[hsh % 4]
+    grove = shapely.contains_xy(Polygon(ALBERT_GROVE), e, n)
+    out[grove] = np.array(ALBERT_GROVE_TONES, dtype=np.uint8)[hsh[grove] % 4]
+    field = Polygon(ALBERT_FOUNTAINS)
+    frame = shapely.contains_xy(field, e, n)
+    out[frame] = MARKT_RING_TONES[0]
+    inner = shapely.contains_xy(field.buffer(-0.8, join_style="mitre"), e, n)
+    out[inner] = np.array(ALBERT_WATER_TONES, dtype=np.uint8)[hsh[inner] % 2]
+    # nozzles on a 1.8 m grid along the field's edges
+    a, b, _, d = (np.array(p) for p in ALBERT_FOUNTAINS)
+    u, v = (b - a) / np.linalg.norm(b - a), (d - a) / np.linalg.norm(d - a)
+    s, t = (e - a[0]) * u[0] + (n - a[1]) * u[1], (e - a[0]) * v[0] + (n - a[1]) * v[1]
+    nz = inner & (np.abs(np.mod(s - 0.9, 1.8) - 0.9) < 0.3) & (np.abs(np.mod(t - 0.9, 1.8) - 0.9) < 0.3)
+    out[nz] = ALBERT_NOZZLE
+    return out
+
+
+SQUARES = {"Markt": (MARKT, markt_pattern), "Albertsplatz": (ALBERT, albert_pattern)}
+
+
 def markt_paving(img, big, e0, n0, size_m):
-    """Replace the MARKT marker (judged on the supersampled image `big`) by the square's pattern."""
-    key = np.array(hexrgb(MARKT), dtype=np.uint8)
+    """Replace the marker colours of the squares with their own paving (SQUARES; judged on the supersampled
+    image `big`)."""
     from PIL import Image
-    cov = Image.fromarray((np.all(np.asarray(big) == key, axis=2) * 255).astype(np.uint8))
-    cov = np.asarray(cov.resize(img.size, Image.Resampling.BOX)) >= 128
-    if not cov.any():
-        return img
-    a = np.asarray(img).copy()
-    rr, cc = np.nonzero(cov)
+    a = None
     ps = size_m / img.size[0]
-    e = e0 + (cc + 0.5) * ps
-    n = n0 + size_m - (rr + 0.5) * ps
-    a[rr, cc] = markt_pattern(e, n, np.floor(e / ps), np.floor(n / ps))
-    return Image.fromarray(a)
+    for colour, pattern in SQUARES.values():
+        key = np.array(hexrgb(colour), dtype=np.uint8)
+        cov = Image.fromarray((np.all(np.asarray(big) == key, axis=2) * 255).astype(np.uint8))
+        cov = np.asarray(cov.resize(img.size, Image.Resampling.BOX)) >= 128
+        if not cov.any():
+            continue
+        if a is None:
+            a = np.asarray(img).copy()
+        rr, cc = np.nonzero(cov)
+        e = e0 + (cc + 0.5) * ps
+        n = n0 + size_m - (rr + 0.5) * ps
+        a[rr, cc] = pattern(e, n, np.floor(e / ps), np.floor(n / ps))
+    return img if a is None else Image.fromarray(a)

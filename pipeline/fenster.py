@@ -29,7 +29,8 @@ from shapely.strtree import STRtree
 import landmarks
 
 CHURCH_FUNCTIONS = {"31001_3041", "31001_3043"}  # Kirche, Kapelle
-CHURCH_LANDMARKS = {"moriz": "pointed", "salvator": "round"}
+CHURCH_LANDMARKS = {"moriz": "pointed", "salvator": "round", "heiligkreuz": "pointed", "augustin": "pointed",
+                    "mausoleum": "round"}
 # landmark features that draw their own windows; the shader grid then stays off on that landmark
 OWN_WINDOWS = ("openings", "curtain_wall", "fachwerk", "gate", "no_windows")
 GLASS = "#353b44"  # leaded glass, a little lighter than house windows
