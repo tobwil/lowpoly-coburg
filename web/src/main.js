@@ -14,7 +14,7 @@ import { Locator } from './locate.js';
 import { History, TODAY, EPOCHS, existsIn, timeView, tt } from './timetravel.js';
 import { Hints } from './hints.js';
 import { Welcome } from './welcome.js';
-import { setKidsOn } from './kids.js';
+import { setKidsOn, migrateBadges } from './kids.js';
 import { paperView } from './paper.js';
 import { teaserBlock } from './teaser.js';
 import { newsBlock, newsView } from './news.js';
@@ -1669,6 +1669,7 @@ async function main() {
   app.pois = poi.items.filter((p) => ICON[p.c]);
   app.poiCats = poi.cats.filter((c) => ICON[c]);
   app.tours = tourList;
+  migrateBadges(app); // tours that got new stops: stored badges move to the new stop numbers
   app.kidsExtra = kidsExtra;
   addPoiMarkers(app.pois);
   setupLocator();

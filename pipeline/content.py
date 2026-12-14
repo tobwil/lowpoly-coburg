@@ -56,6 +56,8 @@ def add_kids(tours, kids):
         if len(k["stops"]) != len(tour["stops"]):
             raise SystemExit(f"tours_kids {tour['id']}: {len(k['stops'])} stops, tour has {len(tour['stops'])}")
         tour["kids"] = {"de": k["de"], "en": k["en"]}
+        if "before" in k:
+            tour["before"] = k["before"]
         for stop, ks in zip(tour["stops"], k["stops"]):
             if ks["lm"] != stop["lm"]:
                 raise SystemExit(f"tours_kids {tour['id']}: {ks['lm']} where the tour has {stop['lm']}")
@@ -76,6 +78,8 @@ def kids_only_tours(kids):
         tour = {"id": tid, "only": "kids", "de": k["de"], "en": k["en"], "kids": {"de": k["de"], "en": k["en"]}, "stops": []}
         if k.get("year"):
             tour["year"] = k["year"]
+        if "before" in k:
+            tour["before"] = k["before"]
         for ks in k["stops"]:
             for lang in ("de", "en"):
                 if not 0 <= ks["ok"] < len(ks[lang]["a"]):

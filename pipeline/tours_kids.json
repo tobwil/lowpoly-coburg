@@ -1,5 +1,5 @@
 {
- "_about": "Kinderfassung der Touren (8 bis 11 Jahre), erzählt von Türmer Hannes vom Spitaltor (erfundene Figur). Pro Station: kurzer Text, ein Rätsel mit drei Antworten (ok = Index der richtigen), Tipp und Abzeichen. Stationen in derselben Reihenfolge wie in tours.json. Nur Fakten aus den Stationstexten verwenden. Touren mit \"only\": \"kids\" gibt es nur als Kindertour (keine Erwachsenenfassung in tours.json); ihre Fakten stammen aus landmark_texts.json. \"year\": Epoche, in die die Karte während der Tour wechselt. \"d\": Kameraabstand pro Station.",
+ "_about": "Kinderfassung der Touren (8 bis 11 Jahre), erzählt von Türmer Hannes vom Spitaltor (erfundene Figur). Pro Station: kurzer Text, ein Rätsel mit drei Antworten (ok = Index der richtigen), Tipp und Abzeichen. Stationen in derselben Reihenfolge wie in tours.json. Nur Fakten aus den Stationstexten verwenden. Touren mit \"only\": \"kids\" gibt es nur als Kindertour (keine Erwachsenenfassung in tours.json); ihre Fakten stammen aus landmark_texts.json. \"year\": Epoche, in die die Karte während der Tour wechselt. \"d\": Kameraabstand pro Station. \"before\": die Stationen einer Tour in ihrer vorigen Fassung (leere Liste: die Tour ist neu); damit verschiebt die App schon gesammelte Abzeichen auf die neuen Stationsnummern und behält Sonder-Urkunden, die mit den alten Touren gewonnen wurden.",
  "tours": {
   "altstadt": {
    "de": {
@@ -313,11 +313,11 @@
   "luther": {
    "de": {
     "title": "Mit Hannes auf Luthers Spuren",
-    "intro": "Türmer Hannes erzählt dir, wie Martin Luther einen ganzen Sommer in Coburg verbrachte. Fünf Stationen, fünf Rätsel, fünf Abzeichen."
+    "intro": "Türmer Hannes erzählt dir, wie Martin Luther einen ganzen Sommer in Coburg verbrachte. Sechs Stationen, sechs Rätsel, sechs Abzeichen."
    },
    "en": {
     "title": "On Luther's Trail with Hannes",
-    "intro": "Hannes the watchman tells you how Martin Luther spent a whole summer in Coburg. Five stops, five riddles, five badges."
+    "intro": "Hannes the watchman tells you how Martin Luther spent a whole summer in Coburg. Six stops, six riddles, six badges."
    },
    "stops": [
     {
@@ -429,6 +429,33 @@
      }
     },
     {
+     "lm": "Lutherschule",
+     "icon": "🎒",
+     "ok": 2,
+     "de": {
+      "text": "Diese Schule heißt Lutherschule. Rate mal, nach wem! Sie wurde vor über 160 Jahren gebaut, als Schule nur für Mädchen. Gleich im ersten Jahr kamen 617 Schülerinnen. Stell dir das vor! Zu Luthers 400. Geburtstag stellten die Coburger eine Büste von ihm in die Eingangshalle. Eine Büste zeigt nur den Kopf und die Schultern. Später bekam die Schule dann Luthers Namen. Heute ist sie eine Grundschule, für Mädchen und Jungen. Vielleicht so alt wie du?",
+      "q": "Wer ging hier im ersten Jahr zur Schule?",
+      "a": [
+       "Nur Jungen",
+       "Mädchen und Jungen",
+       "Nur Mädchen"
+      ],
+      "hint": "Hannes hat erzählt, für wen die Schule früher gebaut wurde. Heute ist es anders.",
+      "badge": "Schulranzen"
+     },
+     "en": {
+      "text": "This school is called the Luther School. Guess who it is named after! It was built more than 160 years ago, as a school just for girls. In the very first year 617 girls came here. Imagine that! For Luther's 400th birthday the people of Coburg put a bust of him in the entrance hall. A bust shows only the head and the shoulders. Later the school was given Luther's name. Today it is a primary school, for girls and boys. Maybe as old as you?",
+      "q": "Who went to school here in the first year?",
+      "a": [
+       "Only boys",
+       "Girls and boys",
+       "Only girls"
+      ],
+      "hint": "Hannes told you who the school was built for back then. Today it is different.",
+      "badge": "School Bag"
+     }
+    },
+    {
      "lm": "Gymnasium Casimirianum",
      "icon": "📖",
      "ok": 1,
@@ -455,16 +482,23 @@
       "badge": "Reading Book"
      }
     }
+   ],
+   "before": [
+    "Marktplatz",
+    "St. Moriz",
+    "Veste Coburg",
+    "Schloss Ehrenburg",
+    "Gymnasium Casimirianum"
    ]
   },
   "herzoge": {
    "de": {
     "title": "Hannes und die Herzöge",
-    "intro": "Türmer Hannes erzählt dir von den Herzögen, die Coburg mehr als 550 Jahre regiert haben. Neun Stationen, neun Rätsel, neun Abzeichen."
+    "intro": "Türmer Hannes erzählt dir von den Herzögen, die Coburg mehr als 550 Jahre regiert haben. Elf Stationen, elf Rätsel, elf Abzeichen."
    },
    "en": {
     "title": "Hannes and the Dukes",
-    "intro": "Hannes the watchman tells you about the dukes who ruled Coburg for more than 550 years. Nine stops, nine riddles, nine badges."
+    "intro": "Hannes the watchman tells you about the dukes who ruled Coburg for more than 550 years. Eleven stops, eleven riddles, eleven badges."
    },
    "stops": [
     {
@@ -576,6 +610,33 @@
      }
     },
     {
+     "lm": "Zeughaus",
+     "icon": "🛡️",
+     "ok": 2,
+     "de": {
+      "text": "Johann Casimir ließ noch ein Haus bauen: das Zeughaus. Ein Zeughaus ist ein Lager für Waffen und Rüstungen. Schau mal auf die beiden Giebel mit den Schnecken und den kleinen Spitzen obendrauf! Lange blieben die Waffen aber nicht hier. Es kam ein langer Krieg, und Soldaten des Feldherrn Wallenstein plünderten das Lager. Was übrig blieb, kannst du heute auf der Veste sehen. Später war das Haus ein Weinlager, ein Theater und eine Garage für Kutschen und Schlitten. Heute werden hier alte Urkunden und Akten aufbewahrt.",
+      "q": "Wofür wurde das Zeughaus gebaut?",
+      "a": [
+       "Als Garage für Kutschen und Schlitten",
+       "Als Theater für den Hof",
+       "Als Lager für Waffen und Rüstungen"
+      ],
+      "hint": "Später wurde viel aus dem Haus. Aber was hat Hannes ganz am Anfang erklärt?",
+      "badge": "Wappenschild"
+     },
+     "en": {
+      "text": "Johann Casimir had another house built: the Zeughaus. A Zeughaus is an arsenal, a store for weapons and armour. Look at the two gables with the curly scrolls and the little points on top! But the weapons did not stay here for long. A long war came, and the soldiers of the general Wallenstein plundered the store. What was left you can see at the Veste today. Later the house was a wine store, a theatre and a garage for coaches and sleighs. Today old documents and records are kept here.",
+      "q": "What was the Zeughaus built for?",
+      "a": [
+       "As a garage for coaches and sleighs",
+       "As a theatre for the court",
+       "As a store for weapons and armour"
+      ],
+      "hint": "Lots of things happened to the house later. But what did Hannes explain right at the start?",
+      "badge": "Coat-of-Arms Shield"
+     }
+    },
+    {
      "lm": "Hofgarten",
      "icon": "🌷",
      "ok": 1,
@@ -684,6 +745,33 @@
      }
     },
     {
+     "lm": "Herzogliches Mausoleum",
+     "icon": "🕯️",
+     "ok": 0,
+     "de": {
+      "text": "Jetzt wird es ein bisschen still. Wir sind auf dem Friedhof am Glockenberg. Herzog Ernst der Zweite ließ hier ein besonderes Grabhaus für seine Familie bauen: das Herzogliche Mausoleum. Drinnen stehen in zwei langen Gängen die Särge der Herzogsfamilie. Bis vor gut 100 Jahren wurde die Familie hier begraben. Nur der allerletzte Herzog liegt woanders: bei Schloss Callenberg. Dahin gehen wir als Nächstes. Schau dir das Mausoleum vorher noch genau an!",
+      "q": "Wie sieht das Mausoleum von außen aus?",
+      "a": [
+       "Wie eine kleine Kirche ohne Turm",
+       "Wie eine Burg mit Zinnen",
+       "Wie ein runder Turm"
+      ],
+      "hint": "Schau dir das Gebäude in der Karte an. Ist es rund? Hat es Zinnen?",
+      "badge": "Gedenkkerze"
+     },
+     "en": {
+      "text": "Now let's be a little quiet. We are at the cemetery on the Glockenberg. Duke Ernst the Second had a special tomb house built here for his family: the Ducal Mausoleum. Inside, in two long passages, stand the coffins of the ducal family. Until a little over 100 years ago the family was buried here. Only the very last duke lies somewhere else: at Callenberg Castle. That is where we go next. But first, take a good look at the mausoleum!",
+      "q": "What does the mausoleum look like from the outside?",
+      "a": [
+       "Like a small church without a tower",
+       "Like a castle with battlements",
+       "Like a round tower"
+      ],
+      "hint": "Look at the building on the map. Is it round? Does it have battlements?",
+      "badge": "Remembrance Candle"
+     }
+    },
+    {
      "lm": "Schloss Callenberg",
      "icon": "📯",
      "ok": 2,
@@ -710,16 +798,27 @@
       "badge": "Duchess or Duke"
      }
     }
+   ],
+   "before": [
+    "Veste Coburg",
+    "Schloss Ehrenburg",
+    "Stadthaus",
+    "Gymnasium Casimirianum",
+    "Hofgarten",
+    "Bürglaß-Schlösschen",
+    "Landestheater",
+    "Reithalle",
+    "Schloss Callenberg"
    ]
   },
   "royals": {
    "de": {
     "title": "Hannes und die Königsfamilie",
-    "intro": "Türmer Hannes erzählt dir, wie Coburg mit fast allen Königshäusern Europas verwandt wurde. Acht Stationen, acht Rätsel, acht Abzeichen."
+    "intro": "Türmer Hannes erzählt dir, wie Coburg mit fast allen Königshäusern Europas verwandt wurde. Elf Stationen, elf Rätsel, elf Abzeichen."
    },
    "en": {
     "title": "Hannes and the Royals",
-    "intro": "Hannes the watchman tells you how Coburg became related to almost all the royal families of Europe. Eight stops, eight riddles, eight badges."
+    "intro": "Hannes the watchman tells you how Coburg became related to almost all the royal families of Europe. Eleven stops, eleven riddles, eleven badges."
    },
    "stops": [
     {
@@ -774,6 +873,33 @@
       ],
       "hint": "Countries from all over the world came together there.",
       "badge": "World's Fair"
+     }
+    },
+    {
+     "lm": "Albertsplatz",
+     "icon": "⛲",
+     "ok": 0,
+     "de": {
+      "text": "Komm mit zum Albertsplatz! Er heißt so nach Prinz Albert. Früher lag er vor dem Stadttor, und hier standen Scheunen, Ställe und Gärten. Als die Stadtmauer abgerissen wurde, bauten die Coburger den Platz neu, mit einer großen Schule auf der einen Seite. Den Namen von Prinz Albert bekam er erst, als Albert schon gestorben war, ein Jahr nach seinem Tod. Heute stehen hier Bäume, und aus dem Boden sprudeln Wasserfontänen. An heißen Tagen bekommt man hier schnell nasse Füße!",
+      "q": "Wann bekam der Platz den Namen von Prinz Albert?",
+      "a": [
+       "Ein Jahr nach seinem Tod",
+       "Zu seiner Hochzeit",
+       "Zu seinem 18. Geburtstag"
+      ],
+      "hint": "Hör noch einmal genau hin, was Hannes über den Namen erzählt hat.",
+      "badge": "Wasserfontäne"
+     },
+     "en": {
+      "text": "Come along to Albertsplatz, Albert Square! It is named after Prince Albert. In the old days it lay outside the town gate, and barns, stables and gardens stood here. When the town wall was pulled down, the people of Coburg built the square anew, with a big school on one side. It only got Prince Albert's name when Albert had already died, one year after his death. Today there are trees here, and fountains of water bubble up out of the ground. On hot days you can easily get wet feet here!",
+      "q": "When did the square get Prince Albert's name?",
+      "a": [
+       "One year after his death",
+       "For his wedding",
+       "For his 18th birthday"
+      ],
+      "hint": "Listen again carefully to what Hannes said about the name.",
+      "badge": "Fountain"
      }
     },
     {
@@ -858,6 +984,33 @@
      }
     },
     {
+     "lm": "St. Augustin",
+     "icon": "⛪",
+     "ok": 0,
+     "de": {
+      "text": "Erinnerst du dich an Zar Ferdinand von Bulgarien? Seine Familie gehörte zu einem besonderen Zweig der Coburger: Sie waren katholisch. Nach Luthers Zeit gab es in Coburg lange gar keine katholische Kirche. Ferdinands Vater half dann, diese Kirche zu bauen. Darum ist sie einem Heiligen geweiht, der fast so heißt wie er: dem heiligen Augustinus. Unten in der Gruft liegt die katholische Familie begraben. Auch Zar Ferdinand lag hier, bis er vor zwei Jahren nach Bulgarien gebracht wurde.",
+      "q": "Wie hieß Ferdinands Vater, der beim Bau der Kirche half?",
+      "a": [
+       "Prinz August",
+       "Prinz Albert",
+       "Prinz Alfred"
+      ],
+      "hint": "Die Kirche ist nach einem Heiligen benannt, dessen Name ganz ähnlich klingt.",
+      "badge": "Kirchenportal"
+     },
+     "en": {
+      "text": "Do you remember Tsar Ferdinand of Bulgaria? His family belonged to a special branch of the Coburgs: they were Catholic. After Luther's time there was no Catholic church at all in Coburg for a long time. Then Ferdinand's father helped to build this church. That is why it is named after a saint whose name sounds almost like his: Saint Augustine. Down in the crypt the Catholic family lies buried. Tsar Ferdinand lay here too, until he was taken to Bulgaria two years ago.",
+      "q": "What was the name of Ferdinand's father, who helped to build the church?",
+      "a": [
+       "Prince August",
+       "Prince Albert",
+       "Prince Alfred"
+      ],
+      "hint": "The church is named after a saint whose name sounds very similar.",
+      "badge": "Church Door"
+     }
+    },
+    {
      "lm": "Naturkundemuseum",
      "icon": "🦋",
      "ok": 2,
@@ -882,6 +1035,33 @@
       ],
       "hint": "They are treasures of nature.",
       "badge": "Butterfly"
+     }
+    },
+    {
+     "lm": "Herzogliches Mausoleum",
+     "icon": "🌹",
+     "ok": 1,
+     "de": {
+      "text": "Hier auf dem Friedhof am Glockenberg steht das Herzogliche Mausoleum. Das ist ein Grabhaus für eine ganze Familie. Bauen ließ es Alberts Bruder, Herzog Ernst der Zweite. Drinnen stehen die Särge der Coburger Herzogsfamilie und auch die der englischen Linie. Dazu gehört Prinz Alfred, der Prinz aus England, der Herzog von Coburg wurde. Bis vor gut 100 Jahren wurde die Familie hier begraben. Nur Carl Eduard, der letzte Herzog, liegt woanders: bei Schloss Callenberg. Da gehen wir als Nächstes hin.",
+      "q": "Wer ließ das Mausoleum bauen?",
+      "a": [
+       "Queen Victoria",
+       "Alberts Bruder Ernst",
+       "Prinz Alfred"
+      ],
+      "hint": "Er war Herzog in Coburg und hatte selbst keine Kinder.",
+      "badge": "Gedenkrose"
+     },
+     "en": {
+      "text": "Here at the cemetery on the Glockenberg stands the Ducal Mausoleum. It is a tomb house for a whole family. It was built for Albert's brother, Duke Ernst the Second. Inside stand the coffins of the Coburg ducal family and also those of the English line. Prince Alfred belongs to it, the prince from England who became Duke of Coburg. Until a little over 100 years ago the family was buried here. Only Carl Eduard, the last duke, lies somewhere else: at Callenberg Castle. That is where we go next.",
+      "q": "Who had the mausoleum built?",
+      "a": [
+       "Queen Victoria",
+       "Albert's brother Ernst",
+       "Prince Alfred"
+      ],
+      "hint": "He was Duke of Coburg and had no children of his own.",
+      "badge": "Remembrance Rose"
      }
     },
     {
@@ -938,6 +1118,16 @@
       "badge": "Princess or Prince"
      }
     }
+   ],
+   "before": [
+    "Bahnhof Coburg",
+    "Marktplatz",
+    "Schloss Ehrenburg",
+    "Palais Edinburgh",
+    "Bürglaß-Schlösschen",
+    "Naturkundemuseum",
+    "Schloss Callenberg",
+    "Veste Coburg"
    ]
   },
   "mauer": {
@@ -945,11 +1135,11 @@
    "year": 1700,
    "de": {
     "title": "Mit Hannes rund um die Stadtmauer",
-    "intro": "Türmer Hannes zeigt dir, wo früher die Stadtmauer mit ihren Toren, Türmen und dem Wassergraben stand. Die Karte reist dabei in die Zeit um 1700 zurück. Acht Stationen, acht Rätsel, acht Abzeichen."
+    "intro": "Türmer Hannes zeigt dir, wo früher die Stadtmauer mit ihren Toren, Türmen und dem Wassergraben stand. Die Karte reist dabei in die Zeit um 1700 zurück. Zehn Stationen, zehn Rätsel, zehn Abzeichen."
    },
    "en": {
     "title": "Around the Town Wall with Hannes",
-    "intro": "Hannes the watchman shows you where the town wall once stood, with its gates, towers and moat. The map travels back to around 1700. Eight stops, eight riddles, eight badges."
+    "intro": "Hannes the watchman shows you where the town wall once stood, with its gates, towers and moat. The map travels back to around 1700. Ten stops, ten riddles, ten badges."
    },
    "stops": [
     {
@@ -1037,6 +1227,34 @@
      "d": 200
     },
     {
+     "lm": "Lichtensteinturm",
+     "icon": "🗝️",
+     "ok": 1,
+     "d": 200,
+     "de": {
+      "text": "Jetzt sind wir in der Ketschenvorstadt, am Lichtensteinturm. Siehst du? Unten ist er rund, oben hat er fünf Ecken und einen Kranz aus Zinnen. Früher wohnte hier der Totengräber, der Mann, der auf dem Friedhof die Gräber aushob. Darum hieß der Turm auch Gottesackerturm. Gottesacker ist ein altes Wort für Friedhof. Seinen heutigen Namen hat er aber von einem Gefangenen: Ulrich von Lichtenstein. Der Herzog ließ ihn hier einsperren, ganze 36 Jahre lang, bis zu seinem Tod.",
+      "q": "Wie hieß der Lichtensteinturm früher auch?",
+      "a": [
+       "Hirtenturm",
+       "Gottesackerturm",
+       "Glockenturm"
+      ],
+      "hint": "Denk an den Mann, der hier früher wohnte, und an seine Arbeit.",
+      "badge": "Turmschlüssel"
+     },
+     "en": {
+      "text": "Now we are in the Ketschen suburb, at the Lichtenstein Tower. Can you see? At the bottom it is round, at the top it has five corners and a crown of battlements. Long ago the gravedigger lived here, the man who dug the graves in the cemetery. That is why the tower was also called the God's Acre Tower. God's acre is an old word for a cemetery. But it got its name today from a prisoner: Ulrich von Lichtenstein. The duke had him locked up here, for 36 whole years, until he died.",
+      "q": "What else was the Lichtenstein Tower called in the old days?",
+      "a": [
+       "Shepherds' Tower",
+       "God's Acre Tower",
+       "Bell Tower"
+      ],
+      "hint": "Think of the man who used to live here, and of his work.",
+      "badge": "Tower Key"
+     }
+    },
+    {
      "lm": "Ketschentor",
      "icon": "🛡️",
      "ok": 2,
@@ -1091,6 +1309,34 @@
       "badge": "Drawbridge"
      },
      "d": 200
+    },
+    {
+     "lm": "Hexenturm",
+     "icon": "🪨",
+     "ok": 2,
+     "d": 200,
+     "de": {
+      "text": "Hier am Ernstplatz steht ein runder Turm aus der Zeit der ersten Stadtmauer, über 800 Jahre alt: der Hexenturm. Vor langer Zeit glaubten viele Menschen an Hexen. Sie dachten, manche Leute könnten zaubern und anderen damit schaden. Das war ein schlimmer Irrtum. Unschuldige Menschen wurden beschuldigt und hier im Turm eingesperrt. Viel später wurde der Turm umgebaut und bekam oben seine Zinnen. Vor ihm steht heute eine Figur aus Bronze. Sie heißt Heimkehr.",
+      "q": "Wofür wurde der Hexenturm früher benutzt?",
+      "a": [
+       "Als Lager für Getreide",
+       "Als Wohnung für den Türmer",
+       "Als Gefängnis"
+      ],
+      "hint": "Hannes hat erzählt, was man mit den beschuldigten Menschen machte.",
+      "badge": "Sandsteinturm"
+     },
+     "en": {
+      "text": "Here at Ernstplatz stands a round tower from the time of the first town wall, more than 800 years old: the Witches' Tower. Long ago many people believed in witches. They thought some people could do magic and harm others with it. That was a terrible mistake. Innocent people were accused and locked up here in the tower. Much later the tower was rebuilt and got its battlements on top. Today a bronze figure stands in front of it. It is called Homecoming.",
+      "q": "What was the Witches' Tower used for in the old days?",
+      "a": [
+       "As a grain store",
+       "As a home for the watchman",
+       "As a prison"
+      ],
+      "hint": "Hannes told you what was done to the people who were accused.",
+      "badge": "Sandstone Tower"
+     }
     },
     {
      "lm": "Kiliansturm",
@@ -1176,6 +1422,16 @@
      },
      "d": 260
     }
+   ],
+   "before": [
+    "Spitaltor",
+    "Steintor",
+    "Bärenturm",
+    "Ketschentor",
+    "Inneres Ketschentor",
+    "Kiliansturm",
+    "Judentor",
+    "Stadtmauer"
    ]
   },
   "schlossplatz": {
@@ -1537,6 +1793,188 @@
       "badge": "Town Expert"
      },
      "d": 160
+    }
+   ]
+  },
+  "tuerme": {
+   "only": "kids",
+   "before": [],
+   "de": {
+    "title": "Hannes und die Türme rund um die Stadt",
+    "intro": "Von seinem Spitaltor sieht Türmer Hannes weit ins Land. Heute zeigt er dir Türme und Schlösser rund um Coburg: ein Wasserschloss, eine Ritterburg, die keine ist, und vier Türme, die sich gegenseitig sehen können. Die Orte liegen weit auseinander, diese Reise machst du am besten auf der Karte. Sechs Stationen, sechs Rätsel, sechs Abzeichen."
+   },
+   "en": {
+    "title": "Hannes and the Towers around Town",
+    "intro": "From his Spitaltor, Hannes the watchman can see far across the land. Today he shows you towers and castles around Coburg: a moated castle, a knight's castle that isn't one, and four towers that can all see each other. The places are far apart, so this journey is best made on the map. Six stops, six riddles, six badges."
+   },
+   "stops": [
+    {
+     "lm": "Veste Coburg",
+     "icon": "🔭",
+     "ok": 0,
+     "d": 900,
+     "de": {
+      "text": "Hallo, ich bin Hannes, der Türmer vom Spitaltor! Ein Türmer schaut von oben in die Ferne. Heute schauen wir einmal ganz weit, über die Stadt hinaus. Wir beginnen auf der Veste, hoch über Coburg. Die Burg ist so groß und thront so schön auf dem Berg, dass man ihr einen besonderen Namen gegeben hat. Und von hier oben kannst du drei Türme auf anderen Bergen sehen: Schloss Callenberg, den Bismarckturm und den Eckardtsturm. Zusammen mit der Veste bilden sie ein Viereck. Jeder Turm kann die anderen sehen!",
+      "q": "Welchen besonderen Namen hat die Veste?",
+      "a": [
+       "Fränkische Krone",
+       "Coburger Riese",
+       "Thüringer Helm"
+      ],
+      "hint": "Etwas, das eine Königin auf dem Kopf trägt.",
+      "badge": "Fernrohr"
+     },
+     "en": {
+      "text": "Hello, I'm Hannes, the watchman of the Spitaltor! A watchman looks far out from up high. Today we will look a very long way, out beyond the town. We start at the Veste, high above Coburg. The castle is so big and sits so beautifully on its hill that people gave it a special name. And from up here you can see three towers on other hills: Callenberg Castle, the Bismarck Tower and the Eckardt Tower. Together with the Veste they make a square. Each tower can see all the others!",
+      "q": "What special name does the Veste have?",
+      "a": [
+       "Crown of Franconia",
+       "Giant of Coburg",
+       "Helmet of Thuringia"
+      ],
+      "hint": "Something a queen wears on her head.",
+      "badge": "Telescope"
+     }
+    },
+    {
+     "lm": "Rosenauer Burg",
+     "icon": "🪙",
+     "ok": 1,
+     "d": 240,
+     "de": {
+      "text": "Jetzt geht es hinunter an den Rittersteich. Hier steht die Rosenauer Burg. Vor fast 600 Jahren ließen zwei Männer sie bauen: Heinz und Günter von Rosenau. Sie waren Münzmeister und durften die Coburger Münzen herstellen. Ihr Haus stand mitten im Wasser! Ein Teich lag rundherum. So ein Haus nennt man ein Wasserschloss. Später wurde es oben abgetragen und bekam ein Stockwerk aus Fachwerk mit einem großen Dach. Siehst du die Balken?",
+      "q": "Was durften die Herren von Rosenau herstellen?",
+      "a": [
+       "Kanonenkugeln",
+       "Münzen",
+       "Kirchenglocken"
+      ],
+      "hint": "Damit bezahlt man auf dem Markt.",
+      "badge": "Goldmünze"
+     },
+     "en": {
+      "text": "Now we go down to the Rittersteich, the knights' pond. Here stands Rosenau Castle. Almost 600 years ago two men had it built: Heinz and Günter von Rosenau. They were mint masters and were allowed to make Coburg's coins. Their house stood right in the water! A pond lay all around it. A house like that is called a moated castle. Later its upper part was taken down, and it got a timber-framed storey with a big roof. Can you see the beams?",
+      "q": "What were the lords of Rosenau allowed to make?",
+      "a": [
+       "Cannonballs",
+       "Coins",
+       "Church bells"
+      ],
+      "hint": "You pay with them at the market.",
+      "badge": "Gold Coin"
+     }
+    },
+    {
+     "lm": "Schloss Callenberg",
+     "icon": "🧅",
+     "ok": 2,
+     "d": 450,
+     "de": {
+      "text": "Weit im Nordwesten, auf einem Berg, steht Schloss Callenberg. Schon vor über 900 Jahren stand hier eine Burg, die Burg der Ritter von Callenberg. Später kam sie zur Familie der Coburger Herzöge, und der gehört sie bis heute. Viel später wurde aus der alten Burg ein Schloss. Schau mal auf den Turm! Er hat eine runde Haube mit einer Spitze, die aussieht wie ein Gemüse. Callenberg ist einer der vier Türme, die sich gegenseitig sehen.",
+      "q": "Wie heißt so eine Haube wie auf dem Turm von Callenberg?",
+      "a": [
+       "Glockenhaube",
+       "Spitzhaube",
+       "Zwiebelhaube"
+      ],
+      "hint": "Sie sieht aus wie ein Gemüse, bei dem man beim Schneiden weinen muss.",
+      "badge": "Zwiebelturm"
+     },
+     "en": {
+      "text": "Far away to the north-west, on a hill, stands Callenberg Castle. More than 900 years ago there was already a castle here, the castle of the knights of Callenberg. Later it came to the family of the Coburg dukes, and it still belongs to them today. Much later the old castle was turned into a palace. Look at the tower! It has a round cap with a point that looks like a vegetable. Callenberg is one of the four towers that can see each other.",
+      "q": "What do you call a cap like the one on Callenberg's tower?",
+      "a": [
+       "A bell cap",
+       "A pointed cap",
+       "An onion dome"
+      ],
+      "hint": "It looks like a vegetable that makes you cry when you cut it.",
+      "badge": "Onion Dome"
+     }
+    },
+    {
+     "lm": "Bismarckturm",
+     "icon": "🔥",
+     "ok": 0,
+     "d": 260,
+     "de": {
+      "text": "Jetzt sind wir auf dem Himmelsacker im Westen der Stadt. Was für ein schöner Name! Hier steht der Bismarckturm. Er wurde vor 125 Jahren gebaut, zur Erinnerung an Otto von Bismarck. Der war ein berühmter Politiker und der erste Kanzler des Deutschen Reichs. Der Turm hat dicke runde Säulen an den Ecken. Oben stand früher eine Feuerschale. Wenn darin ein Feuer brannte, schlugen die Flammen vier bis fünf Meter hoch. Das konnte man von weit her sehen!",
+      "q": "Was stand früher oben auf dem Bismarckturm?",
+      "a": [
+       "Eine Feuerschale",
+       "Eine Glocke",
+       "Eine Wetterfahne"
+      ],
+      "hint": "Nachts sollte man von weitem etwas Helles sehen.",
+      "badge": "Feuerschale"
+     },
+     "en": {
+      "text": "Now we are on the Himmelsacker, the sky field, in the west of the town. What a lovely name! Here stands the Bismarck Tower. It was built 125 years ago in memory of Otto von Bismarck. He was a famous politician and the first chancellor of the German Empire. The tower has thick round columns at its corners. On top there used to be a fire bowl. When a fire burned in it, the flames shot four to five metres high. You could see that from far away!",
+      "q": "What used to stand on top of the Bismarck Tower?",
+      "a": [
+       "A fire bowl",
+       "A bell",
+       "A weather vane"
+      ],
+      "hint": "At night people far away were meant to see something bright.",
+      "badge": "Fire Bowl"
+     }
+    },
+    {
+     "lm": "Schloss Ketschendorf",
+     "icon": "🎵",
+     "ok": 1,
+     "d": 260,
+     "de": {
+      "text": "Im Süden, am Fuß des Buchbergs, steht Schloss Ketschendorf. Es sieht aus wie eine Ritterburg, mit achteckigen Türmen an allen Ecken. Aber so alt ist es gar nicht: Es wurde vor gut 150 Jahren gebaut, in knapp einem Jahr! Damals gehörte es einer berühmten Opernsängerin, Rosine Stoltz. Der Herzog hatte sie zur Baronin gemacht. Vorher stand hier ein kleines Sommerschloss. Dort war sogar der Zar von Russland zu Gast! Heute lernen hier Erwachsene in Kursen.",
+      "q": "Wer war vor langer Zeit im kleinen Sommerschloss zu Gast?",
+      "a": [
+       "Der König von England",
+       "Der Zar von Russland",
+       "Der Kaiser von China"
+      ],
+      "hint": "Er kam aus einem sehr großen Land im Osten.",
+      "badge": "Notenschlüssel"
+     },
+     "en": {
+      "text": "In the south, at the foot of the Buchberg hill, stands Ketschendorf Castle. It looks like a knight's castle, with eight-sided towers at every corner. But it is not that old: it was built a little over 150 years ago, in less than a year! Back then it belonged to a famous opera singer, Rosine Stoltz. The duke had made her a baroness. Before that, a small summer palace stood here. Even the Tsar of Russia was a guest there! Today grown-ups come here to learn on courses.",
+      "q": "Who was once a guest at the small summer palace?",
+      "a": [
+       "The King of England",
+       "The Tsar of Russia",
+       "The Emperor of China"
+      ],
+      "hint": "He came from a very big country in the east.",
+      "badge": "Music Note"
+     }
+    },
+    {
+     "lm": "Eckardtsturm",
+     "icon": "🏰",
+     "ok": 2,
+     "d": 260,
+     "de": {
+      "text": "Unsere letzte Station ist der Eckardtsturm auf dem Eckardtsberg. Herzog Ernst der Zweite ließ ihn vor über 150 Jahren bauen. Er sieht aus wie ein alter Wehrturm aus dem Mittelalter, mit schmalen Schlitzen und Zinnen. Aber gekämpft wurde hier nie! Über der Tür steht die Jahreszahl 1873. Später war hier sogar eine Sternwarte untergebracht. Und von hier oben siehst du die anderen drei Türme. Jetzt kennst du das ganze Türme-Viereck! Danke, dass du mit mir so weit gereist bist!",
+      "q": "Wozu wurde der Eckardtsturm gebaut?",
+      "a": [
+       "Zum Verteidigen der Stadt",
+       "Als Gefängnis",
+       "Als Aussichtsturm"
+      ],
+      "hint": "Er sieht nur aus wie ein Wehrturm. Was machst du am liebsten oben auf einem Turm?",
+      "badge": "Turmwächterin/Turmwächter"
+     },
+     "en": {
+      "text": "Our last stop is the Eckardt Tower on the Eckardtsberg hill. Duke Ernst the Second had it built more than 150 years ago. It looks like an old defensive tower from the Middle Ages, with narrow slits and battlements. But nobody ever fought here! Above the door you can read the year 1873. Later there was even an observatory in it. And from up here you can see the other three towers. Now you know the whole square of towers! Thank you for travelling so far with me!",
+      "q": "What was the Eckardt Tower built for?",
+      "a": [
+       "To defend the town",
+       "As a prison",
+       "As a lookout tower"
+      ],
+      "hint": "It only looks like a defensive tower. What do you like doing best at the top of a tower?",
+      "badge": "Tower Guard"
+     }
     }
    ]
   }

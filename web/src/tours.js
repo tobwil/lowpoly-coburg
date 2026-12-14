@@ -85,6 +85,7 @@ export function toursListView(app) {
       if (!kidsOn() && only.length) body.append(h('div', { class: 'sec muted small', text: '🧒 ' + t('kidsOnlyHint', { n: only.length }) }));
       for (const tour of app.tours) {
         if (tour.only === 'kids' && !kidsOn()) continue;
+        if (kidsOn() && !tour.kids) continue; // a tour without a kids version is left out of the kids mode
         const kids = kidsActive(tour);
         const tx = kids ? pick(tour.kids) : pick(tour);
         const km = walkKm(tour);
