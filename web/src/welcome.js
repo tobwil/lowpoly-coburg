@@ -324,7 +324,9 @@ export class Welcome {
     const head = this.el.querySelector('#' + id);
     if (!head) return;
     if (head.tagName === 'DETAILS') head.open = true; // a question: open its answer
-    const sec = head.tagName === 'DETAILS' ? head : head.closest('section') || head;
+    // its chapter (.wch; not closest('section'): the start page itself is a section, so the overview's
+    // heading, which sits in a nav, found the page and scrolled to its top)
+    const sec = head.tagName === 'DETAILS' ? head : head.closest('.wch') || head;
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.el.scrollTo({ top: sec.offsetTop - 8, behavior: smooth ? 'smooth' : 'auto' });
     head.tabIndex = -1;
