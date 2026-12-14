@@ -690,7 +690,8 @@ BASE = "#a9c47c"
 WATER = "#4b93c9"
 
 
-MARKT_TREES = []  # OSM trees on the Marktplatz (UTM), filled by ground_features()
+MARKT_TREES = []  # OSM trees on the Marktplatz and Albertsplatz (UTM, scale), filled by ground_features()
+SQUARE_TREE = {"Markt": 0.5, "Albertsplatz": 0.8}  # tree size per square (crowns in the aerial image)
 
 
 def ground_features():
@@ -723,12 +724,12 @@ def ground_features():
                     areas.append((layer, colr, outers, inners, tags))
                 break
     areas.sort(key=lambda a: a[0])
-    markt = None
+    squares = {}
     for layer, colr, outers, inners, tags in areas:
         if layer == 6 and altstadt.cobbled_area(outers[0]):
             colr = altstadt.COBBLE  # squares in the old town: cobbles
-            if tags.get("place") == "square" and tags.get("name") == "Markt":
-                markt = outers  # drawn again on top of the paths, see below
+            if tags.get("name") in altstadt.SQUARES and (tags.get("place") == "square" or tags.get("highway") == "pedestrian"):
+                squares[tags["name"]] = outers  # drawn again on top of the paths, see below
         tv = 255 if (tags.get("landuse") == "forest" or tags.get("natural") == "wood") else \
             (70 if (tags.get("leisure") in ("park", "garden") or tags.get("landuse") == "cemetery") else 0)
         # lakes and rivers lie on top of parks and woods in OSM: no trees in the water (islands keep theirs)
@@ -841,15 +842,18 @@ def ground_features():
                 for x, y in (px[0], px[-1]):
                     d.ellipse([x - r, y - r, x + r, y + r], fill=colr)
         add([c], fn)
-    # Marktplatz: its own paving pattern (altstadt.markt_paving), over the paths OSM draws across it
-    if markt:
-        def fn(d, dm, tf, scale, outers=markt):
+    # Marktplatz, Albertsplatz: their own paving patterns (altstadt.markt_paving), over the paths OSM draws
+    # across them, and their small trees
+    MARKT_TREES[:] = []
+    for name, outers in squares.items():
+        def fn(d, dm, tf, scale, outers=outers, colr=altstadt.SQUARES[name][0]):
             for r in outers:
-                d.polygon(tf(r), fill=altstadt.MARKT)
-        add(markt, fn)
-        mp = shapely.Polygon(markt[0])
-        MARKT_TREES[:] = [utm[nid] for nid, (lon, lat, tags) in nodes.items()
-                          if tags.get("natural") == "tree" and nid in utm and mp.contains(shapely.Point(utm[nid]))]
+                d.polygon(tf(r), fill=colr)
+        add(outers, fn)
+        mp = shapely.Polygon(outers[0])
+        sc = -SQUARE_TREE.get(name, 0.5)  # negative: always leafy
+        MARKT_TREES.extend((*utm[nid], sc) for nid, (lon, lat, tags) in nodes.items()
+                           if tags.get("natural") == "tree" and nid in utm and mp.contains(shapely.Point(utm[nid])))
     # building footprints: flat shapes on the ground (seen in the surroundings, where there are
     # no 3D buildings) and holes in the tree mask
     for refs, tags in ways.values():
@@ -1029,8 +1033,8 @@ def main():
         tex.save(os.path.join(OUT, "chunks", f"g_{i}_{j}.png"), optimize=True)  # palette PNG: a third of the size
         trees = scatter_trees(tmask, e0, n0, inside_cell, rng)
         rng.shuffle(trees)
-        # the small leafy trees on the Marktplatz (OSM); a negative scale tells the app: always leafy
-        trees = [(e, n, -0.5) for e, n in MARKT_TREES if e0 <= e < e0 + CHUNK and n0 <= n < n0 + CHUNK] + trees
+        # the small leafy trees on the Marktplatz and Albertsplatz (OSM); a negative scale tells the app: always leafy
+        trees = [(e, n, sc) for e, n, sc in MARKT_TREES if e0 <= e < e0 + CHUNK and n0 <= n < n0 + CHUNK] + trees
         tarr = []
         if trees:
             te = np.array(trees)

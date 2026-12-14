@@ -658,7 +658,7 @@ export class World {
     const groups = { conifer: [], leafy: [] };
     for (let k = 0; k < n; k++) {
       const h = Math.sin(k * 12.9898 + raw[k * 4] * 0.078233) * 43758.5453;
-      // a negative scale marks the street trees on the Marktplatz: always leafy
+      // a negative scale marks the trees on the Marktplatz and Albertsplatz: always leafy
       (raw[k * 4 + 3] > 0 && h - Math.floor(h) < 0.35 ? groups.conifer : groups.leafy).push(k);
     }
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();

@@ -527,6 +527,18 @@
   "hash": "5fb266700a",
   "voice": "tobias_pitch"
  },
+ "lm-albertsplatz-de": {
+  "duration": 53.7,
+  "file": "lm-albertsplatz-de-63e80248a0.mp3",
+  "hash": "63e80248a0",
+  "voice": "tobias_pitch"
+ },
+ "lm-albertsplatz-en": {
+  "duration": 48.3,
+  "file": "lm-albertsplatz-en-839f74eb41.mp3",
+  "hash": "839f74eb41",
+  "voice": "tobias_pitch"
+ },
  "lm-arkaden-de": {
   "duration": 26.9,
   "file": "lm-arkaden-de-e9e7c7d0a9.mp3",
@@ -587,6 +599,18 @@
   "hash": "5413d52885",
   "voice": "tobias_pitch"
  },
+ "lm-bismarckturm-de": {
+  "duration": 41.9,
+  "file": "lm-bismarckturm-de-2f8796604d.mp3",
+  "hash": "2f8796604d",
+  "voice": "tobias_pitch"
+ },
+ "lm-bismarckturm-en": {
+  "duration": 39.7,
+  "file": "lm-bismarckturm-en-9a76fecaee.mp3",
+  "hash": "9a76fecaee",
+  "voice": "tobias_pitch"
+ },
  "lm-buerglass-schloesschen-de": {
   "duration": 30.6,
   "file": "lm-buerglass-schloesschen-de-c3e88165c7.mp3",
@@ -597,6 +621,30 @@
   "duration": 32.8,
   "file": "lm-buerglass-schloesschen-en-d90451dc87.mp3",
   "hash": "d90451dc87",
+  "voice": "tobias_pitch"
+ },
+ "lm-eckardtsturm-de": {
+  "duration": 50.9,
+  "file": "lm-eckardtsturm-de-f16293777a.mp3",
+  "hash": "f16293777a",
+  "voice": "tobias_pitch"
+ },
+ "lm-eckardtsturm-en": {
+  "duration": 48.8,
+  "file": "lm-eckardtsturm-en-afd6736b64.mp3",
+  "hash": "afd6736b64",
+  "voice": "tobias_pitch"
+ },
+ "lm-ehemalige-hauptpost-de": {
+  "duration": 48.2,
+  "file": "lm-ehemalige-hauptpost-de-fbeaf4a936.mp3",
+  "hash": "fbeaf4a936",
+  "voice": "tobias_pitch"
+ },
+ "lm-ehemalige-hauptpost-en": {
+  "duration": 45.1,
+  "file": "lm-ehemalige-hauptpost-en-8af9bf382e.mp3",
+  "hash": "8af9bf382e",
   "voice": "tobias_pitch"
  },
  "lm-globe-coburg-de": {
@@ -645,6 +693,54 @@
   "duration": 21.6,
   "file": "lm-hahntor-en-ecc1060c2c.mp3",
   "hash": "ecc1060c2c",
+  "voice": "tobias_pitch"
+ },
+ "lm-heilig-kreuz-kirche-de": {
+  "duration": 53.7,
+  "file": "lm-heilig-kreuz-kirche-de-cf97226767.mp3",
+  "hash": "cf97226767",
+  "voice": "tobias_pitch"
+ },
+ "lm-heilig-kreuz-kirche-en": {
+  "duration": 48.3,
+  "file": "lm-heilig-kreuz-kirche-en-4a8d6ff8ca.mp3",
+  "hash": "4a8d6ff8ca",
+  "voice": "tobias_pitch"
+ },
+ "lm-herzogliches-mausoleum-de": {
+  "duration": 40.6,
+  "file": "lm-herzogliches-mausoleum-de-1ffa03d239.mp3",
+  "hash": "1ffa03d239",
+  "voice": "tobias_pitch"
+ },
+ "lm-herzogliches-mausoleum-en": {
+  "duration": 37.6,
+  "file": "lm-herzogliches-mausoleum-en-b76f139056.mp3",
+  "hash": "b76f139056",
+  "voice": "tobias_pitch"
+ },
+ "lm-hexenturm-de": {
+  "duration": 48.8,
+  "file": "lm-hexenturm-de-20aa5aed73.mp3",
+  "hash": "20aa5aed73",
+  "voice": "tobias_pitch"
+ },
+ "lm-hexenturm-en": {
+  "duration": 43.6,
+  "file": "lm-hexenturm-en-6999b239cb.mp3",
+  "hash": "6999b239cb",
+  "voice": "tobias_pitch"
+ },
+ "lm-hirtenturm-de": {
+  "duration": 42.5,
+  "file": "lm-hirtenturm-de-021cea2004.mp3",
+  "hash": "021cea2004",
+  "voice": "tobias_pitch"
+ },
+ "lm-hirtenturm-en": {
+  "duration": 38.8,
+  "file": "lm-hirtenturm-en-265dde8082.mp3",
+  "hash": "265dde8082",
   "voice": "tobias_pitch"
  },
  "lm-hof-apotheke-de": {
@@ -755,6 +851,30 @@
   "hash": "bb2aa90383",
   "voice": "tobias_pitch"
  },
+ "lm-lichtensteinturm-de": {
+  "duration": 45.8,
+  "file": "lm-lichtensteinturm-de-458c80cdad.mp3",
+  "hash": "458c80cdad",
+  "voice": "tobias_pitch"
+ },
+ "lm-lichtensteinturm-en": {
+  "duration": 42.3,
+  "file": "lm-lichtensteinturm-en-330b430839.mp3",
+  "hash": "330b430839",
+  "voice": "tobias_pitch"
+ },
+ "lm-lutherschule-de": {
+  "duration": 47.0,
+  "file": "lm-lutherschule-de-bab70f2f97.mp3",
+  "hash": "bab70f2f97",
+  "voice": "tobias_pitch"
+ },
+ "lm-lutherschule-en": {
+  "duration": 42.9,
+  "file": "lm-lutherschule-en-3d50c7d515.mp3",
+  "hash": "3d50c7d515",
+  "voice": "tobias_pitch"
+ },
  "lm-marktplatz-de": {
   "duration": 32.4,
   "file": "lm-marktplatz-de-c987544257.mp3",
@@ -839,6 +959,18 @@
   "hash": "fe859e0a89",
   "voice": "tobias_pitch"
  },
+ "lm-rosenauer-burg-de": {
+  "duration": 45.2,
+  "file": "lm-rosenauer-burg-de-cc0cf441a2.mp3",
+  "hash": "cc0cf441a2",
+  "voice": "tobias_pitch"
+ },
+ "lm-rosenauer-burg-en": {
+  "duration": 43.8,
+  "file": "lm-rosenauer-burg-en-8d0afc189a.mp3",
+  "hash": "8d0afc189a",
+  "voice": "tobias_pitch"
+ },
  "lm-salvatorkirche-de": {
   "duration": 34.3,
   "file": "lm-salvatorkirche-de-d1a134c57a.mp3",
@@ -911,6 +1043,18 @@
   "hash": "f03e6682ee",
   "voice": "tobias_pitch"
  },
+ "lm-schloss-ketschendorf-de": {
+  "duration": 57.8,
+  "file": "lm-schloss-ketschendorf-de-2a510b4231.mp3",
+  "hash": "2a510b4231",
+  "voice": "tobias_pitch"
+ },
+ "lm-schloss-ketschendorf-en": {
+  "duration": 51.8,
+  "file": "lm-schloss-ketschendorf-en-d55e48f30e.mp3",
+  "hash": "d55e48f30e",
+  "voice": "tobias_pitch"
+ },
  "lm-spitaltor-de": {
   "duration": 39.7,
   "file": "lm-spitaltor-de-4ad7470cd3.mp3",
@@ -921,6 +1065,18 @@
   "duration": 38.4,
   "file": "lm-spitaltor-en-91dabd1377.mp3",
   "hash": "91dabd1377",
+  "voice": "tobias_pitch"
+ },
+ "lm-st-augustin-de": {
+  "duration": 47.3,
+  "file": "lm-st-augustin-de-da404ae33d.mp3",
+  "hash": "da404ae33d",
+  "voice": "tobias_pitch"
+ },
+ "lm-st-augustin-en": {
+  "duration": 46.8,
+  "file": "lm-st-augustin-en-96d0e7dfa5.mp3",
+  "hash": "96d0e7dfa5",
   "voice": "tobias_pitch"
  },
  "lm-st-moriz-de": {
@@ -981,6 +1137,18 @@
   "duration": 52.0,
   "file": "lm-veste-coburg-en-e26deb4f82.mp3",
   "hash": "e26deb4f82",
+  "voice": "tobias_pitch"
+ },
+ "lm-zeughaus-de": {
+  "duration": 45.3,
+  "file": "lm-zeughaus-de-c560e8087c.mp3",
+  "hash": "c560e8087c",
+  "voice": "tobias_pitch"
+ },
+ "lm-zeughaus-en": {
+  "duration": 46.2,
+  "file": "lm-zeughaus-en-c3d2d57369.mp3",
+  "hash": "c3d2d57369",
   "voice": "tobias_pitch"
  },
  "luther-00-de": {

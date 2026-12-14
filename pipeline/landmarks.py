@@ -149,10 +149,81 @@ LANDMARKS = [
      "roof": "#8e9195", "no_windows": True,
      "drum": {"front": (639918.2, 5568024.1), "slat": "#a8abad", "glass": "#5f7a89", "portal": "#d2cfc9",
               "portal_half": 24.0, "portal_depth": 4.6, "portal_h": 5.7, "glass_half": 26.0, "bands": (5.7, 9.6, 13.5)}},
+    # ---- from the list of listed buildings (Tobias 14.12.: the ten "must" buildings and the Albertsplatz)
+    # Heilig-Kreuz-Kirche (Coburg-Heiligkreuzkirche.jpg, -1.jpg): late Gothic hall church of 1401-07/1413,
+    # grey-beige sandstone with buttresses, one steep red tile roof with rows of small dormers, a slate roof
+    # turret with clock and welsche Haube where the choir meets the nave; pointed windows (fenster.py)
+    {"key": "heiligkreuz", "built": 1407, "label": "Heilig-Kreuz-Kirche", "osm": ("way", 368308113), "wall": "#bba98c",
+     "roof": "#a9543b", "dormers": True,
+     "dachreiter": {"at": (640034.3, 5569933.8), "clock": True}},
+    # St. Augustin (Coburg-st-Augustin.jpg): neo-Gothic catholic church of 1855-60 below the Festungsberg,
+    # yellow sandstone, slate roofs, west tower with a tall slate spire, pinnacles on the gable corners
+    {"key": "augustin", "built": 1860, "label": "St. Augustin", "osm": ("way", 368298998), "wall": "#cdb78f",
+     "roof": "#52565e", "gable_pinnacles": "#d8c6a0"},
+    # Zeughaus (Coburg-Herrngasse11.jpg): Renaissance arsenal of 1618-21, white render with red sandstone
+    # window frames, corner quoins and bands, stepped and scrolled gables (like the Stadthaus)
+    {"key": "zeughaus", "built": 1621, "label": "Zeughaus", "osm": ("way", 374197106), "wall": "#f1ede6", "roof": "#a3523c",
+     "openings": {"storey": 3.8, "spacing": 3.2, "trim": "#b5473b", "pediment": True, "ground": True,
+                  "ground_shape": "round", "bands": "#b5473b", "gable_windows": True, "off": 0.22},
+     "paint": {"spacing": 3.2, "corners": "#b5473b", "min_len": 3.0},
+     "stepped_gables": {"trim": "#b5473b", "steps": 5, "pinnacles": True}},
+    # Lutherschule (Coburg-Lutherschule-2012.jpg): neo-Gothic girls' school of 1860-62 by Julius Martinet,
+    # yellow sandstone ashlar, slate roof with small dormers, stepped (crenellated) gables on the two wings
+    # towards the Albertsplatz, a recessed middle with a three-arched porch
+    {"key": "luther", "built": 1862, "label": "Lutherschule", "osm": ("way", 48703287), "wall": "#d6c29b", "roof": "#4f525a",
+     "openings": {"storey": 4.0, "spacing": 2.9, "trim": "#e3d4b2", "ground": True, "off": 0.22},
+     "stepped_gables": {"trim": "#e3d4b2", "steps": 7}, "dormers": True},
+    # Albertsplatz 5/5a (Coburg-Albertsplatz5a.jpg): neo-Gothic row of 1874-80 on the old wall line, cream
+    # render, slate roofs, stepped wall dormers, a five-storey crenellated tower at the east end (where the
+    # inner Ketschentor stood). Part of the square, so no sign of its own.
+    {"key": "albert5", "built": 1880, "label": None, "osm": ("way", 768253981), "wall": "#ebe2c8", "roof": "#55585f",
+     "openings": {"storey": 3.6, "spacing": 2.6, "trim": "#f5f0e2", "off": 0.22},
+     "stepped_gables": {"trim": "#f5f0e2", "steps": 4}, "parapet": {"colour": "#f1ead6"}},
+    # Eckardtsturm (Coburg-Eckardtsturm.jpg): neo-Gothic lookout tower of 1873 on the Eckardtsberg, 21 m,
+    # grey sandstone ashlar, rusticated base with a pointed portal, arrow slits, crenellated top
+    {"key": "eckardt", "built": 1873, "label": "Eckardtsturm", "osm": ("way", 385887643), "wall": "#b3a996", "roof": "#8f8a80",
+     "no_windows": True, "parapet": {"colour": "#b3aa98"}},
+    # Bismarckturm (de.wikipedia Bismarckturm (Coburg)): 16 m pylon of 1901 on the Himmelsacker, grey-white
+    # sandstone, three-quarter columns on the corners, two-step podium, stepped top
+    {"key": "bismarck", "built": 1901, "label": "Bismarckturm", "osm": ("node", 701389541, 9.0), "wall": "#cbc6b8",
+     "roof": "#b9b4a6", "no_windows": True},
+    # ehemalige Hauptpost (Coburg-Hindenburgstr-6.jpg): Neue Sachlichkeit of 1929-31, white render, flush
+    # windows in bands, flat hipped roof, slim six-storey stair tower with clocks
+    {"key": "post", "built": 1931, "label": "Ehemalige Hauptpost", "osm": ("way", 93465592), "wall": "#efece4", "roof": "#8c8f93",
+     "openings": {"storey": 3.6, "spacing": 2.9, "trim": "#e2ded4", "glass": "#3a4048", "off": 0.22}},
+    # Schloss Ketschendorf (Schloß-Ketschendorf-1.jpg, -2.jpg): neo-Gothic rebuild of 1868 for Rosine Stoltz,
+    # red brick with grey sandstone trim, round corner towers raised above the roofs with corbelled
+    # crenellated crowns, stepped middle gable
+    {"key": "ketschendorf", "built": 1868, "label": "Schloss Ketschendorf", "osm": ("way", 28159595), "wall": "#bf6a54",
+     "roof": "#55585f", "openings": {"storey": 3.6, "spacing": 2.8, "trim": "#d9d5cb", "off": 0.22},
+     "tower_crown": ("crenel", "#d5d1c6"), "stepped_gables": {"trim": "#d5d1c6", "steps": 5, "pinnacles": True}},
+    # Herzogliches Mausoleum (Coburg-Mausoleum.jpg): Romanesque-revival basilica of 1853-58 on the Friedhof am
+    # Glockenberg, beige sandstone, round-arched windows, three-arched porch and a cross on the west gable
+    {"key": "mausoleum", "built": 1858, "label": "Herzogliches Mausoleum", "osm": ("way", 284003788), "wall": "#c9b597",
+     "roof": "#6b6a68"},
+    # Rosenauer Burg (Coburg-Rosenauer-Burg1.jpg): sandstone ground floor of the moated house of 1434,
+    # upper storey and gables in timber frame (1671), steep tile roof with dormers
+    {"key": "rosenau", "built": 1434, "label": "Rosenauer Burg", "osm": ("way", 28159007), "wall": "#f0ebe0",
+     "roof": "#8e4a38", "fachwerk": {"stone": "#a48d70", "arcades": 0, "storey": 3.0, "jetty": 0.0, "ground": 3.6},
+     "no_windows": True, "dormers": True},
+    # town wall towers: Hexenturm (Coburg-Hexenturm-02.jpg), round sandstone tower of about 1200 with a
+    # crenellated top; Hirtenturm (Coburg-Ernstplatz-3.jpg), the round five-storey tower of Ernstplatz 3
+    # (1865/66) on the medieval tower; Lichtensteinturm (Casimirstraße 11), neo-Gothic house by Hans
+    # Rothbart on the core of an early 13th-century tower
+    {"key": "hexenturm", "built": 1200, "label_from": 1610, "label": "Hexenturm", "osm": ("way", 417058731), "wall": "#ac9f86", "roof": "#8e4a38",
+     "no_windows": True, "parapet": {"colour": "#b3a68e"}},
+    {"key": "hirtenturm", "built": 1866, "label": "Hirtenturm", "osm": ("way", 1164371148), "wall": "#cdc2aa", "roof": "#8e4a38",
+     "openings": {"storey": 3.4, "spacing": 2.6, "trim": "#dcd3be", "off": 0.22},
+     # the round tower rises a storey above the house roofs (LoD2 stops at the eaves)
+     "tower_crown": ("crenel", "#d4cab3", (639864.2, 5569137.3, 3.7))},
+    {"key": "lichtenstein", "built": 1220, "label_from": 1597, "label": "Lichtensteinturm", "osm": ("way", 338309577),
+     "wall": "#c4b598", "roof": "#4f535b", "openings": {"storey": 3.4, "spacing": 2.6, "trim": "#d7cbb0", "off": 0.22},
+     "parapet": {"colour": "#cbbfa4", "at": [(640113.1, 5568880.9, 7.5)]}, "stepped_gables": {"trim": "#d7cbb0", "steps": 4}},
 ]
 LABEL_ONLY = [
     ("Marktplatz", ("way", 23290009), 1400),  # laid out in the early 15th century (market before: churchyard of St. Moriz)
     ("Hofgarten", ("relation", 5736706), 1680),
+    ("Albertsplatz", ("way", 417058692), 1862),  # named and built round 1860-62 (paving: altstadt.albert_pattern)
 ]
 # small landmarks (fountains, figures) on an OSM node: sign this far (m) above the ground, framed close up
 SMALL_LABELS = [
@@ -871,8 +942,10 @@ def cuts(lm, surfaces):
     if lm.get("gate"):
         z = shaft_top(surfaces)
         return [(None, z, "gate")] if z is not None else []
+    tb = turret_base(lm, surfaces)
     return ([(t["poly"].buffer(1.2), t["z"], "tower") for t in tower_shafts(lm, surfaces)]
-            + [(t["poly"].buffer(0.8), t["z"], "tower") for t in cap_tops(lm, surfaces)])
+            + [(t["poly"].buffer(0.8), t["z"], "tower") for t in cap_tops(lm, surfaces)]
+            + ([(Point(*tb[0]).buffer(2.6), tb[1] + 0.25, "tower")] if tb else []))
 
 
 def tower_haube(parts, poly, z, style):
@@ -1288,6 +1361,12 @@ def fachwerk(parts, sh, front_pt, cfg=None):
                     hw = (xs[j + 1] - xs[j]) * 0.36
                     _face_quad(frame, c, w["u"], hw + 0.1, z + 0.75, z + 2.15, 0.14, w["n"])
                     _face_quad(glass, c, w["u"], hw, z + 0.85, z + 2.05, 0.28, w["n"])
+        if cfg.get("arcades") == 0:  # no arcades (Rosenauschlösschen): small windows in the stone ground floor
+            for j in range(max(1, int(w["L"] // 3.4))):
+                c = w["a"] + w["u"] * w["L"] * (j + 0.5) / max(1, int(w["L"] // 3.4))
+                _face_quad(frame, c, w["u"], 0.5, g0 + 1.2, g0 + 2.5, 0.2, w["n"])
+                _face_quad(glass, c, w["u"], 0.4, g0 + 1.3, g0 + 2.4, 0.3, w["n"])
+            continue
         # arcades on the street front
         if front:
             nb = cfg.get("arcades") or max(3, int(round(w["L"] / 4.0)))
@@ -1461,7 +1540,23 @@ def details_reithalle(fp, sh, parts):
             _arch(dark, mid + w["u"] * dx, w["u"], w["n"], 0.5, 1.9, zl, 0.25, pointed=True, k=3)
 
 
-def dachreiter(parts, sh):
+def turret_base(lm, surfaces):
+    """Roof turret that LoD2 models as a cluster of small roof faces above the ridge (Heilig-Kreuz-Kirche):
+    (point, height where it leaves the main roof) for the configured position, or None."""
+    dr = lm.get("dachreiter")
+    if not isinstance(dr, dict) or "at" not in dr:
+        return None
+    x, y = dr["at"]
+    roofs = [r[0] for k, r in surfaces if k == "RoofSurface"]
+    small = [r for r in roofs if np.hypot(*np.ptp(r[:, :2], axis=0)) < 1.6 and np.hypot(*(r[:, :2].mean(axis=0) - (x, y))) < 3.0]
+    big = [r for r in roofs if np.hypot(*np.ptp(r[:, :2], axis=0)) >= 1.6
+           and (np.hypot(r[:, 0] - x, r[:, 1] - y) < 6.0).any()]
+    if not small or not big:
+        return None
+    return (x, y), float(max(r[:, 2].max() for r in big))  # the main ridge under the turret
+
+
+def dachreiter(parts, sh, frac=None, at=None, clock=False):
     """Salvatorkirche: roof turret on the west end of the ridge: slate base, open lantern, welsche Haube."""
     _, slate = parts("#4f525a")
     _, light = parts("#dcd3bd")
@@ -1474,9 +1569,20 @@ def dachreiter(parts, sh):
     e = ridge[np.argmax(ridge[:, 0])][:2]
     d = e - w
     p = w + d / max(np.linalg.norm(d), 1e-6) * 2.2 if np.linalg.norm(d) > 4 else (w + e) / 2
-    z = sh.top
-    prism(slate, ngon(p[0], p[1], 1.25, 4, math.pi / 4 + math.atan2(d[1], d[0])), z - 2.0, z + 1.0, cap=True)
-    tip = z + 1.0
+    if frac is not None:  # further along the ridge from its west end
+        p = w + d * frac
+    z, rise = sh.top, 1.0
+    if at is not None:  # in place of the LoD2 turret (turret_base): on the ridge, a taller slate base
+        p, z, rise = np.array(at[0]), at[1], 2.6
+        d = np.array([1.0, 0.0]) if np.linalg.norm(d) < 1e-6 else d
+    prism(slate, ngon(p[0], p[1], 1.25, 4, math.pi / 4 + math.atan2(d[1], d[0])), z - 2.0, z + rise, cap=True)
+    tip = z + rise
+    if clock:  # clock faces on the four sides of the base
+        _, face = parts("#efece4")
+        for k in range(4):
+            ang = math.atan2(d[1], d[0]) + k * math.pi / 2
+            nn = np.array([math.cos(ang), math.sin(ang)])
+            _face_quad(face, p + nn * 0.88, np.array([-nn[1], nn[0]]), 0.42, tip - 1.5, tip - 0.66, 0.02, nn)
     prism(dark, ngon(p[0], p[1], 0.75, 8, math.pi / 8), tip, tip + 2.0, cap=False)
     for k in range(8):
         ang = math.pi / 8 + 2 * math.pi * k / 8
@@ -2050,6 +2156,113 @@ def tower_crown(parts, sh, style, colour, at=None):
             lathe(col, c[0], c[1], [(r * 0.32, zl), (r * 0.32, zl + 0.9), (r * 0.4, zl + 1.0)], 8)
             lathe(slate, c[0], c[1], [(r * 0.4, zl + 1.0), (r * 0.25, zl + 1.5), (0.0, zl + 1.8)], 8)
             lathe(gold, c[0], c[1], [(0.05, zl + 1.75), (0.18, zl + 1.95), (0.0, zl + 2.3)], 6)
+
+
+def stepped_gables(parts, sh, cfg):
+    """Stepped gables (Treppengiebel) on every gable and wall dormer that rises well above its own eaves
+    line: blocks whose width follows the LoD2 gable outline, so each step stands out above the roof
+    slope, with a stone coping and optional pinnacles on the step ends (Zeughaus, Lutherschule, Albertsplatz,
+    Ketschendorf). cfg: trim (coping colour), steps (number of steps), pinnacles, min_rise (m)."""
+    _, wall = parts("wall")
+    _, trim = parts(cfg.get("trim", "#e3d4b2"))
+    n_st = cfg.get("steps", 5)
+    for w in _walls(sh):
+        r = w["ring"]
+        top = _wall_top(w)
+        if w["z1"] - top < cfg.get("min_rise", 2.5):
+            continue
+        t = (r[:, :2] - w["a"]) @ w["u"]
+        try:
+            poly = Polygon(np.c_[t, r[:, 2]]).buffer(0)
+        except Exception:
+            continue
+        h = (w["z1"] - top) / n_st
+        for k in range(n_st):
+            zb = top + k * h
+            cut = poly.intersection(LineString([(-1.0, zb + 0.05), (w["L"] + 1.0, zb + 0.05)]))
+            if cut.is_empty:
+                continue
+            t0, _, t1, _ = cut.bounds
+            if t1 - t0 < 0.6:
+                continue
+            last = k == n_st - 1
+            zt = zb + h + (0.6 if last else 0.0)
+            c = w["a"] + w["u"] * (t0 + t1) / 2
+            obox(wall, c, w["u"], w["n"], t1 - t0, -0.6, 0.12, zb, zt)
+            obox(trim, c, w["u"], w["n"], t1 - t0 + 0.12, -0.66, 0.2, zt, zt + 0.18)
+            if cfg.get("pinnacles"):
+                ends = [(t0 + t1) / 2] if last else [t0, t1]
+                for te in ends:
+                    if 0.3 < te < w["L"] - 0.3 or last:
+                        p = w["a"] + w["u"] * te
+                        pinnacle(trim, p[0], p[1], zt + 0.18, 0.42 if last else 0.32)
+
+
+def parapet(parts, sh, cfg):
+    """Crenellated parapet (merlons on a corbelled stone band) along the flat tops of towers and flat roofs
+    (Eckardtsturm, Hexenturm, the round towers of the Hirtenturm and Lichtensteinturm). Every LoD2 wall
+    facet with a level top counts, so round towers of short facets get a merlon per facet; walls under the
+    eaves of a pitched roof are left out. cfg: colour, optional "at" [(x, y, r), ...] to limit it to towers,
+    "min_h" (m above the ground)."""
+    _, col = parts(cfg.get("colour", "#c9bfa8"))
+    R = sh.roof_pts
+    regions = cfg.get("at")
+    zmin = sh.ground + cfg.get("min_h", 8.0)
+    rounds = [t for t in round_towers(sh) if t[2] > zmin and (not regions or any(
+        np.hypot(*(t[0] - (x, y))) < rr for x, y, rr in regions))]
+    for c, r, z in rounds:  # round towers: a ring of merlons on a corbelled band
+        if not regions and len(R) and ((np.hypot(*(R[:, :2] - c).T) < r * 0.4) & (R[:, 2] > z + 0.8)).any():
+            continue  # a pointed roof on the tower, no parapet
+        if len(R):  # widen the band over the eaves of a flat tower roof
+            d = np.hypot(*(R[:, :2] - c).T)
+            eave = R[(d < r + 1.5) & (np.abs(R[:, 2] - z) < 0.8)]
+            if len(eave):
+                r = max(r, float(np.hypot(*(eave[:, :2] - c).T).max()) - 0.25)
+        lathe(col, c[0], c[1], [(r - 0.1, z - 0.55), (r + 0.35, z - 0.3), (r + 0.35, z + 0.4), (r - 0.2, z + 0.4),
+                                (r - 0.2, z + 0.1), (0.0, z + 0.1)], 16)
+        k = max(6, int(round(2 * math.pi * r / 1.3)))
+        for m in range(k):
+            ang = 2 * math.pi * m / k
+            d = np.array([math.cos(ang), math.sin(ang)])
+            obox(col, c + d * (r + 0.07), (-d[1], d[0]), d, min(0.75, 2 * math.pi * r / k * 0.55), -0.27, 0.28, z + 0.4, z + 1.25)
+    for kind, rings in sh.surfaces:
+        r = rings[0]
+        if kind != "WallSurface" or len(r) < 3:
+            continue
+        z1 = float(r[:, 2].max())
+        hi = r[r[:, 2] > z1 - 0.25]
+        if len(hi) < 2 or z1 < zmin:
+            continue
+        i, j = np.unravel_index(np.argmax(np.linalg.norm(hi[:, None, :2] - hi[None, :, :2], axis=2)), (len(hi), len(hi)))
+        a, b = hi[i][:2], hi[j][:2]
+        L = float(np.linalg.norm(b - a))
+        if L < 0.8:
+            continue
+        mid = (a + b) / 2
+        if regions and not any(np.hypot(*(mid - (x, y))) < rr for x, y, rr in regions):
+            continue
+        if any(np.hypot(*(mid - c)) < r + 1.0 for c, r, _ in rounds):
+            continue
+        u = (b - a) / L
+        n = np.array([u[1], -u[0]])
+        if len(R):
+            near = R[np.hypot(*(R[:, :2] - mid).T) < 4.0]
+            if len(near):
+                if not regions and (near[:, 2] > z1 + 0.8).any():
+                    continue  # eaves of a pitched roof
+                if np.dot(near[:, :2].mean(axis=0) - mid, n) > 0:
+                    n = -n
+        elif regions:
+            x, y, _ = next((x, y, rr) for x, y, rr in regions if np.hypot(*(mid - (x, y))) < rr)
+            if np.dot(mid - (x, y), n) < 0:
+                n = -n
+        c = mid
+        obox(col, c, u, n, L + 0.25, -0.1, 0.35, z1 - 0.55, z1 + 0.15)  # corbelled band
+        k = max(1, int(round(L / 1.3)))
+        for m in range(k):
+            p = a + u * L * (m + 0.5) / k
+            obox(col, p, u, n, min(0.75, L / k * 0.55), -0.2, 0.35, z1 + 0.15, z1 + 1.05)
+        obox(col, c, u, n, L + 0.25, -0.2, 0.35, z1 + 0.15, z1 + 0.4)  # low wall between the merlons
 
 
 def zwerchhaus(parts, sh, spacing=10.0):
@@ -2982,7 +3195,17 @@ def details_features(fp, sh, parts, lm):
     if lm.get("turrets"):
         front_turrets(parts, sh, lm["turrets"])
     if lm.get("dachreiter"):
-        dachreiter(parts, sh)
+        dr = lm["dachreiter"]
+        if isinstance(dr, dict):
+            tb = turret_base(lm, sh.surfaces)
+            if tb:
+                dachreiter(parts, sh, at=tb, clock=dr.get("clock", False))
+        else:
+            dachreiter(parts, sh, dr if isinstance(dr, float) else None)
+    if lm.get("stepped_gables"):
+        stepped_gables(parts, sh, lm["stepped_gables"])
+    if lm.get("parapet"):
+        parapet(parts, sh, lm["parapet"])
     if lm.get("portico"):
         pt = lm["portico"]
         portico(parts, sh, pt if isinstance(pt, tuple) else street_point(fp))
@@ -3463,6 +3686,161 @@ def details_veste(fp, sh, parts):
         tower_haube(parts, t["poly"], t["z"], t["style"])
 
 
+# --------------------------------------------------------------------------- towers and buildings from the
+# list of listed buildings (Tobias 14.12.)
+def _disc(out, c, u, n, r, z, off, k=12):
+    """Flat round disc in a facade plane (clock faces, rose windows)."""
+    o = np.asarray(c) + n * off
+    pts = [(*(o + u * r * math.cos(2 * math.pi * j / k)), z + r * math.sin(2 * math.pi * j / k)) for j in range(k)]
+    for j in range(k):
+        _tri(out, (*o, z), pts[j], pts[(j + 1) % k])
+
+
+def _square_tower(sh):
+    """Centre, the four outer walls (sorted by their normal's angle) and top of a square LoD2 tower shaft."""
+    walls = [w for w in _walls(sh) if w["z0"] < sh.ground + 1.0 and w["L"] > 3.0]
+    if not walls:
+        return None, [], sh.top
+    top = max(_wall_top(w) for w in walls)
+    shaft = [w for w in walls if _wall_top(w) > top - 0.5]
+    c = np.mean([w["a"] + w["u"] * w["L"] / 2 for w in shaft], axis=0)
+    return c, sorted(shaft, key=lambda w: math.atan2(w["n"][1], w["n"][0])), top
+
+
+def details_bismarck(fp, sh, parts):
+    """Bismarckturm (de.wikipedia Bismarckturm (Coburg)): square pylon of grey-white sandstone on a two-step
+    podium (11.5 and 8.9 m square, 0.8 m each), heavy three-quarter columns on the four edges, a plain
+    entablature with an echinus under the stepped top (LoD2), the bronze imperial eagle in a yellow sandstone
+    panel on the east side towards the town, the door with twelve steps on the west, light slits north and
+    south."""
+    _, stone = parts("wall")
+    _, step = parts("#bdb7a8")
+    _, yellow = parts("#d6bf86")
+    _, bronze = parts("#5d5a44")
+    _, dark = parts("#2e2f31")
+    c, walls, top = _square_tower(sh)
+    if c is None:
+        return
+    w0 = max(walls, key=lambda w: w["L"])
+    u, v = w0["u"], w0["n"]
+    g = sh.ground
+    for size, z0 in ((11.5, g - 0.6), (8.9, g + 0.8)):  # podium steps
+        obox(step, c, u, v, size, -size / 2, size / 2, z0, z0 + 0.8 + (0.6 if z0 < g else 0.0))
+    half = max(w["L"] for w in walls) / 2
+    z_c0, z_c1 = g + 3.2, top - 1.3
+    for sx in (-1, 1):  # three-quarter columns on the edges
+        for sy in (-1, 1):
+            q = c + u * sx * (half - 0.1) + v * sy * (half - 0.1)
+            lathe(stone, q[0], q[1], [(0.72, g + 1.6), (0.72, z_c0), (0.58, z_c0 + 0.3), (0.55, z_c1 - 0.4),
+                                      (0.7, z_c1 - 0.1), (0.7, z_c1)], 10)
+    obox(stone, c, u, v, 2 * half + 0.5, -half - 0.25, half + 0.25, top - 1.3, top - 0.15)  # entablature
+    obox(step, c, u, v, 2 * half + 0.8, -half - 0.4, half + 0.4, top - 0.15, top + 0.1)
+    for w in walls:
+        m = w["a"] + w["u"] * w["L"] / 2
+        if w["n"][0] > 0.7:  # east: eagle in a yellow panel
+            _face_quad(yellow, m, w["u"], 1.5, top - 7.5, top - 3.6, 0.12, w["n"])
+            _face_quad(bronze, m, w["u"], 0.9, top - 6.9, top - 4.6, 0.2, w["n"])
+            _tri(bronze, (*(m + w["n"] * 0.2 - w["u"] * 1.3), top - 4.9), (*(m + w["n"] * 0.2 + w["u"] * 1.3), top - 4.9),
+                 (*(m + w["n"] * 0.2), top - 4.2))
+        elif w["n"][0] < -0.7:  # west: door with the steps up to it
+            _arch(dark, m, w["u"], w["n"], 1.3, 2.4, g + 1.6, 0.12, pointed=False, k=3)
+            for k in range(4):
+                obox(step, m + w["n"] * (0.5 + k * 0.45), w["u"], w["n"], 1.8, 0.0, 0.5, g + 1.6 - (k + 1) * 0.4, g + 1.6 - k * 0.4)
+        else:  # light slits
+            _face_quad(dark, m, w["u"], 0.12, top - 9.0, top - 6.0, 0.12, w["n"])
+
+
+def details_eckardt(fp, sh, parts):
+    """Eckardtsturm (Coburg-Eckardtsturm.jpg, west front): square tower of grey sandstone ashlar, a
+    projecting rusticated base storey with a pointed portal, arrow slits on every side, on the west a
+    Gothic window under a small canopy, the crenellated top (parapet)."""
+    _, stone = parts("#9d9381")
+    _, dark = parts("#2f2e2c")
+    _, trim = parts("#b9b09e")
+    c, walls, top = _square_tower(sh)
+    if c is None:
+        return
+    g = sh.ground
+    for w in walls:
+        m = w["a"] + w["u"] * w["L"] / 2
+        obox(stone, m, w["u"], w["n"], w["L"] + 0.6, -0.4, 0.3, g - 0.5, g + 4.2)  # rusticated base
+        obox(trim, m, w["u"], w["n"], w["L"] + 0.6, -0.4, 0.38, g + 4.0, g + 4.35)
+        for zs in (g + 7.0, g + 11.0):  # arrow slits
+            _face_quad(dark, m, w["u"], 0.1, zs, zs + 1.2, 0.08, w["n"])
+        if w["n"][0] < -0.7:  # west: portal and the Gothic window
+            _arch(trim, m, w["u"], w["n"], 1.9, 3.1, g, 0.34, pointed=True, k=3)
+            _arch(dark, m, w["u"], w["n"], 1.4, 2.7, g, 0.4, pointed=True, k=3)
+            zw = top - 5.5
+            _arch(trim, m, w["u"], w["n"], 1.4, 2.4, zw - 0.2, 0.1, pointed=True, k=3)
+            _arch(dark, m, w["u"], w["n"], 0.9, 1.9, zw, 0.16, pointed=True, k=3)
+            obox(trim, m, w["u"], w["n"], 1.8, 0.0, 0.5, zw - 0.6, zw - 0.3)  # sill on corbels
+            _tri(trim, (*(m + w["n"] * 0.45 - w["u"] * 0.95), zw + 2.3), (*(m + w["n"] * 0.45 + w["u"] * 0.95), zw + 2.3),
+                 (*(m + w["n"] * 0.45), zw + 3.3))  # canopy
+
+
+def details_mausoleum(fp, sh, parts):
+    """Herzogliches Mausoleum (Coburg-Mausoleum.jpg): Romanesque-revival basilica; on the east gable towards
+    the cemetery path a porch with three round arches between pillars and a flight of steps, a round-arched
+    frieze under the gable and a cross on its apex."""
+    _, wall = parts("wall")
+    _, roof = parts("roof")
+    _, dark = parts("#2b2a29")
+    _, trim = parts("#d5c4a6")
+    ws = [w for w in _walls(sh) if w["n"][0] > 0.8 and w["L"] > 6.0]
+    if not ws:
+        return
+    w = max(ws, key=lambda w: w["z1"])
+    m = w["a"] + w["u"] * w["L"] / 2
+    u, n = w["u"], w["n"]
+    g = sh.ground
+    W, D, H = w["L"] - 0.4, 3.4, 6.2
+    obox(wall, m, u, n, W, 0.0, D, g - 0.3, g + H)  # porch
+    a, b = m - u * (W / 2 + 0.2) + n * D, m + u * (W / 2 + 0.2) + n * D
+    for p, q in ((a, b),):  # low pitched roof of the porch
+        a0, b0 = m - u * (W / 2 + 0.2), m + u * (W / 2 + 0.2)
+        _tri(roof, (*a0, g + H), (*a, g + H), (*(m + n * D), g + H + 1.6))
+        _tri(roof, (*a0, g + H), (*(m + n * D), g + H + 1.6), (*m, g + H + 1.6))
+        _tri(roof, (*b0, g + H), (*m, g + H + 1.6), (*(m + n * D), g + H + 1.6))
+        _tri(roof, (*b0, g + H), (*(m + n * D), g + H + 1.6), (*b, g + H))
+    _tri(wall, (*a, g + H), (*b, g + H), (*(m + n * D), g + H + 1.6))  # porch gable
+    for j in (-1, 0, 1):
+        c = m + u * j * W / 3.2 + n * D
+        _arch(dark, c, u, n, 2.0, 4.0, g + 0.2, 0.02, pointed=False, k=4)
+    for k in range(5):  # steps
+        obox(trim, m + n * (D + 0.4 * k), u, n, W * 0.8, 0.0, 0.42, g - 0.3 - (k + 1) * 0.18, g - k * 0.18)
+    r = w["ring"]
+    apex = r[np.argmax(r[:, 2])]
+    q = np.array(apex[:2]) + n * 0.1
+    obox(trim, q, u, n, 0.22, -0.11, 0.11, apex[2], apex[2] + 2.0)  # cross
+    obox(trim, q, u, n, 1.1, -0.11, 0.11, apex[2] + 1.2, apex[2] + 1.42)
+    top = _wall_top(w)
+    for k in range(9):  # round-arched frieze up the gable edges
+        f = (k + 0.5) / 9
+        for sgn in (-1, 1):
+            x = sgn * (w["L"] / 2) * (1 - f)
+            z = top + (apex[2] - top) * f
+            _face_quad(trim, m + u * x, u, 0.25, z - 0.55, z - 0.25, 0.1, n)
+    _disc(trim, m, u, n, 1.1, top + 1.6, 0.1)  # round window in the gable
+
+
+def details_post(fp, sh, parts):
+    """Ehemalige Hauptpost (Coburg-Hindenburgstr-6.jpg): the slim stair tower carries two clocks under its
+    flat roof."""
+    _, face = parts("#f4f1ea")
+    _, dark = parts("#2b2c30")
+    tw = [w for w in _walls(sh) if w["z1"] > sh.top - 0.3 and w["L"] > 3.0 and _wall_top(w) > sh.top - 0.3]
+    done = []
+    for w in sorted(tw, key=lambda w: -w["L"]):
+        if any(np.dot(w["n"], d) > 0.5 for d in done) or len(done) >= 2:
+            continue
+        done.append(w["n"])
+        m = w["a"] + w["u"] * w["L"] / 2
+        z = sh.top - 1.9
+        _disc(face, m, w["u"], w["n"], 1.0, z, 0.12)
+        _beam(dark, m, w["u"], w["n"], 0.0, z, 0.0, z + 0.75, 0.1, off=0.18)
+        _beam(dark, m, w["u"], w["n"], 0.0, z, 0.55, z, 0.1, off=0.18)
+
+
 DETAILS = {"ehrenburg": details_ehrenburg, "veste": details_veste,
            "rathaus": lambda fp, sh, parts: (details_rathaus(fp, sh, parts), details_rathaus_front(fp, sh, parts)), "stadthaus": details_stadthaus,
            "moriz": details_moriz, "bahnhof": details_bahnhof, "arkaden": details_arkaden,
@@ -3471,7 +3849,9 @@ DETAILS = {"ehrenburg": details_ehrenburg, "veste": details_veste,
            "ketschentor": lambda fp, sh, parts: details_gate(fp, sh, parts, "ketschentor"),
            "callenberg": details_callenberg, "marstall": details_marstall,
            "reithalle": details_reithalle, "edinburgh": details_edinburgh,
-           "buerglass": details_buerglass, "muenz": details_muenz, "hofapo": details_hofapo}
+           "buerglass": details_buerglass, "muenz": details_muenz, "hofapo": details_hofapo,
+           "bismarck": details_bismarck, "eckardt": details_eckardt, "mausoleum": details_mausoleum,
+           "post": details_post}
 
 
 # --------------------------------------------------------------------------- interface used by build.py
@@ -3633,10 +4013,14 @@ FRONT = {
     "Marktplatz": (640039.0, 5569260.0),  # from the Stadthaus side across the square to the Rathaus
     "Globe Coburg": (639935.0, 5567985.0),  # the entrance block faces south-south-east (Coburg-Globe-2023-11.jpg)
     "Naturkundemuseum": (640880.0, 5569478.0),  # from the Hofgarten in the south-east: dome on the left, the town behind (Tobias, 12.12.)
+    "Bismarckturm": (638640.0, 5568996.0),  # the east side with the eagle faces the town
+    "Schloss Ketschendorf": (640781.0, 5567440.0),  # the south front with the loggia towards the park
+    "Albertsplatz": (640003.0, 5568998.0),  # from the Ketschengasse: fountain field, Lutherschule behind, the row on the right
 }
 # Elevation angle (radians) for a few landmarks that look best from lower down than the map's usual 29-43 degrees
 FRONT_PITCH = {"Naturkundemuseum": 0.32,  # over the Hofgarten trees, the town up to the horizon behind
-               "Hof-Apotheke": 0.32}  # across the open market square: the front, not just its roof
+               "Hof-Apotheke": 0.32,  # across the open market square: the front, not just its roof
+               "Albertsplatz": 0.55}  # the square with its houses, not only its paving
 STREETS = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "pedestrian"}
 
 
