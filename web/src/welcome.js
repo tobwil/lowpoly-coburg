@@ -224,17 +224,17 @@ export class Welcome {
       on: { input: (e) => cmp.style.setProperty('--pos', e.target.value + '%') } }));
 
     this.el.replaceChildren(h('div', { class: 'wpage' },
-      // ------------------------------------------------ opening picture with the title over the sky
+      // ------------------------------------------------ opening picture (the old town as a model) with the title
       h('header', { class: 'wtop' },
         h('div', { class: 'wbrand' }, html(LOGO_SVG), html(WORDMARK)),
         h('button', { class: 'wlang', lang: other, 'aria-label': t('langLabel'), title: t('langLabel'), on: { click: () => setLang(other) }, text: t('langShort') })),
       h('div', { class: 'whero' },
-        // in dark mode the Veste at night (the first source that fits wins)
+        // in dark mode the old town at night (the first source that fits wins)
         h('picture', null,
-          h('source', { media: `${DARK} and (min-width: 760px)`, srcset: `${IMG}veste-breit-1000-nacht.webp 1000w, ${IMG}veste-breit-1600-nacht.webp 1600w`, sizes: '100vw' }),
-          h('source', { media: '(min-width: 760px)', srcset: `${IMG}veste-breit-1000.webp 1000w, ${IMG}veste-breit-1600.webp 1600w`, sizes: '100vw' }),
-          h('source', { media: DARK, srcset: IMG + 'veste-hoch-nacht.webp' }),
-          h('img', { src: IMG + 'veste-hoch.webp', alt: t('wHeroAlt'), width: '900', height: '1500', fetchpriority: 'high', decoding: 'async' })),
+          h('source', { media: `${DARK} and (min-width: 760px)`, srcset: `${IMG}altstadt-breit-1200-nacht.webp 1200w, ${IMG}altstadt-breit-2400-nacht.webp 2400w`, sizes: '100vw' }),
+          h('source', { media: '(min-width: 760px)', srcset: `${IMG}altstadt-breit-1200.webp 1200w, ${IMG}altstadt-breit-2400.webp 2400w`, sizes: '100vw' }),
+          h('source', { media: DARK, srcset: IMG + 'altstadt-hoch-nacht.webp' }),
+          h('img', { src: IMG + 'altstadt-hoch.webp', alt: t('wHeroAlt'), width: '1080', height: '1800', fetchpriority: 'high', decoding: 'async' })),
         h('div', { class: 'whtext' },
           h('p', { class: 'wkick', text: t('wKicker') }),
           h('h1', { id: 'wTitle', tabindex: '-1', text: t('wTitle') }),
