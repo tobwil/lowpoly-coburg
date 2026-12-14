@@ -14,7 +14,7 @@ const DIR = import.meta.env.BASE_URL + 'video/';
 // right away and gets sharper when the line allows it, or drops to 216p on a slow one. Safari (iPhone, iPad,
 // Mac) plays HLS itself; other browsers load hls.js (light build) only when the film is about to be played.
 // Without either, the plain H.264 file plays (it is also what the share link points to).
-const HLS = DIR + 'hls/v1/';
+const HLS = DIR + 'hls/v2/';
 const START = '360'; // the step a film starts with
 let hlsMod = null;
 const loadHls = () => (hlsMod ||= import('hls.js/dist/hls.light.mjs').then((m) => m.default).catch(() => null));
