@@ -1,0 +1,53 @@
+[
+  {
+    "date": "2026-12-14",
+    "items": [
+      { "de": "Neues Startbild: die Altstadt als Miniatur, scharf auch auf großen Bildschirmen.", "en": "New start picture: the old town as a miniature, sharp on large screens too." },
+      { "de": "Der Geschichtsfilm „Coburger Geschichte to go“ zeigt die neuen Wahrzeichen.", "en": "The history film “Coburg history to go” now shows the new landmarks.", "go": "film" },
+      { "de": "Neu: diese Liste „Was ist neu“.", "en": "New: this “What’s new” list." }
+    ]
+  },
+  {
+    "date": "2026-12-13",
+    "items": [
+      { "de": "Neues Wahrzeichen: die Hof-Apotheke am Markt. Markt 14 ist jetzt rosa verputzt wie in echt.", "en": "New landmark: the court pharmacy (Hof-Apotheke) on the market square. Markt 14 is now pink plaster, as in real life.", "go": "lm:hof-apotheke" },
+      { "de": "Zehn Wahrzeichen nach Fotos detaillierter, darunter Marstall und Reithalle.", "en": "Ten landmarks with more detail from photos, among them the royal stables (Marstall) and the riding hall (Reithalle).", "go": "landmarks" },
+      { "de": "Die Zeitreise reicht jetzt bis 1056 zurück, mit neuer Stufe 1331.", "en": "Time travel now goes back to 1056, with a new step at 1331.", "go": "time" },
+      { "de": "Kindertouren: Haken „Automatisch vorlesen“.", "en": "Kids’ tours: a “Read aloud automatically” tick box.", "go": "kids" },
+      { "de": "Keine Bäume mehr im Wasser.", "en": "No more trees standing in the water." }
+    ]
+  },
+  {
+    "date": "2026-12-12",
+    "items": [
+      { "de": "Busse und Züge live: Liste nach Linie unter Orte, Liniennummern über den Bussen. Standardmäßig ausgeschaltet.", "en": "Live buses and trains: a list by line under Places, line numbers above the buses. Off by default." },
+      { "de": "Drei neue Touren nur für Kinder, mit Sammelpass und Sonder-Urkunden, dazu neun neue Rätselfragen.", "en": "Three new tours just for kids, with a badge book and special certificates, plus nine new riddles.", "go": "kids" },
+      { "de": "Rätselkarte zum Ausdrucken, auch als Geburtstags-Schatzsuche.", "en": "A printable riddle map, also as a birthday treasure hunt." },
+      { "de": "Startseite mit Hell- und Dunkelmodus, Übersicht „Was dich erwartet“ und Fragen & Antworten.", "en": "Start page with light and dark mode, a “What to expect” overview and questions & answers." },
+      { "de": "Film „Coburger Geschichte to go“ neu: Die Stadt wächst, mit Nachtflug am Ende. Er startet jetzt schneller.", "en": "New film “Coburg history to go”: the town grows, with a night flight at the end. It now starts faster.", "go": "film" },
+      { "de": "iPhone und iPad: Die Karte ist nicht mehr am Rand abgeschnitten, Vorlesen bei Ankunft startet zuverlässig.", "en": "iPhone and iPad: the map is no longer cut off at the edge, and reading aloud on arrival starts reliably." },
+      { "de": "Bessere Aussprache bei St. Moriz, Globe, Torturm und Callenberg.", "en": "Better pronunciation of St. Moriz, Globe, Torturm and Callenberg." }
+    ]
+  },
+  {
+    "date": "2026-12-11",
+    "items": [
+      { "de": "Neuer Name MiniCoburg, neue Adresse minicoburg.de und eine Startseite vor der Karte.", "en": "New name MiniCoburg, new address minicoburg.de and a start page before the map." },
+      { "de": "Kindermodus für alle Touren: Türmer Hannes erzählt, mit Rätseln, Abzeichen und Urkunde.", "en": "Kids’ mode for all tours: Hannes the tower keeper tells the story, with riddles, badges and a certificate.", "go": "kids" },
+      { "de": "Zeitreise: Coburg um 1530, 1700 und 1900.", "en": "Time travel: Coburg around 1530, 1700 and 1900.", "go": "time" },
+      { "de": "Vorlesen für alle Wahrzeichen.", "en": "Read aloud for every landmark." },
+      { "de": "Wahrzeichen nach Fotos und Maßen, neues Wahrzeichen Globe Coburg, Brunnen und Denkmäler mit ihren Figuren.", "en": "Landmarks modelled from photos and measurements, the new Globe Coburg, fountains and monuments with their figures.", "go": "lm:globe-coburg" },
+      { "de": "Nachtbeleuchtung, Suche und eine Liste aller Wahrzeichen.", "en": "Night lighting, search and a list of all landmarks.", "go": "night" },
+      { "de": "Teilen mit Link-Vorschau, Bild der Ansicht und QR-Code.", "en": "Sharing with link preview, a picture of the view and a QR code." },
+      { "de": "Bedienbar mit Tastatur und Screenreader, bessere Kontraste.", "en": "Works with keyboard and screen reader, better contrast." },
+      { "de": "Lädt schneller und läuft flüssiger auf schwächeren Handys.", "en": "Loads faster and runs more smoothly on slower phones." },
+      { "de": "Erzählte Touren mit Sprecherstimme, Live-Standort, Orte (Museen, Parken, Toiletten), Anreise und Englisch.", "en": "Narrated tours with a voice, live location, places (museums, parking, toilets), getting here, and English.", "go": "tours" }
+    ]
+  },
+  {
+    "date": "2026-12-10",
+    "items": [
+      { "de": "Erste Version: Low-Poly-Karte von ganz Coburg mit Bussen, Zügen, Echtzeit und Wetter.", "en": "First version: a low-poly map of all of Coburg with buses, trains, live times and weather." }
+    ]
+  }
+]

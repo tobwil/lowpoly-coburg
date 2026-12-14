@@ -1,0 +1,91 @@
+# Was ist neu
+
+Was in [MiniCoburg](https://minicoburg.de) dazugekommen ist, das Neueste zuerst. Dieselbe Liste steht in der App unter **Über MiniCoburg → Was ist neu** und als Textseite auf [minicoburg.de/neu/](https://minicoburg.de/neu/).
+
+<!-- Diese Datei wird aus web/src/changelog.json erzeugt (npm run changelog im Ordner web). Bitte dort ändern. -->
+
+### 14. Dezember 2026
+
+- Neues Startbild: die Altstadt als Miniatur, scharf auch auf großen Bildschirmen.
+- Der Geschichtsfilm „Coburger Geschichte to go“ zeigt die neuen Wahrzeichen.
+- Neu: diese Liste „Was ist neu“.
+
+### 13. Dezember 2026
+
+- Neues Wahrzeichen: die Hof-Apotheke am Markt. Markt 14 ist jetzt rosa verputzt wie in echt.
+- Zehn Wahrzeichen nach Fotos detaillierter, darunter Marstall und Reithalle.
+- Die Zeitreise reicht jetzt bis 1056 zurück, mit neuer Stufe 1331.
+- Kindertouren: Haken „Automatisch vorlesen“.
+- Keine Bäume mehr im Wasser.
+
+### 12. Dezember 2026
+
+- Busse und Züge live: Liste nach Linie unter Orte, Liniennummern über den Bussen. Standardmäßig ausgeschaltet.
+- Drei neue Touren nur für Kinder, mit Sammelpass und Sonder-Urkunden, dazu neun neue Rätselfragen.
+- Rätselkarte zum Ausdrucken, auch als Geburtstags-Schatzsuche.
+- Startseite mit Hell- und Dunkelmodus, Übersicht „Was dich erwartet“ und Fragen & Antworten.
+- Film „Coburger Geschichte to go“ neu: Die Stadt wächst, mit Nachtflug am Ende. Er startet jetzt schneller.
+- iPhone und iPad: Die Karte ist nicht mehr am Rand abgeschnitten, Vorlesen bei Ankunft startet zuverlässig.
+- Bessere Aussprache bei St. Moriz, Globe, Torturm und Callenberg.
+
+### 11. Dezember 2026
+
+- Neuer Name MiniCoburg, neue Adresse minicoburg.de und eine Startseite vor der Karte.
+- Kindermodus für alle Touren: Türmer Hannes erzählt, mit Rätseln, Abzeichen und Urkunde.
+- Zeitreise: Coburg um 1530, 1700 und 1900.
+- Vorlesen für alle Wahrzeichen.
+- Wahrzeichen nach Fotos und Maßen, neues Wahrzeichen Globe Coburg, Brunnen und Denkmäler mit ihren Figuren.
+- Nachtbeleuchtung, Suche und eine Liste aller Wahrzeichen.
+- Teilen mit Link-Vorschau, Bild der Ansicht und QR-Code.
+- Bedienbar mit Tastatur und Screenreader, bessere Kontraste.
+- Lädt schneller und läuft flüssiger auf schwächeren Handys.
+- Erzählte Touren mit Sprecherstimme, Live-Standort, Orte (Museen, Parken, Toiletten), Anreise und Englisch.
+
+### 10. Dezember 2026
+
+- Erste Version: Low-Poly-Karte von ganz Coburg mit Bussen, Zügen, Echtzeit und Wetter.
+
+## In English
+
+What has been added to MiniCoburg, newest first. Also in the app under **About MiniCoburg → What’s new** and at [minicoburg.de/en/whats-new/](https://minicoburg.de/en/whats-new/).
+
+### 14 December 2026
+
+- New start picture: the old town as a miniature, sharp on large screens too.
+- The history film “Coburg history to go” now shows the new landmarks.
+- New: this “What’s new” list.
+
+### 13 December 2026
+
+- New landmark: the court pharmacy (Hof-Apotheke) on the market square. Markt 14 is now pink plaster, as in real life.
+- Ten landmarks with more detail from photos, among them the royal stables (Marstall) and the riding hall (Reithalle).
+- Time travel now goes back to 1056, with a new step at 1331.
+- Kids’ tours: a “Read aloud automatically” tick box.
+- No more trees standing in the water.
+
+### 12 December 2026
+
+- Live buses and trains: a list by line under Places, line numbers above the buses. Off by default.
+- Three new tours just for kids, with a badge book and special certificates, plus nine new riddles.
+- A printable riddle map, also as a birthday treasure hunt.
+- Start page with light and dark mode, a “What to expect” overview and questions & answers.
+- New film “Coburg history to go”: the town grows, with a night flight at the end. It now starts faster.
+- iPhone and iPad: the map is no longer cut off at the edge, and reading aloud on arrival starts reliably.
+- Better pronunciation of St. Moriz, Globe, Torturm and Callenberg.
+
+### 11 December 2026
+
+- New name MiniCoburg, new address minicoburg.de and a start page before the map.
+- Kids’ mode for all tours: Hannes the tower keeper tells the story, with riddles, badges and a certificate.
+- Time travel: Coburg around 1530, 1700 and 1900.
+- Read aloud for every landmark.
+- Landmarks modelled from photos and measurements, the new Globe Coburg, fountains and monuments with their figures.
+- Night lighting, search and a list of all landmarks.
+- Sharing with link preview, a picture of the view and a QR code.
+- Works with keyboard and screen reader, better contrast.
+- Loads faster and runs more smoothly on slower phones.
+- Narrated tours with a voice, live location, places (museums, parking, toilets), getting here, and English.
+
+### 10 December 2026
+
+- First version: a low-poly map of all of Coburg with buses, trains, live times and weather.
