@@ -30,6 +30,7 @@ export const SECTIONS = {
   places: { de: '/orte/', en: '/en/places/' },
   eras: { de: '/zeitreise/', en: '/en/time-travel/' },
   ai: { de: '/ki/', en: '/en/ai/' },
+  news: { de: '/neu/', en: '/en/whats-new/' },
 };
 
 export const CATEGORIES = {

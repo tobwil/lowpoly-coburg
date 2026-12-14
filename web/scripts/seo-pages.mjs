@@ -12,6 +12,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadContent, SITE, LANGS, SECTIONS, CATEGORIES, LICENSE } from './content-model.mjs';
 
+// what's new: the same list as in the map's info menu (src/news.js)
+const CHANGES = JSON.parse(fs.readFileSync(new URL('../src/changelog.json', import.meta.url), 'utf8'));
+
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 function short(s, n = 155) {
   s = String(s || '').replace(/\s+/g, ' ').trim();
@@ -29,7 +32,7 @@ const ADDRESS = { '@type': 'PostalAddress', addressLocality: 'Coburg', addressRe
 
 const T = {
   de: {
-    hub: 'Coburg entdecken', landmarks: 'Wahrzeichen', tours: 'Touren', places: 'Orte', eras: 'Zeitreise', ai: 'Für KI-Assistenten',
+    hub: 'Coburg entdecken', news: 'Was ist neu', landmarks: 'Wahrzeichen', tours: 'Touren', places: 'Orte', eras: 'Zeitreise', ai: 'Für KI-Assistenten',
     home: 'Zur 3D-Karte', open3d: 'In 3D ansehen', startTour: 'Tour in 3D starten', openEra: 'Zeitreise in 3D ansehen',
     history: 'Geschichte', listen: 'Anhören', visit: 'Besuch', onTours: 'Auf diesen Touren', stop: 'Station', near: 'In der Nähe',
     sources: 'Quellen', stops: 'Stationen', walk: 'Strecke', listenTime: 'Hördauer', min: 'Min.', kids: 'Für Kinder',
@@ -49,7 +52,7 @@ const T = {
     lmType: 'Wahrzeichen in Coburg', station: 'Bahnhof in Coburg',
   },
   en: {
-    hub: 'Explore Coburg', landmarks: 'Landmarks', tours: 'Tours', places: 'Places', eras: 'Time travel', ai: 'For AI assistants',
+    hub: 'Explore Coburg', news: 'What’s new', landmarks: 'Landmarks', tours: 'Tours', places: 'Places', eras: 'Time travel', ai: 'For AI assistants',
     home: 'Open the 3D map', open3d: 'View in 3D', startTour: 'Start the tour in 3D', openEra: 'View this era in 3D',
     history: 'History', listen: 'Listen', visit: 'Visit', onTours: 'On these tours', stop: 'Stop', near: 'Nearby',
     sources: 'Sources', stops: 'Stops', walk: 'Distance', listenTime: 'Listening time', min: 'min', kids: 'For children',
@@ -127,7 +130,7 @@ ${body}
 </main>
 <footer>
   <p>${t.madeBy} ${t.license}: <a href="${LICENSE.url}">${LICENSE.texts}</a> (${esc(LICENSE.attribution.replace(' – CC BY 4.0', ''))}). ${esc(LICENSE.third)}.</p>
-  <p><a href="/${lang === 'en' ? '?lang=en' : ''}">${t.home}</a> · <a href="${SECTIONS.hub[lang]}">${t.hub}</a> · <a href="${SECTIONS.ai[lang]}">${t.ai}</a> · <a href="/impressum.html">${t.imprint}</a> · <a href="/datenschutz.html">${t.privacy}</a> · <a href="https://github.com/tobwil/lowpoly-coburg">${t.code}</a></p>
+  <p><a href="/${lang === 'en' ? '?lang=en' : ''}">${t.home}</a> · <a href="${SECTIONS.hub[lang]}">${t.hub}</a> · <a href="${SECTIONS.news[lang]}">${t.news}</a> · <a href="${SECTIONS.ai[lang]}">${t.ai}</a> · <a href="/impressum.html">${t.imprint}</a> · <a href="/datenschutz.html">${t.privacy}</a> · <a href="https://github.com/tobwil/lowpoly-coburg">${t.code}</a></p>
 </footer>
 </body>
 </html>
@@ -404,6 +407,28 @@ function aiPage(c, l) {
   return { title, desc: short(de ? 'MiniCoburg aus ChatGPT, Claude und anderen KI-Assistenten nutzen: MCP-Server, llms.txt und Textfassung aller Inhalte über Coburg.' : 'Use MiniCoburg from ChatGPT, Claude and other AI assistants: MCP server, llms.txt and a plain-text version of all content about Coburg.'), body, ld, crumbs: [[t.hub, SECTIONS.hub[l]], [t.ai]] };
 }
 
+function newsPage(c, l) {
+  const t = T[l];
+  const de = l === 'de';
+  const title = de ? 'Was ist neu in MiniCoburg' : 'What’s new in MiniCoburg';
+  const day = (iso) => new Intl.DateTimeFormat(de ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
+  const lmPage = new Map(c.landmarks.map((x) => [x.id, x.page[l]]));
+  const item = (it) => {
+    const text = esc(it[l] || it.de);
+    const href = it.go && it.go.startsWith('lm:') ? lmPage.get(it.go.slice(3)) : null;
+    return `<li>${text}${href ? ` <a href="${rel(href)}">${de ? 'Zum Wahrzeichen' : 'To the landmark'}</a>` : ''}</li>`;
+  };
+  const body = `<h1>${esc(t.news)}</h1>
+<p class="lead">${de ? 'Was in MiniCoburg, der 3D-Karte von Coburg, dazugekommen ist, das Neueste zuerst.' : 'What has been added to MiniCoburg, the 3D map of Coburg, newest first.'}</p>
+${btn('/' + (l === 'en' ? '?lang=en' : ''), t.home)}
+${CHANGES.map((d) => `<h2 id="d${d.date}"><time datetime="${d.date}">${day(d.date)}</time></h2>
+<ul>
+${d.items.map(item).join('\n')}
+</ul>`).join('\n')}`;
+  const ld = { '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: SITE + SECTIONS.news[l], inLanguage: l, dateModified: CHANGES[0].date, isPartOf: { '@id': SITE + '/#website' } };
+  return { title, desc: short(CHANGES[0].items.map((it) => it[l] || it.de).join(' ')), body, ld, crumbs: [[t.hub, SECTIONS.hub[l]], [t.news]] };
+}
+
 // ------------------------------------------------------------------ text files for AI
 function llmsTxt(c) {
   const L = (x, title, note) => `- [${title}](${x})${note ? `: ${note}` : ''}`;
@@ -568,6 +593,7 @@ export function writeSeoPages(dist) {
   for (const x of c.places) emit(x.page, (l) => placePage(c, x, l), '0.6');
   for (const x of c.eras) emit(x.page, (l) => eraPage(c, x, l), '0.5');
   emit(abs('ai'), (l) => aiPage(c, l), '0.4');
+  emit(abs('news'), (l) => newsPage(c, l), '0.4');
 
   fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap(pairs, c.updated));
   fs.writeFileSync(path.join(dist, 'robots.txt'), robotsTxt());

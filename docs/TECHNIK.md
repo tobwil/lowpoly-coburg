@@ -67,7 +67,8 @@ Diese Seite beschreibt ausführlich, wie MiniCoburg gebaut ist und was jede Funk
 - `web/src/tours.js`: Tour-Player mit Aufnahmen bzw. Sprachausgabe, Auslösung bei Ankunft
 - `web/src/locate.js`: GPS, Kompass, Positionsmarker, Drohnenkamera
 - `web/src/share.js`: Links, Hash-Auflösung, QR-Codes
-- `web/scripts/content-model.mjs`, `web/scripts/seo-pages.mjs`: nach `vite build` aus `dist/data` die Textseiten für Suchmaschinen und KI-Assistenten (`/entdecken/`, `/wahrzeichen/<id>/`, `/touren/<id>/`, `/orte/<id>/`, `/zeitreise/<jahr>/`, `/ki/`, englisch unter `/en/…`) mit schema.org-Daten, dazu `sitemap.xml`, `robots.txt` (KI-Crawler erlaubt, `/audio/` gesperrt), `llms.txt`, `llms-full.txt`, `data/content.json` und `.well-known/ai-catalog.json`
+- `web/scripts/content-model.mjs`, `web/scripts/seo-pages.mjs`: nach `vite build` aus `dist/data` die Textseiten für Suchmaschinen und KI-Assistenten (`/entdecken/`, `/wahrzeichen/<id>/`, `/touren/<id>/`, `/orte/<id>/`, `/zeitreise/<jahr>/`, `/ki/`, `/neu/`, englisch unter `/en/…`) mit schema.org-Daten, dazu `sitemap.xml`, `robots.txt` (KI-Crawler erlaubt, `/audio/` gesperrt), `llms.txt`, `llms-full.txt`, `data/content.json` und `.well-known/ai-catalog.json`
+- `web/src/changelog.json`: „Was ist neu“, ein Block pro Tag, Deutsch und Englisch in Besuchersprache. Daraus entstehen das Fenster im Über-Menü (`web/src/news.js`), die Textseite `/neu/` (`/en/whats-new/`) und `CHANGELOG.md` (`npm run changelog`, `--check` prüft, ob sie aktuell ist). Jeder PR mit einer sichtbaren Änderung trägt hier eine Zeile beim aktuellen Tag ein; `go` (optional) ist ein Ziel von `goTo()` und ergibt einen Knopf „Ansehen“.
 - `web/netlify/functions/mcp.mts`: MCP-Server unter `/mcp` (nur lesend, ohne Anmeldung, Protokoll 2026-07-28 und ältere Versionen mit `initialize`), Server-Card unter `/mcp/server-card`; liest `data/content.json`
 
 ## Tägliche Aktualisierung (GitHub Action → Netlify)

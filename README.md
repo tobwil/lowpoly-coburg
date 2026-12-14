@@ -41,6 +41,8 @@ Alles entsteht aus offenen Daten: den amtlichen 3D-Gebäuden und dem Gelände de
 - ♿ **Barrierefrei**: bedienbar mit Tastatur und Screenreader, Kontraste nach WCAG 2.1 AA, eine Liste aller Wahrzeichen als Alternative zur Karte.
 - 🌍 **Deutsch und Englisch**: alle Texte, Touren und Aufnahmen in beiden Sprachen.
 
+Was zuletzt dazugekommen ist, steht in [CHANGELOG.md](CHANGELOG.md), in der App unter „Über MiniCoburg → Was ist neu“ und auf [minicoburg.de/neu](https://minicoburg.de/neu/).
+
 ## Screenshots
 
 <p align="center">
@@ -63,6 +65,8 @@ Alles entsteht aus offenen Daten: den amtlichen 3D-Gebäuden und dem Gelände de
 ## In English
 
 **MiniCoburg** is the whole town of Coburg, Bavaria, as a low-poly 3D diorama in your browser: [minicoburg.de](https://minicoburg.de). Fly over the old town and up to the Veste fortress, tap a landmark to hear its story, follow narrated walking tours (Luther, the dukes, Coburg and the British royal family), solve riddles with Hannes the tower keeper in seven kids' tours with a badge book and certificates (plus a printable riddle map in German), and travel back in time to 1056, the year Coburg is first mentioned. Live lists show where every bus and train is right now, and the landmarks light up at night. Built entirely from open data (official LoD2 buildings and terrain, OpenStreetMap, GTFS), free, with no sign-up. Everything is available in German and English.
+
+What’s new: [CHANGELOG.md](CHANGELOG.md#in-english) or [minicoburg.de/en/whats-new](https://minicoburg.de/en/whats-new/).
 
 MiniCoburg is a private project and not a service of the City of Coburg or the Free State of Bavaria.
 
