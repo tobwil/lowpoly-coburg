@@ -6,6 +6,8 @@ Was in [MiniCoburg](https://minicoburg.de) dazugekommen ist, das Neueste zuerst.
 
 ### 14. Dezember 2026
 
+- Neue Tour „Mauer, Tore und Türme“ rund um die Altstadt. Die Touren zu Herzögen, Königshaus und Luther führen jetzt auch zu neuen Wahrzeichen wie Zeughaus, Mausoleum und Albertsplatz.
+- Neue Kindertour „Hannes und die Türme rund um die Stadt“, dazu neue Stationen in vier Kindertouren. Gesammelte Abzeichen und Sonder-Urkunden bleiben erhalten.
 - Neues Startbild: die Altstadt als Miniatur, scharf auch auf großen Bildschirmen.
 - Der Geschichtsfilm „Coburger Geschichte to go“ zeigt die neuen Wahrzeichen.
 - Neu: diese Liste „Was ist neu“.
@@ -51,6 +53,8 @@ What has been added to MiniCoburg, newest first. Also in the app under **About M
 
 ### 14 December 2026
 
+- New tour “Walls, Gates and Towers” around the old town. The tours about the dukes, the royal family and Luther now also visit new landmarks such as the arsenal, the mausoleum and Albert Square.
+- New kids’ tour “Hannes and the Towers around Town”, plus new stops in four kids’ tours. Badges and special certificates you already have are kept.
 - New start picture: the old town as a miniature, sharp on large screens too.
 - The history film “Coburg history to go” now shows the new landmarks.
 - New: this “What’s new” list.

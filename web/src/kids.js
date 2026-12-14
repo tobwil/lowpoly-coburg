@@ -9,6 +9,8 @@ import { imageFile, sendImage, canShareFiles, linkFor } from './share.js';
 import { stopDistance } from './tours.js';
 
 const K_ON = 'coburg-kids', K_BADGES = 'coburg-badges', K_NAME = 'coburg-kidname', K_MARKS = 'coburg-badge-marks';
+// number of stops per tour when its badges were last stored, and the special certificates won so far
+const K_LAYOUT = 'coburg-badge-layout', K_TIERS = 'coburg-tiers';
 // a badge counts as won "on the spot" when the riddle is solved this close to the stop (with location on)
 const ON_SITE_M = 60;
 
@@ -53,7 +55,65 @@ export function onSiteTour(tour) { return allBadges(tour) && tour.stops.every((s
 export const TIERS = [{ key: 'bronze', n: 2, medal: '🥉', ring: '#a0643a' }, { key: 'silber', n: 4, medal: '🥈', ring: '#8f969c' }, { key: 'gold', n: 'alle', medal: '🥇', ring: '#c9a227' }];
 export function toursDone(app) { return kidsTours(app).filter(allBadges).length; }
 export function tierNeed(app, tier) { return tier.n === 'alle' ? kidsTours(app).length : Math.min(tier.n, kidsTours(app).length); }
-export function tierWon(app, tier) { return toursDone(app) >= tierNeed(app, tier); }
+function readTiers() { try { return JSON.parse(load(K_TIERS) || '{}') || {}; } catch { return {}; } }
+function keepTier(tier, n) {
+  const all = readTiers();
+  if (all[tier.key]) return;
+  all[tier.key] = n;
+  save(K_TIERS, JSON.stringify(all));
+}
+/** a special certificate, once won, stays won, also when tours get longer or new ones come */
+export function tierWon(app, tier) {
+  if (readTiers()[tier.key]) return true;
+  const need = tierNeed(app, tier);
+  if (toursDone(app) < need) return false;
+  keepTier(tier, need);
+  return true;
+}
+/** how many finished tours the certificate was won with */
+export function tierWonWith(app, tier) { return readTiers()[tier.key] || tierNeed(app, tier); }
+
+/**
+ * Badges are stored per stop number. When a tour gets new stops ("before" in tours_kids.json: its stops
+ * in the previous version; an empty list for a tour that is new), the stored badges and marks move to
+ * the new numbers once, by landmark, and the special certificates won with the old tours are kept.
+ */
+export function migrateBadges(app) {
+  let layout;
+  try { layout = JSON.parse(load(K_LAYOUT) || '{}') || {}; } catch { layout = {}; }
+  const tours = kidsTours(app);
+  if (tours.every((x) => layout[x.id] === x.stops.length)) return;
+  const badges = readBadges(), marks = readMarks();
+  const oldCount = (x) => layout[x.id] ?? (x.before ? x.before.length : x.stops.length);
+  // certificates won with the tours as they were: a new tour did not count yet
+  const old = tours.filter((x) => !(x.before && !x.before.length));
+  const doneBefore = old.filter((x) => { const n = oldCount(x), b = badges[x.id] || {}; return n > 0 && [...Array(n).keys()].every((i) => b[i]); }).length;
+  for (const tier of TIERS) {
+    const need = tier.n === 'alle' ? old.length : Math.min(tier.n, old.length);
+    if (need && doneBefore >= need) keepTier(tier, need);
+  }
+  for (const x of tours) {
+    if (layout[x.id] !== x.stops.length && x.before && x.before.length && oldCount(x) === x.before.length) {
+      const to = x.before.map((lm) => x.stops.findIndex((s) => s.lm === lm));
+      if (badges[x.id]) {
+        const moved = {};
+        for (const [i, day] of Object.entries(badges[x.id])) if (to[i] >= 0) moved[to[i]] = day;
+        badges[x.id] = moved;
+      }
+      for (const k of Object.keys(marks)) {
+        const [id, i] = k.split('/');
+        if (id !== x.id) continue;
+        const m = marks[k];
+        delete marks[k];
+        if (to[i] >= 0) marks[`${id}/${to[i]}`] = m;
+      }
+    }
+    layout[x.id] = x.stops.length;
+  }
+  save(K_BADGES, JSON.stringify(badges));
+  save(K_MARKS, JSON.stringify(marks));
+  save(K_LAYOUT, JSON.stringify(layout));
+}
 const tierName = (tier) => t('tier_' + tier.key);
 
 function earn(tour, i) {
@@ -427,7 +487,7 @@ export function passView(app) {
         h('p', { class: 'muted small', style: 'margin:0 0 8px', text: t('tiersIntro', { a: TIERS[0].n, b: TIERS[1].n }) }));
       let name = null;
       for (const tier of TIERS) {
-        const need = tierNeed(app, tier), won = done >= need;
+        const won = tierWon(app, tier), need = won ? tierWonWith(app, tier) : tierNeed(app, tier);
         const card = h('div', { class: 'tier' + (won ? ' won' : '') },
           h('span', { class: 'ico', 'aria-hidden': 'true', text: won ? tier.medal : '🔒' }),
           h('div', { class: 'tx' }, h('b', { text: tierName(tier) }),
@@ -448,7 +508,7 @@ export function passView(app) {
         }
         sec.append(card);
       }
-      if (TIERS.some((x) => done >= tierNeed(app, x))) {
+      if (TIERS.some((x) => tierWon(app, x))) {
         name = h('input', { type: 'text', id: 'passName', maxlength: '40', value: load(K_NAME) || '', placeholder: t('certAnon'), autocomplete: 'given-name',
           on: { input: (e) => save(K_NAME, e.target.value.trim() || null) } });
         sec.insertBefore(h('div', { style: 'margin-bottom:10px' },
@@ -486,7 +546,7 @@ function tierCanvas(app, tier, name) {
   g.font = `32px ${serif}`;
   g.fillText(t('tierCertDid', { k: done.length, n: done.reduce((s, x) => s + badgeTotal(x), 0) }), W / 2, 510, W - 240);
   // the finished tours: the medal of each tour's last badge, the tour's name, a star for the clever ones
-  const perRow = Math.min(done.length, 4), rows = Math.ceil(done.length / perRow);
+  const perRow = Math.max(1, Math.min(done.length, 4)), rows = Math.ceil(done.length / perRow);
   const cellW = Math.min(320, (W - 240) / perRow), rowH = rows > 1 ? 165 : 200, top = rows > 1 ? 560 : 600;
   done.forEach((tour, k) => {
     const r = Math.floor(k / perRow), inRow = r === rows - 1 ? done.length - perRow * r : perRow;
