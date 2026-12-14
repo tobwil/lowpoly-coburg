@@ -404,12 +404,14 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
 }
 .wlang:hover { background: var(--paper2); }
 
-/* the opening picture fills the first screen; the title stands in the sky above the Veste */
+/* the opening picture fills the first screen: the old town as a model (tilt-shift); a soft paper-coloured veil
+   behind the title keeps it readable (from the top on phones, from the left on wide screens) */
 .whero { position: relative; height: min(92svh, 860px); min-height: 520px; overflow: hidden; background: #9dbbd3; border-bottom: 2px solid var(--ink); }
 .whero picture, .whero img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.whero img { object-fit: cover; object-position: 50% 0%; animation: wzoom 18s ease-out both; transform-origin: 40% 70%; }
+.whero img { object-fit: cover; object-position: 50% 50%; animation: wzoom 18s ease-out both; transform-origin: 45% 60%; }
+.whero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(251, 246, 236, 0.86) 0%, rgba(251, 246, 236, 0.62) 30%, rgba(251, 246, 236, 0) 52%); }
 @keyframes wzoom { from { transform: scale(1.09); } to { transform: scale(1); } }
-.whtext { position: relative; z-index: 1; padding: calc(84px + env(safe-area-inset-top, 0px)) 18px 0; max-width: 640px; }
+.whtext { position: relative; z-index: 2; padding: calc(84px + env(safe-area-inset-top, 0px)) 18px 0; max-width: 640px; }
 .wkick { margin: 0 0 6px; font-size: 12px; font-weight: bold; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); display: flex; align-items: center; gap: 8px; }
 .wkick .wn { color: var(--accent); font-variant-numeric: tabular-nums; }
 .wkick .wn::after { content: ''; display: inline-block; width: 22px; height: 2px; background: var(--accent); margin-left: 8px; vertical-align: middle; }
@@ -547,7 +549,7 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
   .wtop { padding: 18px 28px 0; }
   .whtext { padding: 120px 28px 0; max-width: 760px; }
   .whero .wlead { font-size: 17px; }
-  .whero img { object-position: 50% 40%; }
+  .whero::after { background: linear-gradient(100deg, rgba(251, 246, 236, 0.84) 0%, rgba(251, 246, 236, 0.55) 36%, rgba(251, 246, 236, 0) 60%); }
   .wch { padding: 72px 28px 8px; }
   .wch.split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: center; }
   .wch.split.rev .wctext { order: 2; }
@@ -572,6 +574,7 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
   #welcome .btn.primary, #welcome .btn[aria-pressed="true"] { color: #161a23; }
   .wbrand { background: rgba(22, 26, 35, 0.9); }
   .whero { background: #141a2a; }
+  .whero::after { background: linear-gradient(180deg, rgba(16, 19, 28, 0.85) 0%, rgba(16, 19, 28, 0.6) 30%, rgba(16, 19, 28, 0) 52%); }
   .whero h1, .whero .wkick { text-shadow: 0 0 10px rgba(10, 13, 22, 0.7); }
   .whero .wlead { color: #e4dccd; text-shadow: 0 0 2px #10131c, 0 0 6px #10131c, 0 0 12px rgba(16, 19, 28, 0.9); }
   .wcue { background: rgba(22, 26, 35, 0.92); }
@@ -582,6 +585,9 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
   .wbadges span { background: #3a3326; }
   .wbadges span:nth-child(3n + 2) { background: #26352a; } .wbadges span:nth-child(3n) { background: #3c2a2a; }
   .wnight { background: #0b0e15; }
+}
+@media (prefers-color-scheme: dark) and (min-width: 760px) {
+  .whero::after { background: linear-gradient(100deg, rgba(16, 19, 28, 0.84) 0%, rgba(16, 19, 28, 0.55) 36%, rgba(16, 19, 28, 0) 60%); }
 }
 .wcard picture { display: block; }
 @media (prefers-reduced-motion: reduce) {

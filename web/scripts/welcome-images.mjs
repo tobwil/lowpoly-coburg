@@ -24,13 +24,19 @@ const only = args.filter((a, i) => !(i === 0 && (a === 'tag' || a === 'nacht')))
 // the evening: the windows and the landmarks are lit (floodlight.js), the sky dark
 const NIGHT_MS = Date.parse('2026-12-12T18:30:00+01:00');
 
-// the opening picture: the Veste from the south, the sky above it for the title
-const VESTE = { x: 592, y: 250, z: -465, d: 320, h: 5, p: 9 };
-// [file, viewport width, height, output width, view or landmark id]
+// the opening picture: the old town from above like a model railway town ("ganz im Kleinen"): Markt, Rathaus,
+// Stadthaus, St. Moriz and Ehrenburg in a sharp band, foreground and distance blurred (tilt-shift, see SHRINK).
+// Rendered at twice the pixels with the full quality level, so it stays sharp on large retina screens.
+const ALTSTADT = { x: -500, y: 48, z: 220, d: 520, h: 40, p: 30 };
+// tilt-shift: [centre of the sharp band, half its height, length of the transition (shares of the picture height),
+// blur radius in output pixels at 2400 px width]
+const HERO_WIDE = { dpr: 2, fov: 45, tilt: [0.54, 0.1, 0.35, 28] };
+const HERO_TALL = { dpr: 2, fov: 45, tilt: [0.6, 0.09, 0.3, 14] };
+// [file, viewport width, height, output width, view or landmark id, single, options]
 const HERO = [
-  ['veste-breit-1600', 1600, 900, 1600, VESTE],
-  ['veste-breit-1000', 1600, 900, 1000, VESTE],
-  ['veste-hoch', 900, 1500, 900, { ...VESTE, y: 240, d: 480 }],
+  ['altstadt-breit-2400', 1600, 900, 2400, ALTSTADT, false, HERO_WIDE],
+  ['altstadt-breit-1200', 1600, 900, 1200, ALTSTADT, false, HERO_WIDE],
+  ['altstadt-hoch', 540, 900, 1080, { x: -480, y: 48, z: 190, d: 560, h: 30, p: 36 }, false, HERO_TALL],
 ];
 // the landmark gallery (GALLERY in src/welcome.js): the view after a tap on them, the Globe from the Ring
 const OWN = {
@@ -51,13 +57,28 @@ const SINGLE = night
 const JOBS = [...HERO, ...GALLERY.map((id) => ['g-' + id, 1200, 900, 600, OWN[id] || id]), ...SINGLE.map((j) => [...j, true])]
   .filter(([f]) => !only.length || only.includes(f));
 
-// scale down (sharper than rendering small) and save as WebP
+// scale down (sharper than rendering small) and save as WebP; with a tilt-shift for the opening picture:
+// the picture blurs above and below a sharp band, as in photos of model towns, and gets a little more colour
 const SHRINK = `import sys
-from PIL import Image
+from PIL import Image, ImageFilter, ImageEnhance
 im = Image.open(sys.argv[1]).convert('RGB')
 w = int(sys.argv[3])
 im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
-im.save(sys.argv[2], 'WEBP', quality=78, method=6)`;
+if len(sys.argv) > 4:
+    import numpy as np
+    c, half, ramp, rad = map(float, sys.argv[4:8])
+    rad *= w / 2400
+    h = im.height
+    def blur(k, r):
+        return im.resize((w // k, h // k), Image.BILINEAR).filter(ImageFilter.GaussianBlur(r / k)).resize((w, h), Image.BICUBIC)
+    y = np.arange(h) / h
+    d = np.clip((np.abs(y - c) - half) / ramp, 0, 1)
+    def mask(v):
+        return Image.fromarray(np.repeat((np.clip(v, 0, 1) * 255).astype(np.uint8)[:, None], w, 1))
+    im = Image.composite(blur(2, rad / 1.5), im, mask(d * 2))
+    im = Image.composite(blur(4, rad), im, mask(d * 2 - 1))
+    im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.18)).enhance(1.06)
+im.save(sys.argv[2], 'WEBP', quality=80, method=6)`;
 
 const server = await preview({ preview: { port: 4181, strictPort: true }, logLevel: 'warn' });
 const base = 'http://localhost:4181/';
@@ -68,6 +89,10 @@ page.on('pageerror', (e) => console.warn('page error:', e.message));
 await page.goto(base + '?lang=de&map', { waitUntil: 'load' }); // ?map: no start page
 await page.waitForFunction(() => document.getElementById('loading').classList.contains('done'), null, { timeout: 240000 });
 await page.addStyleTag({ content: 'body > *:not(#map), #map > *:not(#view) { display: none !important; }' });
+// the software renderer is slow, so the adaptive quality would step down to its lowest level (no fine pixels,
+// fewer trees): hold the best level
+await page.evaluate(() => { const q = window.__app.quality; q.frame = () => {}; const prev = q.level; q.auto = 0; q.lite = false; q.emit(prev); });
+const cdp = await page.context().newCDPSession(page);
 if (night) {
   await page.evaluate((ms) => {
     window.__app.setSim(ms);
@@ -88,11 +113,16 @@ async function settle() {
   await page.waitForTimeout(1500); // the floodlights fade in
 }
 
-for (const [file, vw, vh, ow, target, single] of JOBS) {
+for (const [file, vw, vh, ow, target, single, opt = {}] of JOBS) {
   await page.setViewportSize({ width: vw, height: vh });
+  // the opening picture with more pixels (the app follows the pixel ratio up to its best level's limit of 2)
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: vw, height: vh, deviceScaleFactor: opt.dpr || 1, mobile: false });
+  await page.evaluate(() => window.dispatchEvent(new Event('resize')));
   await page.waitForTimeout(300);
-  await page.evaluate(([target, LOW]) => {
-    const { app, tours, frameLandmark } = window.__app;
+  await page.evaluate(([target, LOW, fov]) => {
+    const { app, tours, frameLandmark, camera } = window.__app;
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
     tours.stop();
     app.sheet.close();
     app.setYear(9999);
@@ -105,7 +135,7 @@ for (const [file, vw, vh, ow, target, single] of JOBS) {
       const lm = app.landmarks.find((l) => l.id === target.lm);
       app.showView({ x: lm.x, y: lm.y + (lm.t || 20) / 2, z: lm.z, d: target.d, h: target.h, p: target.p });
     } else app.showView(target);
-  }, [target, LOW]);
+  }, [target, LOW, opt.fov || 38]);
   await page.waitForTimeout(800);
   await page.evaluate(() => window.__app.app.orbit(false));
   await settle();
@@ -113,7 +143,7 @@ for (const [file, vw, vh, ow, target, single] of JOBS) {
   await page.screenshot({ path: png });
   const name = file + (night && !single ? '-nacht' : '') + '.webp';
   fs.mkdirSync(OUT, { recursive: true });
-  execFileSync('python3', ['-c', SHRINK, png, path.join(OUT, name), String(ow)]);
+  execFileSync('python3', ['-c', SHRINK, png, path.join(OUT, name), String(ow), ...(opt.tilt || []).map(String)]);
   console.log('welcome', name);
 }
 

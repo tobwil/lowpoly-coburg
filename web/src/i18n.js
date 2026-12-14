@@ -98,7 +98,7 @@ const STR = {
     // start page (welcome.js): a short story in five chapters, then the map
     wKicker: 'Coburg in 3D', wTitle: 'Die ganze Stadt. Ganz im Kleinen.',
     wLead: 'Coburg als begehbares 3D-Modell: drehen, zoomen, entdecken. Kostenlos im Browser, ohne Anmeldung.',
-    wScroll: 'Was dich erwartet', wHeroAlt: 'Die Veste Coburg auf ihrem Berg als 3D-Modell',
+    wScroll: 'Was dich erwartet', wHeroAlt: 'Die Coburger Altstadt mit Marktplatz, Rathaus und St. Moriz als 3D-Modell, wie eine Miniatur',
     c1K: 'Wahrzeichen', c1T: 'Über 30 Wahrzeichen, Stein für Stein', c1X: 'Veste, Ehrenburg, Rathaus und Stadttore, nach Fotos und Maßen nachgebaut. Tipp eins an, dann fliegt die Karte hin und erzählt seine Geschichte, auf Wunsch auch vorgelesen.', c1Card: '{name} auf der Karte zeigen', c1Swipe: 'Zum Blättern wischen', c1Prev: 'Vorherige Wahrzeichen', c1Next: 'Weitere Wahrzeichen',
     c2K: 'Zeitreise', c2T: 'So sah Coburg um 1530 aus', c2X: 'Zieh am Regler: Stadtmauer, Graben und die verschwundenen Tore kommen zurück. Dazu gibt es 1056, 1331, 1700, 1900 und heute.', c2Go: 'Zeitreise starten', c2Slider: 'Vergleich: 1530 links, heute rechts', c2Now: 'heute', c2Alt: 'Die Altstadt um 1530 mit Mauer und Toren', c2AltNow: 'Die Altstadt heute',
     c3K: 'Audio-Touren', c3T: 'Vier Rundgänge zum Anhören', c3X: 'Die Kamera fliegt von Station zu Station, eine Stimme erzählt. Vor Ort führt dich dein Standort und liest bei Ankunft vor.', c3Play: 'Hör mal rein', c3Go: 'Touren ansehen', c3Stops: '{n} Stationen',
@@ -209,7 +209,7 @@ const STR = {
     days: { Mo: 'Mon', Tu: 'Tue', We: 'Wed', Th: 'Thu', Fr: 'Fri', Sa: 'Sat', Su: 'Sun', PH: 'public holidays' }, offWord: 'closed',
     wKicker: 'Coburg in 3D', wTitle: 'The whole town. In miniature.',
     wLead: 'Coburg as a 3D model you can walk through: turn, zoom, discover. Free in your browser, no sign-up.',
-    wScroll: 'What awaits you', wHeroAlt: 'Veste Coburg fortress on its hill as a 3D model',
+    wScroll: 'What awaits you', wHeroAlt: 'Coburg old town with market square, town hall and St. Moriz as a 3D model, like a miniature',
     c1K: 'Landmarks', c1T: 'More than 30 landmarks, stone by stone', c1X: 'The fortress, Ehrenburg Palace, the town hall and the gates, rebuilt from photos and measurements. Tap one and the map flies there and tells its story, read aloud if you like.', c1Card: 'Show {name} on the map', c1Swipe: 'Swipe to browse', c1Prev: 'Previous landmarks', c1Next: 'More landmarks',
     c2K: 'Time travel', c2T: 'Coburg around 1530', c2X: 'Drag the slider: the town wall, the moat and the lost gates come back. There are also 1056, 1331, 1700, 1900 and today.', c2Go: 'Start time travel', c2Slider: 'Comparison: 1530 on the left, today on the right', c2Now: 'today', c2Alt: 'The old town around 1530 with wall and gates', c2AltNow: 'The old town today',
     c3K: 'Audio tours', c3T: 'Four walks to listen to', c3X: 'The camera flies from stop to stop while a voice tells the story. On site your location guides you and the story plays when you arrive.', c3Play: 'Have a listen', c3Go: 'See the tours', c3Stops: '{n} stops',
