@@ -683,6 +683,18 @@
   "hash": "afd6736b64",
   "voice": "tobias_pitch"
  },
+ "lm-ehemalige-brauerei-scheidmantel-de": {
+  "duration": 61.9,
+  "file": "lm-ehemalige-brauerei-scheidmantel-de-5eac6bb7f7.mp3",
+  "hash": "5eac6bb7f7",
+  "voice": "tobias_pitch"
+ },
+ "lm-ehemalige-brauerei-scheidmantel-en": {
+  "duration": 55.8,
+  "file": "lm-ehemalige-brauerei-scheidmantel-en-60136bbd52.mp3",
+  "hash": "60136bbd52",
+  "voice": "tobias_pitch"
+ },
  "lm-ehemalige-hauptpost-de": {
   "duration": 48.0,
   "file": "lm-ehemalige-hauptpost-de-36f6c008c7.mp3",
@@ -1005,6 +1017,18 @@
   "duration": 34.0,
   "file": "lm-palais-edinburgh-en-032e714fcf.mp3",
   "hash": "032e714fcf",
+  "voice": "tobias_pitch"
+ },
+ "lm-porzellanfabrik-cortendorf-kulturfabrik-de": {
+  "duration": 68.3,
+  "file": "lm-porzellanfabrik-cortendorf-kulturfabrik-de-796f4df23f.mp3",
+  "hash": "796f4df23f",
+  "voice": "tobias_pitch"
+ },
+ "lm-porzellanfabrik-cortendorf-kulturfabrik-en": {
+  "duration": 61.9,
+  "file": "lm-porzellanfabrik-cortendorf-kulturfabrik-en-08cc92ba02.mp3",
+  "hash": "08cc92ba02",
   "voice": "tobias_pitch"
  },
  "lm-rathaus-de": {
