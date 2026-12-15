@@ -1951,6 +1951,21 @@ def _faces(w, pt):
     return float(np.dot(d, w["n"])) > 0.8 * float(np.linalg.norm(d))
 
 
+def _on_wall(sh, w, face, x, ww, z, h):
+    """True if a window (centre x along wall w, width ww, from z up h) sits on the wall itself and nothing of
+    the same building stands in front of it: LoD2 walls are not always rectangles (a lower wing cuts into the
+    bottom, a step in the eaves), and a window row laid out from the ground to the eaves would otherwise
+    float in the air or in front of a lower roof (Porzellanfabrik Cortendorf, Tobias 15.12.)."""
+    try:
+        if not face.contains(shapely.box(x - ww / 2, z + h * 0.5, x + ww / 2, z + h)):
+            return False
+    except Exception:
+        return True
+    p = w["a"] + w["u"] * x + w["n"] * 0.8
+    rz = _roof_z(sh, float(p[0]), float(p[1]))
+    return rz is None or rz < z + h * 0.5
+
+
 def openings(parts, sh, cfg):
     """Window rows on every outer wall: one row per storey from the ground to the eaves line of the wall,
     evenly spaced, round-arched (Italianate / classicist fronts), pointed (neo-gothic) or square, each on a
@@ -1994,6 +2009,7 @@ def openings(parts, sh, cfg):
         r = w["ring"]
         t = (r[:, :2] - w["a"]) @ w["u"]
         top = float(min(r[t < w["L"] * 0.1][:, 2].max(), r[t > w["L"] * 0.9][:, 2].max()))
+        face = Polygon(np.c_[t, r[:, 2]]).buffer(0.05)
         g0 = max(w["z0"], sh.ground - 0.5)
         if top - g0 < 2.5 or top < cfg.get("min_top", -1e9):
             continue
@@ -2016,7 +2032,8 @@ def openings(parts, sh, cfg):
             shp = cfg.get("ground_shape", shape) if tall else shape
             for j in range(nb):
                 c = w["a"] + w["u"] * w["L"] * (j + 0.5) / nb
-                window(c, w["u"], w["n"], ww, z_w, h, shp, cfg.get("pediment") and not tall)
+                if _on_wall(sh, w, face, w["L"] * (j + 0.5) / nb, ww, z_w, h):
+                    window(c, w["u"], w["n"], ww, z_w, h, shp, cfg.get("pediment") and not tall)
             if cfg.get("bands") and row > 0:  # string course under the row
                 _beam(band, w["a"], w["u"], w["n"], 0.0, z - 0.45, w["L"], z - 0.45, 0.22, off=0.14 + dz)
             z += storey
