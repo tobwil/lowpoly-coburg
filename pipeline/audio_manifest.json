@@ -791,6 +791,18 @@
   "hash": "265dde8082",
   "voice": "tobias_pitch"
  },
+ "lm-hochschule-coburg-de": {
+  "duration": 52.3,
+  "file": "lm-hochschule-coburg-de-3ebb7b0e21.mp3",
+  "hash": "3ebb7b0e21",
+  "voice": "tobias_pitch"
+ },
+ "lm-hochschule-coburg-en": {
+  "duration": 47.0,
+  "file": "lm-hochschule-coburg-en-79d8661a07.mp3",
+  "hash": "79d8661a07",
+  "voice": "tobias_pitch"
+ },
  "lm-hof-apotheke-de": {
   "duration": 55.7,
   "file": "lm-hof-apotheke-de-ee7ecde4a5.mp3",
@@ -801,6 +813,18 @@
   "duration": 52.8,
   "file": "lm-hof-apotheke-en-f41e665871.mp3",
   "hash": "f41e665871",
+  "voice": "tobias_pitch"
+ },
+ "lm-hofbrauhaus-campus-design-de": {
+  "duration": 63.3,
+  "file": "lm-hofbrauhaus-campus-design-de-bc672b2e98.mp3",
+  "hash": "bc672b2e98",
+  "voice": "tobias_pitch"
+ },
+ "lm-hofbrauhaus-campus-design-en": {
+  "duration": 58.2,
+  "file": "lm-hofbrauhaus-campus-design-en-5d45d3cb60.mp3",
+  "hash": "5d45d3cb60",
   "voice": "tobias_pitch"
  },
  "lm-hofgarten-de": {

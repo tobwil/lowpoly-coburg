@@ -38,8 +38,9 @@ PRONOUNCE = {
     # Czinkenwerd, Vischergasse (old names of the Albertsplatz): spoken as they were meant, "Zinken-", "Fischer-"
     # Rittersteich (pond at the Rosenauer Burg): "Ritters Teich", not "Ritter-Schteich" (the voice reads "st" as "scht")
     # Hauptpost: German "Post" with a short o, the voice said it like the English "post" (long "Pohst")
-    "de": {"Veste": "Feste", "Globe": "Glohb", "Moriz": "Moritz", "Theatre": "Thiäter", "HUK": "Huhk", "Torturm": "Tor-Turm", "Callenberg": "Kallenberg", "Callenberger": "Kallenberger", "Turner": "Turrner", "Ruggaber": "Ruckgaber", "Czinkenwerd": "Zinkenwerd", "Vischergasse": "Fischergasse", "Rittersteich": "Ritters-Teich", "Hauptpost": "Hauptposst"},
-    "en": {"Veste": "Fes-teh", "Moriz": "Moritz", "HUK": "Hook", "Czinkenwerd": "Tsinkenvehrt", "Vischergasse": "Fishergasse", "Rittersteich": "Ritters-Teich"},
+    # Actien(-Bierbrauerei) (Hofbrauhaus): the old spelling of "Aktien", spoken as such
+    "de": {"Veste": "Feste", "Globe": "Glohb", "Moriz": "Moritz", "Theatre": "Thiäter", "HUK": "Huhk", "Torturm": "Tor-Turm", "Callenberg": "Kallenberg", "Callenberger": "Kallenberger", "Turner": "Turrner", "Ruggaber": "Ruckgaber", "Czinkenwerd": "Zinkenwerd", "Vischergasse": "Fischergasse", "Rittersteich": "Ritters-Teich", "Hauptpost": "Hauptposst", "Actien": "Aktien"},
+    "en": {"Veste": "Fes-teh", "Moriz": "Moritz", "HUK": "Hook", "Czinkenwerd": "Tsinkenvehrt", "Vischergasse": "Fishergasse", "Rittersteich": "Ritters-Teich", "Actien": "Aktien"},
 }
 # Speaking rate per recording kind ("adult"/"kids") and language; HeyGen allows 0.75 to 1.25.
 # English came out about 10 % faster than German (syllables per second), so it is slowed down a little.
