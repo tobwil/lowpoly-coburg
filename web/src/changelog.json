@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-15",
+    "items": [
+      { "de": "Die Karte bleibt jetzt immer über Coburg: Wer mit dem Mausrad Richtung Himmel zoomt oder weit wegschiebt, landet am Stadtrand statt im leeren Nebel.", "en": "The map now always stays over Coburg: zooming towards the sky with the mouse wheel or dragging far away stops at the edge of town instead of ending up in empty fog." }
+    ]
+  },
+  {
     "date": "2026-12-14",
     "items": [
       { "de": "Neue Tour „Mauer, Tore und Türme“ rund um die Altstadt. Die Touren zu Herzögen, Königshaus und Luther führen jetzt auch zu neuen Wahrzeichen wie Zeughaus, Mausoleum und Albertsplatz.", "en": "New tour “Walls, Gates and Towers” around the old town. The tours about the dukes, the royal family and Luther now also visit new landmarks such as the arsenal, the mausoleum and Albert Square.", "go": "tours" },
