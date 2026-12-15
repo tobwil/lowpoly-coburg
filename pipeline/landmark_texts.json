@@ -868,5 +868,43 @@
    "lead": "Coburg University of Applied Sciences has about 4,400 students. Its main campus, named after Friedrich Streib, has stood on the slope below Schloss Hohenfels since 1960.",
    "history": "Its roots go back to 1814, when the ducal court architect Friedrich Streib founded a school for building craftsmen. In 1852 it became the Ducal School of Building. In 1960 the school moved into the first new buildings on today’s campus; it became a polytechnic in 1963 and a university of applied sciences in 1971. It has had its present name since 2008. Later came a multi-storey car park, the Centre for Mobility and Energy and, in 2021, the IT and Media Centre. Design is not taught here but in the Hofbrauhaus, the design campus."
   }
+ },
+ "Ehemalige Brauerei Scheidmantel": {
+  "lead": "Die roten Backsteinbauten an der Rosenauer Straße gehörten der Brauerei Scheidmantel, deren Bier bis heute so heißt. Mälzerei, Darre und Kesselhaus mit dem hohen achteckigen Schornstein stehen unter Denkmalschutz.",
+  "history": "An der Itz in Cortendorf stand seit 1782 ein Floßwirtshaus mit eigenem Brauhaus. 1849 kaufte es Heinrich Scheidmantel. Sein Sohn Stephan übernahm 1880 und machte daraus eine Industriebrauerei: Bis 1921 entstanden die Backsteinbauten mit Gliederungen aus Sandstein, entworfen von Carl Kleemann, Georg Kempf und der Münchner Firma Miller & Hetzel. 1902 kamen die fünfgeschossige Mälzerei, die Darre mit ihrem runden Kaminturm unter einer doppelten Haube und das Kesselhaus mit dem Schornstein auf dem Sandsteinsockel dazu. Seit 1998 arbeitete die Brauerei mit der Kulmbacher Brauerei zusammen, die die Marke Scheidmantel weiterführt. In Cortendorf wird nicht mehr gebraut, die Mälzerei wurde nach 2018 zu Wohnungen und Gewerberäumen umgebaut.",
+  "sources": [
+   [
+    "Wikipedia: Brauerei Scheidmantel",
+    "https://de.wikipedia.org/wiki/Brauerei_Scheidmantel"
+   ],
+   [
+    "Wikipedia: Liste der Baudenkmäler in Coburg/Cortendorf",
+    "https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Coburg/Cortendorf"
+   ]
+  ],
+  "en": {
+   "name": "Former Scheidmantel Brewery",
+   "lead": "The red brick buildings on Rosenauer Straße belonged to the Scheidmantel brewery, whose beer still carries the name. The malt house, the kiln and the boiler house with its tall octagonal chimney are listed buildings.",
+   "history": "From 1782 a raftsmen’s inn with its own brewhouse stood by the Itz in Cortendorf. Heinrich Scheidmantel bought it in 1849. His son Stephan took over in 1880 and turned it into an industrial brewery: by 1921 the brick buildings with sandstone trim had gone up, designed by Carl Kleemann, Georg Kempf and the Munich firm Miller & Hetzel. In 1902 came the five-storey malt house, the kiln with its round chimney tower under a double cap and the boiler house with the chimney on its sandstone base. From 1998 the brewery worked with the Kulmbacher brewery, which still sells the Scheidmantel brand. Beer is no longer brewed in Cortendorf, and after 2018 the malt house was converted into flats and business premises."
+  }
+ },
+ "Porzellanfabrik Cortendorf (Kulturfabrik)": {
+  "lead": "In der Porzellanfabrik von Julius Griesbach entstanden über achtzig Jahre lang Geschirr, Tierfiguren und Kannen in Tierform. Seit 2022 ist das Gelände an der Itz die Kulturfabrik Cortendorf mit Ateliers, Konzerten und Designtagen.",
+  "history": "Schon 1726 stand hier eine Mahlmühle an der Itz, später kamen ein Sägewerk, die Friedrichsmühle und eine Baumwollspinnerei dazu. 1890 gründete Heinrich Ambrosius an ihrer Stelle eine Porzellanfabrik, 1891 kaufte sie der Coburger Julius Griesbach. Von 1923 bis 1937 baute der Architekt Richard Teufel die Fabrik im Stil der Neuen Sachlichkeit um, so sieht sie bis heute aus. 1952 arbeiteten hier 350 Menschen, ab 1954 entwarf der Bildhauer Albert Strunz Figuren und Wandmasken. 1973 kaufte Goebel aus Rödental das Werk, 1995 endete die Produktion. Nach Jahrzehnten Leerstand wurde das Gelände 2021 verkauft, im März 2022 zogen die ersten Künstler ein.",
+  "sources": [
+   [
+    "Kulturfabrik Cortendorf: Historie",
+    "https://www.kulturfabrik-cortendorf.de/historie"
+   ],
+   [
+    "Porcelain Marks & More: Cortendorf",
+    "https://www.porcelainmarksandmore.com/germany/bavaria/cortendorf-01/index.php"
+   ]
+  ],
+  "en": {
+   "name": "Cortendorf Porcelain Factory (Kulturfabrik)",
+   "lead": "For more than eighty years Julius Griesbach’s porcelain factory made tableware, animal figures and teapots shaped like animals. Since 2022 the site by the Itz has been the Kulturfabrik Cortendorf, with artists’ studios, concerts and design days.",
+   "history": "A grain mill stood here by the Itz as early as 1726; later came a sawmill, the Friedrichsmühle and a cotton mill. In 1890 Heinrich Ambrosius founded a porcelain factory in their place, and in 1891 Julius Griesbach of Coburg bought it. From 1923 to 1937 the architect Richard Teufel rebuilt the factory in the style of the New Objectivity, and that is how it still looks. In 1952 it employed 350 people, and from 1954 the sculptor Albert Strunz designed figures and wall masks. Goebel of Rödental bought the works in 1973, and production ended in 1995. After decades standing empty the site was sold in 2021, and the first artists moved in in March 2022."
+  }
  }
 }

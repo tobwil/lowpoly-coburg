@@ -39,7 +39,8 @@ PRONOUNCE = {
     # Rittersteich (pond at the Rosenauer Burg): "Ritters Teich", not "Ritter-Schteich" (the voice reads "st" as "scht")
     # Hauptpost: German "Post" with a short o, the voice said it like the English "post" (long "Pohst")
     # Actien(-Bierbrauerei) (Hofbrauhaus): the old spelling of "Aktien", spoken as such
-    "de": {"Veste": "Feste", "Globe": "Glohb", "Moriz": "Moritz", "Theatre": "Thiäter", "HUK": "Huhk", "Torturm": "Tor-Turm", "Callenberg": "Kallenberg", "Callenberger": "Kallenberger", "Turner": "Turrner", "Ruggaber": "Ruckgaber", "Czinkenwerd": "Zinkenwerd", "Vischergasse": "Fischergasse", "Rittersteich": "Ritters-Teich", "Hauptpost": "Hauptposst", "Actien": "Aktien"},
+    # Goebel (porcelain, Rödental): German "Göbel", oe is the umlaut
+    "de": {"Veste": "Feste", "Globe": "Glohb", "Moriz": "Moritz", "Theatre": "Thiäter", "HUK": "Huhk", "Torturm": "Tor-Turm", "Callenberg": "Kallenberg", "Callenberger": "Kallenberger", "Turner": "Turrner", "Ruggaber": "Ruckgaber", "Czinkenwerd": "Zinkenwerd", "Vischergasse": "Fischergasse", "Rittersteich": "Ritters-Teich", "Hauptpost": "Hauptposst", "Actien": "Aktien", "Goebel": "Göbel"},
     "en": {"Veste": "Fes-teh", "Moriz": "Moritz", "HUK": "Hook", "Czinkenwerd": "Tsinkenvehrt", "Vischergasse": "Fishergasse", "Rittersteich": "Ritters-Teich", "Actien": "Aktien"},
 }
 # Speaking rate per recording kind ("adult"/"kids") and language; HeyGen allows 0.75 to 1.25.
@@ -94,6 +95,7 @@ LM_SPOKEN = {
         (r"\b(\d)/(\d+a)\b", r"\1 und \2"),  # Albertsplatz 5/5a
         (r"\bNr\. (?=\d)", "Nummer "),
         (r"\bZar Alexander I\.", "Zar Alexander der Erste"),
+        (r" & ", " und "),  # Miller & Hetzel (Brauerei Scheidmantel)
     ],
     "en": [
         (r"(\d{3,4})–(\d{2,4})", r"\1 to \2"),
@@ -107,6 +109,7 @@ LM_SPOKEN = {
         (r"\b(\d\d)(\d\d)/(\d\d)\b", r"\1\2 to \1\3"),
         (r"\b(\d)/(\d+a)\b", r"\1 and \2"),
         (r"\bNo\. (?=\d)", "Number "),
+        (r" & ", " and "),
         (r"\bAlexander I\b", "Alexander the First"),
     ],
 }

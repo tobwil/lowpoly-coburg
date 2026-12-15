@@ -239,6 +239,24 @@ LANDMARKS = [
     {"key": "hochschule", "built": 1960, "label": "Hochschule Coburg", "osm": ("way", 42673243), "wall": "#e6c873",
      "roof": "#8f9296", "skip": (624666486,), "campus": True,
      "openings": {"storey": 3.5, "spacing": 2.2, "trim": "#f3f0ea", "ground": True, "off": 0.22}},
+    # Ehemalige Brauerei Scheidmantel (Rosenauer Straße 98/100, Cortendorf; Co-Scheidmantelbrauerei-2019-01.jpg,
+    # Co-Scheidmantelbrauerei3.jpg): historicist red brick buildings with sandstone trims, 1884-1921. The
+    # five-storey malt house of 1902 with the kiln tower (round chimney with a double cap, details_scheidmantel)
+    # stands by the street; the free-standing octagonal boiler-house chimney on a sandstone base beside it
+    {"key": "scheidmantel", "built": 1902, "label": "Ehemalige Brauerei Scheidmantel", "osm": ("way", 835756720),
+     "wall": "#a9543e", "roof": "#5f6369",
+     "openings": {"storey": 3.4, "spacing": 2.7, "shape": "round", "trim": "#dccfb2", "off": 0.0}},
+    # the lower brewery halls towards the Itz (malt floors, ice cellars, the malt barn with the drinks shop
+    # at no. 100: LoD2 merges them into one shell)
+    {"key": "scheid_hallen", "built": 1884, "label": None, "osm": ("way", 835756723), "wall": "#ad5a43", "roof": "#6a6d72",
+     "openings": {"storey": 3.6, "spacing": 4.0, "shape": "round", "trim": "#dccfb2", "max_rows": 1, "off": 0.0}},
+    # Porzellanfabrik Cortendorf (Mühlenweg 6): founded 1890 on the site of the Friedrichsmühle, Julius
+    # Griesbach from 1891; rebuilt 1923-37 by Richard Teufel in the style of the Neue Sachlichkeit:
+    # ochre-yellow render, rows of white windows, red-brown tile hipped roofs, the tall stair tower.
+    # Goebel from 1973, empty after 1995, the Kulturfabrik with studios and events since 2022
+    {"key": "porzellan", "built": 1890, "label": "Porzellanfabrik Cortendorf (Kulturfabrik)", "osm": ("way", 90528512),
+     "wall": "#e8cf82", "roof": "#985039",
+     "openings": {"storey": 3.8, "spacing": 2.8, "trim": "#f4f1e8", "ground": True, "off": 0.0}},
 ]
 LABEL_ONLY = [
     ("Marktplatz", ("way", 23290009), 1400),  # laid out in the early 15th century (market before: churchyard of St. Moriz)
@@ -4196,6 +4214,32 @@ def details_hofbrau(fp, sh, parts):
         _tri(stone, (*a, zd + 0.9), (*b, g), (*a, g))
 
 
+SCHEID_CHIMNEY = (641335.8, 5571076.4)  # OSM node 12377598248 (man_made=chimney, brick)
+
+
+def details_scheidmantel(fp, sh, parts):
+    """Brauerei Scheidmantel (Co-Scheidmantelbrauerei-2019-01.jpg): on the square kiln tower of the malt
+    house a round brick chimney with a cornice and a double sheet-metal cap; beside the building the
+    free-standing octagonal boiler-house chimney on a high sandstone base."""
+    _, brick = parts("#9c4a36")
+    _, stone = parts("#cdbf9f")
+    _, metal = parts("#4a4d52")
+    roofs = [rg[0] for k, rg in sh.surfaces if k == "RoofSurface" and len(rg[0]) >= 3]
+    if roofs:
+        ztop = max(float(r[:, 2].max()) for r in roofs)
+        top = np.vstack([r for r in roofs if r[:, 2].max() > ztop - 1.5])
+        x, y = (float(v) for v in top[:, :2].mean(axis=0))
+        lathe(brick, x, y, [(1.25, ztop - 0.5), (1.25, ztop + 4.2), (0.0, ztop + 4.2)], 12)
+        lathe(stone, x, y, [(1.45, ztop + 3.6), (1.45, ztop + 4.0), (0.0, ztop + 4.0)], 12)
+        lathe(metal, x, y, [(1.55, ztop + 4.2), (1.0, ztop + 4.9), (0.75, ztop + 4.9), (0.75, ztop + 5.8),
+                            (1.15, ztop + 5.8), (0.5, ztop + 6.6), (0.0, ztop + 6.9)], 12)
+    cx, cy = SCHEID_CHIMNEY
+    g = sh.ground
+    prism(stone, ngon(cx, cy, 2.3, 8, math.pi / 8), g - 0.5, g + 5.5)
+    prism(stone, ngon(cx, cy, 2.55, 8, math.pi / 8), g + 5.5, g + 6.0)
+    lathe(brick, cx, cy, [(1.75, g + 6.0), (1.05, g + 35.0), (1.3, g + 35.2), (1.3, g + 36.0), (0.0, g + 36.0)], 8, math.pi / 8)
+
+
 DETAILS = {"ehrenburg": details_ehrenburg, "veste": details_veste,
            "rathaus": lambda fp, sh, parts: (details_rathaus(fp, sh, parts), details_rathaus_front(fp, sh, parts)), "stadthaus": details_stadthaus,
            "moriz": details_moriz, "bahnhof": details_bahnhof, "arkaden": details_arkaden,
@@ -4206,7 +4250,7 @@ DETAILS = {"ehrenburg": details_ehrenburg, "veste": details_veste,
            "reithalle": details_reithalle, "edinburgh": details_edinburgh,
            "buerglass": details_buerglass, "muenz": details_muenz, "hofapo": details_hofapo,
            "bismarck": details_bismarck, "eckardt": details_eckardt, "mausoleum": details_mausoleum,
-           "post": details_post, "hofbrau": details_hofbrau}
+           "post": details_post, "hofbrau": details_hofbrau, "scheidmantel": details_scheidmantel}
 
 
 # --------------------------------------------------------------------------- interface used by build.py
@@ -4379,6 +4423,8 @@ FRONT = {
     "Albertsplatz": (640003.0, 5568998.0),  # from the Ketschengasse: fountain field, Lutherschule behind, the row on the right
     "Hofbrauhaus (Campus Design)": (639650.0, 5568672.0),  # the east front with the name and the stair, seen from the bridge
     "Hochschule Coburg": (639120.0, 5569790.0),  # from the south, the town side of the campus
+    "Ehemalige Brauerei Scheidmantel": (641262.0, 5571072.0),  # from the Rosenauer Straße: the chimney left, the malt house with the kiln tower
+    "Porzellanfabrik Cortendorf (Kulturfabrik)": (641935.0, 5571205.0),  # the long south-west front with the stair towers
 }
 # Elevation angle (radians) for a few landmarks that look best from lower down than the map's usual 29-43 degrees
 FRONT_PITCH = {"Naturkundemuseum": 0.32,  # over the Hofgarten trees, the town up to the horizon behind
