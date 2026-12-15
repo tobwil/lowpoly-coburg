@@ -220,6 +220,25 @@ LANDMARKS = [
     {"key": "lichtenstein", "built": 1220, "label_from": 1597, "label": "Lichtensteinturm", "osm": ("way", 338309577),
      "wall": "#c4b598", "roof": "#4f535b", "openings": {"storey": 3.4, "spacing": 2.6, "trim": "#d7cbb0", "off": 0.22},
      "parapet": {"colour": "#cbbfa4", "at": [(640113.1, 5568880.9, 7.5)]}, "stepped_gables": {"trim": "#d7cbb0", "steps": 4}},
+    # ---- Hochschule Coburg (Tobias 15.12.: both sites)
+    # Campus Design (Coburg-Hofbrauhaus.jpg; Liste der Baudenkmäler in Coburg, Am Hofbräuhaus 1): brewery of the
+    # Actien-Bierbrauerei of 1858 by Georg Rothbart, light sandstone ashlar, four storeys of plain windows,
+    # grey standing-seam roof (new after the fire of 1999) with skylights and the old ventilation cap, the
+    # name on the east front over a glass canopy and an outside stair; the university since 1999
+    {"key": "hofbrau", "built": 1858, "label": "Hofbrauhaus (Campus Design)", "osm": ("way", 366942622), "wall": "#d9cfb6",
+     "roof": "#868b91", "openings": {"storey": 4.1, "spacing": 3.3, "trim": "#e7dfcb", "glass": "#3b3335", "off": 0.22},
+     "paint": {"spacing": 3.3, "plinth": ("#c2b597", 1.0), "corners": "#cfc3a5", "min_len": 3.0}},
+    # Braumeisterhaus (Coburg-Am-Hofbräuhaus3.jpg; Am Hofbräuhaus 3): 1885, red brick with sandstone frames and
+    # cornices on a rough ashlar base, triangular gables, red tile roof; part of the campus, so no sign
+    {"key": "braumeister", "built": 1885, "label": None, "osm": ("way", 366942623), "wall": "#c0644a", "roof": "#b5573b",
+     "openings": {"storey": 3.6, "spacing": 3.0, "trim": "#ddd3ba", "off": 0.22},
+     "paint": {"spacing": 3.0, "plinth": ("#d3c9b0", 1.8), "min_len": 3.0}},
+    # Campus Friedrich Streib (Coburg-Hochschule.jpg): built from 1960 on the hill below Schloss Hohenfels,
+    # ochre-yellow render, flat roofs, long rows of white windows. The whole campus is one landmark (OSM
+    # area), only the multi-storey car park of 2016 keeps its bare concrete.
+    {"key": "hochschule", "built": 1960, "label": "Hochschule Coburg", "osm": ("way", 42673243), "wall": "#e6c873",
+     "roof": "#8f9296", "skip": (624666486,), "campus": True,
+     "openings": {"storey": 3.5, "spacing": 2.2, "trim": "#f3f0ea", "ground": True, "off": 0.22}},
 ]
 LABEL_ONLY = [
     ("Marktplatz", ("way", 23290009), 1400),  # laid out in the early 15th century (market before: churchyard of St. Moriz)
@@ -3848,16 +3867,28 @@ def _post_window(glass, frame, c, u, n, W, z0, H, panes, off=0.2, transom=True):
         _beam(frame, c, u, n, -W / 2, z0 + H * 0.72, W / 2, z0 + H * 0.72, 0.08, off=off + 0.2)
 
 
+# block letters for names on fronts: strokes (x0, z0, x1, z1) in a unit box
+STROKES = {"P": [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, 0.5), (1, 0.5, 0, 0.5)],
+           "O": [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, 0), (1, 0, 0, 0)],
+           "S": [(1, 1, 0, 1), (0, 1, 0, 0.5), (0, 0.5, 1, 0.5), (1, 0.5, 1, 0), (1, 0, 0, 0)],
+           "T": [(0, 1, 1, 1), (0.5, 1, 0.5, 0)],
+           "H": [(0, 0, 0, 1), (1, 0, 1, 1), (0, 0.5, 1, 0.5)],
+           "F": [(0, 0, 0, 1), (0, 1, 1, 1), (0, 0.5, 0.75, 0.5)],
+           "B": [(0, 0, 0, 1), (0, 1, 0.8, 1), (0.8, 1, 0.8, 0.5), (0, 0.5, 1, 0.5), (1, 0.5, 1, 0), (1, 0, 0, 0)],
+           "R": [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, 0.5), (1, 0.5, 0, 0.5), (0.4, 0.5, 1, 0)],
+           "A": [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, 0), (0, 0.5, 1, 0.5)],
+           "U": [(0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 1)],
+           "C": [(1, 1, 0, 1), (0, 1, 0, 0), (0, 0, 1, 0)],
+           "G": [(1, 1, 0, 1), (0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 0.5), (1, 0.5, 0.5, 0.5)]}
+
+
 def _post_letters(out, c, r, n, z, h, text, step, off=0.3):
-    """Block letters in a facade plane (P, O, S, T), centred at c, r pointing to the reader's right."""
+    """Block letters in a facade plane (STROKES; a space leaves a gap), centred at c, r pointing to the
+    reader's right."""
     w, b = h * 0.55, 0.15
-    strokes = {"P": [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, 0.5), (1, 0.5, 0, 0.5)],
-               "O": [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, 0), (1, 0, 0, 0)],
-               "S": [(1, 1, 0, 1), (0, 1, 0, 0.5), (0, 0.5, 1, 0.5), (1, 0.5, 1, 0), (1, 0, 0, 0)],
-               "T": [(0, 1, 1, 1), (0.5, 1, 0.5, 0)]}
     for k, ch in enumerate(text):
         x0 = (k - (len(text) - 1) / 2) * step - w / 2
-        for xa, za, xb, zb in strokes[ch]:
+        for xa, za, xb, zb in STROKES.get(ch, ()):
             _beam(out, c, r, n, x0 + xa * w, z + za * h, x0 + xb * w, z + zb * h, b, off=off)
 
 
@@ -4069,6 +4100,102 @@ def details_post(fp, sh, parts):
                 _tri(zinc, (*a1, zr + 0.2), (*b1, zr + 0.2), (*q1, zr + 1.1))
 
 
+HOFBRAU_FRONT = np.array([1.0, 0.0])  # the long east front towards the Itz valley (name, canopy, stair)
+
+
+def details_hofbrau(fp, sh, parts):
+    """Hofbrauhaus, Campus Design (Coburg-Hofbrauhaus.jpg): on the grey standing-seam roof rows of flat
+    skylights and the round ventilation cap of the old brewery near the north end of the ridge; on the east
+    front the name HOFBRAUHAUS COBURG between the second and third floor, a glass canopy over the entrance
+    and the outside stair that climbs along the front to it."""
+    _, glass = parts("#4d6170")
+    _, frame = parts("#b9bdc1")
+    _, brick = parts("#a4553f")
+    _, dark = parts("#3a3c40")
+    _, letters = parts("#6a5f52")
+    _, stone = parts("#cbbf9f")
+    _, rail = parts("#55585d")
+    for kind, rings in sh.surfaces:
+        r = rings[0]
+        if kind != "RoofSurface" or len(r) < 3:
+            continue
+        nrm = np.cross(r[1] - r[0], r[2] - r[0])
+        if np.linalg.norm(nrm) < 1e-6:
+            continue
+        nrm = nrm / np.linalg.norm(nrm)
+        if nrm[2] < 0:
+            nrm = -nrm
+        if nrm[2] > 0.97 or nrm[2] < 0.3:  # flat or (almost) vertical pieces
+            continue
+        u = np.array([-nrm[1], nrm[0], 0.0])
+        u /= np.linalg.norm(u)  # along the eave
+        v = np.cross(nrm, u)  # up the slope
+        o = r.mean(axis=0)
+        st = np.column_stack([(r - o) @ u, (r - o) @ v])
+        if np.ptp(st[:, 0]) < 14 or np.ptp(st[:, 1]) < 4:
+            continue
+        t0 = st[:, 1].min() + np.ptp(st[:, 1]) * 0.45
+        poly = Polygon(st)
+        x = st[:, 0].min() + 4.0
+        while x < st[:, 0].max() - 4.0:
+            if poly.contains(Polygon([(x - 1.3, t0 - 0.9), (x + 1.3, t0 - 0.9), (x + 1.3, t0 + 0.9), (x - 1.3, t0 + 0.9)])):
+                for col, hw, hh, off in ((frame, 1.3, 0.9, 0.12), (glass, 1.1, 0.72, 0.16)):
+                    c = o + u * x + v * t0 + nrm * off
+                    q = [c - u * hw - v * hh, c + u * hw - v * hh, c + u * hw + v * hh, c - u * hw + v * hh]
+                    _tri(col, tuple(q[0]), tuple(q[1]), tuple(q[2]))
+                    _tri(col, tuple(q[0]), tuple(q[2]), tuple(q[3]))
+            x += 6.5
+    # ventilation cap on the ridge of the main roof (the largest roof plane), towards its north end
+    roofs = [rg[0] for k, rg in sh.surfaces if k == "RoofSurface" and len(rg[0]) >= 3]
+    main = max(roofs, key=lambda r: np.ptp(r[:, 0]) + np.ptp(r[:, 1]), default=None)
+    if main is not None:
+        top = main[main[:, 2] > main[:, 2].max() - 0.3]
+        p = top[top[:, 1].argmax()] * 0.8 + top[top[:, 1].argmin()] * 0.2
+        x, y, z = float(p[0]), float(p[1]), float(main[:, 2].max())
+        prism(brick, ngon(x, y, 1.0, 10), z - 1.0, z + 1.6)
+        for k in range(4):  # louvred rings, wider at the bottom
+            rr = 1.45 - 0.12 * k
+            prism(dark, ngon(x, y, rr, 12), z + 1.6 + 0.55 * k, z + 1.75 + 0.55 * k)
+            prism(brick, ngon(x, y, 0.75, 10), z + 1.75 + 0.55 * k, z + 2.15 + 0.55 * k, cap=False)
+        prism(dark, ngon(x, y, 1.1, 12), z + 3.8, z + 4.0)
+        pyramid(dark, ngon(x, y, 0.5, 8), z + 4.0, 0.5)
+    # the east front: the longest run of walls facing east, at its middle the entrance
+    front = [w for w in _walls(sh) if np.dot(w["n"], HOFBRAU_FRONT) > 0.95 and w["z1"] - w["z0"] > 12.0]
+    if not front:
+        return
+    xf = max(float(w["a"][0]) for w in front)  # the outer face (inner walls of the annex face east as well)
+    front = [w for w in front if float(w["a"][0]) > xf - 1.0]
+    ys = [float(w["a"][1] + w["u"][1] * t) for w in front for t in (0.0, w["L"])]
+    y0, y1 = min(ys), max(ys)
+    g = sh.ground
+    n3 = np.array([1.0, 0.0])
+    R = np.array([0.0, 1.0])  # the reader's right on an east front is north
+    ym = (y0 + y1) / 2
+    c = np.array([xf, ym])
+    _post_letters(letters, c, R, n3, g + 11.6, 0.7, "HOFBRAUHAUS COBURG", 0.72, off=0.3)
+    # entrance at the first floor under a glass canopy on two thin rods
+    zd = g + 3.0
+    obox(frame, c + R * 1.5, R, n3, 4.2, 0.0, 2.4, zd + 2.7, zd + 2.85)
+    obox(glass, c + R * 1.5, R, n3, 4.0, 0.05, 2.3, zd + 2.86, zd + 2.9)
+    for k in (-1.8, 1.8):
+        _beam(rail, c + R * (1.5 + k), R, n3, 0.0, zd + 2.85, 0.0, zd + 4.2, 0.06, off=0.3)
+    obox(stone, c + R * 1.5, R, n3, 4.2, 0.0, 2.4, zd - 0.3, zd)  # landing
+    _face_quad(frame, c + R * 1.5, R, 1.0, zd, zd + 2.5, 0.5, n3)  # glass door in a light frame
+    _face_quad(glass, c + R * 1.5, R, 0.85, zd, zd + 2.35, 0.54, n3)
+    # the stair runs south from the landing down along the front, between low stone cheek walls
+    steps = 12
+    for k in range(steps):
+        zt = zd - (k + 1) * (zd - g) / steps
+        m = c + R * (-0.6 - 0.32 * k - 0.16)
+        obox(stone, m, R, n3, 0.32, 0.0, 2.0, g - 0.3, zt + (zd - g) / steps)
+    run = 0.32 * steps
+    for side in (0.0, 2.0):
+        a = c + R * -0.6 + n3 * side
+        b = c + R * (-0.6 - run) + n3 * side
+        _tri(stone, (*a, zd + 0.9), (*b, g + 0.9), (*b, g))
+        _tri(stone, (*a, zd + 0.9), (*b, g), (*a, g))
+
+
 DETAILS = {"ehrenburg": details_ehrenburg, "veste": details_veste,
            "rathaus": lambda fp, sh, parts: (details_rathaus(fp, sh, parts), details_rathaus_front(fp, sh, parts)), "stadthaus": details_stadthaus,
            "moriz": details_moriz, "bahnhof": details_bahnhof, "arkaden": details_arkaden,
@@ -4079,7 +4206,7 @@ DETAILS = {"ehrenburg": details_ehrenburg, "veste": details_veste,
            "reithalle": details_reithalle, "edinburgh": details_edinburgh,
            "buerglass": details_buerglass, "muenz": details_muenz, "hofapo": details_hofapo,
            "bismarck": details_bismarck, "eckardt": details_eckardt, "mausoleum": details_mausoleum,
-           "post": details_post}
+           "post": details_post, "hofbrau": details_hofbrau}
 
 
 # --------------------------------------------------------------------------- interface used by build.py
@@ -4091,7 +4218,12 @@ class Landmarks:
             if fp is None:
                 print("landmark footprint missing:", lm["key"])
                 continue
-            self.items.append({**lm, "fp": fp, "fpb": fp.buffer(2.0),
+            fpb = fp.buffer(2.0)
+            for oid in lm.get("skip", ()):  # buildings inside a campus area that keep their own look
+                sk = footprint("way", oid)
+                if sk is not None:
+                    fpb = fpb.difference(sk.buffer(1.0))
+            self.items.append({**lm, "fp": fp, "fpb": fpb,
                                "wall": hexrgb(lm["wall"]) if lm["wall"] else None,
                                "roof": hexrgb(lm["roof"]) if lm["roof"] else None,
                                "surfaces": [], "ch": None})
@@ -4174,10 +4306,11 @@ def labels(height_at, tops=None, detail_tops=None, walls=None):
     nodes, ways, rels, utm = load_osm()
     items = [(lm["label"], lm["osm"], lm.get("label_from", built(lm))) for lm in LANDMARKS if lm["label"]]
     items += [(n, o, y) for n, o, y in LABEL_ONLY]
+    campus = {lm["label"] for lm in LANDMARKS if lm.get("campus")}
     for name, osm, year in items:
         fp = footprint(*osm)
         if fp is not None:
-            lab = _label(name, fp, height_at, "landmark", tops, (detail_tops or {}).get(name))
+            lab = _label(name, fp, height_at, "landmark", tops, (detail_tops or {}).get(name), name in campus)
             if name in FRONT or name not in {n for n, _, _ in LABEL_ONLY}:  # parks: keep the heading
                 view = front_view(name, fp, osm, nodes, ways, utm)
                 if view is not None:
@@ -4244,6 +4377,8 @@ FRONT = {
     "Bismarckturm": (638640.0, 5568996.0),  # the east side with the eagle faces the town
     "Schloss Ketschendorf": (640781.0, 5567440.0),  # the south front with the loggia towards the park
     "Albertsplatz": (640003.0, 5568998.0),  # from the Ketschengasse: fountain field, Lutherschule behind, the row on the right
+    "Hofbrauhaus (Campus Design)": (639650.0, 5568672.0),  # the east front with the name and the stair, seen from the bridge
+    "Hochschule Coburg": (639120.0, 5569790.0),  # from the south, the town side of the campus
 }
 # Elevation angle (radians) for a few landmarks that look best from lower down than the map's usual 29-43 degrees
 FRONT_PITCH = {"Naturkundemuseum": 0.32,  # over the Hofgarten trees, the town up to the horizon behind
@@ -4379,20 +4514,20 @@ OPEN_T = 8.0  # squares and parks: the sign floats this far above the ground
 TOP_SLACK = 3.0  # m: roofs this close to the highest one are as good a place for the sign
 
 
-def roof_top(geom, tops, detail_top=None, near_xy=None):
+def roof_top(geom, tops, detail_top=None, near_xy=None, campus=False):
     """Where a sign stands on a landmark: (x, y, z in UTM) of its highest roof point, or None for open
     spaces (squares, parks) where buildings cover only a small part of the area. tops: per building
     centre x, y, highest roof z and its x, y; detail_top: highest point of the added details (tower
     caps, pinnacles). Roofs within TOP_SLACK of the highest count as high enough, and of those the one
     nearest to near_xy wins, so a long flat building keeps its sign in the middle while a church gets
-    it on its tower."""
+    it on its tower. campus: a large area that is built up all over (the sign on its roofs all the same)."""
     if tops is None or not len(tops):
         return None
     area = geom.buffer(3.0) if geom.geom_type != "Point" else geom.buffer(25.0)
     x0, y0, x1, y1 = area.bounds
     near = tops[(tops[:, 0] >= x0) & (tops[:, 0] <= x1) & (tops[:, 1] >= y0) & (tops[:, 1] <= y1)]
     inside = near[shapely.contains_xy(area, near[:, 0], near[:, 1])] if len(near) else near
-    if not len(inside) or geom.area > 40000:
+    if not len(inside) or (geom.area > 40000 and not campus):
         return None
     cands = [(float(r[3]), float(r[4]), float(r[2])) for r in inside]
     if detail_top is not None:
@@ -4404,7 +4539,7 @@ def roof_top(geom, tops, detail_top=None, near_xy=None):
     return min(high, key=lambda c: math.hypot(c[0] - near_xy[0], c[1] - near_xy[1]))
 
 
-def _label(name, geom, height_at, kind, tops=None, detail_top=None):
+def _label(name, geom, height_at, kind, tops=None, detail_top=None, campus=False):
     c = geom.representative_point() if geom.geom_type == "Polygon" else geom
     e, n = c.x, c.y
     ground = float(height_at(e, n))
@@ -4414,7 +4549,7 @@ def _label(name, geom, height_at, kind, tops=None, detail_top=None):
         fc = shapely.minimum_bounding_circle(geom).centroid
         lab["fit"] = [round(fc.x - OX, 1), round(-(fc.y - OY), 1), round(float(shapely.minimum_bounding_radius(geom)), 1)]
     if tops is not None:
-        top = roof_top(geom, tops, detail_top, (e, n))
+        top = roof_top(geom, tops, detail_top, (e, n), campus)
         lab["t"] = round(max(top[2] - ground, 2.0), 1) if top is not None else OPEN_T
         # The sign stands on the highest point (a church tower, a castle keep), not at "x"/"z" somewhere
         # in the footprint: at the height of a 72 m tower but above the nave it hung in the empty sky.

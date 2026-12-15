@@ -826,5 +826,47 @@
    "lead": "Albertsplatz lies between the inner and outer town walls, west of the Ketschentor. Since 1862 it has borne the name of Prince Albert, the Coburg prince who married Britain’s Queen Victoria.",
    "history": "The square used to be called ‘Before the Ketschentor’, later Czinkenwerd and Vischergasse, and was lined with barns, stables and gardens. When the town fortifications came down, it was rebuilt from 1860 to 1862, with the neo-Gothic Luther School on its west side. On the north side the row of houses at Albertsplatz 5/5a followed by 1880, its residential tower standing where the inner Ketschentor stood until 1791. In 2010/11 the town redesigned the square of about 2,250 square metres for 6.7 million euros, with trees and a field of ground-level fountains."
   }
+ },
+ "Hofbrauhaus (Campus Design)": {
+  "lead": "Das Hofbrauhaus ist die ehemalige Brauerei der Coburger Actien-Bierbrauerei und steht unter Denkmalschutz. Seit 1999 ist hier der Campus Design der Hochschule Coburg.",
+  "history": "1857 gründeten Coburger Bürger die Actien-Bierbrauerei, auch Herzog Ernst II. kaufte Aktien. Das Hauptgebäude aus hellem Sandstein entwarf Georg Rothbart, 1858 floss das erste Bier. Die Brauerei wurde 1868 und 1895 vergrößert und wuchs bis 1937 auf 22 Gebäude. Im November 1981 endete nach 123 Jahren das Brauen. Am 13. Februar 1999 brannte nach Schweißarbeiten der Dachstuhl, die Feuerwehr war über 35 Stunden im Einsatz. Das Haus wurde ausgebaut, und im Herbst 1999 zog der Fachbereich Design der Hochschule ein. Seit 2012 lernen nebenan im Neubau auch die Architektur und das Bauingenieurwesen. Daneben steht das Braumeisterhaus von 1885 aus rotem Backstein.",
+  "sources": [
+   [
+    "Wikipedia: Hofbrauhaus Coburg",
+    "https://de.wikipedia.org/wiki/Hofbrauhaus_Coburg"
+   ],
+   [
+    "Wikipedia: Liste der Baudenkmäler in Coburg/A",
+    "https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Coburg/A"
+   ],
+   [
+    "Wikipedia: Hochschule Coburg",
+    "https://de.wikipedia.org/wiki/Hochschule_Coburg"
+   ]
+  ],
+  "en": {
+   "name": "Hofbrauhaus (Campus Design)",
+   "lead": "The Hofbrauhaus is the former brewery of Coburg’s Actien-Bierbrauerei and a listed building. Since 1999 it has housed the design campus of Coburg University of Applied Sciences.",
+   "history": "Coburg citizens founded the brewery company in 1857, and Duke Ernst II also bought shares. Georg Rothbart designed the main building in light sandstone, and the first beer flowed in 1858. The brewery was enlarged in 1868 and 1895 and had grown to 22 buildings by 1937. Brewing ended in November 1981 after 123 years. On 13 February 1999 the roof frame caught fire during welding work, and the fire brigade fought it for more than 35 hours. The building was rebuilt inside, and in the autumn of 1999 the university’s design department moved in. Since 2012 architecture and civil engineering have been taught in the new building next door. Beside it stands the brewmaster’s house of 1885 in red brick."
+  }
+ },
+ "Hochschule Coburg": {
+  "lead": "Die Hochschule Coburg ist eine Hochschule für angewandte Wissenschaften mit rund 4400 Studierenden. Ihr Hauptcampus, der Campus Friedrich Streib, liegt seit 1960 am Hang unterhalb von Schloss Hohenfels.",
+  "history": "Ihre Wurzeln reichen bis 1814 zurück: Damals gründete der herzogliche Hofbaumeister Friedrich Streib eine Schule für Bauhandwerker. Daraus wurde 1852 die Herzogliche Baugewerkschule. 1960 zog die Schule in die ersten Neubauten am heutigen Campus, 1963 wurde sie zum Polytechnikum und 1971 zur Fachhochschule. Seit 2008 heißt sie Hochschule für angewandte Wissenschaften. Später kamen ein Parkdeck, das Zentrum für Mobilität und Energie und 2021 das IT- und Medienzentrum dazu. Design studiert man nicht hier, sondern im Hofbrauhaus am Campus Design.",
+  "sources": [
+   [
+    "Wikipedia: Hochschule Coburg",
+    "https://de.wikipedia.org/wiki/Hochschule_Coburg"
+   ],
+   [
+    "Hochschule Coburg: Profil",
+    "https://www.hs-coburg.de/en/coburg-university-2/profile/"
+   ]
+  ],
+  "en": {
+   "name": "Coburg University of Applied Sciences",
+   "lead": "Coburg University of Applied Sciences has about 4,400 students. Its main campus, named after Friedrich Streib, has stood on the slope below Schloss Hohenfels since 1960.",
+   "history": "Its roots go back to 1814, when the ducal court architect Friedrich Streib founded a school for building craftsmen. In 1852 it became the Ducal School of Building. In 1960 the school moved into the first new buildings on today’s campus; it became a polytechnic in 1963 and a university of applied sciences in 1971. It has had its present name since 2008. Later came a multi-storey car park, the Centre for Mobility and Energy and, in 2021, the IT and Media Centre. Design is not taught here but in the Hofbrauhaus, the design campus."
+  }
  }
 }
