@@ -2,6 +2,7 @@
   {
     "date": "2026-12-15",
     "items": [
+      { "de": "Die ehemalige Hauptpost sieht jetzt aus wie in echt: breite weiße Fenster, drei Rundbogentüren unter dem Schriftzug POST, der Turm mit der Sonnenuhr und dahinter die Packhalle mit Glasband. Beim Vorlesen klingt „Hauptpost“ jetzt deutsch.", "en": "The former main post office now looks like the real one: wide white windows, three arched doors under the word POST, the tower with its sun clock and the parcel hall with its band of glass behind.", "go": "lm:ehemalige-hauptpost" },
       { "de": "Die Karte bleibt jetzt immer über Coburg: Wer mit dem Mausrad Richtung Himmel zoomt oder weit wegschiebt, landet am Stadtrand statt im leeren Nebel.", "en": "The map now always stays over Coburg: zooming towards the sky with the mouse wheel or dragging far away stops at the edge of town instead of ending up in empty fog." }
     ]
   },

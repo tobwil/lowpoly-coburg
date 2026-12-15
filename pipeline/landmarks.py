@@ -187,10 +187,11 @@ LANDMARKS = [
     # sandstone, three-quarter columns on the corners, two-step podium, stepped top
     {"key": "bismarck", "built": 1901, "label": "Bismarckturm", "osm": ("node", 701389541, 9.0), "wall": "#cbc6b8",
      "roof": "#b9b4a6", "no_windows": True},
-    # ehemalige Hauptpost (Coburg-Hindenburgstr-6.jpg): Neue Sachlichkeit of 1929-31, white render, flush
-    # windows in bands, flat hipped roof, slim six-storey stair tower with clocks
+    # ehemalige Hauptpost (Coburg-Hindenburgstr-6.jpg, Hauptpost Coburg Hof.jpg): Neue Sachlichkeit of
+    # 1929-31, white render, wide flush windows, POST over three arched doors, stair tower with sun clocks,
+    # parcel hall with a glass band behind: all in details_post
     {"key": "post", "built": 1931, "label": "Ehemalige Hauptpost", "osm": ("way", 93465592), "wall": "#efece4", "roof": "#8c8f93",
-     "openings": {"storey": 3.6, "spacing": 2.9, "trim": "#e2ded4", "glass": "#3a4048", "off": 0.22}},
+     "no_windows": True},
     # Schloss Ketschendorf (Schloß-Ketschendorf-1.jpg, -2.jpg): neo-Gothic rebuild of 1868 for Rosine Stoltz,
     # red brick with grey sandstone trim, round corner towers raised above the roofs with corbelled
     # crenellated crowns, stepped middle gable
@@ -3823,22 +3824,249 @@ def details_mausoleum(fp, sh, parts):
     _disc(trim, m, u, n, 1.1, top + 1.6, 0.1)  # round window in the gable
 
 
+POST_FRONT = np.array([-0.789, 0.614])  # outward normal of the Hindenburgstraße front (looks west-north-west)
+POST_STOREYS = (0.9, 4.4, 7.7, 11.0, 14.3)  # window sills above the ground: ground floor and four upper floors
+
+
+def _post_normal(sh, w):
+    """Outward normal of a wall of the post complex: _walls guesses it from the shell's centre, which fails
+    in the corners of the L-shaped plan; the roof goes on (higher than the wall's middle) on the inner side."""
+    mid = w["a"] + w["u"] * w["L"] / 2
+    zm = (w["z0"] + _wall_top(w)) / 2
+    inner = [(_roof_z(sh, *(mid + w["n"] * s * 1.2)) or -1e9) > zm for s in (1, -1)]
+    return -w["n"] if inner[0] and not inner[1] else w["n"]
+
+
+def _post_window(glass, frame, c, u, n, W, z0, H, panes, off=0.2, transom=True):
+    """Window of the Neue Sachlichkeit: flush, white frame, slim mullions, a transom under the top lights."""
+    _face_quad(frame, c, u, W / 2 + 0.12, z0 - 0.12, z0 + H + 0.12, off, n)
+    _face_quad(glass, c, u, W / 2, z0, z0 + H, off + 0.1, n)
+    for k in range(1, panes):
+        x = -W / 2 + W * k / panes
+        _beam(frame, c, u, n, x, z0, x, z0 + H, 0.09, off=off + 0.2)
+    if transom:
+        _beam(frame, c, u, n, -W / 2, z0 + H * 0.72, W / 2, z0 + H * 0.72, 0.08, off=off + 0.2)
+
+
+def _post_letters(out, c, r, n, z, h, text, step, off=0.3):
+    """Block letters in a facade plane (P, O, S, T), centred at c, r pointing to the reader's right."""
+    w, b = h * 0.55, 0.15
+    strokes = {"P": [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, 0.5), (1, 0.5, 0, 0.5)],
+               "O": [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, 0), (1, 0, 0, 0)],
+               "S": [(1, 1, 0, 1), (0, 1, 0, 0.5), (0, 0.5, 1, 0.5), (1, 0.5, 1, 0), (1, 0, 0, 0)],
+               "T": [(0, 1, 1, 1), (0.5, 1, 0.5, 0)]}
+    for k, ch in enumerate(text):
+        x0 = (k - (len(text) - 1) / 2) * step - w / 2
+        for xa, za, xb, zb in strokes[ch]:
+            _beam(out, c, r, n, x0 + xa * w, z + za * h, x0 + xb * w, z + zb * h, b, off=off)
+
+
+def _post_sun(gold, face, dark, c, u, n, z, R=0.75):
+    """The tower clock: white dial with dark hands in a golden sun with twelve rays."""
+    o = np.asarray(c) + n * 0.3
+    for j in range(12):
+        a = 2 * math.pi * j / 12
+        d = np.array([math.cos(a), math.sin(a)])
+        e = np.array([-d[1], d[0]]) * 0.17
+        p0, p1, p2 = d * R * 0.95 + e, d * R * 0.95 - e, d * R * 1.75
+        _tri(gold, *[(*(o + u * q[0]), z + q[1]) for q in (p0, p1, p2)])
+    _disc(gold, c, u, n, R * 1.05, z, 0.32)
+    _disc(face, c, u, n, R * 0.85, z, 0.38)
+    _beam(dark, c, u, n, 0.0, z, 0.0, z + R * 0.7, 0.09, off=0.44)
+    _beam(dark, c, u, n, 0.0, z, R * 0.5, z - R * 0.15, 0.09, off=0.44)
+
+
 def details_post(fp, sh, parts):
-    """Ehemalige Hauptpost (Coburg-Hindenburgstr-6.jpg): the slim stair tower carries two clocks under its
-    flat roof."""
+    """Ehemalige Hauptpost (Coburg-Hindenburgstr-6.jpg, Hauptpost Coburg Hof.jpg; Robert Simm 1929-31):
+    white flush front with wide white-framed windows on five floors, pairs of narrow vents in the attic,
+    a dark sheet-metal eave, three round-arched doors under the letters POST, a granite plinth. The stair
+    tower at the north end rises above the roof with a flat cap, a flag pole and the sun clock on two sides.
+    Behind it the low parcel hall: grey render below, a glass band between dark brown metal above, the
+    loading bays under a canopy on the yard side and ridge lights on the roof."""
+    _, frame = parts("#f6f5f0")
+    _, glass = parts("#39404a")
+    _, dark = parts("#2d2e32")
+    _, plinth = parts("#a7a49c")
+    _, vent = parts("#55585e")
+    _, gold = parts("#c9a03c")
     _, face = parts("#f4f1ea")
-    _, dark = parts("#2b2c30")
-    tw = [w for w in _walls(sh) if w["z1"] > sh.top - 0.3 and w["L"] > 3.0 and _wall_top(w) > sh.top - 0.3]
-    done = []
-    for w in sorted(tw, key=lambda w: -w["L"]):
-        if any(np.dot(w["n"], d) > 0.5 for d in done) or len(done) >= 2:
+    _, grey = parts("#cdc8bd")
+    _, brown = parts("#4b3b34")
+    _, red = parts("#8a3b2e")
+    _, door = parts("#6a2c28")
+    _, light = parts("#e2ded4")
+    _, ramp = parts("#b3aea4")
+    _, zinc = parts("#a9adb1")
+    g = sh.ground
+    walls = []
+    for w in _walls(sh):
+        if w["L"] < 2.5:
             continue
-        done.append(w["n"])
-        m = w["a"] + w["u"] * w["L"] / 2
-        z = sh.top - 1.9
-        _disc(face, m, w["u"], w["n"], 1.0, z, 0.12)
-        _beam(dark, m, w["u"], w["n"], 0.0, z, 0.0, z + 0.75, 0.1, off=0.18)
-        _beam(dark, m, w["u"], w["n"], 0.0, z, 0.55, z, 0.1, off=0.18)
+        n = _post_normal(sh, w)
+        if np.dot(n, w["n"]) < 0:  # keep a, u, n right-handed after the flip
+            w = {**w, "a": w["a"] + w["u"] * w["L"], "u": -w["u"]}
+        w["n"] = n
+        w["top"] = _wall_top(w)
+        if any(_party_wall(w["a"] + w["u"] * w["L"] * f, n, gap) for f in (0.2, 0.5, 0.8) for gap in (0.6, 1.5)):
+            continue
+        walls.append(w)
+    if not walls:
+        return
+    tower_z = sh.top
+    # the front: LoD2 splits it into several slightly kinked rings; measure it as one strip along u
+    U = np.array([POST_FRONT[1], -POST_FRONT[0]])  # along the front, south to north (the reader's left)
+    front = [w for w in walls if np.dot(w["n"], POST_FRONT) > 0.95 and w["z0"] < g + 1.0 and w["top"] > g + 15.0]
+    O = min((w["a"] if np.dot(w["u"], U) > 0 else w["a"] + w["u"] * w["L"] for w in front), key=lambda p: float(p @ U))
+    segs = []
+    for w in front:
+        a, u = (w["a"], w["u"]) if np.dot(w["u"], U) > 0 else (w["a"] + w["u"] * w["L"], -w["u"])
+        segs.append((float((a - O) @ U), w["L"], a, u, w))
+    segs.sort(key=lambda s: s[0])
+
+    def at(x):
+        """point on the front x m north of its south corner, the wall's direction and normal"""
+        for t0, L, a, u, w in segs:
+            if x <= t0 + L + 0.05:
+                return a + u * (x - t0), u, w["n"]
+        t0, L, a, u, w = segs[-1]
+        return a + u * (x - t0), u, w["n"]
+
+    towers = [s for s in segs if s[4]["z1"] > tower_z - 0.5]
+    x_t = towers[0][0] if towers else segs[-1][0] + segs[-1][1]  # tower front starts here
+    x_end = segs[-1][0] + segs[-1][1]
+    caps = [r[0] for k, r in sh.surfaces if k == "RoofSurface" and r[0][:, 2].min() > tower_z - 0.3]
+    if caps:  # LoD2's tower ring also takes in a piece of the main front: the shaft starts at its cap
+        x_t = max(x_t, min(float((p - O) @ U) for p in caps[0][:, :2]))
+    top = min(s[4]["top"] for s in segs if s[0] < x_t)
+    # main front: 11 window axes, the ground floor with three arched doors under POST
+    nax = max(1, round(x_t / 3.7))
+    sp = x_t / nax
+    door_ax = round(x_t - 16.6) / sp  # the doors stand about 16 m south of the tower
+    door_ax = int(min(nax - 2, max(1, door_ax)))
+    xd = (door_ax + 0.5) * sp
+    for j in range(nax):
+        xc = (j + 0.5) * sp
+        c, u, n = at(xc)
+        for k, zs in enumerate(POST_STOREYS):
+            if k == 0 and abs(xc - xd) < sp * 1.2:
+                continue
+            _post_window(glass, frame, c, u, n, 2.7 if k == 0 else 2.4, g + zs, 2.0 if k == 0 else 1.6, 4 if k == 0 else 3)
+        for o in (-0.45, 0.45):  # attic vents
+            _face_quad(vent, c + u * o, u, 0.11, top - 1.55, top - 0.75, 0.2, n)
+    c, u, n = at(xd)
+    R = -u  # text runs to the reader's right, i.e. south
+    for k in (-1, 0, 1):
+        cc = c + R * k * 2.1
+        _arch(light, cc, u, n, 1.95, 3.45, g + 0.25, 0.18, pointed=False, k=4)
+        _arch(dark, cc, u, n, 1.55, 3.2, g + 0.3, 0.3, pointed=False, k=4)
+        _extrude(ramp, cc, u, n, [(-1.2, g - 0.2), (1.2, g - 0.2), (1.2, g + 0.3), (-1.2, g + 0.3)], 0.0, 1.2)
+    _post_letters(dark, c, R, n, g + 3.9, 0.75, "POST", 2.1)
+    # granite plinth and dark eave along the whole front
+    for t0, L, a, u, w in segs:
+        _beam(plinth, a, u, w["n"], 0.0, g - 0.1, L, g - 0.1, 1.2, off=0.16)
+        if t0 < x_t - 0.5:
+            _beam(dark, a, u, w["n"], 0.0, w["top"] - 0.05, min(L, x_t - t0), w["top"] - 0.05, 0.3, off=0.4)
+    # the tower: a column of small stair windows, the flat cap, the clocks, a flag pole
+    tw = [w for w in walls if w["z1"] > tower_z - 0.5 and w["top"] > tower_z - 6.0 and w["L"] > 3.0]
+    tfront = next((w for w in tw if np.dot(w["n"], POST_FRONT) > 0.95), None)
+    if tfront is not None:
+        xm = (x_t + x_end) / 2
+        c, u, n = at(xm)
+        _face_quad(light, c + u * 1.6, u, 0.85, g - 0.1, g + 2.6, 0.18, n)  # the tower door
+        _face_quad(dark, c + u * 1.6, u, 0.6, g, g + 2.4, 0.28, n)
+        # the sun sits on the part of the front that rises above the main roof (under the tower's cap)
+        xs = float((caps[0][:, :2].mean(axis=0) - O) @ U) if caps else xm
+        cs, us, ns = at(min(max(xs, x_t + 1.8), x_end - 1.8))
+        _post_sun(gold, face, dark, cs, us, ns, tower_z - 2.2)
+    side = max((w for w in tw if abs(np.dot(w["n"], POST_FRONT)) < 0.4), key=lambda w: w["L"], default=None)
+    if side is not None:
+        _post_sun(gold, face, dark, side["a"] + side["u"] * side["L"] / 2, side["u"], side["n"], tower_z - 2.2)
+    for kind, rings in sh.surfaces:
+        r = rings[0]
+        if kind == "RoofSurface" and len(r) >= 3 and r[:, 2].min() > tower_z - 0.3:
+            cap = Polygon(r[:, :2]).buffer(0.35, join_style=2)
+            if cap.geom_type == "Polygon":
+                prism(dark, list(cap.exterior.coords)[:-1], tower_z - 0.1, tower_z + 0.3)
+                cx, cy = cap.centroid.x, cap.centroid.y
+                prism(zinc, ngon(cx, cy, 0.07, 6), tower_z + 0.3, tower_z + 7.5)
+    # all other walls
+    done = {id(w) for w in front + tw}
+    for w in walls:
+        if id(w) in done:
+            continue
+        L, n, u, a = w["L"], w["n"], w["u"], w["a"]
+        depth = float((a + u * L / 2 - O) @ POST_FRONT)  # behind the front line (negative)
+        hall = depth < -13.0 and w["z1"] < g + 10.5
+        if hall and w["z0"] > g + 4.0:  # upper floor of the parcel hall: glass band in dark metal
+            _face_quad(brown, a + u * L / 2, u, L / 2, w["z0"] + 0.05, w["top"], 0.18, n)
+            k = max(1, round(L / 1.6))
+            _face_quad(red, a + u * L / 2, u, L / 2 - 0.3, w["z0"] + 0.9, w["top"] - 1.0, 0.28, n)
+            for j in range(k):
+                _face_quad(glass, a + u * L * (j + 0.5) / k, u, L / k / 2 - 0.1, w["z0"] + 0.98, w["top"] - 1.08, 0.36, n)
+            continue
+        if hall and w["top"] > g + 8.0:  # yard side: loading bays under a canopy, the glass band above
+            zc = g + 4.6
+            _face_quad(brown, a + u * L / 2, u, L / 2, zc, w["top"], 0.18, n)
+            _face_quad(red, a + u * L / 2, u, L / 2 - 0.3, zc + 0.9, w["top"] - 1.0, 0.28, n)
+            k = max(1, round(L / 1.6))
+            for j in range(k):
+                _face_quad(glass, a + u * L * (j + 0.5) / k, u, L / k / 2 - 0.1, zc + 0.98, w["top"] - 1.08, 0.36, n)
+            _face_quad(grey, a + u * L / 2, u, L / 2, g - 0.2, zc, 0.18, n)
+            _extrude(brown, a, u, n, [(0.0, zc - 0.1), (L, zc - 0.1), (L, zc + 0.5), (0.0, zc + 0.5)], 0.1, 2.6)
+            _extrude(ramp, a, u, n, [(0.3, g - 0.3), (L - 0.3, g - 0.3), (L - 0.3, g + 1.0), (0.3, g + 1.0)], 0.1, 2.2)
+            nb = max(1, round(L / 3.8))
+            for j in range(nb):
+                c = a + u * L * (j + 0.5) / nb
+                _face_quad(door, c, u, L / nb / 2 - 0.55, g + 1.0, zc - 0.6, 0.28, n)
+                _face_quad(glass, c, u, L / nb / 2 - 0.85, g + 2.4, zc - 0.9, 0.38, n)
+                _face_quad(light, c + u * L / nb / 2, u, 0.35, g + 1.0, zc - 0.1, 0.32, n)
+            continue
+        if hall:  # ground floor of the hall: grey render, a row of windows
+            _face_quad(grey, a + u * L / 2, u, L / 2, g - 0.2, w["top"] - 0.05, 0.16, n)
+            k = int(L // 4.2)
+            for j in range(k):
+                _post_window(glass, red, a + u * L * (j + 0.5) / k, u, n, 2.4, g + 1.7, 1.5, 3, off=0.26)
+            continue
+        if w["L"] < 3.0:
+            continue
+        rows = [z for z in POST_STOREYS if g + z > w["z0"] + 0.4 and g + z + 1.6 < w["top"] - 0.6]
+        if w["top"] < g + 12.0:  # the lower north wing: three floors
+            rows = [z for z in (1.0, 3.9, 6.6) if g + z > w["z0"] + 0.4 and g + z + 1.4 < w["top"] - 0.4]
+        k = max(1, round(L / 3.6))
+        for j in range(k):
+            c = a + u * L * (j + 0.5) / k
+            for zs in rows:
+                _post_window(glass, frame, c, u, n, 2.0, g + zs, 1.5 if w["top"] < g + 12.0 else 1.6, 3)
+            if w["top"] > g + 15.0:
+                for o in (-0.45, 0.45):
+                    _face_quad(vent, c + u * o, u, 0.11, w["top"] - 1.55, w["top"] - 0.75, 0.2, n)
+        _beam(dark, a, u, n, 0.0, w["top"] - 0.05, L, w["top"] - 0.05, 0.3, off=0.4)
+    # ridge lights on the hall roof (the saw-tooth row behind the glass band)
+    hall_roof = [r[0] for k, r in sh.surfaces if k == "RoofSurface" and abs(r[0][:, 2].mean() - (g + 9.5)) < 0.6
+                 and float((r[0][:, :2].mean(axis=0) - O) @ POST_FRONT) < -13.0]
+    for r in hall_roof:
+        poly = Polygon(r[:, :2]).buffer(-1.5)
+        if poly.is_empty or poly.geom_type != "Polygon":
+            continue
+        zr = float(r[:, 2].max())
+        # along the hall's long side (the yard front, normal like the hall's long walls)
+        ax = np.array([POST_FRONT[1], -POST_FRONT[0]])
+        cr = np.array(poly.centroid.coords[0])
+        ts = (np.array(poly.exterior.coords) - cr) @ ax
+        ns = (np.array(poly.exterior.coords) - cr) @ POST_FRONT
+        for j in range(5):
+            off = ns.min() + (ns.max() - ns.min()) * (j + 0.5) / 5
+            p0, p1 = cr + POST_FRONT * off + ax * (ts.min() + 1.0), cr + POST_FRONT * off + ax * (ts.max() - 1.0)
+            _slab(zinc, p0, p1, zr, zr + 0.2, zr, zr + 0.2, 1.0)
+            for q0, q1 in ((p0, p1),):
+                v = POST_FRONT * 1.0
+                a0, a1, b0, b1 = q0 - v, q1 - v, q0 + v, q1 + v
+                _tri(zinc, (*a0, zr + 0.2), (*a1, zr + 0.2), (*q1, zr + 1.1))
+                _tri(zinc, (*a0, zr + 0.2), (*q1, zr + 1.1), (*q0, zr + 1.1))
+                _tri(zinc, (*b1, zr + 0.2), (*b0, zr + 0.2), (*q0, zr + 1.1))
+                _tri(zinc, (*b1, zr + 0.2), (*q0, zr + 1.1), (*q1, zr + 1.1))
+                _tri(zinc, (*a0, zr + 0.2), (*q0, zr + 1.1), (*b0, zr + 0.2))
+                _tri(zinc, (*a1, zr + 0.2), (*b1, zr + 0.2), (*q1, zr + 1.1))
 
 
 DETAILS = {"ehrenburg": details_ehrenburg, "veste": details_veste,

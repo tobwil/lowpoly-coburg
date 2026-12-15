@@ -9,10 +9,10 @@ import { paperView, PAPER_URL } from './paper.js';
 const AUDIO_BASE = import.meta.env.BASE_URL;
 const speech = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
 // Spoken spelling for the browser voice (fallback without a recording), as PRONOUNCE in pipeline/tts.py:
-// Veste like "Feste", St. Moriz like "Moritz", HUK like "hook" (not spelled out), Theatre in English, Torturm as Tor-Turm, Callenberg with K, Turner (gymnasts) and Ruggaber in German.
+// Veste like "Feste", St. Moriz like "Moritz", HUK like "hook" (not spelled out), Theatre in English, Torturm as Tor-Turm, Callenberg with K, Turner (gymnasts), Ruggaber and Hauptpost in German.
 const spoken = (text, lang) => {
   text = text.replace(/\bVeste\b/g, 'Feste').replace(/\bMoriz\b/g, 'Moritz').replace(/\bRittersteich\b/g, 'Ritters-Teich');
-  return lang === 'en' ? text.replace(/\bHUK\b/g, 'Hook') : text.replace(/\bHUK\b/g, 'Huhk').replace(/\bTheatre\b/g, 'Thiäter').replace(/\bTorturm\b/g, 'Tor-Turm').replace(/\bCallenberg/g, 'Kallenberg').replace(/\bTurner\b/g, 'Turrner').replace(/\bRuggaber\b/g, 'Ruckgaber');
+  return lang === 'en' ? text.replace(/\bHUK\b/g, 'Hook') : text.replace(/\bHUK\b/g, 'Huhk').replace(/\bTheatre\b/g, 'Thiäter').replace(/\bTorturm\b/g, 'Tor-Turm').replace(/\bCallenberg/g, 'Kallenberg').replace(/\bTurner\b/g, 'Turrner').replace(/\bRuggaber\b/g, 'Ruckgaber').replace(/\bHauptpost\b/g, 'Hauptposst');
 };
 
 // a tenth of a second of silence: played on the first tap so that the browser lets the tour play
