@@ -1008,15 +1008,15 @@
   "voice": "tobias_pitch"
  },
  "lm-rosenauer-burg-de": {
-  "duration": 45.2,
-  "file": "lm-rosenauer-burg-de-cc0cf441a2.mp3",
-  "hash": "cc0cf441a2",
+  "duration": 45.1,
+  "file": "lm-rosenauer-burg-de-c9a3e5440f.mp3",
+  "hash": "c9a3e5440f",
   "voice": "tobias_pitch"
  },
  "lm-rosenauer-burg-en": {
-  "duration": 43.8,
-  "file": "lm-rosenauer-burg-en-8d0afc189a.mp3",
-  "hash": "8d0afc189a",
+  "duration": 43.2,
+  "file": "lm-rosenauer-burg-en-4f86d8c17d.mp3",
+  "hash": "4f86d8c17d",
   "voice": "tobias_pitch"
  },
  "lm-salvatorkirche-de": {
@@ -1968,15 +1968,15 @@
   "voice": "tobias_pitch"
  },
  "tuerme-k01-de": {
-  "duration": 28.7,
-  "file": "tuerme-k01-de-96b7635d4c.mp3",
-  "hash": "96b7635d4c",
+  "duration": 29.4,
+  "file": "tuerme-k01-de-c9e412fd98.mp3",
+  "hash": "c9e412fd98",
   "voice": "tobias_pitch"
  },
  "tuerme-k01-en": {
-  "duration": 31.4,
-  "file": "tuerme-k01-en-f094fa578a.mp3",
-  "hash": "f094fa578a",
+  "duration": 32.2,
+  "file": "tuerme-k01-en-64dda5bffa.mp3",
+  "hash": "64dda5bffa",
   "voice": "tobias_pitch"
  },
  "tuerme-k02-de": {
