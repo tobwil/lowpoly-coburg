@@ -6,6 +6,7 @@ Was in [MiniCoburg](https://minicoburg.de) dazugekommen ist, das Neueste zuerst.
 
 ### 15. Dezember 2026
 
+- Die ehemalige Hauptpost sieht jetzt aus wie in echt: breite weiße Fenster, drei Rundbogentüren unter dem Schriftzug POST, der Turm mit der Sonnenuhr und dahinter die Packhalle mit Glasband. Beim Vorlesen klingt „Hauptpost“ jetzt deutsch.
 - Die Karte bleibt jetzt immer über Coburg: Wer mit dem Mausrad Richtung Himmel zoomt oder weit wegschiebt, landet am Stadtrand statt im leeren Nebel.
 
 ### 14. Dezember 2026
@@ -57,6 +58,7 @@ What has been added to MiniCoburg, newest first. Also in the app under **About M
 
 ### 15 December 2026
 
+- The former main post office now looks like the real one: wide white windows, three arched doors under the word POST, the tower with its sun clock and the parcel hall with its band of glass behind.
 - The map now always stays over Coburg: zooming towards the sky with the mouse wheel or dragging far away stops at the edge of town instead of ending up in empty fog.
 
 ### 14 December 2026
