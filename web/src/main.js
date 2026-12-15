@@ -55,6 +55,7 @@ controls.minDistance = 20; // close enough for small fountains and figures
 controls.maxDistance = 9000;
 controls.maxPolarAngle = THREE.MathUtils.degToRad(82);
 controls.zoomToCursor = true;
+const START_VIEW = { p: camera.position.clone(), g: controls.target.clone() };
 
 const hemi = new THREE.HemisphereLight('#e4f0fb', '#b9aa8c', 1.35);
 scene.add(hemi);
@@ -534,6 +535,13 @@ function stepFlight(dt) {
 // any manual camera move stops the slow tour orbit
 canvas.addEventListener('pointerdown', () => { orbit(false); framedLm = null; camCtl.hand = true; });
 canvas.addEventListener('wheel', () => { orbit(false); framedLm = null; camCtl.hand = true; }, { passive: true });
+// zoom towards the mouse only where it points at the ground nearby: with the mouse on the sky or the
+// far horizon, each turn of the wheel carried the camera kilometres towards the horizon (out of the town)
+window.addEventListener('wheel', (e) => {
+  if (e.target !== canvas) return;
+  const hit = gestures.planeAt(e.clientX, e.clientY, controls.target.y);
+  controls.zoomToCursor = !!hit && hit.distanceTo(camera.position) < 3 * camera.position.distanceTo(controls.target);
+}, { capture: true, passive: true });
 
 // Safari's own pinch would zoom the whole page when it starts on the map: the map zooms instead
 for (const ev of ['gesturestart', 'gesturechange']) document.getElementById('map').addEventListener(ev, (e) => e.preventDefault(), { passive: false });
@@ -888,6 +896,41 @@ function liftOverRoofs(p) {
   const top = world.roofAt(p.x, p.z, CLEAR.room);
   if (top > p.y - CLEAR.above) p.y = top + CLEAR.above;
 }
+// The camera's target stays over the town (the area of the city chunks) and at a sensible height:
+// panning and zooming can push it to the edge but not beyond, where only fog is left to see.
+const TARGET_Y = [-60, 400]; // scene y: below the Itz valley floor to above the hills
+const _shiftIn = new THREE.Vector3();
+function cityBox() {
+  const [E0, N0, E1, N1] = meta.bounds;
+  const [OX, OY] = meta.origin;
+  return { x0: E0 - OX, x1: E1 - OX, z0: OY - N1, z1: OY - N0 };
+}
+function viewBroken() {
+  const p = camera.position, t = controls.target;
+  return ![p.x, p.y, p.z, t.x, t.y, t.z].every(Number.isFinite);
+}
+function outsideCity() {
+  if (viewBroken()) return true;
+  const b = cityBox(), t = controls.target;
+  return t.x < b.x0 || t.x > b.x1 || t.z < b.z0 || t.z > b.z1 || t.y < TARGET_Y[0] || t.y > TARGET_Y[1];
+}
+function resetView() {
+  camera.position.copy(START_VIEW.p);
+  controls.target.copy(START_VIEW.g);
+}
+function keepInCity() {
+  if (!meta) return;
+  if (viewBroken()) { resetView(); return; }
+  const b = cityBox(), t = controls.target;
+  _shiftIn.set(
+    THREE.MathUtils.clamp(t.x, b.x0, b.x1) - t.x,
+    THREE.MathUtils.clamp(t.y, TARGET_Y[0], TARGET_Y[1]) - t.y,
+    THREE.MathUtils.clamp(t.z, b.z0, b.z1) - t.z,
+  );
+  if (_shiftIn.lengthSq() === 0) return;
+  t.add(_shiftIn);
+  camera.position.add(_shiftIn);
+}
 function keepOutOfBuildings(dt) {
   if (!world) return;
   const p = camera.position, t = controls.target;
@@ -934,6 +977,7 @@ function frame() {
   else if (gestures.update(dt) && follow) stopFollow();
   applyShift(dt);
   controls.update();
+  keepInCity();
   // never inside a hill: orbiting low on a slope could put the camera below the ground
   const groundY = world ? world.heightAt(camera.position.x, camera.position.z) : null;
   if (groundY !== null && camera.position.y < groundY + 4) camera.position.y = groundY + 4;
@@ -1638,6 +1682,8 @@ async function main() {
   meta = JSON.parse(metaText);
   // the chunks are kept in the browser per data version (a new build has a new meta.json)
   setDataVersion(meta.version || fingerprint(metaText));
+  // a view saved outside the town (from before the camera was kept over it) starts at the usual view
+  if (resumed && outsideCity()) resetView();
   world = new World(scene, renderer, meta, BASE, { handheld: quality.handheld });
   historyLayer = new History(scene);
   resize();

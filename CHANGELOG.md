@@ -4,6 +4,10 @@ Was in [MiniCoburg](https://minicoburg.de) dazugekommen ist, das Neueste zuerst.
 
 <!-- Diese Datei wird aus web/src/changelog.json erzeugt (npm run changelog im Ordner web). Bitte dort ändern. -->
 
+### 15. Dezember 2026
+
+- Die Karte bleibt jetzt immer über Coburg: Wer mit dem Mausrad Richtung Himmel zoomt oder weit wegschiebt, landet am Stadtrand statt im leeren Nebel.
+
 ### 14. Dezember 2026
 
 - Neue Tour „Mauer, Tore und Türme“ rund um die Altstadt. Die Touren zu Herzögen, Königshaus und Luther führen jetzt auch zu neuen Wahrzeichen wie Zeughaus, Mausoleum und Albertsplatz.
@@ -50,6 +54,10 @@ Was in [MiniCoburg](https://minicoburg.de) dazugekommen ist, das Neueste zuerst.
 ## In English
 
 What has been added to MiniCoburg, newest first. Also in the app under **About MiniCoburg → What’s new** and at [minicoburg.de/en/whats-new/](https://minicoburg.de/en/whats-new/).
+
+### 15 December 2026
+
+- The map now always stays over Coburg: zooming towards the sky with the mouse wheel or dragging far away stops at the edge of town instead of ending up in empty fog.
 
 ### 14 December 2026
 
