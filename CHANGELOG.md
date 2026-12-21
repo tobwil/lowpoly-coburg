@@ -6,6 +6,7 @@ Was in [MiniCoburg](https://minicoburg.de) dazugekommen ist, das Neueste zuerst.
 
 ### 21. Dezember 2026
 
+- Die Busse sind raus: keine Busse mehr auf der Karte und keine Liste „Busse live“ unter Orte. Die Züge fahren weiter, mit Verspätungen in Echtzeit unter „Züge live“.
 - Beim Vorlesen heißt der Kiliansturm an der Stadtmauer jetzt richtig „Kilians Turm“ und nicht mehr „Kilian-Sturm“.
 
 ### 15. Dezember 2026
@@ -64,6 +65,7 @@ What has been added to MiniCoburg, newest first. Also in the app under **About M
 
 ### 21 December 2026
 
+- The buses are gone: no more buses on the map and no “Buses live” list under Places. The trains keep running, with live delays under “Trains live”.
 - The read-aloud now pronounces the Kiliansturm on the town wall correctly: Kilian’s tower, not “Kilian storm”.
 
 ### 15 December 2026

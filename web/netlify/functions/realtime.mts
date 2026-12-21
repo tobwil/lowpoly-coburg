@@ -1,5 +1,5 @@
 /**
- * GET /api/realtime – live delays for the Coburg buses and trains.
+ * GET /api/realtime – live delays for the Coburg trains.
  *
  * Reads the nationwide GTFS-Realtime feed of gtfs.de (DELFI e.V., CC BY 4.0), keeps only the
  * trips listed in /data/rt-ids.json (written by pipeline/transit.py) and answers with

@@ -106,8 +106,8 @@ export const ERA_TEXT = {
     src: ['lehfeldt', 'denkmal', 'liste', 'coburg', 'freistaat'],
   },
   [TODAY]: {
-    de: { title: 'Coburg heute', lead: 'Die Stadt, wie sie heute ist, mit Bussen und Zügen nach Fahrplan.', items: [] },
-    en: { title: 'Coburg today', lead: 'The town as it is today, with buses and trains running to the timetable.', items: [] },
+    de: { title: 'Coburg heute', lead: 'Die Stadt, wie sie heute ist, mit Zügen nach Fahrplan.', items: [] },
+    en: { title: 'Coburg today', lead: 'The town as it is today, with trains running to the timetable.', items: [] },
     src: [],
   },
 };

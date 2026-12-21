@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Buses and trains for Coburg from the gtfs.de free feeds (DELFI e.V., CC BY 4.0).
+"""Trains for Coburg from the gtfs.de free feeds (DELFI e.V., CC BY 4.0).
+
+Buses were part of this until December 2026 and were taken out (they came from the nv_free feed).
+Only the long-distance (fv_free) and regional (rv_free) rail feeds are read now.
 
 The free feeds have no shapes.txt, so the path between two consecutive stops is routed on the
-OSM network (rails for trains, drivable roads for buses). Vehicles are later animated by
-interpolating along these paths between the scheduled departure and arrival.
+OSM rail network. Vehicles are later animated by interpolating along these paths between the
+scheduled departure and arrival.
 
 Output: web/public/data/transit.json
-  routes  [{n: short name, t: "bus"|"rv"|"fv", a: agency}]
+  routes  [{n: short name, t: "rv"|"fv", a: agency}]
   heads   destination names
   paths   [{p: [x, z, y, ...] in dm (scene frame), v: [d0, d1, ...] visible distance ranges in m}]
   dates   service dates (YYYYMMDD, Europe/Berlin) covered, starting today
@@ -45,9 +48,8 @@ def _service_dates(n=8):
 
 
 DATES = _service_dates()
-FEEDS = {"fv_free": "fv", "rv_free": "rv", "nv_free": "bus"}
+FEEDS = {"fv_free": "fv", "rv_free": "rv"}
 SELECT_BUFFER = 5000  # m around the city: stops used for segments entering/leaving
-RAIL_TYPES = {2} | set(range(100, 118)) | {109, 400, 401, 402, 403}
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
 
@@ -142,47 +144,31 @@ def load_feed(feed, kind, poly, big):
         if len(lst) < 2 or not any(stops[s[3]][2] for s in lst):
             continue
         route = routes[trips[tid][0]]
-        rtype = int(route["route_type"])
-        mode = kind
-        if kind == "bus" and rtype in RAIL_TYPES:
-            mode = "rv"
         name = (route["route_short_name"] or route["route_long_name"] or "").strip()
         head = next((s[4] for s in lst if s[4]), "") or names.get(last_stop, "")
-        out.append({"id": tid, "mode": mode, "name": name, "agency": agencies.get(route["agency_id"], ""),
+        out.append({"id": tid, "mode": kind, "name": name, "agency": agencies.get(route["agency_id"], ""),
                     "head": head, "days": services[trips[tid][1]],
                     "stops": [(s[3], s[1], s[2], s[0], names.get(s[3], "")) for s in lst]})
     return out, stops
 
 
 # ---------------------------------------------------------------- routing on OSM
-DRIVE = {"motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link", "secondary",
-         "secondary_link", "tertiary", "tertiary_link", "unclassified", "residential", "living_street",
-         "service", "busway", "road", "pedestrian"}
-
-
-def build_graph(kind):
+def build_graph():
+    """The OSM rail network (no yards)."""
     nodes, ways, _, utm = load_osm()
     g = nx.Graph()
     for refs, tags in ways.values():
-        if kind == "rail":
-            ok = tags.get("railway") in ("rail", "light_rail") and tags.get("service") not in ("yard",)
-        else:
-            ok = tags.get("highway") in DRIVE and tags.get("access") not in ("private", "no") \
-                and tags.get("service") not in ("parking_aisle", "driveway")
-        if not ok:
+        if tags.get("railway") not in ("rail", "light_rail") or tags.get("service") in ("yard",):
             continue
         for a, b in zip(refs[:-1], refs[1:]):
             if a in utm and b in utm:
                 pa, pb = utm[a], utm[b]
-                w = ((pa[0] - pb[0]) ** 2 + (pa[1] - pb[1]) ** 2) ** 0.5
-                if kind == "bus" and tags.get("highway") in ("service", "pedestrian"):
-                    w *= 1.6  # prefer real streets over service lanes
-                g.add_edge(a, b, weight=w)
+                g.add_edge(a, b, weight=((pa[0] - pb[0]) ** 2 + (pa[1] - pb[1]) ** 2) ** 0.5)
     ids = np.array(list(g.nodes))
     xy = np.array([utm[i] for i in ids])
     edges = [(u, v, LineString([utm[u], utm[v]])) for u, v in g.edges]
     etree = shapely.STRtree([e[2] for e in edges])
-    log(f"graph {kind}: {g.number_of_nodes()} nodes, {g.number_of_edges()} edges")
+    log(f"rail graph: {g.number_of_nodes()} nodes, {g.number_of_edges()} edges")
     return g, ids, xy, cKDTree(xy), dict(utm), edges, etree
 
 
@@ -191,7 +177,7 @@ STATS = defaultdict(int)
 
 def snap(G, p, max_d=250.0):
     """Project a stop onto the nearest network edge and insert it there as a temporary node,
-    so paths start and end on the track/road instead of at the platform or kerb."""
+    so paths start and end on the track instead of at the platform."""
     g, ids, xy, tree, utm, edges, etree = G
     pt = shapely.points(p[0], p[1])
     k = int(etree.query_nearest(pt, max_distance=max_d)[0]) if len(etree.query_nearest(pt, max_distance=max_d)) else -1
@@ -258,7 +244,7 @@ def route_path(G, a, b, poly=None):
     return pts
 
 
-def finish_path(pts, poly, rail, etree=None):
+def finish_path(pts, poly, etree=None):
     """Simplify, densify, attach heights, compute inside-city distance ranges."""
     line = LineString(pts).simplify(1.5)
     if line.length < 1:
@@ -267,13 +253,13 @@ def finish_path(pts, poly, rail, etree=None):
     d = np.linspace(0, line.length, n)
     xy = np.array([line.interpolate(x).coords[0] for x in d])
     y = height_at(xy[:, 0], xy[:, 1]) - BASE_H
-    if rail and len(y) > 5:  # rails run on embankments/bridges: smooth the profile
+    if len(y) > 5:  # rails run on embankments/bridges: smooth the profile
         k = min(15, len(y) // 2 * 2 - 1)
         pad = np.pad(y, k // 2, mode="edge")
         y = np.convolve(pad, np.ones(k) / k, mode="valid")
     inside = shapely.contains_xy(poly, xy[:, 0], xy[:, 1])
     if etree is not None:
-        # only show vehicles where they really are on a road / track
+        # only show trains where they really are on a track
         pts_ = shapely.points(xy[:, 0], xy[:, 1])
         (qi, _), dd = etree.query_nearest(pts_, return_distance=True)
         near = np.zeros(len(xy), bool)
@@ -288,7 +274,7 @@ def finish_path(pts, poly, rail, etree=None):
                 k += 1
             vis += [round(float(d[s]), 1), round(float(d[k]), 1)]
         k += 1
-    p = np.column_stack([xy[:, 0] - OX, -(xy[:, 1] - OY), y + (0.4 if rail else 0.2)])
+    p = np.column_stack([xy[:, 0] - OX, -(xy[:, 1] - OY), y + 0.4])
     return {"p": np.round(p * 10).astype(int).ravel().tolist(), "v": vis}
 
 
@@ -304,7 +290,7 @@ def main():
             tr["feed"] = feed
     log(f"{len(trips)} trips in total")
 
-    graphs = {"rail": build_graph("rail"), "bus": build_graph("bus")}
+    graph = build_graph()
     path_index, paths = {}, []
     route_index, routes = {}, []
     head_index, heads = {}, []
@@ -312,7 +298,6 @@ def main():
     stop_index, stop_names, trip_stops = {}, [], []
     t = time.time()
     for tr in trips:
-        rail = tr["mode"] != "bus"
         key_r = (tr["name"], tr["mode"], tr["agency"])
         if key_r not in route_index:
             route_index[key_r] = len(routes)
@@ -333,10 +318,10 @@ def main():
                     continue
             ka = (round(a[0]), round(a[1]))
             kb = (round(b[0]), round(b[1]))
-            pk = ("rail" if rail else "bus", ka, kb)
+            pk = (ka, kb)
             if pk not in path_index:
-                pts = route_path(graphs[pk[0]], a[:2], b[:2], poly)
-                fp = finish_path(pts, poly, rail, graphs[pk[0]][6]) if pts else {"v": []}
+                pts = route_path(graph, a[:2], b[:2], poly)
+                fp = finish_path(pts, poly, graph[6]) if pts else {"v": []}
                 if not fp["v"]:
                     path_index[pk] = -1
                 else:

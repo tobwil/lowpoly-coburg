@@ -5,7 +5,7 @@
   lod2       LoD2 CityGML, 2 km tiles, Bayerische Vermessungsverw.  -> lod2/<E>_<N>.gml
   dgm1       1 m terrain GeoTIFF, 1 km tiles                        -> dgm1/<E>_<N>.tif
   osm        OSM API /map in adaptive bounding boxes                -> osm/<n>.osm
-  gtfs       gtfs.de free feeds (fv, rv, nv)                        -> gtfs/<feed>.zip
+  gtfs       gtfs.de free rail feeds (fv, rv)                       -> gtfs/<feed>.zip
 
 Usage: python3 pipeline/fetch_data.py [boundary|lod2|dgm1|osm|gtfs ...]
 """
@@ -124,7 +124,7 @@ def fetch_gtfs():
     d = os.path.join(RAW, "gtfs")
     os.makedirs(d, exist_ok=True)
     fetch_many([(f"https://download.gtfs.de/germany/{f}/latest.zip", os.path.join(d, f"{f}.zip"))
-                for f in ("fv_free", "rv_free", "nv_free")], workers=3)
+                for f in ("fv_free", "rv_free")], workers=2)
 
 
 if __name__ == "__main__":
