@@ -4,6 +4,10 @@ Was in [MiniCoburg](https://minicoburg.de) dazugekommen ist, das Neueste zuerst.
 
 <!-- Diese Datei wird aus web/src/changelog.json erzeugt (npm run changelog im Ordner web). Bitte dort ändern. -->
 
+### 21. Dezember 2026
+
+- Beim Vorlesen heißt der Kiliansturm an der Stadtmauer jetzt richtig „Kilians Turm“ und nicht mehr „Kilian-Sturm“.
+
 ### 15. Dezember 2026
 
 - Neue Wahrzeichen in Cortendorf: die ehemalige Brauerei Scheidmantel aus rotem Backstein mit dem runden Kaminturm auf der Darre und dem hohen achteckigen Schornstein, und die alte Porzellanfabrik von Julius Griesbach, heute die Kulturfabrik, ockergelb mit langen Fensterreihen.
@@ -57,6 +61,10 @@ Was in [MiniCoburg](https://minicoburg.de) dazugekommen ist, das Neueste zuerst.
 ## In English
 
 What has been added to MiniCoburg, newest first. Also in the app under **About MiniCoburg → What’s new** and at [minicoburg.de/en/whats-new/](https://minicoburg.de/en/whats-new/).
+
+### 21 December 2026
+
+- The read-aloud now pronounces the Kiliansturm on the town wall correctly: Kilian’s tower, not “Kilian storm”.
 
 ### 15 December 2026
 

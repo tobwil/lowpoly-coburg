@@ -888,15 +888,15 @@
   "voice": "tobias_pitch"
  },
  "lm-kiliansturm-de": {
-  "duration": 15.9,
-  "file": "lm-kiliansturm-de-89699b7d85.mp3",
-  "hash": "89699b7d85",
+  "duration": 15.5,
+  "file": "lm-kiliansturm-de-31216ab35d.mp3",
+  "hash": "31216ab35d",
   "voice": "tobias_pitch"
  },
  "lm-kiliansturm-en": {
-  "duration": 16.1,
-  "file": "lm-kiliansturm-en-ba5fe7e3d2.mp3",
-  "hash": "ba5fe7e3d2",
+  "duration": 15.7,
+  "file": "lm-kiliansturm-en-4b1e69c601.mp3",
+  "hash": "4b1e69c601",
   "voice": "tobias_pitch"
  },
  "lm-kongresshaus-rosengarten-de": {
@@ -1548,9 +1548,9 @@
   "voice": "tobias_pitch"
  },
  "mauer-k07-de": {
-  "duration": 29.5,
-  "file": "mauer-k07-de-f2f936d561.mp3",
-  "hash": "f2f936d561",
+  "duration": 30.6,
+  "file": "mauer-k07-de-cc0e29ede4.mp3",
+  "hash": "cc0e29ede4",
   "voice": "tobias_pitch"
  },
  "mauer-k07-en": {
@@ -1944,15 +1944,15 @@
   "voice": "tobias_pitch"
  },
  "tore-02-de": {
-  "duration": 41.3,
-  "file": "tore-02-de-d4776bbbad.mp3",
-  "hash": "d4776bbbad",
+  "duration": 42.9,
+  "file": "tore-02-de-7ff5ac3c79.mp3",
+  "hash": "7ff5ac3c79",
   "voice": "tobias_pitch"
  },
  "tore-02-en": {
-  "duration": 38.9,
-  "file": "tore-02-en-51c45762fe.mp3",
-  "hash": "51c45762fe",
+  "duration": 39.0,
+  "file": "tore-02-en-537a943a01.mp3",
+  "hash": "537a943a01",
   "voice": "tobias_pitch"
  },
  "tore-03-de": {

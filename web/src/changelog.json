@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-21",
+    "items": [
+      { "de": "Beim Vorlesen heißt der Kiliansturm an der Stadtmauer jetzt richtig „Kilians Turm“ und nicht mehr „Kilian-Sturm“.", "en": "The read-aloud now pronounces the Kiliansturm on the town wall correctly: Kilian’s tower, not “Kilian storm”.", "go": "tours" }
+    ]
+  },
+  {
     "date": "2026-12-15",
     "items": [
       { "de": "Neue Wahrzeichen in Cortendorf: die ehemalige Brauerei Scheidmantel aus rotem Backstein mit dem runden Kaminturm auf der Darre und dem hohen achteckigen Schornstein, und die alte Porzellanfabrik von Julius Griesbach, heute die Kulturfabrik, ockergelb mit langen Fensterreihen.", "en": "New landmarks in Cortendorf: the former Scheidmantel brewery in red brick, with the round chimney tower on its kiln and the tall octagonal chimney, and Julius Griesbach’s old porcelain factory, today the Kulturfabrik, ochre yellow with long rows of windows.", "go": "lm:ehemalige-brauerei-scheidmantel" },
