@@ -67,8 +67,8 @@ const FAQ = [
   { de: ['Wie sehe ich das alte Coburg oder die Stadt bei Nacht?', 'Unten auf der Karte führt „Zeitreise“ in die Jahre 1056, 1331, 1530, 1700 und 1900. Der Mond-Knopf rechts schaltet die Nacht ein, mit beleuchteten Fenstern und Wahrzeichen.'],
     en: ['How do I see old Coburg or the town at night?', '“Time travel” at the bottom of the map takes you to 1056, 1331, 1530, 1700 and 1900. The moon button on the right switches to night, with lit windows and landmarks.'] },
   { id: 'faqLive',
-    de: ['Sehe ich, wo Busse und Züge gerade fahren?', 'Ja. Unter „Orte“ zeigen „Busse live“ und „Züge live“ alle Fahrzeuge mit Ziel, nächstem Halt und Verspätung. Ein Tipp, und die Karte fliegt hin und fährt mit. Auf der Karte selbst sind Busse und Züge erst einmal aus, einschalten lassen sie sich in den Einstellungen.'],
-    en: ['Can I see where buses and trains are right now?', 'Yes. Under “Places”, “Buses live” and “Trains live” list every vehicle with its destination, next stop and delay. Tap one and the map flies there and rides along. On the map itself buses and trains are off at first; switch them on in the settings.'] },
+    de: ['Sehe ich, wo die Züge gerade fahren?', 'Ja. Unter „Orte“ zeigt „Züge live“ alle Züge mit Ziel, nächstem Halt und Verspätung. Ein Tipp, und die Karte fliegt hin und fährt mit. Auf der Karte selbst sind die Züge erst einmal aus, einschalten lassen sie sich in den Einstellungen.'],
+    en: ['Can I see where the trains are right now?', 'Yes. Under “Places”, “Trains live” lists every train with its destination, next stop and delay. Tap one and the map flies there and rides along. On the map itself the trains are off at first; switch them on in the settings.'] },
   { de: ['Finde ich auch Museen, Parkhäuser und Toiletten?', 'Ja, unter „Orte“: Museen, Parkhäuser, öffentliche Toiletten und die Tourist-Info, mit Öffnungszeiten. Dazu die Anreise mit Bahn und Bus.'],
     en: ['Can I find museums, car parks and toilets?', 'Yes, under “Places”: museums, car parks, public toilets and the tourist information, with opening hours, plus how to get here by train and bus.'] },
   { de: ['Was passiert mit meinem Standort?', 'Dein Standort wird nur auf deinem Gerät verwendet und nie übertragen. Die Besucherstatistik zählt ohne Cookies, nur was genutzt wird, nicht wer.'],
@@ -331,7 +331,7 @@ export class Welcome {
     this.el.scrollTo({ top: sec.offsetTop - 8, behavior: smooth ? 'smooth' : 'auto' });
     head.tabIndex = -1;
     head.focus({ preventScroll: true });
-    if (id !== 'wcOver') track('Startseite', { knopf: 'Überblick ' + ({ wcFilm: 'Film', wc1: 'Wahrzeichen', wc2: 'Zeitreise', wc3: 'Touren', wc4: 'Kinder', wc5: 'Nacht', wcFaq: 'Fragen', faqLive: 'Busse live' }[id] || id) });
+    if (id !== 'wcOver') track('Startseite', { knopf: 'Überblick ' + ({ wcFilm: 'Film', wc1: 'Wahrzeichen', wc2: 'Zeitreise', wc3: 'Touren', wc4: 'Kinder', wc5: 'Nacht', wcFaq: 'Fragen', faqLive: 'Züge live' }[id] || id) });
   }
 
   /** the gallery's buttons: one screenful of cards further, not past either end */

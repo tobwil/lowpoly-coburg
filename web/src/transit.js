@@ -1,14 +1,14 @@
-// Buses and trains moving along pre-routed paths according to the GTFS timetable,
+// Trains moving along pre-routed paths according to the GTFS timetable,
 // shifted by live delays from /api/realtime when that is available (Netlify deployment).
+// (Buses were taken out in December 2026; a transit.json that still has them is filtered here.)
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const MODES = {
-  bus: { cars: 1, len: 12, gap: 0, color: '#f2c12e' },
   rv: { cars: 3, len: 22, gap: 1.2, color: '#d0342c' },
   fv: { cars: 7, len: 25, gap: 1, color: '#f4f4f2' },
 };
-const MAX = { bus: 220, rv: 120, fv: 60 };
+const MAX = { rv: 120, fv: 60 };
 const SEG = 5; // path, t0, t1, seq_from, seq_to
 
 function paint(g, hex) {
@@ -23,14 +23,6 @@ function paint(g, hex) {
 }
 
 // vehicle bodies point along +z; white parts take the instance colour, dark parts stay dark
-function busGeometry() {
-  return mergeGeometries([
-    paint(new THREE.BoxGeometry(2.5, 1.2, 12).translate(0, 0.95, 0), '#ffffff'),
-    paint(new THREE.BoxGeometry(2.52, 1.0, 11.4).translate(0, 2.05, 0.1), '#20252c'),
-    paint(new THREE.BoxGeometry(2.5, 0.35, 12).translate(0, 2.72, 0), '#ffffff'),
-    paint(new THREE.BoxGeometry(2.3, 0.3, 3).translate(0, 3.0, -2), '#bfc3c7'),
-  ]);
-}
 function carGeometry(len, fv) {
   return mergeGeometries([
     paint(new THREE.BoxGeometry(2.9, 0.5, len).translate(0, 0.9, 0), '#3b3e43'),
@@ -77,12 +69,11 @@ export class Transit {
     this.trips = data.trips.map((t, i) => {
       const s = t.slice(4);
       return { r: t[0], h: t[1], id: data.ids[t[2]], mask: t[3], s, t0: s[1], t1: s[s.length - SEG + 2], e: data.ts ? data.ts[i] : null };
-    });
+    }).filter((t) => MODES[this.routes[t.r].t]);
     this.rt = null; // { t, trips: {"id|date": {c, u}} }
     this.rtCache = new Map();
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
     this.meshes = {
-      bus: new THREE.InstancedMesh(busGeometry(), mat, MAX.bus),
       rv: new THREE.InstancedMesh(carGeometry(MODES.rv.len, false), mat, MAX.rv),
       fv: new THREE.InstancedMesh(carGeometry(MODES.fv.len, true), mat, MAX.fv),
     };
@@ -106,7 +97,6 @@ export class Transit {
     this.live = false;
     this.active = [];
     this.fresh = true;
-    this.labels = new BusLabels(scene, this.routes);
   }
 
   setVisible(v) {
@@ -114,7 +104,6 @@ export class Transit {
     if (v && !this.visible) this.fresh = true;
     this.visible = v;
     for (const m of Object.values(this.meshes)) m.visible = v;
-    this.labels.group.visible = v;
   }
 
   setRealtime(rt) {
@@ -208,7 +197,7 @@ export class Transit {
   update(today, yesterday, sec, live) {
     if (!this.visible) return;
     this.live = live;
-    const counts = { bus: 0, rv: 0, fv: 0 };
+    const counts = { rv: 0, fv: 0 };
     let liveCount = 0;
     // one entry per visible vehicle (trip), for the vehicle list and for following
     const active = [];
@@ -261,7 +250,6 @@ export class Transit {
   describe(mode, info) {
     const { trip, s, loc } = info;
     const r = this.routes[trip.r];
-    const name = mode === 'bus' ? `Bus ${r.n}` : r.n;
     let delay = null;
     if (s.live) {
       // current delay: interpolate between departure and arrival shift of the current segment
@@ -278,114 +266,6 @@ export class Transit {
       if (i != null) next = this.stopNames[i] || '';
       atStop = loc.d >= this.paths[s[loc.k]].len - 0.5;
     }
-    return { name, line: r.n, head: this.data.heads[trip.h] || '', agency: r.a, live: !!s.live, delay, next, atStop };
-  }
-
-  /** line numbers over the buses nearest to the camera */
-  updateLabels(camera, viewH, skip) {
-    if (!this.visible) return;
-    this.labels.update(this.active, camera, viewH, skip);
-  }
-}
-
-// ---------------------------------------------------------------- line numbers over the buses
-const LABEL_MAX = 36; // the nearest buses only; further away they would cover the town
-const LABEL_FAR = 1600; // m
-const LABEL_PX = 18; // height on screen, CSS pixels
-
-/** A sign with the line number, in the yellow of the buses; one texture per line, shared by its sprites. */
-function lineTexture(n) {
-  const c = document.createElement('canvas');
-  const H = 48, pad = 12;
-  const g = c.getContext('2d');
-  const font = 'bold 34px ui-monospace, Menlo, Consolas, monospace';
-  g.font = font;
-  const w = Math.ceil(g.measureText(n).width) + pad * 2 + 6;
-  c.width = w;
-  c.height = H + 10; // room for the little pointer under the sign
-  g.font = font;
-  g.fillStyle = '#1d2228';
-  g.fillRect(0, 0, w, H);
-  g.beginPath();
-  g.moveTo(w / 2 - 8, H); g.lineTo(w / 2 + 8, H); g.lineTo(w / 2, H + 10); g.closePath();
-  g.fill();
-  g.fillStyle = '#f2c12e';
-  g.fillRect(3, 3, w - 6, H - 6);
-  g.fillStyle = '#1d2228';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(n, w / 2, H / 2 + 2);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return { tex, aspect: w / c.height };
-}
-
-class BusLabels {
-  constructor(scene, routes) {
-    this.routes = routes;
-    this.group = new THREE.Group();
-    this.group.name = 'busLabels';
-    scene.add(this.group);
-    this.mats = new Map(); // line -> { mat, aspect }
-    this.sprites = [];
-    this._v = new THREE.Vector3();
-  }
-
-  material(line) {
-    let m = this.mats.get(line);
-    if (!m) {
-      const { tex, aspect } = lineTexture(line);
-      // over the bus roofs and in front of houses (a bus in a narrow street still shows where it is); unlit, so readable at night
-      m = { mat: new THREE.SpriteMaterial({ map: tex, sizeAttenuation: false, depthTest: false, depthWrite: false, fog: false }), aspect };
-      this.mats.set(line, m);
-    }
-    return m;
-  }
-
-  update(active, camera, viewH, skip) {
-    const cam = camera.position;
-    const near = [];
-    for (const a of active) {
-      if (a.mode !== 'bus' || a.trip === skip) continue;
-      const d = a.pos.distanceTo(cam);
-      if (d < LABEL_FAR) near.push({ a, d });
-    }
-    near.sort((x, y) => x.d - y.d);
-    const n = Math.min(near.length, LABEL_MAX);
-    // sizeAttenuation off: scale is in clip space, so the sign keeps its size on screen
-    const sy = (LABEL_PX * 2) / Math.max(1, viewH) / camera.projectionMatrix.elements[5];
-    // signs that would overlap on screen (buses waiting together at Theaterplatz) stack upwards
-    const placed = [];
-    const W = viewH * camera.aspect;
-    for (let i = 0; i < n; i++) {
-      let sp = this.sprites[i];
-      if (!sp) {
-        sp = new THREE.Sprite();
-        sp.center.set(0.5, 0);
-        sp.renderOrder = 5;
-        this.sprites.push(sp);
-        this.group.add(sp);
-      }
-      const { a } = near[i];
-      const m = this.material(this.routes[a.trip.r].n);
-      sp.material = m.mat;
-      sp.position.copy(a.pos).setY(a.pos.y + 4.2);
-      sp.scale.set(sy * m.aspect, sy, 1);
-      this._v.copy(sp.position).project(camera);
-      const x = (this._v.x * 0.5 + 0.5) * W, y = (-this._v.y * 0.5 + 0.5) * viewH;
-      const w = LABEL_PX * m.aspect;
-      let lift = 0;
-      for (let again = true, k = 0; again && k < 12; k++) {
-        again = false;
-        for (const p of placed) {
-          if (Math.abs(p.x - x) < (p.w + w) / 2 && Math.abs(p.y - (y - lift)) < LABEL_PX) { lift = y - p.y + LABEL_PX + 1; again = true; }
-        }
-      }
-      placed.push({ x, y: y - lift, w });
-      sp.center.set(0.5, -lift / LABEL_PX);
-      sp.visible = this._v.z < 1;
-    }
-    for (let i = n; i < this.sprites.length; i++) this.sprites[i].visible = false;
+    return { name: r.n, head: this.data.heads[trip.h] || '', agency: r.a, live: !!s.live, delay, next, atStop };
   }
 }

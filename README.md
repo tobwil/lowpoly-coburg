@@ -35,7 +35,7 @@ Alles entsteht aus offenen Daten: den amtlichen 3D-Gebäuden und dem Gelände de
 - 🖨️ **Rätselkarte zum Ausdrucken**: drei Runden durch die Stadt auf Papier, von der kleinen Stadtrunde bis zum Abenteuer hinauf zur Veste, auch als Schatzsuche zum Kindergeburtstag. Das Lösungswort bringt in der App eine Urkunde ([minicoburg.de/raetselkarte](https://minicoburg.de/raetselkarte/)).
 - 🕰️ **Zeitreise**: Coburg um 1056, 1331, 1530, 1700, 1900 und heute. Neuere Häuser verschwinden, Stadtmauer, Gräben und verschwundene Tore tauchen wieder auf. 1056, im Jahr der ersten Erwähnung, stehen nur eine frühe Burg auf dem Berg und ein paar Höfe um die Kirche, ringsum Felder.
 - 🌙 **Tag und Nacht**: Sonnenstand passend zur Uhrzeit, auf Wunsch das echte Wetter. Der Mond-Knopf schaltet die Nacht ein: Dann werden Veste, Marktplatz, Schlossplatz und die Wahrzeichen warm angestrahlt.
-- 🚌 **Busse und Züge live**: Unter „Orte“ listen „Busse live“ und „Züge live“ jede Fahrt mit Ziel, nächstem Halt und Verspätung in Echtzeit. Ein Tipp, und die Karte fliegt hin und fährt mit. Auf der Karte selbst lassen sich Stadtbus, Regionalbusse und Bahn zuschalten.
+- 🚆 **Züge live**: Unter „Orte“ listet „Züge live“ jeden Zug mit Ziel, nächstem Halt und Verspätung in Echtzeit. Ein Tipp, und die Karte fliegt hin und fährt mit. Auf der Karte selbst lassen sich die Züge zuschalten.
 - 📍 **Orte für den Besuch**: Museen, Parkhäuser, Toiletten und Tourist-Info mit Öffnungszeiten, Preisen und Anreise.
 - 🔗 **Teilen und QR-Codes**: Jedes Wahrzeichen, jeder Ort und jede Tour hat einen eigenen Link mit Vorschaubild und QR-Code für Schilder und Flyer.
 - ♿ **Barrierefrei**: bedienbar mit Tastatur und Screenreader, Kontraste nach WCAG 2.1 AA, eine Liste aller Wahrzeichen als Alternative zur Karte.
@@ -64,7 +64,7 @@ Was zuletzt dazugekommen ist, steht in [CHANGELOG.md](CHANGELOG.md), in der App 
 
 ## In English
 
-**MiniCoburg** is the whole town of Coburg, Bavaria, as a low-poly 3D diorama in your browser: [minicoburg.de](https://minicoburg.de). Fly over the old town and up to the Veste fortress, tap a landmark to hear its story, follow narrated walking tours (Luther, the dukes, Coburg and the British royal family), solve riddles with Hannes the tower keeper in seven kids' tours with a badge book and certificates (plus a printable riddle map in German), and travel back in time to 1056, the year Coburg is first mentioned. Live lists show where every bus and train is right now, and the landmarks light up at night. Built entirely from open data (official LoD2 buildings and terrain, OpenStreetMap, GTFS), free, with no sign-up. Everything is available in German and English.
+**MiniCoburg** is the whole town of Coburg, Bavaria, as a low-poly 3D diorama in your browser: [minicoburg.de](https://minicoburg.de). Fly over the old town and up to the Veste fortress, tap a landmark to hear its story, follow narrated walking tours (Luther, the dukes, Coburg and the British royal family), solve riddles with Hannes the tower keeper in seven kids' tours with a badge book and certificates (plus a printable riddle map in German), and travel back in time to 1056, the year Coburg is first mentioned. A live list shows where every train is right now, and the landmarks light up at night. Built entirely from open data (official LoD2 buildings and terrain, OpenStreetMap, GTFS), free, with no sign-up. Everything is available in German and English.
 
 What’s new: [CHANGELOG.md](CHANGELOG.md#in-english) or [minicoburg.de/en/whats-new](https://minicoburg.de/en/whats-new/).
 
@@ -83,7 +83,7 @@ flowchart LR
   G["GitHub Action<br/>täglich neu bauen"] --> B
 ```
 
-- **Pipeline** (Python, `pipeline/`): lädt die Rohdaten, baut Gelände und Gebäude in zwei Detailstufen, modelliert die Wahrzeichen nach, routet Busse, Züge und Tourwege über das OSM-Netz und schreibt alles als Kacheln.
+- **Pipeline** (Python, `pipeline/`): lädt die Rohdaten, baut Gelände und Gebäude in zwei Detailstufen, modelliert die Wahrzeichen nach, routet Züge und Tourwege über das OSM-Netz und schreibt alles als Kacheln.
 - **Web-App** (`web/`): [three.js](https://threejs.org) mit eigenem Low-Poly-Look, Fenster- und Nachtlicht-Shadern, gebaut mit [Vite](https://vite.dev). Ohne UI-Framework, ohne Anmeldung.
 - **Hosting**: [Netlify](https://www.netlify.com) mit kleinen Funktionen für Echtzeit-Verspätungen und Wetter. Eine GitHub Action baut die Fahrplandaten jeden Morgen neu.
 - **Stimme**: Touren und Wahrzeichen sind mit HeyGen vertont, mit einer KI-Nachbildung von Tobias Wilhelms eigener Stimme.
@@ -100,7 +100,7 @@ pip install numpy lxml pyproj shapely mapbox-earcut tifffile imagecodecs pillow 
 cd pipeline
 python3 fetch_data.py   # lädt Stadtgrenze, LoD2, DGM1, OSM (über die OSM-API, kachelweise) und GTFS nach data/raw
 python3 terrain.py      # Geländeraster + Stadtmaske (data/work/terrain.npz)
-python3 transit.py      # Busse und Züge -> web/public/data/transit.json (~1 min)
+python3 transit.py      # Züge -> web/public/data/transit.json (~1 min)
 python3 build.py        # Kacheln, Texturen, Bäume, Wahrzeichen -> web/public/data (~1,5 min)
 ```
 
@@ -117,7 +117,7 @@ npx vite preview        # lokal ansehen
 |---|---|---|
 | LoD2-Gebäude (CityGML), DGM1-Gelände | Bayerische Vermessungsverwaltung, geodaten.bayern.de/opengeodata | CC BY 4.0 |
 | Straßen, Flächen, Gewässer, Namen, Stadtgrenze | © OpenStreetMap-Mitwirkende | ODbL |
-| Fahrplan (fv_free, rv_free, nv_free) | gtfs.de / DELFI e.V. | CC BY 4.0 |
+| Fahrplan (fv_free, rv_free) | gtfs.de / DELFI e.V. | CC BY 4.0 |
 | Wetter | Open-Meteo | CC BY 4.0 |
 | Texte zu Wahrzeichen und Touren | eigene Zusammenfassungen von Tobias Wilhelm, Quellen je Text (v. a. Wikipedia) | CC BY 4.0 |
 | Orte (Museen, Parken, …) | © OpenStreetMap-Mitwirkende, ergänzt um Angaben der offiziellen Seiten (Coburg Marketing, Wohnbau Stadt Coburg, CEB) | ODbL |

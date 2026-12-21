@@ -2,6 +2,7 @@
   {
     "date": "2026-12-21",
     "items": [
+      { "de": "Die Busse sind raus: keine Busse mehr auf der Karte und keine Liste „Busse live“ unter Orte. Die Züge fahren weiter, mit Verspätungen in Echtzeit unter „Züge live“.", "en": "The buses are gone: no more buses on the map and no “Buses live” list under Places. The trains keep running, with live delays under “Trains live”." },
       { "de": "Beim Vorlesen heißt der Kiliansturm an der Stadtmauer jetzt richtig „Kilians Turm“ und nicht mehr „Kilian-Sturm“.", "en": "The read-aloud now pronounces the Kiliansturm on the town wall correctly: Kilian’s tower, not “Kilian storm”.", "go": "tours" }
     ]
   },
