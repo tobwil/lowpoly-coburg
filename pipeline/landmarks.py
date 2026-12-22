@@ -44,16 +44,52 @@ LANDMARKS = [
      "openings": {"storey": 4.9, "spacing": 5.6, "trim": "#b5473b", "pair": True, "pediment": True,
                   "ground": True, "ground_shape": "round", "bands": "#b5473b", "gable_windows": True}},
     # Veste (Veste_Coburg_Luftbild-20240811-RM-163947.jpg): weathered grey-beige sandstone, red-brown tile
-    # roofs, slate roof on the Fürstenbau, slate onion on the round Blauer Turm (LoD2: a low dome)
+    # roofs, slate onion on the round Blauer Turm (LoD2: a low dome). The one slate roof is the Hohes Haus
+    # (Bavarian orthophoto DOP20, Commons "Veste Coburg - Hohes Haus.jpg"). The buildings round the two
+    # courtyards each get their own zone (LoD2 building under the point; "footprint_normals": the walls
+    # facing the courtyards are found from the ground outlines, not from the middle of the whole castle).
+    # Photos: Commons Category:Veste Coburg and its sub-categories (Innenhof-20240811-RM-*, Herzoginbau,
+    # Kongressbau, Steinerne Kemenate, Lutherkapelle, Gästehaus).
     {"key": "veste", "built": 1225, "label_from": 0, "label": "Veste Coburg", "osm": ("way", 28077969), "wall": "#cdb892", "roof": "#a9553b",
-     "roof_at": [((641230.0, 5569821.0), "#4f535b")],
+     "footprint_normals": True,
+     "roof_at": [((641153.7, 5569809.5), "#4f535b")],
      "caps": [{"at": (641107.0, 5569850.0), "style": "onion_plain"}, {"at": (641224.2, 5569818.5), "style": "helm"},
               {"at": (641120.5, 5569887.9), "style": "helm"}],
      # the curtain walls and towers are almost closed (Veste_Coburg photos): a few small windows high up
-     "openings": {"storey": 3.6, "spacing": 7.5, "min_top": 462.0, "max_rows": 2, "trim": "#ddd1b8"},
-     # Fürstenbau (slate roof, Renaissance wall dormers with stepped gables, regular window rows)
-     "zones": [{"at": (641230.0, 5569821.0), "r": 30.0, "zwerchhaus": True, "roof": "#4f535b",
-                "openings": {"storey": 3.6, "spacing": 3.4, "min_top": 462.0, "max_rows": 3, "trim": "#ddd1b8"}}]},
+     "openings": {"storey": 3.6, "spacing": 7.5, "min_top": 462.0, "max_rows": 2, "trim": "#ddd1b8",
+                  "skip_toward": (641185.0, 5569848.0), "skip_cos": 0.2},  # not on the courtyard side
+     "zones": [
+         # Hohes Haus: slate roof, stepped west gable, oriel turrets with slate spires on the corners,
+         # four regular window rows over a ground floor with two arched doors
+         {"at": (641153.7, 5569809.5), "bldg": True, "roof": "#4f535b",
+          "openings": {"storey": 3.3, "spacing": 3.1, "max_rows": 5, "trim": "#dbcfb5"},
+          "stepped_gables": {"trim": "#d4c8ad", "steps": 6, "min_rise": 3.0},
+          "oriel_turrets": {"mid_toward": (641153.0, 5569700.0)}},
+         # Herzoginbau (west): plain sandstone, rows of small windows, a long row of dormers
+         {"at": (641129.7, 5569869.0), "bldg": True,
+          "openings": {"storey": 3.2, "spacing": 3.4, "max_rows": 4, "trim": "#dbcfb5"}, "dormers": {"spacing": 4.2}},
+         # Carl-Eduard-Bau (north, today Kongressbau): sandstone, regular rows, round-arched portal
+         {"at": (641155.8, 5569882.9), "bldg": True,
+          "openings": {"storey": 3.4, "spacing": 3.0, "max_rows": 4, "trim": "#dbcfb5"}, "dormers": {"spacing": 4.2}},
+         # Steinerne Kemenate (between the courtyards): ochre render, sandstone corners and paired windows
+         {"at": (641199.1, 5569866.0), "bldg": True,
+          "paint": {"field": "#dcc27e", "corners": "#b8a684", "plinth": ("#b8a684", 1.0)},
+          "openings": {"storey": 3.4, "spacing": 3.6, "pair": True, "max_rows": 3, "trim": "#b9ab8d", "off": 0.1},
+          "dormers": {"spacing": 4.0}},
+         # Fürstenbau (north side of the inner courtyard): timber-framed upper storeys towards the court
+         {"at": (641226.0, 5569878.0), "r": 15.0,
+          "fachwerk": {"stone": "#cdb892", "storey": 3.0, "arcades": 0, "toward": (641226.0, 5569850.0)},
+          "openings": {"storey": 3.4, "spacing": 3.6, "max_rows": 3, "trim": "#dbcfb5",
+                       "skip_toward": (641226.0, 5569850.0), "skip_cos": 0.5}},
+         # Lutherkapelle, the gabled wing of the Fürstenbau into the inner courtyard: tall pointed windows
+         {"at": (641249.0, 5569865.0), "r": 7.0,
+          "openings": {"storey": 7.0, "spacing": 3.2, "shape": "pointed", "trim": "#d4c8ad", "max_rows": 1}},
+         # south range by the Bulgarenturm and the guest house (east): sandstone, window rows
+         {"at": (641229.7, 5569820.9), "bldg": True,
+          "openings": {"storey": 3.3, "spacing": 3.4, "max_rows": 3, "trim": "#dbcfb5"}},
+         {"at": (641261.1, 5569839.1), "bldg": True,
+          "openings": {"storey": 3.2, "spacing": 2.8, "max_rows": 4, "trim": "#dbcfb5"}, "dormers": {"spacing": 4.2}},
+     ]},
     # city gate towers: square shaft with a pointed-arch passage, (chamfered) octagonal clock storey,
     # slate "welsche Haube", open lantern, small cap and gilded ball. The LoD2 shell above the shaft is
     # replaced by a cleaner low-poly version measured from that shell (see details_gate).
@@ -373,6 +409,8 @@ class Shell:
         self.wall_pts = np.vstack(walls) if walls else np.zeros((0, 3))
         self.roof_pts = np.vstack(roofs) if roofs else np.zeros((0, 3))
         self.ground = float(self.wall_pts[:, 2].min()) if len(self.wall_pts) else 0.0
+        self.inside = None  # optional: union of the LoD2 ground outlines, for the true outward side of walls
+        self.bldgs = []  # optional: (ground outline, surfaces) per LoD2 building, for zones by building
         self.eave = float(self.roof_pts[:, 2].min()) if len(self.roof_pts) else self.ground + 10
         self.top = float(self.roof_pts[:, 2].max()) if len(self.roof_pts) else self.ground + 12
 
@@ -1312,6 +1350,7 @@ def street_point(fp, max_d=60.0):
 def _walls(sh):
     """Vertical LoD2 wall rings with their outward normal, along-direction, length and ground."""
     c = sh.wall_pts[:, :2].mean(axis=0)
+    ins = getattr(sh, "inside", None)
     out = []
     for kind, rings in sh.surfaces:
         r = rings[0]
@@ -1325,7 +1364,14 @@ def _walls(sh):
         u = (xy[j] - xy[i]) / max(np.linalg.norm(xy[j] - xy[i]), 1e-6)
         n = np.array([u[1], -u[0]])
         mid = xy.mean(axis=0)
-        if np.dot(mid - c, n) < 0:
+        side = None
+        if ins is not None:  # courtyards (Veste): the side away from the building's own ground outline
+            fwd, back = (bool(shapely.contains_xy(ins, *(mid + s * n * 0.7))) for s in (1, -1))
+            if fwd != back:
+                side = back
+        if side is None:
+            side = np.dot(mid - c, n) >= 0
+        if not side:
             n = -n
         t = (xy - xy[i]) @ u
         out.append({"a": xy[i] + u * t.min(), "u": u, "n": n, "L": float(np.ptp(t)), "z0": float(r[:, 2].min()),
@@ -1359,9 +1405,14 @@ def fachwerk(parts, sh, front_pt, cfg=None):
     a, b, uf, nf = shell_front(sh, toward=front_pt)
     zg = sh.ground
     storey = cfg.get("storey", 2.9)
+    only = cfg.get("toward")  # timber frame only on the walls that face this point (Veste: the courtyard)
     for w in _walls(sh):
         if w["L"] < 3.0:
             continue
+        if only is not None:
+            d = np.asarray(only) - (w["a"] + w["u"] * w["L"] / 2)
+            if np.dot(w["n"], d) < 0.5 * np.linalg.norm(d):
+                continue
         r = w["ring"]
         t = (r[:, :2] - w["a"]) @ w["u"]
         ends = [r[t < w["L"] * 0.1][:, 2].max(), r[t > w["L"] * 0.9][:, 2].max()]
@@ -1943,12 +1994,13 @@ def _wall_height_at(w, x):
         return None
 
 
-def _faces(w, pt):
-    """True if wall w looks at the point pt (a front that a detail generator dresses itself)."""
+def _faces(w, pt, k=0.8):
+    """True if wall w looks at the point pt (a front that a detail generator dresses itself); k: cosine of
+    the widest angle that still counts."""
     if pt is None:
         return False
     d = np.asarray(pt, dtype=np.float64) - (w["a"] + w["u"] * w["L"] / 2)
-    return float(np.dot(d, w["n"])) > 0.8 * float(np.linalg.norm(d))
+    return float(np.dot(d, w["n"])) > k * float(np.linalg.norm(d))
 
 
 def _on_wall(sh, w, face, x, ww, z, h):
@@ -2001,7 +2053,7 @@ def openings(parts, sh, cfg):
             _tri(trim, (*a, zt), (*b, zt), (*o, zt + 0.55))
 
     for w in _walls(sh):
-        if w["L"] < cfg.get("min_len", 4.0) or _faces(w, cfg.get("skip_toward")):
+        if w["L"] < cfg.get("min_len", 4.0) or _faces(w, cfg.get("skip_toward"), cfg.get("skip_cos", 0.8)):
             continue
         # wall against a neighbour: no windows (they would flicker in its wall)
         if any(_party_wall(w["a"] + w["u"] * w["L"] * f, w["n"], gap) for f in (0.2, 0.5, 0.8) for gap in (0.6, 1.5)):
@@ -2073,15 +2125,23 @@ def curtain_wall(parts, sh):
             _beam(white, w["a"], w["u"], w["n"], x, g0 + 0.3, x, top - 0.6, 0.14)
 
 
-def dormers(parts, sh, spacing=4.5):
-    """Schloss Eichhof: gabled dormers along the long eaves of the hip roof."""
+def dormers(parts, sh, spacing=4.5, own_eaves=False):
+    """Schloss Eichhof: gabled dormers along the long eaves of the hip roof. own_eaves (Veste): each wall's
+    own eaves line counts, not the lowest roof edge of the building (wings on a slope have lower roofs)."""
     _, wall = parts("wall")
     _, roof = parts("roof")
     _, glass = parts("#2c2f36")
     for w in _walls(sh):
-        if w["L"] < 8.0 or w["z1"] - sh.eave > 1.0:  # eaves walls only, not gables
+        if own_eaves:
+            if w["L"] < 8.0 or w["z1"] - _wall_top(w) > 1.0:  # not gables
+                continue
+            z = float(_wall_top(w))
+            if not len(sh.roof_pts) or sh.top - z < 3.5:  # a roof high enough above this eaves line
+                continue
+        elif w["L"] < 8.0 or w["z1"] - sh.eave > 1.0:  # eaves walls only, not gables
             continue
-        z = float(w["z1"])
+        else:
+            z = float(w["z1"])
         k = max(1, int((w["L"] - 4.0) // spacing))
         for j in range(k):
             x = 2.0 + (w["L"] - 4.0) * (j + 0.5) / k
@@ -2097,6 +2157,43 @@ def dormers(parts, sh, spacing=4.5):
             _tri(roof, (*b, zt), top_f, top_b)
             _tri(roof, (*b, zt), top_b, (*(b + back), zt))
             _tri(wall, (*a, zt), top_f, (*b, zt))
+
+
+def oriel_turrets(parts, sh, cfg):
+    """Hohes Haus of the Veste (Commons "Veste Coburg - Hohes Haus.jpg", Veste_Coburg_Luftbild-20240811):
+    small octagonal oriel turrets corbelled out at the corners of the long eaves, two storeys of stone
+    under a steep slate spire with a ball; cfg "mid_toward": also one in the middle of the eaves wall that
+    looks at this point (the south front)."""
+    _, stone = parts("wall")
+    _, slate = parts("#4f535b")
+    _, glass = parts("#2c2f36")
+    _, gold = parts("#c9a54a")
+    cfg = cfg if isinstance(cfg, dict) else {}
+    low = sh.wall_pts[sh.wall_pts[:, 2] < sh.eave + 0.5]
+    hull = shapely.MultiPoint(low[:, :2]).convex_hull
+    rect = np.array(hull.minimum_rotated_rectangle.exterior.coords)[:-1]
+    c = rect.mean(axis=0)
+    top = sh.eave
+    spots = []
+    for k in range(4):  # the corners of the main block
+        d = rect[k] - c
+        spots.append((rect[k] + d / np.linalg.norm(d) * 0.3, d / np.linalg.norm(d)))
+    if cfg.get("mid_toward") is not None:
+        k = min(range(4), key=lambda k: np.hypot(*((rect[k] + rect[(k + 1) % 4]) / 2 - cfg["mid_toward"])))
+        m = (rect[k] + rect[(k + 1) % 4]) / 2
+        d = (m - c) / np.linalg.norm(m - c)
+        spots.append((m + d * 0.9, d))
+    for p, n in spots:
+        r = 1.1
+        z0, z1 = top - 4.2, top + 1.0
+        lathe(stone, p[0], p[1], [(0.3, z0 - 1.1), (r * 0.8, z0 - 0.3), (r, z0)], 8, math.pi / 8)  # corbel
+        lathe(stone, p[0], p[1], [(r, z0), (r, z1), (r * 1.12, z1), (r * 1.12, z1 + 0.3)], 8, math.pi / 8)
+        for k in range(2):  # a small window in each storey, facing out
+            c = p + n * r * 0.93
+            u = np.array([-n[1], n[0]])
+            _face_quad(glass, c, u, 0.3, z0 + 0.6 + k * 2.3, z0 + 1.6 + k * 2.3, 0.08, n)
+        lathe(slate, p[0], p[1], [(r * 1.15, z1 + 0.3), (r * 0.5, z1 + 2.6), (0.0, z1 + 5.2)], 8, math.pi / 8)
+        lathe(gold, p[0], p[1], [(0.04, z1 + 5.1), (0.16, z1 + 5.3), (0.0, z1 + 5.5)], 6)
 
 
 def eave_balustrade(parts, sh, colour):
@@ -3210,17 +3307,28 @@ def details_hofapo(fp, sh, parts):
     _lane_windows(glass, white, sw, (24.2, 26.8, 29.4), (g + 4.8, g + 8.0), lane_top, 1.0, 1.45)
 
 
+def _zone_surfaces(sh, zn):
+    """Surfaces of one part of a larger landmark: within "r" of the point "at", or (with "bldg": True and
+    the LoD2 buildings known) all surfaces of the LoD2 building(s) whose ground outline holds the point."""
+    (zx, zy) = zn["at"]
+    if zn.get("bldg") and sh.bldgs:
+        p = Point(zx, zy)
+        return [s for g, surfs in sh.bldgs if g.buffer(0.3).contains(p) for s in surfs]
+    return [(k, rg) for k, rg in sh.surfaces if np.hypot(*(rg[0][:, :2].mean(axis=0) - (zx, zy))) < zn["r"]]
+
+
 def details_features(fp, sh, parts, lm):
     if lm.get("zwerchhaus"):
         zwerchhaus(parts, sh)
     if lm.get("classic_front"):
         classic_front(parts, sh, lm["classic_front"][0], lm["classic_front"][1])
     for zn in lm.get("zones", []):  # features for one building of a larger landmark
-        (zx, zy), zr = zn["at"], zn["r"]
-        sub = [(k, rg) for k, rg in sh.surfaces if np.hypot(*(rg[0][:, :2].mean(axis=0) - (zx, zy))) < zr]
+        sub = _zone_surfaces(sh, zn)
         if sub:
-            zp = (lambda col, win=0, _z=zn: parts(_z[col], win) if col in ("roof",) and col in _z else parts(col, win))
-            details_features(fp, Shell(sub), zp, zn)
+            zp = (lambda col, win=0, _z=zn: parts(_z[col], win) if col in ("roof", "wall") and col in _z else parts(col, win))
+            zsh = Shell(sub)
+            zsh.inside, zsh.bldgs = sh.inside, sh.bldgs
+            details_features(fp, zsh, zp, zn)
     if lm.get("tower_crown"):
         tower_crown(parts, sh, *lm["tower_crown"])
     if lm.get("eave_balustrade"):
@@ -3230,9 +3338,11 @@ def details_features(fp, sh, parts, lm):
     if lm.get("openings"):
         rest = sh
         if lm.get("zones"):  # buildings with their own zone get their own windows
-            keep = [(k, rg) for k, rg in sh.surfaces if all(
-                np.hypot(*(rg[0][:, :2].mean(axis=0) - z["at"])) >= z["r"] for z in lm["zones"] if z.get("openings"))]
+            taken = {id(rg) for z in lm["zones"] if z.get("openings") for _, rg in _zone_surfaces(sh, z)}
+            keep = [(k, rg) for k, rg in sh.surfaces if id(rg) not in taken]
             rest = Shell(keep) if keep else None
+            if rest is not None:
+                rest.inside, rest.bldgs = sh.inside, sh.bldgs
         if rest is not None:
             openings(parts, rest, lm["openings"])
     if lm.get("curtain_wall"):
@@ -3240,10 +3350,18 @@ def details_features(fp, sh, parts, lm):
     if lm.get("drum"):
         drum(parts, sh, lm["drum"])
     if lm.get("dormers"):
-        dormers(parts, sh)
+        dc = lm["dormers"]
+        if isinstance(dc, dict):
+            dormers(parts, sh, dc.get("spacing", 4.5), own_eaves=True)
+        else:
+            dormers(parts, sh)
+    if lm.get("oriel_turrets"):
+        oriel_turrets(parts, sh, lm["oriel_turrets"])
     if lm.get("fachwerk"):
         front = lm.get("front_street")
         fp_front = _nearest_street(fp, load_osm()[1], load_osm()[3], front)[0] if front else None
+        if isinstance(lm["fachwerk"], dict) and lm["fachwerk"].get("toward") is not None:
+            fp_front = tuple(lm["fachwerk"]["toward"])
         fachwerk(parts, sh, fp_front or street_point(fp), lm["fachwerk"])
     if lm.get("gable_pinnacles"):
         gable_pinnacles(parts, sh, lm["gable_pinnacles"])
@@ -3735,10 +3853,117 @@ def details_callenberg(fp, sh, parts):
         tower_haube(parts, t["poly"], t["z"], t["style"])
 
 
+VESTE_COURT_C = (641185.0, 5569848.0)  # between the two courtyards
+VESTE_WELL = (641230.0, 5569863.0)  # well house in the inner courtyard (DOP20: small hipped roof by the tree)
+VESTE_CISTERN = (641127.5, 5569842.0)  # cistern south of the Herzoginbau (de.wikipedia Veste Coburg)
+VESTE_SEQUOIA = (641219.0, 5569777.3)  # Mammutbaum by the gate, natural monument (OSM node 10601800441)
+
+
 def details_veste(fp, sh, parts):
+    """Veste Coburg: tower caps; the covered timber wall walks on the courtyard side of the curtain walls
+    (their red lean-to roofs are in LoD2, the open timber gallery under them is not); the well house in the
+    inner courtyard, the Renaissance cistern in the outer one and the giant sequoia at the gate."""
+    from terrain import height_at as mesh_at
     lm = next(x for x in LANDMARKS if x["key"] == "veste")
     for t in cap_tops(lm, sh.surfaces):
         tower_haube(parts, t["poly"], t["z"], t["style"])
+    _veste_galleries(parts, sh)
+    _veste_well(parts, *VESTE_WELL, float(mesh_at(*VESTE_WELL)))
+    _veste_cistern(parts, *VESTE_CISTERN, float(mesh_at(*VESTE_CISTERN)))
+    _sequoia(parts, *VESTE_SEQUOIA, float(mesh_at(*VESTE_SEQUOIA)))
+
+
+def _veste_galleries(parts, sh):
+    """Wall walks (Veste_Coburg_Zisterne photos, Innenhof-20240811-RM-170809): under the lean-to roof of a
+    curtain wall an open timber gallery juts out over the courtyard: posts, a rail, St. Andrew's crosses
+    and brackets down to the wall, dark shade behind. Curtain walls = long, thin LoD2 buildings."""
+    _, wood = parts("#6b4a33")
+    _, shade = parts("#3a302a")
+    for g, surfs in sh.bldgs or []:
+        if 2 * g.area / g.length > 5.0 or g.length / 2 < 15.0:  # mean width, length: thin and long only
+            continue
+        one = Shell(surfs)
+        one.inside = sh.inside
+        roofs = one.roof_pts
+        if not len(roofs):
+            continue
+        for w in _walls(one):
+            top = _wall_top(w)
+            if w["L"] < 4.0 or w["z1"] - top > 1.0 or not _faces(w, VESTE_COURT_C, 0.0):
+                continue
+            if top - w["z0"] < 4.0:
+                continue
+            # only where the lean-to roof hangs over this wall (roof points just above the eaves line)
+            near = roofs[(np.abs((roofs[:, :2] - w["a"]) @ w["n"]) < 3.5) & (roofs[:, 2] > top + 0.3)]
+            if not len(near):
+                continue
+            z1 = top - 0.1
+            z0 = z1 - 2.1
+            out = 0.7
+            o = w["a"] + w["n"] * out
+            _face_quad(shade, w["a"] + w["u"] * w["L"] / 2, w["u"], w["L"] / 2 - 0.1, z0, z1, 0.15, w["n"])
+            obox(wood, w["a"] + w["u"] * w["L"] / 2, w["u"], w["n"], w["L"] - 0.2, 0.0, out + 0.15, z0 - 0.25, z0)  # floor
+            _beam(wood, o, w["u"], w["n"], 0.1, z0 + 1.0, w["L"] - 0.1, z0 + 1.0, 0.12, off=0.12)  # rail
+            _beam(wood, o, w["u"], w["n"], 0.1, z1 - 0.1, w["L"] - 0.1, z1 - 0.1, 0.18, off=0.12)  # wall plate
+            k = max(1, int(round(w["L"] / 1.8)))
+            xs = np.linspace(0.15, w["L"] - 0.15, k + 1)
+            for j, x in enumerate(xs):
+                _beam(wood, o, w["u"], w["n"], x, z0, x, z1, 0.16, off=0.14)  # post
+                p = w["a"] + w["u"] * x
+                _limb(wood, (*(p + w["n"] * 0.1), z0 - 1.3), (*(p + w["n"] * (out + 0.1)), z0 - 0.15), 0.08, 0.08, 4)  # bracket
+                if j < k and j % 2 == 0:  # St. Andrew's cross under the rail
+                    _beam(wood, o, w["u"], w["n"], x, z0, xs[j + 1], z0 + 1.0, 0.09, off=0.13)
+                    _beam(wood, o, w["u"], w["n"], x, z0 + 1.0, xs[j + 1], z0, 0.09, off=0.13)
+
+
+def _veste_well(parts, x, y, g):
+    """Well house over the oldest well of the Veste (Commons "Brunnen (Veste Coburg).jpg"): round sandstone
+    curb, four timber posts, a hipped roof of red-brown tiles with wide eaves and a small finial."""
+    _, stone = parts("#bcab8c")
+    _, dark = parts("#232427")
+    _, wood = parts("#5a3e2b")
+    _, roof = parts("#8f4733")
+    lathe(stone, x, y, [(1.25, g - 0.5), (1.25, g + 0.8), (1.4, g + 0.8), (1.4, g + 0.95), (0.0, g + 0.95)], 10)
+    lathe(dark, x, y, [(0.95, g + 0.96), (0.0, g + 0.97)], 10)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            q = (x + sx * 1.15, y + sy * 1.15)
+            prism(wood, ngon(*q, 0.14, 4, math.pi / 4), g + 0.9, g + 2.9)
+    obox(wood, (x, y), (1.0, 0.0), (0.0, 1.0), 2.7, -1.35, 1.35, g + 2.75, g + 2.95)  # beam frame
+    sq = ngon(x, y, 2.75, 4, math.pi / 4)  # eaves 1.95 m out from the centre
+    pyramid(roof, sq, g + 2.95, 2.0)
+    prism(roof, sq, g + 2.8, g + 2.95, cap=False)
+    lathe(wood, x, y, [(0.08, g + 4.8), (0.12, g + 5.2), (0.0, g + 5.4)], 6)
+
+
+def _veste_cistern(parts, x, y, g):
+    """Cistern of the outer courtyard (Commons Coburg-Veste-Zisternenschacht-westl-Innenhof.jpg): round
+    sandstone curb, three columns with a Renaissance canopy: entablature, a curved hood and a knob."""
+    _, stone = parts("#b7aa92")
+    _, light = parts("#c9bda4")
+    _, dark = parts("#232427")
+    lathe(stone, x, y, [(1.1, g - 0.5), (1.1, g + 0.85), (1.22, g + 0.85), (1.22, g + 1.0), (0.0, g + 1.0)], 10)
+    lathe(dark, x, y, [(0.85, g + 1.01), (0.0, g + 1.02)], 10)
+    for k in range(3):
+        a = math.pi / 2 + k * 2 * math.pi / 3
+        q = (x + 1.05 * math.cos(a), y + 1.05 * math.sin(a))
+        lathe(light, *q, [(0.22, g + 0.9), (0.22, g + 1.15), (0.14, g + 1.3), (0.12, g + 2.6), (0.2, g + 2.75),
+                          (0.2, g + 2.9)], 8)
+    lathe(light, x, y, [(1.35, g + 2.9), (1.35, g + 3.25), (1.45, g + 3.25), (1.45, g + 3.4), (1.2, g + 3.4)], 12)
+    lathe(stone, x, y, [(1.2, g + 3.4), (1.0, g + 3.8), (0.55, g + 4.15), (0.2, g + 4.3), (0.0, g + 4.32)], 12)
+    lathe(light, x, y, [(0.12, g + 4.3), (0.22, g + 4.5), (0.12, g + 4.7), (0.0, g + 4.75)], 8)
+
+
+def _sequoia(parts, x, y, g):
+    """The giant sequoia by the Veste gate (Commons "Mammutbaum - Veste Coburg.jpg"): a slim, dense dark
+    green cone some 30 m tall on a red-brown trunk, its crown reaching low down."""
+    _, bark = parts("#7a4a32")
+    _, dark = parts("#2f4a2b")
+    _, mid = parts("#3b5a33")
+    lathe(bark, x, y, [(1.0, g - 0.5), (0.8, g + 3.0), (0.45, g + 26.0), (0.0, g + 30.0)], 7)
+    for k, (r, z0, h, col) in enumerate(((4.6, 3.0, 10.0, dark), (4.0, 9.0, 9.5, mid), (3.2, 15.0, 8.5, dark),
+                                         (2.3, 21.0, 7.5, mid), (1.3, 26.0, 6.5, dark))):
+        lathe(col, x, y, [(r * 0.55, g + z0), (r, g + z0 + 1.2), (0.0, g + z0 + h)], 7, k * 0.45)
 
 
 # --------------------------------------------------------------------------- towers and buildings from the
@@ -4303,8 +4528,15 @@ class Landmarks:
         p = Point(e, n)
         return any(it.get("portico") and it["fp"].buffer(6.0).contains(p) for it in self.items)
 
-    def collect(self, it, surfaces, ch):
+    def collect(self, it, surfaces, ch, ground=None):
         it["surfaces"] += surfaces
+        if ground:
+            try:
+                g = Polygon(max(ground, key=len)[:, :2]).buffer(0)
+            except Exception:
+                g = None
+            if g is not None and not g.is_empty:
+                it.setdefault("bldgs", []).append((g, surfaces))
         if it["ch"] is None:
             it["ch"] = ch
 
@@ -4329,6 +4561,10 @@ class Landmarks:
             if not it["surfaces"]:
                 continue
             sh = Shell(it["surfaces"])
+            if it.get("footprint_normals") and it.get("bldgs"):
+                sh.inside = shapely.union_all([g for g, _ in it["bldgs"]])
+                shapely.prepare(sh.inside)
+                sh.bldgs = it["bldgs"]
             buckets = {}
 
             def parts(colour, win=0, it=it):

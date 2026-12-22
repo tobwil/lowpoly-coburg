@@ -425,7 +425,7 @@ def load_buildings(poly):
                 if override:  # landmarks keep their full shape from afar (Veste, Moriz, ...), no block
                     lod1.add(ch, verts[tris.ravel()], idx, year)
             if override:
-                lm.collect(override, surfaces, ch)
+                lm.collect(override, surfaces, ch, ground)
             elif old_town and rtype != "1000":
                 for tv, pi in old.details(bid, surfaces, zroof_max, PAL(wall_c, 0), roof_i, glass_i, chimney_i, newell):
                     lod0.add(ch, tv, pi, year)
@@ -690,6 +690,45 @@ BASE = "#a9c47c"
 WATER = "#4b93c9"
 
 
+# Veste: the two inner courtyards are cobbled round their lawns (Bavarian orthophoto DOP20, Commons
+# "Veste Coburg Innenhof-20240811-RM-*.jpg"); OSM maps the lanes (surface=sett) and some lawns, the rest is
+# traced from the orthophoto. Their trees stand where the orthophoto shows the crowns (none in OSM).
+VESTE_COURT = [(641116.6, 5569866.0), (641126.4, 5569880.0), (641143.2, 5569871.6), (641188.0, 5569870.2),
+               (641216.0, 5569867.4), (641252.4, 5569868.2), (641269.2, 5569868.8), (641274.8, 5569857.6),
+               (641272.0, 5569840.8), (641255.2, 5569832.4), (641238.4, 5569822.6), (641216.0, 5569814.2),
+               (641199.2, 5569810.0), (641176.8, 5569818.4), (641140.4, 5569821.2), (641120.8, 5569826.8),
+               (641112.4, 5569840.8)]
+VESTE_LAWNS = [  # inner courtyard: the round lawn with the well and two trees, the lawn in the north-east corner
+    [(641222, 5569862), (641230, 5569866), (641238, 5569864), (641244, 5569858), (641246, 5569850), (641243, 5569842),
+     (641236, 5569837), (641228, 5569836), (641222, 5569838)],
+    [(641250, 5569868), (641262, 5569868), (641265, 5569855), (641258, 5569840), (641250, 5569845)]]
+VESTE_TREES = [(641157, 5569857, -1.9), (641135, 5569856, -1.3), (641143, 5569869, -1.3), (641133, 5569835, -1.2),
+               (641163, 5569833, -1.6), (641176, 5569858, -0.9), (641231, 5569855, -1.2), (641236, 5569845, -1.5)]
+VESTE_POLY = Polygon(VESTE_COURT)
+SETT = ("sett", "cobblestone", "unhewn_cobblestone", "paving_stones")
+
+
+def cobbled(hw, c, tags):
+    """Cobbles: lanes in the old town, and the paved lanes of the Veste (OSM surface=sett)."""
+    if altstadt.cobbled_way(hw, c):
+        return True
+    return tags.get("surface") in SETT and VESTE_POLY.buffer(25.0).contains(shapely.Point(np.asarray(c).mean(axis=0)))
+
+
+def paving_chunk(tex, big, e0, n0):
+    """Old town and Veste chunks: cobbles as a stone pattern (on pixels that are mostly cobbles)."""
+    box = utm_box(e0, n0, e0 + CHUNK, n0 + CHUNK)
+    if not (altstadt.POLY.intersects(box) or VESTE_POLY.intersects(box)):
+        return tex
+    key = np.array(altstadt.hexrgb(altstadt.COBBLE), dtype=np.uint8)
+    cov = Image.fromarray((np.all(np.asarray(big) == key, axis=2) * 255).astype(np.uint8))
+    cov = np.asarray(cov.resize((TEX_PX, TEX_PX), Image.Resampling.BOX)) >= 128
+    a = np.asarray(tex).copy()
+    a[cov] = key
+    tex = altstadt.paving(Image.fromarray(a))
+    return altstadt.markt_paving(tex, big, e0, n0, CHUNK)
+
+
 MARKT_TREES = []  # OSM trees on the Marktplatz and Albertsplatz (UTM, scale), filled by ground_features()
 SQUARE_TREE = {"Markt": 0.5, "Albertsplatz": 0.8}  # tree size per square (crowns in the aerial image)
 
@@ -723,6 +762,8 @@ def ground_features():
                 if outers:
                     areas.append((layer, colr, outers, inners, tags))
                 break
+    areas.append((2.5, altstadt.COBBLE, [np.array(VESTE_COURT)], [], {}))  # under the lawns
+    areas += [(3, "#89c160", [np.array(r, dtype=float)], [], {}) for r in VESTE_LAWNS]
     areas.sort(key=lambda a: a[0])
     squares = {}
     for layer, colr, outers, inners, tags in areas:
@@ -790,7 +831,7 @@ def ground_features():
         if hw not in SIDEWALK_ROADS or tags.get("bridge") == "yes":
             continue
         c = way_coords(utm, refs)
-        if c is None or len(c) < 2 or altstadt.cobbled_way(hw, c):
+        if c is None or len(c) < 2 or cobbled(hw, c, tags):
             continue
         sw = tags.get("sidewalk") or tags.get("sidewalk:both")
         left, right = tags.get("sidewalk:left"), tags.get("sidewalk:right")
@@ -826,7 +867,7 @@ def ground_features():
         if c is None:
             continue
         colr = ROAD_C.get(hw, ASPHALT_SIDE.get(hw, ASPHALT))
-        if altstadt.cobbled_way(hw, c):
+        if cobbled(hw, c, tags):
             colr = altstadt.COBBLE
 
         def fn(d, dm, tf, scale, c=c, w=w, colr=colr):
@@ -854,6 +895,7 @@ def ground_features():
         sc = -SQUARE_TREE.get(name, 0.5)  # negative: always leafy
         MARKT_TREES.extend((*utm[nid], sc) for nid, (lon, lat, tags) in nodes.items()
                            if tags.get("natural") == "tree" and nid in utm and mp.contains(shapely.Point(utm[nid])))
+    MARKT_TREES.extend(VESTE_TREES)
     # building footprints: flat shapes on the ground (seen in the surroundings, where there are
     # no 3D buildings) and holes in the tree mask
     for refs, tags in ways.values():
@@ -865,6 +907,11 @@ def ground_features():
                     if dm is not None:
                         dm.polygon(tf(c), fill=0)
                 add([c], fn)
+    # no scattered trees in the Veste courtyards: theirs are placed (VESTE_TREES)
+    def fn(d, dm, tf, scale):
+        if dm is not None:
+            dm.polygon(tf(VESTE_COURT), fill=0)
+    add([np.array(VESTE_COURT)], fn)
     log(f"  {len(feats)} ground features")
     return feats
 
@@ -1020,15 +1067,7 @@ def main():
         tmask = ImageChops.darker(tmask, keep_img.filter(ImageFilter.MinFilter(5)))
         big, _ = render_ground(feats, ftree, e0, n0, (CHUNK, CHUNK), TEX_PX * TEX_SS, False)
         tex = big.resize((TEX_PX, TEX_PX), Image.Resampling.BOX)
-        if altstadt.POLY.intersects(utm_box(e0, n0, e0 + CHUNK, n0 + CHUNK)):
-            # old town chunks: cobbles as a stone pattern (on pixels that are mostly cobbles)
-            key = np.array(altstadt.hexrgb(altstadt.COBBLE), dtype=np.uint8)
-            cov = Image.fromarray((np.all(np.asarray(big) == key, axis=2) * 255).astype(np.uint8))
-            cov = np.asarray(cov.resize((TEX_PX, TEX_PX), Image.Resampling.BOX)) >= 128
-            a = np.asarray(tex).copy()
-            a[cov] = key
-            tex = altstadt.paving(Image.fromarray(a))
-            tex = altstadt.markt_paving(tex, big, e0, n0, CHUNK)
+        tex = paving_chunk(tex, big, e0, n0)
         tex = tex.quantize(colors=96, method=Image.Quantize.MEDIANCUT)
         tex.save(os.path.join(OUT, "chunks", f"g_{i}_{j}.png"), optimize=True)  # palette PNG: a third of the size
         trees = scatter_trees(tmask, e0, n0, inside_cell, rng)

@@ -4,6 +4,10 @@ Was in [MiniCoburg](https://minicoburg.de) dazugekommen ist, das Neueste zuerst.
 
 <!-- Diese Datei wird aus web/src/changelog.json erzeugt (npm run changelog im Ordner web). Bitte dort ändern. -->
 
+### 22. Dezember 2026
+
+- Die Innenhöfe der Veste sind jetzt viel genauer: Kopfsteinpflaster statt grauer Bänder, Rasen und große Bäume wie im Luftbild, Fenster und Gauben an allen Hofseiten, das Fachwerk des Fürstenbaus, die Spitzbogenfenster der Lutherkapelle, die ockerfarbene Steinerne Kemenate, die Zisterne mit Säulen-Baldachin, das Brunnenhaus und die hölzernen Wehrgänge unter den Mauerdächern. Das Schieferdach mit Treppengiebel und Ecktürmchen sitzt jetzt richtig auf dem Hohen Haus, und am Eingang steht der Mammutbaum.
+
 ### 21. Dezember 2026
 
 - Die Busse sind raus: keine Busse mehr auf der Karte und keine Liste „Busse live“ unter Orte. Die Züge fahren weiter, mit Verspätungen in Echtzeit unter „Züge live“.
@@ -62,6 +66,10 @@ Was in [MiniCoburg](https://minicoburg.de) dazugekommen ist, das Neueste zuerst.
 ## In English
 
 What has been added to MiniCoburg, newest first. Also in the app under **About MiniCoburg → What’s new** and at [minicoburg.de/en/whats-new/](https://minicoburg.de/en/whats-new/).
+
+### 22 December 2026
+
+- The courtyards of the Veste are much more detailed now: cobbles instead of grey bands, lawns and big trees as in the aerial photo, windows and dormers on every courtyard side, the timber framing of the Fürstenbau, the pointed windows of the Luther chapel, the ochre Steinerne Kemenate, the cistern under its canopy on columns, the well house and the wooden wall walks under the roofs of the curtain walls. The slate roof with its stepped gable and corner turrets now sits on the right building, the Hohes Haus, and the giant sequoia stands by the gate.
 
 ### 21 December 2026
 
