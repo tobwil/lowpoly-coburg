@@ -53,12 +53,14 @@ export function makeBuildingMaterial() {
           // building's ground, z style, w wall length; vEave = eaves line of this wall above the ground.
           // Axes are spread evenly over each wall with solid corners, rows stop under the eaves, a gable gets
           // at most one attic window in the middle.
-          // 1 houses, 2-5 old town (3/5 shop windows below, 4/5 visible half-timbering), 6 large buildings, 7 towers
+          // 1 houses, 2-5 old town (3/5 shop windows below, 4/5 visible half-timbering), 6 large buildings, 7 towers,
+          // 8 offices with ribbon windows (one glass band per storey, thin mullions)
           float st = floor(vWin.z + 0.5);
           float L = vWin.w, u = vWin.x, v = vWin.y;
           float old = step(1.5, st) * step(st, 5.5);
           float big = step(5.5, st) * step(st, 6.5);
-          float tower = step(6.5, st);
+          float tower = step(6.5, st) * step(st, 7.5);
+          float ribbon = step(7.5, st);
           float shop = old * mod(st, 2.0);
           float fw = old * step(3.5, st);
           float fade = 1.0 - smoothstep(300.0, 850.0, length(vViewPosition));
@@ -100,6 +102,17 @@ export function makeBuildingMaterial() {
                             step(abs(du), P * 0.43) * step(0.35, v) * step(v, 2.9) * step(2.0, L), shop);
           lower *= step(3.3, vEave);
           float w = max(mix(upper, lower, gf), attic);
+          if (ribbon > 0.5) {
+            // storeys of 3.6 m, glass from 0.9 m to 2.8 m over the whole wall but 0.4 m at the corners
+            F = 3.6;
+            fv = mod(v, F);
+            row = floor(v / F);
+            float band = step(0.9, fv) * step(fv, 2.8) * step(0.4, u) * step(u, L - 0.4) * step(2.0, L)
+                       * step(v - fv + 2.8, vEave - 0.3);
+            float mull = step(0.69, abs(mod(u, 1.5) - 0.75));  // 0.12 m frame every 1.5 m
+            w = band * (1.0 - mull);
+            k = floor(u / 4.5);
+          }
           // plinth, and the band above shop windows (old town)
           diffuseColor.rgb *= 1.0 - 0.18 * old * (1.0 - step(0.55, v)) * fade;
           diffuseColor.rgb *= 1.0 - 0.25 * shop * step(3.0, v) * (1.0 - step(3.4, v)) * fade;
@@ -131,7 +144,7 @@ export function makeBuildingMaterial() {
     sh.uniforms.uNight = { value: 0 };
     mat.userData.shader = sh;
   };
-  mat.customProgramCacheKey = () => 'building-win-v5';
+  mat.customProgramCacheKey = () => 'building-win-v6';
   return mat;
 }
 
