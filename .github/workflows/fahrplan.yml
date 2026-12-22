@@ -1,0 +1,140 @@
+name: Zugfahrplan auffrischen
+
+# The map's train timetable (transit.json) covers two weeks, and gtfs.de gives the trips new ids with each timetable
+# edition (the live delays of /api/realtime are matched by these ids). So this workflow builds only the timetable
+# again and puts transit.json and rt-ids.json on the branch "fahrplan" (one commit, replaced each time). The site reads
+# it from there through /api/fahrplan (web/netlify/functions/fahrplan.mts), without a new build or deploy of the map.
+# Deploys of the site itself stay manual.
+#
+# It looks once a day (a few seconds) but only builds when it is due: once a week, or earlier when gtfs.de has
+# published a new timetable edition (new trip ids). A push to main that changes the timetable code builds right away.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - pipeline/transit.py
+      - .github/workflows/fahrplan.yml
+
+# write access only to push the branch "fahrplan"
+permissions:
+  contents: write
+
+concurrency:
+  group: fahrplan
+  cancel-in-progress: false
+
+jobs:
+  fahrplan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Europe/Berlin
+    steps:
+      - name: Nötig? (neuer Stand bei gtfs.de oder älter als eine Woche)
+        id: due
+        run: |
+          stamp() { curl -sfIL "https://download.gtfs.de/germany/$1/latest.zip" | tr -d '\r' | grep -i '^last-modified:' | tail -1 | cut -d' ' -f2-; }
+          now="fv_free: $(stamp fv_free) | rv_free: $(stamp rv_free)"
+          echo "stand=$now" >> "$GITHUB_OUTPUT"
+          old=$(curl -sf "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/fahrplan/stand.txt" || true)
+          built=$(sed -n 's/^built: //p' <<< "$old")
+          age=$(( ( $(date +%s) - ${built:-0} ) / 86400 ))
+          echo "gtfs.de: $now / zuletzt: $(head -1 <<< "$old") / Alter: $age Tage"
+          # a missing stamp (gtfs.de not answering) does not count as a new edition
+          new=false; [[ "$now" != *": |"* && "$now" != *": " && "$(head -1 <<< "$old")" != "$now" ]] && new=true
+          if [ "$GITHUB_EVENT_NAME" != schedule ] || [ "$age" -ge 7 ] || [ "$new" = true ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Fahrplan ist aktuell, nichts zu tun."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.due.outputs.run == 'true'
+        with:
+          persist-credentials: false
+
+      - name: Woche bestimmen (Cache-Schlüssel für Geodaten)
+        if: steps.due.outputs.run == 'true'
+        id: week
+        run: echo "week=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      # rail paths get their heights from the terrain (with LoD2), so the geodata are needed; they stay a week in the cache
+      - uses: actions/cache@v4
+        if: steps.due.outputs.run == 'true'
+        with:
+          path: |
+            data/raw/coburg_boundary.osm
+            data/raw/lod2
+            data/raw/dgm1
+            data/raw/osm
+          key: geodata-${{ steps.week.outputs.week }}
+          restore-keys: geodata-
+
+      - uses: actions/setup-python@v5
+        if: steps.due.outputs.run == 'true'
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - if: steps.due.outputs.run == 'true'
+        run: pip install -r pipeline/requirements.txt
+
+      - name: Rohdaten laden (Fahrplan immer frisch)
+        if: steps.due.outputs.run == 'true'
+        working-directory: pipeline
+        run: |
+          rm -rf ../data/raw/gtfs ../data/work/terrain.npz
+          python fetch_data.py boundary lod2 dgm1 gtfs
+          # OSM only when the cache is empty (spares the OSM API)
+          if [ -z "$(ls -A ../data/raw/osm 2>/dev/null)" ]; then python fetch_data.py osm; fi
+
+      - name: Fahrplan bauen
+        if: steps.due.outputs.run == 'true'
+        working-directory: pipeline
+        run: |
+          python terrain.py
+          python transit.py
+
+      - name: Prüfen
+        if: steps.due.outputs.run == 'true'
+        run: |
+          python - <<'PY'
+          import json, datetime, zoneinfo
+          d = json.load(open("web/public/data/transit.json"))
+          ids = json.load(open("web/public/data/rt-ids.json"))
+          today = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Berlin")).strftime("%Y%m%d")
+          print(f"{len(d['trips'])} trips, {len(d['paths'])} paths, dates {d['dates'][0]}-{d['dates'][-1]}")
+          # never replace a working timetable with a broken one
+          assert d["dates"][0] == today, "timetable does not start today"
+          assert len(d["dates"]) >= 14, "timetable shorter than two weeks"
+          assert len(d["trips"]) >= 100 and len(d["paths"]) >= 10, "too few trips or paths"
+          assert len(ids) == len(d["trips"]), "rt-ids.json does not match transit.json"
+          PY
+
+      - name: Auf den Branch „fahrplan“ legen
+        if: steps.due.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAND: ${{ steps.due.outputs.stand }}
+        run: |
+          out=$(mktemp -d)
+          cp web/public/data/transit.json web/public/data/rt-ids.json "$out/"
+          # first line: the gtfs.de editions this was built from (compared by the daily check above)
+          printf '%s\nbuilt: %s\n' "$STAND" "$(date +%s)" > "$out/stand.txt"
+          cat > "$out/README.md" <<'MD'
+          # Zugfahrplan für MiniCoburg
+
+          Automatisch erzeugt von `.github/workflows/fahrplan.yml` (Branch `main`): einmal pro Woche neu, früher, wenn gtfs.de einen neuen Fahrplanstand hat.
+          Die Seite liest ihn über `/api/fahrplan`. Bitte nicht von Hand ändern: jeder Lauf ersetzt diesen Branch.
+
+          Fahrplan: gtfs.de / DELFI e.V. (CC BY 4.0)
+          MD
+          cd "$out"
+          git init -q -b fahrplan
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Fahrplan $(date '+%F %H:%M') (aus ${GITHUB_SHA::7})"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" fahrplan

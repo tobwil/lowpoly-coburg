@@ -2,7 +2,8 @@
  * GET /api/realtime – live delays for the Coburg trains.
  *
  * Reads the nationwide GTFS-Realtime feed of gtfs.de (DELFI e.V., CC BY 4.0), keeps only the
- * trips listed in /data/rt-ids.json (written by pipeline/transit.py) and answers with
+ * trips listed in rt-ids.json (written by pipeline/transit.py: the one deployed in /data/ and the one the workflow
+ * fahrplan.yml refreshes on the branch "fahrplan", see /api/fahrplan) and answers with
  *   { t: feed timestamp, n: trips matched, trips: { "<trip_id>|<YYYYMMDD>": { c?: 1, u: [[seq, arr, dep, skipped], ...] } } }
  * where arr/dep are delays in seconds (null if unknown). The CDN keeps the answer for a minute,
  * so the 20+ MB feed is fetched at most about once a minute no matter how many people watch. A query string is refused
@@ -25,11 +26,25 @@ const plainAddress = (url: URL) =>
 
 let idCache: { ids: Set<string>; at: number } | null = null;
 
+const BRANCH_IDS = 'https://raw.githubusercontent.com/tobwil/lowpoly-coburg/fahrplan/rt-ids.json';
+
+async function idList(url: string | URL): Promise<string[]> {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    if (!res.ok) return [];
+    const ids = await res.json();
+    return Array.isArray(ids) ? ids : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Trip ids of both timetables (the map shows the newer one; the older one does no harm here). */
 async function tripIds(origin: string): Promise<Set<string>> {
   if (idCache && Date.now() - idCache.at < 30 * 60 * 1000) return idCache.ids;
-  const res = await fetch(new URL('/data/rt-ids.json', origin));
-  if (!res.ok) throw new Error(`rt-ids.json: HTTP ${res.status}`);
-  idCache = { ids: new Set(await res.json()), at: Date.now() };
+  const [branch, deployed] = await Promise.all([idList(BRANCH_IDS), idList(new URL('/data/rt-ids.json', origin))]);
+  if (!branch.length && !deployed.length) throw new Error('rt-ids.json: not available');
+  idCache = { ids: new Set([...branch, ...deployed]), at: Date.now() };
   return idCache.ids;
 }
 

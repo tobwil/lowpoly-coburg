@@ -72,22 +72,15 @@ Diese Seite beschreibt ausführlich, wie MiniCoburg gebaut ist und was jede Funk
 - `web/src/changelog.json`: „Was ist neu“, ein Block pro Tag, Deutsch und Englisch in Besuchersprache. Daraus entstehen das Fenster im Über-Menü (`web/src/news.js`), die Textseite `/neu/` (`/en/whats-new/`) und `CHANGELOG.md` (`npm run changelog`, `--check` prüft, ob sie aktuell ist). Jeder PR mit einer sichtbaren Änderung trägt hier eine Zeile beim aktuellen Tag ein; `go` (optional) ist ein Ziel von `goTo()` und ergibt einen Knopf „Ansehen“.
 - `web/netlify/functions/mcp.mts`: MCP-Server unter `/mcp` (nur lesend, ohne Anmeldung, Protokoll 2026-07-28 und ältere Versionen mit `initialize`), Server-Card unter `/mcp/server-card`; liest `data/content.json`
 
-## Tägliche Aktualisierung (GitHub Action → Netlify)
+## Zugfahrplan zwischen den Deploys (GitHub Action)
 
-gtfs.de vergibt bei jedem neuen Fahrplanstand neue `trip_id`s. Deshalb baut `.github/workflows/refresh.yml` die Daten jeden Morgen neu und veröffentlicht die Seite auf Netlify. Die Geodaten bleiben eine Woche im Actions-Cache.
+`transit.json` deckt zwei Wochen ab, und gtfs.de vergibt bei jedem neuen Fahrplanstand neue `trip_id`s, nach denen `/api/realtime` die Verspätungen zuordnet. Deshalb baut `.github/workflows/fahrplan.yml` nur den Fahrplan neu (`terrain.py`, `transit.py`, Geodaten eine Woche im Actions-Cache) und legt `transit.json`, `rt-ids.json` und `stand.txt` auf den Branch `fahrplan` (ein Commit, jedes Mal ersetzt). Die Action schaut einmal am Tag kurz nach (Last-Modified der gtfs.de-Dateien gegen `stand.txt`) und baut nur, wenn es nötig ist: einmal pro Woche, oder früher, wenn gtfs.de einen neuen Stand veröffentlicht hat. Ein Push auf `main`, der `transit.py` oder die Action ändert, baut sofort. Vor dem Ablegen prüft sie, dass der Fahrplan heute beginnt, zwei Wochen umfasst und genug Fahrten hat. Fällt ein Lauf aus, reicht der alte Stand noch eine Woche.
 
-Damit die Action veröffentlichen kann, braucht das Repository zwei Secrets (Settings → Secrets and variables → Actions):
-
-| Secret | Wert |
-|---|---|
-| `NETLIFY_AUTH_TOKEN` | Personal Access Token aus Netlify (User settings → Applications) |
-| `NETLIFY_SITE_ID` | `f9239552-7c62-4c1c-ae99-82f3d519d918` (Projekt `coburg-lowpoly`) |
-
-Ohne die Secrets baut die Action trotzdem und überspringt nur das Veröffentlichen.
+Die Karte lädt den Fahrplan über `/api/fahrplan` (`web/netlify/functions/fahrplan.mts`). Die Funktion liefert den neueren der beiden Stände: den vom Branch oder den mit der Seite deployten (`built`, sonst erster Fahrtag). Fällt GitHub aus, bleibt der deployte Stand. `/api/realtime` nimmt die Fahrt-IDs beider Stände. Dafür braucht es keine Secrets und keinen neuen Deploy; die Seite selbst wird weiter von Hand veröffentlicht.
 
 ## Grenzen
 
-- Echtzeit gibt es nur, solange die Fahrt-IDs zum aktuellen gtfs.de-Stand passen. Ohne die tägliche Action passen sie nach etwa einer Woche nicht mehr, und die Karte fällt auf den Soll-Fahrplan zurück.
+- Echtzeit gibt es nur, solange die Fahrt-IDs zum aktuellen gtfs.de-Stand passen. Läuft die Fahrplan-Action länger nicht, passen sie nach etwa einer Woche nicht mehr, und die Karte fällt auf den Soll-Fahrplan des gleichen Wochentags zurück.
 - Der Echtzeit-Feed enthält nur Fahrten, für die gerade Meldungen vorliegen. Die übrigen fahren nach Plan.
 - Öffnungszeiten aus OSM sind so aktuell wie die OSM-Einträge. Die Auswertung „jetzt geöffnet“ versteht die üblichen Formen und berücksichtigt keine Feiertage.
 - Die Sprachausgabe der Touren hängt von den Stimmen ab, die auf dem Gerät installiert sind.
