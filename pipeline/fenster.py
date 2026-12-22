@@ -9,6 +9,7 @@ style per palette entry. This module picks that style and models the windows the
   style 2-5  old town (altstadt.py): same layout with 2.8 m axes, ground floor, shops, half-timbering
   style 6  large public buildings (schools, offices, castles): wider regular rows, taller storeys
   style 7  towers: almost closed, a few small openings
+  style 8  offices with ribbon windows: one glass band per storey with thin mullions (build.FIXED_LOOKS)
 
 Walls built against a neighbouring building (party walls, also where they rise above a lower neighbour as
 a fire wall) get no windows at all, like real Brandwände: see Neighbours.
@@ -33,6 +34,7 @@ CHURCH_LANDMARKS = {"moriz": "pointed", "salvator": "round", "heiligkreuz": "poi
                     "mausoleum": "round"}
 # landmark features that draw their own windows; the shader grid then stays off on that landmark
 OWN_WINDOWS = ("openings", "curtain_wall", "fachwerk", "gate", "no_windows")
+RIBBON = 8  # window style: ribbon windows of office buildings
 GLASS = "#353b44"  # leaded glass, a little lighter than house windows
 SOUND = "#1f2024"  # sound openings in a belfry: dark louvres
 

@@ -85,6 +85,13 @@ WALLS = ["#efe5cf", "#e9d7b5", "#f3efe6", "#dcc7a3", "#e7cdbd", "#d3d8d4", "#f0d
 ROOFS_PITCHED = ["#b4513a", "#a64636", "#bf603e", "#934636", "#b65a45", "#5c616b", "#6d5049"]
 ROOFS_FLAT = ["#8d8a86", "#9a968f", "#7f7d7a"]
 SHEDS = ["#cdbfa8", "#bfb49e", "#a99f8f"]
+# ordinary buildings with a fixed look after photos (not landmarks: no sign, no text): a point inside the
+# LoD2 footprint, wall and roof colour, window style (fenster.py)
+FIXED_LOOKS = [
+    # HUK-COBURG headquarters, Bertelsdorfer Höhe: light grey office wings with ribbon windows, light flat
+    # roofs (Commons: HUK-Coburg Luftbild.jpg)
+    dict(at=(640650.0, 5571990.0), wall="#e4e3de", roof="#b4b2ac", win=fenster.RIBBON),
+]
 
 
 def hexrgb(h):
@@ -214,6 +221,48 @@ class MeshAcc:
 
 
 # --------------------------------------------------------------------------- buildings
+def fixed_look(ground):
+    """Entry of FIXED_LOOKS whose point lies in this LoD2 footprint, else None."""
+    if not ground:
+        return None
+    g = max(ground, key=len)
+    if len(g) < 3:
+        return None
+    x0, y0 = g[:, :2].min(0)
+    x1, y1 = g[:, :2].max(0)
+    for look in FIXED_LOOKS:
+        x, y = look["at"]
+        if x0 <= x <= x1 and y0 <= y <= y1 and any(
+                len(r) >= 3 and Polygon(r[:, :2]).buffer(0).contains(shapely.points(x, y)) for r in ground):
+            return look
+    return None
+
+
+def osm_bridge_parts():
+    """OSM building bridges (building:part=bridge, building=bridge): skywalks between two buildings, as
+    (outline, bottom fraction of the height) -- the fraction from building:min_level / building:levels."""
+    _, ways, _, utm = load_osm()
+    polys, low = [], []
+    for refs, tags in ways.values():
+        if "bridge" not in (tags.get("building:part"), tags.get("building")) or refs[0] != refs[-1]:
+            continue
+        c = way_coords(utm, refs)
+        if c is None or len(c) < 4:
+            continue
+        p = Polygon(c).buffer(0)
+        if p.geom_type != "Polygon" or p.area < 10:
+            continue
+        try:
+            lv, mn = float(tags.get("building:levels", "")), float(tags.get("building:min_level", ""))
+            f = mn / lv if 0 < mn < lv else None
+        except ValueError:
+            f = None
+        polys.append(p)
+        low.append(f)
+    log(f"  {len(polys)} OSM building bridges (skywalks)")
+    return STRtree(polys), polys, low
+
+
 def osm_building_colours():
     nodes, ways, rels, utm = load_osm()
     polys, cols = [], []
@@ -275,6 +324,7 @@ def sign_spot(roofs, cx, cy, flat):
 
 def load_buildings(poly):
     tree, opolys, ocols = osm_building_colours()
+    sky_tree, sky_polys, sky_low = osm_bridge_parts()
     lod0, lod1 = MeshAcc(), MeshAcc()
     seen = set()
     count = 0
@@ -372,6 +422,10 @@ def load_buildings(poly):
             win = 0
             if has_windows(function, height):
                 win = fenster.style(function, height, fp_w, override, a_style if old_town else None)
+            look = None if override else fixed_look(ground)
+            if look:
+                wall_c, roof_c = hexrgb(look["wall"]), hexrgb(look["roof"])
+                win = look["win"] if win else 0
             styles[win] += 1
             wall_i = PAL(wall_c, win, zmin - BASE_H)
             blank_i = PAL(wall_c, 0)
@@ -380,9 +434,15 @@ def load_buildings(poly):
             # city gates and church towers: the shell above the shaft is rebuilt as low-poly detail
             # (landmarks.details_gate, landmarks.details_moriz)
             cut = landmarks.cuts(override, surfaces) if override else []
+            # skywalks (OSM building:part=bridge): LoD2 often has them only in part and as a "roof" down to the
+            # ground; a glazed corridor at its storey over the whole OSM length instead, no posts
+            sky = None if override else skywalk_part(surfaces, sky_tree, sky_polys, sky_low)
+            if sky is not None:
+                skywalk(lod0, lod1, ch, surfaces, zmin, *sky, year)
+                surfaces = []
             # roofed structures (platform canopies, bus station, carports): roof slab on posts, not a block
-            if not override and function == "51009_1610" and (lm.replaces_canopy(cx, cy)
-                                                               or canopy(lod0, ch, surfaces, zmin, roof_i, year)):
+            elif not override and function == "51009_1610" and (lm.replaces_canopy(cx, cy)
+                                                                 or canopy(lod0, ch, surfaces, zmin, roof_i, year)):
                 surfaces = []
             # bridges (ALKIS 53001_1800) come as solid blocks down to the ground: deck and piers instead,
             # so the road, path or river below stays visible
@@ -434,7 +494,7 @@ def load_buildings(poly):
                 if len(gr) >= 3:
                     keep(gr[:, :2])
             # LOD1: simplified footprint prism at mean roof height
-            if ground and not override and not is_bridge:
+            if ground and not override and not is_bridge and sky is None:
                 g2 = max(ground, key=lambda r: Polygon(r[:, :2]).area if len(r) >= 3 else 0)
                 if len(g2) >= 3:
                     fp = Polygon(g2[:, :2]).buffer(0)
@@ -458,6 +518,52 @@ def load_buildings(poly):
 
 
 POST = "#7c7f84"
+SKY_GLASS = "#55636f"  # glazed skywalk: tinted glass ...
+SKY_FRAME = "#d9d9d4"  # ... between a light deck edge and roof edge
+SKY_ROOF = "#a9a8a3"
+
+
+def skywalk_part(surfaces, tree, polys, low):
+    """(OSM outline, bottom fraction) of the building bridge that this LoD2 building is part of, else None."""
+    roofs = [Polygon(r[0][:, :2]).buffer(0) for k, r in surfaces if k == "RoofSurface" and len(r[0]) >= 3]
+    if not roofs:
+        return None
+    fp = shapely.union_all(roofs)
+    if fp.is_empty or fp.area < 5:
+        return None
+    for i in tree.query(fp, predicate="intersects"):
+        if polys[i].intersection(fp).area > 0.5 * fp.area:
+            return polys[i], low[i]
+    return None
+
+
+def skywalk(lod0, lod1, ch, surfaces, zmin, outline, low, year=0):
+    """Closed glazed corridor between two buildings: a box over the LoD2 part and the OSM outline together
+    (LoD2 may stop halfway, OSM runs from wall to wall), from its storey (OSM levels, else 4 m under the
+    top) to the LoD2 top, 0.6 m longer at both ends so it reaches into the walls. No posts."""
+    roofs = [r for k, r in surfaces if k == "RoofSurface"]
+    ztop = max(float(r[0][:, 2].max()) for r in roofs) if roofs else zmin + 4.0
+    h = ztop - zmin
+    z0 = zmin + h * low if low is not None else ztop - 4.0
+    z0 = min(max(z0, ztop - 6.0), ztop - 3.0)
+    fp = shapely.union_all([outline] + [Polygon(r[0][:, :2]).buffer(0) for r in roofs if len(r[0]) >= 3])
+    rect = np.array(fp.minimum_rotated_rectangle.exterior.coords)[:-1]
+    e0, e1 = rect[1] - rect[0], rect[2] - rect[1]
+    if np.linalg.norm(e0) < np.linalg.norm(e1):
+        rect = np.roll(rect, -1, axis=0)
+        e0 = e1
+    u = e0 / np.linalg.norm(e0)
+    rect = rect + np.array([-u, u, u, -u]) * 0.6  # rect[0]->rect[1] runs along u
+    box = Polygon(rect)
+    glass_i, frame_i, roof_i = PAL(hexrgb(SKY_GLASS), 0), PAL(hexrgb(SKY_FRAME), 0), PAL(hexrgb(SKY_ROOF), 0)
+    for acc in (lod0, lod1):
+        add_prism(acc, ch, box, z0, z0 + 0.7, frame_i, frame_i, year)          # deck edge
+        add_prism(acc, ch, box, z0 + 0.7, ztop - 0.5, glass_i, glass_i, year)  # glass
+        add_prism(acc, ch, box, ztop - 0.5, ztop, frame_i, roof_i, year)       # roof edge and roof
+        bottom = np.column_stack([rect, np.full(4, z0)])
+        if Polygon(rect).exterior.is_ccw:
+            bottom = bottom[::-1]
+        acc.add(ch, bottom[[0, 1, 2, 0, 2, 3]], frame_i, year)  # soffit, facing down
 
 
 def canopy(acc, ch, surfaces, zmin, roof_i, year=0):
