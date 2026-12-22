@@ -1681,7 +1681,7 @@ async function main() {
   if (!welcome.isOpen) mapShown();
   parking.poll();
   const historyP = historyLayer.load(BASE + 'history.json').catch((e) => console.warn('history', e));
-  // the timetable covers about a week: /api/fahrplan serves the one refreshed every few hours (netlify/functions/fahrplan.mts),
+  // the timetable covers two weeks: /api/fahrplan serves the one refreshed weekly (netlify/functions/fahrplan.mts),
   // the file deployed with the site is the fallback (and what `npm run dev` has)
   fetchJSON('/api/fahrplan')
     .catch(() => fetchJSON(BASE + 'transit.json'))

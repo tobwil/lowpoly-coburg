@@ -1,9 +1,9 @@
 /**
  * GET /api/fahrplan – the train timetable of the map (transit.json, see pipeline/transit.py).
  *
- * transit.json only covers about a week (and gtfs.de gives the trips new ids with each timetable edition, which the
+ * transit.json only covers two weeks (and gtfs.de gives the trips new ids with each timetable edition, which the
  * live delays of /api/realtime depend on). So it is not only built with the site: the GitHub workflow
- * .github/workflows/fahrplan.yml builds it again every few hours and puts it on the branch "fahrplan" of the
+ * .github/workflows/fahrplan.yml builds it again weekly (earlier for a new gtfs.de edition) and puts it on the branch "fahrplan" of the
  * repository. This function answers with the newer of that file and the one deployed with the site (field "built",
  * then the first service date), so a failed or missing refresh falls back to the deployed timetable.
  *
