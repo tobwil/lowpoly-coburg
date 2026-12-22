@@ -17,6 +17,8 @@ Output: web/public/data/transit.json
   ids     GTFS trip_id per trip (also written to rt-ids.json for the realtime function)
   stops   stop names
   ts      per trip: the stop (index into stops) at the end of each of its segments, for "next stop"
+  built   Unix time of this build: /api/fahrplan serves the newer of the deployed file and the one
+          the GitHub workflow fahrplan.yml refreshes every few hours (branch "fahrplan")
 """
 import csv
 import io
@@ -342,7 +344,7 @@ def main():
     for k, d in enumerate(DATES):
         log(f"  {d}: {sum(1 for r in records if r[3] >> k & 1)} trips")
     out = {"routes": routes, "heads": heads, "paths": paths, "dates": DATES, "trips": records, "ids": ids,
-           "stops": stop_names, "ts": trip_stops, "source": "Fahrplan: gtfs.de / DELFI e.V. (CC BY 4.0)"}
+           "stops": stop_names, "ts": trip_stops, "built": int(time.time()), "source": "Fahrplan: gtfs.de / DELFI e.V. (CC BY 4.0)"}
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "transit.json"), "w") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))

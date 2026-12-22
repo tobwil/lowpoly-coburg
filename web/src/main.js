@@ -1681,7 +1681,10 @@ async function main() {
   if (!welcome.isOpen) mapShown();
   parking.poll();
   const historyP = historyLayer.load(BASE + 'history.json').catch((e) => console.warn('history', e));
-  fetchJSON(BASE + 'transit.json')
+  // the timetable covers about a week: /api/fahrplan serves the one refreshed every few hours (netlify/functions/fahrplan.mts),
+  // the file deployed with the site is the fallback (and what `npm run dev` has)
+  fetchJSON('/api/fahrplan')
+    .catch(() => fetchJSON(BASE + 'transit.json'))
     .then((d) => { transit = new Transit(scene, d); applyTraffic(); pollRealtime(); })
     .catch((e) => console.warn('transit', e));
   // fetch the parts that are left out of the start bundle once the map is up, so they are there when tapped
