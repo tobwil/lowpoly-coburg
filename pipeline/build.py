@@ -439,6 +439,7 @@ def load_buildings(poly):
             sky = None if override else skywalk_part(surfaces, sky_tree, sky_polys, sky_low)
             if sky is not None:
                 skywalk(lod0, lod1, ch, surfaces, zmin, *sky, year)
+                styles["skywalks"] += 1
                 surfaces = []
             # roofed structures (platform canopies, bus station, carports): roof slab on posts, not a block
             elif not override and function == "51009_1610" and (lm.replaces_canopy(cx, cy)
@@ -523,8 +524,18 @@ SKY_FRAME = "#d9d9d4"  # ... between a light deck edge and roof edge
 SKY_ROOF = "#a9a8a3"
 
 
+SKY_MAX_W = 8.0     # a skywalk is a narrow corridor: wider OSM bridges (Kaeser: 17 and 22 m, several storeys
+SKY_MAX_AREA = 250  # over a road) are whole buildings and stay LoD2 buildings with windows
+
+
+def _short_side(p):
+    e = np.array(p.minimum_rotated_rectangle.exterior.coords)
+    return min(np.hypot(*(e[1] - e[0])), np.hypot(*(e[2] - e[1])))
+
+
 def skywalk_part(surfaces, tree, polys, low):
-    """(OSM outline, bottom fraction) of the building bridge that this LoD2 building is part of, else None."""
+    """(OSM outline, bottom fraction) of the narrow building bridge (skywalk) that this LoD2 building is part
+    of, else None."""
     roofs = [Polygon(r[0][:, :2]).buffer(0) for k, r in surfaces if k == "RoofSurface" and len(r[0]) >= 3]
     if not roofs:
         return None
@@ -532,8 +543,10 @@ def skywalk_part(surfaces, tree, polys, low):
     if fp.is_empty or fp.area < 5:
         return None
     for i in tree.query(fp, predicate="intersects"):
-        if polys[i].intersection(fp).area > 0.5 * fp.area:
-            return polys[i], low[i]
+        o = polys[i]
+        if (o.intersection(fp).area > 0.5 * fp.area and o.area <= SKY_MAX_AREA and _short_side(o) <= SKY_MAX_W
+                and _short_side(fp) <= SKY_MAX_W):
+            return o, low[i]
     return None
 
 
@@ -545,7 +558,7 @@ def skywalk(lod0, lod1, ch, surfaces, zmin, outline, low, year=0):
     ztop = max(float(r[0][:, 2].max()) for r in roofs) if roofs else zmin + 4.0
     h = ztop - zmin
     z0 = zmin + h * low if low is not None else ztop - 4.0
-    z0 = min(max(z0, ztop - 6.0), ztop - 3.0)
+    z0 = max(min(max(z0, ztop - 6.0), ztop - 3.0), zmin)
     fp = shapely.union_all([outline] + [Polygon(r[0][:, :2]).buffer(0) for r in roofs if len(r[0]) >= 3])
     rect = np.array(fp.minimum_rotated_rectangle.exterior.coords)[:-1]
     e0, e1 = rect[1] - rect[0], rect[2] - rect[1]
