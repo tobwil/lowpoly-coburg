@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-26",
+    "items": [
+      { "de": "Die Kinder-Altstadttour gibt es jetzt in drei Rätsel-Stufen: Knappe für Kindergarten bis Klasse 2 mit Bildantworten, die Hannes alle vorliest, Wächter für Klasse 3 und 4, und Türmer-Profi ab Klasse 4 mit Profi-Wissen, vier Antworten und einem Abschlussrätsel zur Zeitleiste. Die Stufe wählst du in der Tourenliste, Schulklassen können sie per Link festlegen.", "en": "The kids’ Old Town tour now comes in three riddle levels: Squire for ages 4 to 8 with picture answers that Hannes reads aloud, Guard for ages 8 to 10, and Watchman Pro for ages 9 and up with expert knowledge, four answers and a final timeline riddle. Pick the level in the tour list; school classes can set it with a link.", "go": "kids" }
+    ]
+  },
+  {
     "date": "2026-12-22",
     "items": [
       { "de": "Die HUK-Zentrale auf der Bertelsdorfer Höhe ist jetzt hellgrau mit durchgehenden Fensterbändern wie in echt, und ihre gläserne Brücke im vierten Stock reicht von Flügel zu Flügel, statt auf Stelzen in der Luft zu enden.", "en": "The HUK headquarters on the Bertelsdorfer Höhe is now light grey with continuous ribbon windows, as in real life, and its glass bridge on the fourth floor now runs from wing to wing instead of ending in mid-air on stilts." },

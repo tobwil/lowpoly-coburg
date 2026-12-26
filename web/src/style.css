@@ -746,3 +746,26 @@ details.qrsec summary { cursor: pointer; font-weight: bold; font-size: 13px; col
 @media (pointer: coarse) {
   input[type="text"], input[type="search"], input:not([type]), select, textarea { font-size: 16px; }
 }
+/* riddle levels (kids.js): picker in the tour list, picture answers (level 1), expert fact (level 3), closing riddle */
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.lvbtn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; text-align: center; }
+.lvbtn .ic { font-size: 22px; line-height: 1.1; }
+.lvbtn .for { font-size: 11px; line-height: 1.25; color: var(--muted); }
+.lvbtn.on { background: var(--ink); color: var(--paper); box-shadow: 2px 2px 0 var(--accent); }
+.lvbtn.on .for { color: var(--paper); }
+.lvbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.riddle .lvtag { margin-left: 8px; padding: 1px 6px; font-size: 11px; font-weight: bold; border: 1px solid var(--ink); background: var(--paper); vertical-align: middle; }
+.riddle .pro { margin: 0 0 8px; padding: 6px 8px; border-left: 4px solid #3f5f8a; background: var(--paper); font-size: 14px; line-height: 1.45; }
+.answers.pics { grid-template-columns: repeat(3, 1fr); }
+.answers.pics .btn.answer { flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 112px; gap: 4px; padding: 8px 4px; }
+.answers.pics .pic { font-size: 46px; line-height: 1.1; }
+.answers.pics .lbl { font-size: 14px; font-weight: bold; line-height: 1.2; }
+.kbadge.lv1 { border-color: #4f7a43; box-shadow: 3px 3px 0 #4f7a43; }
+.kbadge.lv3 { border-color: #3f5f8a; box-shadow: 3px 3px 0 #c9a227; }
+.kbadge .lvmark { font-size: 16px; }
+.badgegrid .slot .lvmark { position: absolute; bottom: 2px; right: 4px; font-size: 13px; }
+.badgegrid .fin .slot { border-style: dotted; }
+.badgegrid .have.fin .slot { border: 2px solid #3f5f8a; box-shadow: 2px 2px 0 #c9a227; }
+.finale-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.finale-items .btn.answer { width: 100%; gap: 8px; }
+.finale-items .pos { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; border-radius: 50%; background: var(--paper); color: #4f7a43; font-weight: bold; }

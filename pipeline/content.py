@@ -47,6 +47,28 @@ def landmark_info(lab, texts, manifest):
     lab["info"] = info
 
 
+def kids_stop(tid, ks):
+    """the "kids" part of a stop: riddle and badge, and the further riddle levels ("levels") when there are any"""
+    for lang in ("de", "en"):
+        if not 0 <= ks["ok"] < len(ks[lang]["a"]):
+            raise SystemExit(f"tours_kids {tid} {ks['lm']}: answer index out of range")
+    out = {"icon": ks["icon"], "ok": ks["ok"], "de": ks["de"], "en": ks["en"]}
+    for lv, L in ks.get("levels", {}).items():
+        for lang in ("de", "en"):
+            if not 0 <= L["ok"] < len(L[lang]["a"]) or ("pics" in L and len(L["pics"]) != len(L[lang]["a"])):
+                raise SystemExit(f"tours_kids {tid} {ks['lm']} level {lv}: answers, pictures or index do not match")
+        out.setdefault("levels", {})[lv] = dict(L)
+    return out
+
+
+def kids_tour(k):
+    """the "kids" part of a tour: title, intro and the closing riddle ("finale") when there is one"""
+    out = {"de": k["de"], "en": k["en"]}
+    if k.get("finale"):
+        out["finale"] = dict(k["finale"])
+    return out
+
+
 def add_kids(tours, kids):
     """Kinderfassung (tours_kids.json): per tour a title/intro and, per stop, text, riddle and badge."""
     for tour in tours:
@@ -55,16 +77,13 @@ def add_kids(tours, kids):
             continue
         if len(k["stops"]) != len(tour["stops"]):
             raise SystemExit(f"tours_kids {tour['id']}: {len(k['stops'])} stops, tour has {len(tour['stops'])}")
-        tour["kids"] = {"de": k["de"], "en": k["en"]}
+        tour["kids"] = kids_tour(k)
         if "before" in k:
             tour["before"] = k["before"]
         for stop, ks in zip(tour["stops"], k["stops"]):
             if ks["lm"] != stop["lm"]:
                 raise SystemExit(f"tours_kids {tour['id']}: {ks['lm']} where the tour has {stop['lm']}")
-            for lang in ("de", "en"):
-                if not 0 <= ks["ok"] < len(ks[lang]["a"]):
-                    raise SystemExit(f"tours_kids {tour['id']} {ks['lm']}: answer index out of range")
-            stop["kids"] = {"icon": ks["icon"], "ok": ks["ok"], "de": ks["de"], "en": ks["en"]}
+            stop["kids"] = kids_stop(tour["id"], ks)
 
 
 def kids_only_tours(kids):
@@ -75,17 +94,13 @@ def kids_only_tours(kids):
     for tid, k in kids.items():
         if k.get("only") != "kids":
             continue
-        tour = {"id": tid, "only": "kids", "de": k["de"], "en": k["en"], "kids": {"de": k["de"], "en": k["en"]}, "stops": []}
+        tour = {"id": tid, "only": "kids", "de": k["de"], "en": k["en"], "kids": kids_tour(k), "stops": []}
         if k.get("year"):
             tour["year"] = k["year"]
         if "before" in k:
             tour["before"] = k["before"]
         for ks in k["stops"]:
-            for lang in ("de", "en"):
-                if not 0 <= ks["ok"] < len(ks[lang]["a"]):
-                    raise SystemExit(f"tours_kids {tid} {ks['lm']}: answer index out of range")
-            stop = {"lm": ks["lm"], "de": ks["de"]["text"], "en": ks["en"]["text"],
-                    "kids": {"icon": ks["icon"], "ok": ks["ok"], "de": ks["de"], "en": ks["en"]}}
+            stop = {"lm": ks["lm"], "de": ks["de"]["text"], "en": ks["en"]["text"], "kids": kids_stop(tid, ks)}
             if ks.get("d"):
                 stop["d"] = ks["d"]
             tour["stops"].append(stop)
@@ -151,6 +166,24 @@ def main():
                 if "kids" in stop and r:
                     stop["kids"].setdefault("audio", {})[lang] = r
                     n_audio += 1
+                # riddle levels: the story alone, then the question of the level (tts.py); level 1 also its hint
+                if "kids" in stop and stop["kids"].get("levels"):
+                    ks = stop["kids"]
+                    r = recording(manifest, f"{tour['id']}-k{i:02d}-s-{lang}", "tours")
+                    if r:
+                        ks.setdefault("story", {})[lang] = r
+                    for lv, L in ks["levels"].items():
+                        for part, field in (("", "audio"), ("h", "hintAudio")):
+                            r = recording(manifest, f"{tour['id']}-k{i:02d}-l{lv}{part}-{lang}", "tours")
+                            if r:
+                                L.setdefault(field, {})[lang] = r
+                                n_audio += 1
+        fin = tour.get("kids", {}).get("finale")
+        if fin:
+            for lang in ("de", "en"):
+                r = recording(manifest, f"{tour['id']}-fin-{lang}", "tours")
+                if r:
+                    fin.setdefault("audio", {})[lang] = r
     print("tour audio files:", n_audio)
     kids_extras(kids_file, manifest)
     tourpaths.add_paths(tours, meta["labels"])

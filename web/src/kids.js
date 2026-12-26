@@ -13,11 +13,52 @@ const K_ON = 'coburg-kids', K_BADGES = 'coburg-badges', K_NAME = 'coburg-kidname
 const K_LAYOUT = 'coburg-badge-layout', K_TIERS = 'coburg-tiers';
 // a badge counts as won "on the spot" when the riddle is solved this close to the stop (with location on)
 const ON_SITE_M = 60;
+// the chosen riddle level (1 Knappe, 2 Wächter, 3 Türmer-Profi) and the closing riddles solved ({tour: day})
+const K_LEVEL = 'coburg-kids-level', K_FINALE = 'coburg-finale';
 
 function load(key) { try { return localStorage.getItem(key); } catch { return null; } }
 function save(key, v) { try { if (v === null) localStorage.removeItem(key); else localStorage.setItem(key, v); } catch { /* storage unavailable */ } }
 
 let on = load(K_ON) === '1';
+
+// ---------------------------------------------------------------- riddle levels
+// 1 "Knappe": kindergarten to year 2, picture answers, Hannes reads question, answers and hint aloud;
+// 2 "Wächter": years 3 and 4, the riddle every stop has; 3 "Türmer-Profi": from year 4, four answers after an
+// expert fact. Tours without "levels" (tours_kids.json) are played at level 2 whatever is chosen.
+export const LEVELS = [{ n: 1, key: 'knappe', icon: '🐣' }, { n: 2, key: 'waechter', icon: '🛡️' }, { n: 3, key: 'profi', icon: '🔭' }];
+const isLevel = (v) => v === 1 || v === 2 || v === 3;
+let level = isLevel(+load(K_LEVEL)) ? +load(K_LEVEL) : 2;
+// a link for a class or group: ?stufe=1 (or ?level=1) sets the level and turns the kids mode on
+try {
+  const q = new URLSearchParams(location.search), v = +(q.get('stufe') || q.get('level'));
+  if (isLevel(v)) { level = v; save(K_LEVEL, String(v)); on = true; save(K_ON, '1'); }
+} catch { /* no location */ }
+export function kidsLevel() { return level; }
+export function setKidsLevel(v) { if (isLevel(v)) { level = v; save(K_LEVEL, v === 2 ? null : String(v)); } }
+export const levelName = (n) => t('lv_' + LEVELS[n - 1].key);
+/** the tour has riddles in more than one level */
+export function hasLevels(tour) { return !!tour && tour.stops.some((s) => s.kids && s.kids.levels); }
+/** the level a tour is played at: the chosen one when the tour has riddles for it, else level 2 */
+export function tourLevel(tour) { return level !== 2 && hasLevels(tour) ? level : 2; }
+/** the riddle of a stop at the tour's level: question, answers, hint, index of the right one; pics (level 1), pro (level 3) */
+export function riddleOf(tour, stop) {
+  const lv = tourLevel(tour), L = lv !== 2 && stop.kids.levels && stop.kids.levels[lv];
+  if (!L) { const k = pick(stop.kids); return { lv: 2, ok: stop.kids.ok, q: k.q, a: k.a, hint: k.hint }; }
+  const k = pick(L);
+  return { lv, ok: L.ok, q: k.q, a: k.a, hint: k.hint, pro: k.pro, pics: L.pics, hintAudio: L.hintAudio && (L.hintAudio[lang] || null) };
+}
+/**
+ * Hannes' recording of a stop in the kids mode: at level 2 story and riddle in one file; at the other levels
+ * the story alone, then (next) the question of the level. null: no recording (the device voice reads instead)
+ */
+export function kidsRecording(tour, stop) {
+  const k = stop.kids, r = riddleOf(tour, stop);
+  if (r.lv !== 2) {
+    const story = k.story && k.story[lang], q = k.levels[r.lv].audio && k.levels[r.lv].audio[lang];
+    return story && q ? { f: story.f, d: story.d + q.d, next: q } : null;
+  }
+  return (k.audio && k.audio[lang]) || null;
+}
 // read again each time, so another tab (or a reset) is picked up
 function readBadges() { try { return JSON.parse(load(K_BADGES) || '{}') || {}; } catch { return {}; } }
 // marks per stop ("tour/i"): "w" a wrong answer was given (no star for that tour), "o" solved on the spot
@@ -139,27 +180,44 @@ function resetBadges(tour) {
   for (const k of Object.keys(marks)) if (k.startsWith(tour.id + '/')) delete marks[k];
   save(K_MARKS, JSON.stringify(marks));
   for (const k of [...tried.keys()]) if (k.startsWith(tour.id + '/')) tried.delete(k);
+  const fin = readFinale();
+  if (fin[tour.id]) { delete fin[tour.id]; save(K_FINALE, JSON.stringify(fin)); }
+  finalePicks.delete(tour.id);
 }
 
-/** text read aloud / shown for a stop in kids mode: the story, then the riddle */
-export function kidsSpeech(stop) {
-  const k = pick(stop.kids);
-  return `${k.text} ${t('riddle')}: ${k.q}`;
+/** text read aloud by the device voice for a stop in kids mode: the story, then the riddle of the level */
+export function kidsSpeech(tour, stop) {
+  const k = pick(stop.kids), r = riddleOf(tour, stop);
+  if (r.lv === 3) return `${k.text} ${t('proFact')} ${r.pro} ${t('riddle')}: ${r.q}`;
+  if (r.lv === 1) return `${k.text} ${t('riddle')}: ${r.q} ${r.a.join('? ')}?`;
+  return `${k.text} ${t('riddle')}: ${r.q}`;
 }
 
-/** the riddle card under the story; rerender() redraws the sheet */
+let hintAudio = null;
+/** level 1: Hannes reads the hint aloud after a wrong answer (the tap allows the browser to play it) */
+function sayHint(app, r) {
+  if (!r.hintAudio) return;
+  if (app.tourPlayer) app.tourPlayer.stopSpeech();
+  if (hintAudio) hintAudio.pause();
+  hintAudio = new Audio(import.meta.env.BASE_URL + r.hintAudio.f);
+  hintAudio.play().catch(() => { /* not allowed: the hint is on screen */ });
+}
+const hinted = new Set(); // "tour/i" whose hint was opened at level 3 (this visit only)
+
+/** the riddle card under the story (and at the last stop the closing riddle); rerender() redraws the sheet */
 export function riddleCard(app, tour, i, rerender) {
   const stop = tour.stops[i];
   const k = pick(stop.kids);
+  const r = riddleOf(tour, stop);
   const key = `${tour.id}/${i}`;
   const solved = hasBadge(tour, i);
   const wrong = tried.get(key) || new Set();
   const isNew = fresh === key;
   if (isNew) fresh = '';
-  const badge = h('div', { class: 'kbadge' + (isNew ? ' pop' : '') },
-    h('span', { class: 'ico', 'aria-hidden': 'true', text: stop.kids.icon }), h('b', { text: k.badge }));
-  const answers = h('div', { class: 'answers' }, ...k.a.map((a, n) => {
-    const right = n === stop.kids.ok;
+  const badge = badgeChip(tour, i, isNew);
+  const pics = r.pics && r.pics.length === r.a.length;
+  const answers = h('div', { class: 'answers' + (pics ? ' pics' : '') }, ...r.a.map((a, n) => {
+    const right = n === r.ok;
     const cls = solved && right ? 'btn answer right' : wrong.has(n) ? 'btn answer wrong' : 'btn answer';
     return h('button', {
       class: cls, disabled: solved || wrong.has(n),
@@ -167,30 +225,116 @@ export function riddleCard(app, tour, i, rerender) {
         if (right) {
           const before = TIERS.filter((x) => tierWon(app, x)).length;
           earn(tour, i); fresh = key;
+          if (r.lv !== 2) mark(key, String(r.lv));
           if (onSpot(app, stop)) mark(key, 'o');
           newTier = TIERS.filter((x) => tierWon(app, x)).length > before ? TIERS.filter((x) => tierWon(app, x)).pop() : null;
-          track('Abzeichen', { tour: tour.id, station: String(i + 1) });
-        } else { wrong.add(n); tried.set(key, wrong); mark(key, 'w'); }
+          track('Abzeichen', { tour: tour.id, station: String(i + 1), stufe: String(r.lv) });
+        } else { wrong.add(n); tried.set(key, wrong); mark(key, 'w'); if (r.lv === 1) sayHint(app, r); }
         rerender();
-        app.sheet.announce(right ? `${t('riddleRight')} ${k.badge}` : t('riddleWrong', { hint: k.hint }));
+        app.sheet.announce(right ? `${t('riddleRight')} ${k.badge}` : t('riddleWrong', { hint: r.hint }));
         // the answer's result (badge, share, certificate; or the hint) may lie under the buttons below the text
         const card = app.sheet.body.querySelector('.sec.riddle');
         const res = card && card.querySelector(right ? '.won' : '.hint');
         if (res) app.sheet.reveal(res, card);
       } },
-    }, a);
+    }, ...(pics ? [h('span', { class: 'pic', 'aria-hidden': 'true', text: r.pics[n] }), h('span', { class: 'lbl', text: a })] : [a]));
   }));
   const lastWrong = !solved && wrong.size > 0;
-  return h('div', { class: 'sec riddle' },
-    h('h3', null, ico('❓'), ' ' + t('riddle')),
-    h('p', { class: 'q', text: k.q }),
+  // level 3: the hint is there to open, but whoever opens it (or answers wrong) gets no star for the tour
+  const proHint = r.lv === 3 && !solved && !lastWrong;
+  const showHint = lastWrong || (proHint && hinted.has(key));
+  const last = i === tour.stops.length - 1;
+  return [h('div', { class: 'sec riddle' + (r.lv !== 2 ? ' lv' + r.lv : '') },
+    h('h3', null, ico('❓'), ' ' + t('riddle'), r.lv !== 2 ? h('span', { class: 'lvtag', text: LEVELS[r.lv - 1].icon + ' ' + levelName(r.lv) }) : null),
+    r.pro ? h('p', { class: 'pro' }, h('b', { text: t('proFact') }), ' ' + r.pro) : null,
+    h('p', { class: 'q', text: r.q }),
     answers,
-    lastWrong ? h('p', { class: 'hint', text: t('riddleWrong', { hint: k.hint }) }) : null,
+    showHint ? h('p', { class: 'hint', text: lastWrong ? t('riddleWrong', { hint: r.hint }) : t('hintIs', { hint: r.hint }) }) : null,
+    proHint && !hinted.has(key) ? h('button', { class: 'link small', style: 'margin-top:8px', on: { click: () => {
+      hinted.add(key); mark(key, 'w'); rerender();
+      const card = app.sheet.body.querySelector('.sec.riddle'), res = card && card.querySelector('.hint');
+      if (res) app.sheet.reveal(res, card);
+    } } }, ico('💡'), ' ' + t('proHintBtn')) : null,
     solved ? h('div', { class: 'won' }, h('span', { text: t(isNew ? 'riddleRight' : 'badgeHave') }), badge,
       marked(tour, i, 'o') ? h('span', { class: 'stamp small', text: '📍 ' + t('onSiteStamp') }) : null) : null,
     solved ? badgeShareBtn(tour, i) : null,
     solved && allBadges(tour) ? h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: () => app.sheet.show(badgeBookView(app, tour)) } }, ico('📜'), ' ' + t('certReady')) : null,
-    isNew && newTier ? h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: () => app.sheet.show(passView(app)) } }, ico(newTier.medal), ' ' + t('tierNew', { tier: tierName(newTier) })) : null);
+    isNew && newTier ? h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: () => app.sheet.show(passView(app)) } }, ico(newTier.medal), ' ' + t('tierNew', { tier: tierName(newTier) })) : null),
+    last && solved && finaleOpen(tour) ? finaleCard(app, tour, rerender) : null].filter(Boolean);
+}
+
+/** a badge as a chip, framed in the colour of the level it was won at */
+function badgeChip(tour, i, pop) {
+  const stop = tour.stops[i], lv = badgeLevel(tour, i);
+  return h('div', { class: 'kbadge' + (pop ? ' pop' : '') + (lv !== 2 ? ' lv' + lv : '') },
+    h('span', { class: 'ico', 'aria-hidden': 'true', text: stop.kids.icon }), h('b', { text: pick(stop.kids).badge }),
+    lv !== 2 ? h('span', { class: 'lvmark', title: levelName(lv), 'aria-label': levelName(lv), text: LEVELS[lv - 1].icon }) : null);
+}
+/** the level a badge was won at (2 for badges from before the levels) */
+function badgeLevel(tour, i) { return marked(tour, i, '1') ? 1 : marked(tour, i, '3') ? 3 : 2; }
+/** the level of a finished tour for its certificate: the lowest level any of its badges was won at */
+function certLevel(tour) { return Math.min(...tour.stops.map((s, i) => (s.kids ? badgeLevel(tour, i) : 3))); }
+
+// ---------------------------------------------------------------- closing riddle of a tour (level 3): events in order
+function readFinale() { try { return JSON.parse(load(K_FINALE) || '{}') || {}; } catch { return {}; } }
+export function finaleWon(tour) { return !!readFinale()[tour.id]; }
+/** the closing riddle is on offer: the tour has one, it is played at its level and every riddle of the tour is solved */
+function finaleOpen(tour) { const f = tour.kids && tour.kids.finale; return !!f && tourLevel(tour) === f.level && allBadges(tour); }
+const finalePicks = new Map(); // tour id → indices tapped so far (this visit)
+const finaleOrder = new Map(); // tour id → shuffled order of the items, the same during a visit
+let finaleWrong = '';
+let finaleAudio = null;
+
+function finaleCard(app, tour, rerender) {
+  const f = tour.kids.finale, k = pick(f), won = finaleWon(tour);
+  if (!finaleOrder.has(tour.id)) {
+    const o = k.items.map((_, n) => n);
+    // shuffled, but never already in the right order
+    do { for (let n = o.length - 1; n > 0; n--) { const m = Math.floor(Math.random() * (n + 1)); [o[n], o[m]] = [o[m], o[n]]; } } while (o.every((x, n) => x === n));
+    finaleOrder.set(tour.id, o);
+  }
+  const picks = won ? k.items.map((_, n) => n) : finalePicks.get(tour.id) || [];
+  const rec = f.audio && f.audio[lang];
+  const list = h('ol', { class: 'finale-items' }, ...finaleOrder.get(tour.id).map((n) => {
+    const at = picks.indexOf(n);
+    return h('li', null, h('button', { class: 'btn answer' + (at >= 0 ? ' right' : ''), disabled: won || at >= 0,
+      'aria-label': at >= 0 ? `${at + 1}. ${k.items[n]}` : k.items[n],
+      on: { click: () => {
+        const want = picks.length;
+        if (n !== want) {
+          finalePicks.delete(tour.id); finaleWrong = tour.id;
+          app.sheet.announce(t('finaleWrong', { hint: k.hint }));
+        } else {
+          finalePicks.set(tour.id, [...picks, n]); finaleWrong = '';
+          if (want + 1 === k.items.length) {
+            const all = readFinale(); all[tour.id] = new Date().toISOString().slice(0, 10); save(K_FINALE, JSON.stringify(all));
+            fresh = tour.id + '/f';
+            track('Abzeichen', { tour: tour.id, station: 'Abschluss', stufe: String(f.level) });
+            app.sheet.announce(`${t('finaleRight')} ${k.badge}`);
+          }
+        }
+        rerender();
+        const card = app.sheet.body.querySelector('.sec.finale'), res = card && card.querySelector('.won, .hint');
+        if (res) app.sheet.reveal(res, card);
+      } } },
+    at >= 0 ? h('span', { class: 'pos', 'aria-hidden': 'true', text: String(at + 1) }) : null,
+    h('span', { class: 'lbl', text: k.items[n] + (won ? ` (${f.years[n]})` : '') })));
+  }));
+  const isNew = fresh === tour.id + '/f';
+  if (isNew) fresh = '';
+  return h('div', { class: 'sec riddle finale lv' + f.level },
+    h('h3', null, ico(f.icon), ' ' + t('finaleTitle')),
+    h('p', { class: 'q', text: k.say }),
+    rec ? h('button', { class: 'btn', style: 'margin-bottom:8px', on: { click: () => {
+      if (app.tourPlayer) app.tourPlayer.stopSpeech();
+      if (finaleAudio && !finaleAudio.paused) { finaleAudio.pause(); return; }
+      finaleAudio = new Audio(import.meta.env.BASE_URL + rec.f); finaleAudio.play().catch(() => {});
+    } } }, ico('▶'), ' ' + t('finalePlay')) : null,
+    won ? null : h('p', { class: 'muted small', style: 'margin:0 0 6px', text: t('finaleHow') }),
+    list,
+    finaleWrong === tour.id && !won ? h('p', { class: 'hint', text: t('finaleWrong', { hint: k.hint }) }) : null,
+    won ? h('div', { class: 'won' }, h('span', { text: t(isNew ? 'finaleRight' : 'badgeHave') }),
+      h('div', { class: 'kbadge lv' + f.level + (isNew ? ' pop' : '') }, h('span', { class: 'ico', 'aria-hidden': 'true', text: f.icon }), h('b', { text: k.badge }))) : null);
 }
 
 let newTier = null; // a special certificate won with the answer just given
@@ -249,8 +393,20 @@ export function badgeBookView(app, tour) {
             h('span', { class: 'ico', 'aria-hidden': 'true', text: have ? stop.kids.icon : '?' }),
             h('span', { class: 'nm' }, breakable(have ? k.badge : t('badgeMissing'))),
             h('span', { class: 'no', text: String(i + 1) }),
-            have && marked(tour, i, 'o') ? h('span', { class: 'site', title: t('onSiteStamp'), 'aria-label': t('onSiteStamp'), text: '📍' }) : null));
+            have && marked(tour, i, 'o') ? h('span', { class: 'site', title: t('onSiteStamp'), 'aria-label': t('onSiteStamp'), text: '📍' }) : null,
+            have && badgeLevel(tour, i) !== 2 ? h('span', { class: 'lvmark', title: levelName(badgeLevel(tour, i)), 'aria-label': levelName(badgeLevel(tour, i)), text: LEVELS[badgeLevel(tour, i) - 1].icon }) : null));
       }));
+      // the closing riddle's badge, once it is on offer at the chosen level or won
+      const fin = tour.kids.finale;
+      if (fin && (finaleWon(tour) || tourLevel(tour) === fin.level)) {
+        const fk = pick(fin), have = finaleWon(tour);
+        grid.append(h('li', { class: (have ? 'have ' : '') + 'fin lv' + fin.level },
+          h('button', { class: 'slot', 'aria-label': t('badgeSlot', { i: t('finaleTitle'), name: pick(tour.kids).title, badge: have ? fk.badge : t('badgeMissing') }),
+            on: { click: () => openStop(app, tour, tour.stops[tour.stops.length - 1], tour.stops.length - 1) } },
+            h('span', { class: 'ico', 'aria-hidden': 'true', text: have ? fin.icon : '?' }),
+            h('span', { class: 'nm' }, breakable(have ? fk.badge : t('badgeMissing'))),
+            h('span', { class: 'no', text: '★' }))));
+      }
       body.append(h('div', { class: 'sec' }, grid));
       if (allBadges(tour)) {
         const name = h('input', { type: 'text', id: 'certName', maxlength: '40', value: load(K_NAME) || '', placeholder: t('certAnon'), autocomplete: 'given-name',
@@ -313,9 +469,10 @@ function certCanvas(tour, name) {
   g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); g.moveTo(380, 352); g.lineTo(W - 380, 352); g.stroke();
   g.font = `34px ${serif}`;
   g.fillText(t('certDid', { tour: pick(tour.kids).title }), W / 2, 410, W - 240);
-  g.fillText(t('certAll', { n: badgeTotal(tour) }), W / 2, 456);
-  // extra honours: every riddle right the first time, every badge won on the spot
-  const extra = [smartTour(tour) ? '⭐ ' + t('smartStar') : '', onSiteTour(tour) ? '📍 ' + t('onSiteAll') : ''].filter(Boolean);
+  g.fillText(t('certAll', { n: badgeTotal(tour) }) + (hasLevels(tour) ? ' ' + t('certLevel', { lv: levelName(certLevel(tour)) }) : ''), W / 2, 456, W - 240);
+  // extra honours: every riddle right the first time, every badge won on the spot, the closing riddle
+  const extra = [smartTour(tour) ? '⭐ ' + t('smartStar') : '', onSiteTour(tour) ? '📍 ' + t('onSiteAll') : '',
+    finaleWon(tour) ? tour.kids.finale.icon + ' ' + pick(tour.kids.finale).badge : ''].filter(Boolean);
   if (extra.length) {
     g.fillStyle = accent; g.font = `italic 26px ${serif}`;
     g.fillText(extra.join('   ·   '), W / 2, 500, W - 240);

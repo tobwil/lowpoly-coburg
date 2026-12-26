@@ -131,6 +131,18 @@
   "hash": "48cee3e706",
   "voice": "tobias_pitch"
  },
+ "altstadt-fin-de": {
+  "duration": 7.9,
+  "file": "altstadt-fin-de-9818d78bb5.mp3",
+  "hash": "9818d78bb5",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-fin-en": {
+  "duration": 7.9,
+  "file": "altstadt-fin-en-003c64d754.mp3",
+  "hash": "003c64d754",
+  "voice": "tobias_pitch"
+ },
  "altstadt-k00-de": {
   "duration": 30.0,
   "file": "altstadt-k00-de-3e5a22dc84.mp3",
@@ -141,6 +153,56 @@
   "duration": 32.6,
   "file": "altstadt-k00-en-f52220e4d6.mp3",
   "hash": "f52220e4d6",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k00-l1-de": {
+  "duration": 6.9,
+  "file": "altstadt-k00-l1-de-fd6fff048d.mp3",
+  "hash": "fd6fff048d",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k00-l1-en": {
+  "duration": 7.2,
+  "file": "altstadt-k00-l1-en-51b6993726.mp3",
+  "hash": "51b6993726",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k00-l1h-de": {
+  "duration": 2.1,
+  "file": "altstadt-k00-l1h-de-e5cacf219e.mp3",
+  "hash": "e5cacf219e",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k00-l1h-en": {
+  "duration": 1.5,
+  "file": "altstadt-k00-l1h-en-21e6875519.mp3",
+  "hash": "21e6875519",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k00-l3-de": {
+  "duration": 11.7,
+  "file": "altstadt-k00-l3-de-9c27139181.mp3",
+  "hash": "9c27139181",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k00-l3-en": {
+  "duration": 12.2,
+  "file": "altstadt-k00-l3-en-58ac96c6eb.mp3",
+  "hash": "58ac96c6eb",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k00-s-de": {
+  "cut": "altstadt-k00-de-3e5a22dc84.mp3",
+  "duration": 26.0,
+  "file": "altstadt-k00-s-de-1bc4895192.mp3",
+  "hash": "1bc4895192",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k00-s-en": {
+  "cut": "altstadt-k00-en-f52220e4d6.mp3",
+  "duration": 28.4,
+  "file": "altstadt-k00-s-en-b7e5b980ff.mp3",
+  "hash": "b7e5b980ff",
   "voice": "tobias_pitch"
  },
  "altstadt-k01-de": {
@@ -155,6 +217,56 @@
   "hash": "f257dfa925",
   "voice": "tobias_pitch"
  },
+ "altstadt-k01-l1-de": {
+  "duration": 7.6,
+  "file": "altstadt-k01-l1-de-931d3d9c43.mp3",
+  "hash": "931d3d9c43",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k01-l1-en": {
+  "duration": 8.2,
+  "file": "altstadt-k01-l1-en-fac86213c0.mp3",
+  "hash": "fac86213c0",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k01-l1h-de": {
+  "duration": 2.1,
+  "file": "altstadt-k01-l1h-de-3cfd95fae4.mp3",
+  "hash": "3cfd95fae4",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k01-l1h-en": {
+  "duration": 2.7,
+  "file": "altstadt-k01-l1h-en-b1dedf3544.mp3",
+  "hash": "b1dedf3544",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k01-l3-de": {
+  "duration": 13.3,
+  "file": "altstadt-k01-l3-de-fcb8ea44fc.mp3",
+  "hash": "fcb8ea44fc",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k01-l3-en": {
+  "duration": 12.5,
+  "file": "altstadt-k01-l3-en-2b690294cb.mp3",
+  "hash": "2b690294cb",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k01-s-de": {
+  "cut": "altstadt-k01-de-b24440fbe8.mp3",
+  "duration": 26.4,
+  "file": "altstadt-k01-s-de-a53d9f1044.mp3",
+  "hash": "a53d9f1044",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k01-s-en": {
+  "cut": "altstadt-k01-en-f257dfa925.mp3",
+  "duration": 30.5,
+  "file": "altstadt-k01-s-en-69c413da3c.mp3",
+  "hash": "69c413da3c",
+  "voice": "tobias_pitch"
+ },
  "altstadt-k02-de": {
   "duration": 30.0,
   "file": "altstadt-k02-de-a6f6e9ab2a.mp3",
@@ -165,6 +277,56 @@
   "duration": 32.6,
   "file": "altstadt-k02-en-74105ceded.mp3",
   "hash": "74105ceded",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k02-l1-de": {
+  "duration": 8.8,
+  "file": "altstadt-k02-l1-de-3b90bc9bec.mp3",
+  "hash": "3b90bc9bec",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k02-l1-en": {
+  "duration": 9.7,
+  "file": "altstadt-k02-l1-en-afac7bc24a.mp3",
+  "hash": "afac7bc24a",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k02-l1h-de": {
+  "duration": 4.2,
+  "file": "altstadt-k02-l1h-de-26a4fb29e3.mp3",
+  "hash": "26a4fb29e3",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k02-l1h-en": {
+  "duration": 4.4,
+  "file": "altstadt-k02-l1h-en-b37c1658f9.mp3",
+  "hash": "b37c1658f9",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k02-l3-de": {
+  "duration": 15.3,
+  "file": "altstadt-k02-l3-de-b2e6942177.mp3",
+  "hash": "b2e6942177",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k02-l3-en": {
+  "duration": 15.7,
+  "file": "altstadt-k02-l3-en-a9a8c306a2.mp3",
+  "hash": "a9a8c306a2",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k02-s-de": {
+  "cut": "altstadt-k02-de-a6f6e9ab2a.mp3",
+  "duration": 26.1,
+  "file": "altstadt-k02-s-de-8c84ed056f.mp3",
+  "hash": "8c84ed056f",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k02-s-en": {
+  "cut": "altstadt-k02-en-74105ceded.mp3",
+  "duration": 28.4,
+  "file": "altstadt-k02-s-en-b667b0d1f9.mp3",
+  "hash": "b667b0d1f9",
   "voice": "tobias_pitch"
  },
  "altstadt-k03-de": {
@@ -179,6 +341,56 @@
   "hash": "bb2833efd7",
   "voice": "tobias_pitch"
  },
+ "altstadt-k03-l1-de": {
+  "duration": 8.4,
+  "file": "altstadt-k03-l1-de-1b1aeda235.mp3",
+  "hash": "1b1aeda235",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k03-l1-en": {
+  "duration": 8.8,
+  "file": "altstadt-k03-l1-en-24452cdc60.mp3",
+  "hash": "24452cdc60",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k03-l1h-de": {
+  "duration": 4.2,
+  "file": "altstadt-k03-l1h-de-7adcdc40f3.mp3",
+  "hash": "7adcdc40f3",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k03-l1h-en": {
+  "duration": 4.2,
+  "file": "altstadt-k03-l1h-en-48aad3e4b4.mp3",
+  "hash": "48aad3e4b4",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k03-l3-de": {
+  "duration": 21.1,
+  "file": "altstadt-k03-l3-de-c13ac71465.mp3",
+  "hash": "c13ac71465",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k03-l3-en": {
+  "duration": 20.5,
+  "file": "altstadt-k03-l3-en-59fc7cf9bb.mp3",
+  "hash": "59fc7cf9bb",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k03-s-de": {
+  "cut": "altstadt-k03-de-f19289d91d.mp3",
+  "duration": 22.7,
+  "file": "altstadt-k03-s-de-15ace06f91.mp3",
+  "hash": "15ace06f91",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k03-s-en": {
+  "cut": "altstadt-k03-en-bb2833efd7.mp3",
+  "duration": 25.5,
+  "file": "altstadt-k03-s-en-30f1f1bf6c.mp3",
+  "hash": "30f1f1bf6c",
+  "voice": "tobias_pitch"
+ },
  "altstadt-k04-de": {
   "duration": 29.4,
   "file": "altstadt-k04-de-d48a7dbfa0.mp3",
@@ -191,28 +403,178 @@
   "hash": "13266bea93",
   "voice": "tobias_pitch"
  },
+ "altstadt-k04-l1-de": {
+  "duration": 6.6,
+  "file": "altstadt-k04-l1-de-f40165885a.mp3",
+  "hash": "f40165885a",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k04-l1-en": {
+  "duration": 7.1,
+  "file": "altstadt-k04-l1-en-6a1f0781b3.mp3",
+  "hash": "6a1f0781b3",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k04-l1h-de": {
+  "duration": 3.0,
+  "file": "altstadt-k04-l1h-de-4cd372e0bc.mp3",
+  "hash": "4cd372e0bc",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k04-l1h-en": {
+  "duration": 3.1,
+  "file": "altstadt-k04-l1h-en-7b817b4333.mp3",
+  "hash": "7b817b4333",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k04-l3-de": {
+  "duration": 17.2,
+  "file": "altstadt-k04-l3-de-f9672fc73c.mp3",
+  "hash": "f9672fc73c",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k04-l3-en": {
+  "duration": 16.6,
+  "file": "altstadt-k04-l3-en-cf8e0baf12.mp3",
+  "hash": "cf8e0baf12",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k04-s-de": {
+  "cut": "altstadt-k04-de-d48a7dbfa0.mp3",
+  "duration": 24.4,
+  "file": "altstadt-k04-s-de-74dedfcc9b.mp3",
+  "hash": "74dedfcc9b",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k04-s-en": {
+  "cut": "altstadt-k04-en-13266bea93.mp3",
+  "duration": 23.5,
+  "file": "altstadt-k04-s-en-7e1a03f25e.mp3",
+  "hash": "7e1a03f25e",
+  "voice": "tobias_pitch"
+ },
  "altstadt-k05-de": {
-  "duration": 27.2,
-  "file": "altstadt-k05-de-611f69eac6.mp3",
-  "hash": "611f69eac6",
+  "duration": 28.1,
+  "file": "altstadt-k05-de-27dabf0838.mp3",
+  "hash": "27dabf0838",
   "voice": "tobias_pitch"
  },
  "altstadt-k05-en": {
-  "duration": 28.3,
-  "file": "altstadt-k05-en-00297b497b.mp3",
-  "hash": "00297b497b",
+  "duration": 28.2,
+  "file": "altstadt-k05-en-47f787ca30.mp3",
+  "hash": "47f787ca30",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k05-l1-de": {
+  "duration": 5.8,
+  "file": "altstadt-k05-l1-de-b29ba954d7.mp3",
+  "hash": "b29ba954d7",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k05-l1-en": {
+  "duration": 6.0,
+  "file": "altstadt-k05-l1-en-073e696c7a.mp3",
+  "hash": "073e696c7a",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k05-l1h-de": {
+  "duration": 3.2,
+  "file": "altstadt-k05-l1h-de-f63574f7f2.mp3",
+  "hash": "f63574f7f2",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k05-l1h-en": {
+  "duration": 2.7,
+  "file": "altstadt-k05-l1h-en-4a4ba764f6.mp3",
+  "hash": "4a4ba764f6",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k05-l3-de": {
+  "duration": 22.0,
+  "file": "altstadt-k05-l3-de-ddac6882e7.mp3",
+  "hash": "ddac6882e7",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k05-l3-en": {
+  "duration": 20.3,
+  "file": "altstadt-k05-l3-en-2b928d74d7.mp3",
+  "hash": "2b928d74d7",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k05-s-de": {
+  "cut": "altstadt-k05-de-27dabf0838.mp3",
+  "duration": 24.1,
+  "file": "altstadt-k05-s-de-e7fba8cc1a.mp3",
+  "hash": "e7fba8cc1a",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k05-s-en": {
+  "cut": "altstadt-k05-en-47f787ca30.mp3",
+  "duration": 23.9,
+  "file": "altstadt-k05-s-en-828005b986.mp3",
+  "hash": "828005b986",
   "voice": "tobias_pitch"
  },
  "altstadt-k06-de": {
-  "duration": 27.7,
-  "file": "altstadt-k06-de-f2be381b03.mp3",
-  "hash": "f2be381b03",
+  "duration": 28.5,
+  "file": "altstadt-k06-de-7f098cc88d.mp3",
+  "hash": "7f098cc88d",
   "voice": "tobias_pitch"
  },
  "altstadt-k06-en": {
-  "duration": 28.9,
-  "file": "altstadt-k06-en-7d2b7b7954.mp3",
-  "hash": "7d2b7b7954",
+  "duration": 29.5,
+  "file": "altstadt-k06-en-73b7e3bef0.mp3",
+  "hash": "73b7e3bef0",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k06-l1-de": {
+  "duration": 5.7,
+  "file": "altstadt-k06-l1-de-5499472709.mp3",
+  "hash": "5499472709",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k06-l1-en": {
+  "duration": 5.6,
+  "file": "altstadt-k06-l1-en-2c1db53fe4.mp3",
+  "hash": "2c1db53fe4",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k06-l1h-de": {
+  "duration": 3.6,
+  "file": "altstadt-k06-l1h-de-d82b148507.mp3",
+  "hash": "d82b148507",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k06-l1h-en": {
+  "duration": 3.1,
+  "file": "altstadt-k06-l1h-en-b6f5b981b9.mp3",
+  "hash": "b6f5b981b9",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k06-l3-de": {
+  "duration": 15.9,
+  "file": "altstadt-k06-l3-de-1da08b9b67.mp3",
+  "hash": "1da08b9b67",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k06-l3-en": {
+  "duration": 18.2,
+  "file": "altstadt-k06-l3-en-778dbb7cb0.mp3",
+  "hash": "778dbb7cb0",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k06-s-de": {
+  "cut": "altstadt-k06-de-7f098cc88d.mp3",
+  "duration": 23.8,
+  "file": "altstadt-k06-s-de-c2b853f638.mp3",
+  "hash": "c2b853f638",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k06-s-en": {
+  "cut": "altstadt-k06-en-73b7e3bef0.mp3",
+  "duration": 24.4,
+  "file": "altstadt-k06-s-en-f3dbd2802e.mp3",
+  "hash": "f3dbd2802e",
   "voice": "tobias_pitch"
  },
  "altstadt-k07-de": {
@@ -227,16 +589,116 @@
   "hash": "193f3eeea6",
   "voice": "tobias_pitch"
  },
+ "altstadt-k07-l1-de": {
+  "duration": 5.2,
+  "file": "altstadt-k07-l1-de-0f041276b9.mp3",
+  "hash": "0f041276b9",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k07-l1-en": {
+  "duration": 5.3,
+  "file": "altstadt-k07-l1-en-a1bdb6f64d.mp3",
+  "hash": "a1bdb6f64d",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k07-l1h-de": {
+  "duration": 1.9,
+  "file": "altstadt-k07-l1h-de-b43ac8fe23.mp3",
+  "hash": "b43ac8fe23",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k07-l1h-en": {
+  "duration": 2.4,
+  "file": "altstadt-k07-l1h-en-79efe8b624.mp3",
+  "hash": "79efe8b624",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k07-l3-de": {
+  "duration": 13.4,
+  "file": "altstadt-k07-l3-de-19a2f1d84f.mp3",
+  "hash": "19a2f1d84f",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k07-l3-en": {
+  "duration": 13.5,
+  "file": "altstadt-k07-l3-en-a90316d0a0.mp3",
+  "hash": "a90316d0a0",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k07-s-de": {
+  "cut": "altstadt-k07-de-26fbafa695.mp3",
+  "duration": 21.7,
+  "file": "altstadt-k07-s-de-40e2044e0e.mp3",
+  "hash": "40e2044e0e",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k07-s-en": {
+  "cut": "altstadt-k07-en-193f3eeea6.mp3",
+  "duration": 24.7,
+  "file": "altstadt-k07-s-en-8f19f5e004.mp3",
+  "hash": "8f19f5e004",
+  "voice": "tobias_pitch"
+ },
  "altstadt-k08-de": {
-  "duration": 25.7,
-  "file": "altstadt-k08-de-86b35805db.mp3",
-  "hash": "86b35805db",
+  "duration": 25.8,
+  "file": "altstadt-k08-de-dded955c79.mp3",
+  "hash": "dded955c79",
   "voice": "tobias_pitch"
  },
  "altstadt-k08-en": {
-  "duration": 25.8,
-  "file": "altstadt-k08-en-c966aa240e.mp3",
-  "hash": "c966aa240e",
+  "duration": 26.6,
+  "file": "altstadt-k08-en-386a66d20f.mp3",
+  "hash": "386a66d20f",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k08-l1-de": {
+  "duration": 6.2,
+  "file": "altstadt-k08-l1-de-3038dbf5b0.mp3",
+  "hash": "3038dbf5b0",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k08-l1-en": {
+  "duration": 6.7,
+  "file": "altstadt-k08-l1-en-6ab6e93cbd.mp3",
+  "hash": "6ab6e93cbd",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k08-l1h-de": {
+  "duration": 2.6,
+  "file": "altstadt-k08-l1h-de-b78ceffa3c.mp3",
+  "hash": "b78ceffa3c",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k08-l1h-en": {
+  "duration": 3.5,
+  "file": "altstadt-k08-l1h-en-a920878d47.mp3",
+  "hash": "a920878d47",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k08-l3-de": {
+  "duration": 12.5,
+  "file": "altstadt-k08-l3-de-2d187cfb11.mp3",
+  "hash": "2d187cfb11",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k08-l3-en": {
+  "duration": 12.9,
+  "file": "altstadt-k08-l3-en-0c32940c8c.mp3",
+  "hash": "0c32940c8c",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k08-s-de": {
+  "cut": "altstadt-k08-de-dded955c79.mp3",
+  "duration": 21.6,
+  "file": "altstadt-k08-s-de-40442edbf3.mp3",
+  "hash": "40442edbf3",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k08-s-en": {
+  "cut": "altstadt-k08-en-386a66d20f.mp3",
+  "duration": 22.6,
+  "file": "altstadt-k08-s-en-2fa626dfea.mp3",
+  "hash": "2fa626dfea",
   "voice": "tobias_pitch"
  },
  "altstadt-k09-de": {
@@ -251,6 +713,56 @@
   "hash": "4b869f382e",
   "voice": "tobias_pitch"
  },
+ "altstadt-k09-l1-de": {
+  "duration": 6.4,
+  "file": "altstadt-k09-l1-de-c601466858.mp3",
+  "hash": "c601466858",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k09-l1-en": {
+  "duration": 6.1,
+  "file": "altstadt-k09-l1-en-cdc0a34ad0.mp3",
+  "hash": "cdc0a34ad0",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k09-l1h-de": {
+  "duration": 3.2,
+  "file": "altstadt-k09-l1h-de-3b7f00fab2.mp3",
+  "hash": "3b7f00fab2",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k09-l1h-en": {
+  "duration": 3.5,
+  "file": "altstadt-k09-l1h-en-8515e85018.mp3",
+  "hash": "8515e85018",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k09-l3-de": {
+  "duration": 14.0,
+  "file": "altstadt-k09-l3-de-774b72b7ee.mp3",
+  "hash": "774b72b7ee",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k09-l3-en": {
+  "duration": 12.2,
+  "file": "altstadt-k09-l3-en-ef2214cdcf.mp3",
+  "hash": "ef2214cdcf",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k09-s-de": {
+  "cut": "altstadt-k09-de-8a1356b306.mp3",
+  "duration": 26.6,
+  "file": "altstadt-k09-s-de-54126b912e.mp3",
+  "hash": "54126b912e",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k09-s-en": {
+  "cut": "altstadt-k09-en-4b869f382e.mp3",
+  "duration": 29.5,
+  "file": "altstadt-k09-s-en-0a84322d4c.mp3",
+  "hash": "0a84322d4c",
+  "voice": "tobias_pitch"
+ },
  "altstadt-k10-de": {
   "duration": 27.5,
   "file": "altstadt-k10-de-99386af28c.mp3",
@@ -261,6 +773,56 @@
   "duration": 29.9,
   "file": "altstadt-k10-en-3b4a153093.mp3",
   "hash": "3b4a153093",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k10-l1-de": {
+  "duration": 6.1,
+  "file": "altstadt-k10-l1-de-f3d2a4e99e.mp3",
+  "hash": "f3d2a4e99e",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k10-l1-en": {
+  "duration": 6.0,
+  "file": "altstadt-k10-l1-en-bb3b41c913.mp3",
+  "hash": "bb3b41c913",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k10-l1h-de": {
+  "duration": 2.6,
+  "file": "altstadt-k10-l1h-de-33ac655227.mp3",
+  "hash": "33ac655227",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k10-l1h-en": {
+  "duration": 2.9,
+  "file": "altstadt-k10-l1h-en-eafc012498.mp3",
+  "hash": "eafc012498",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k10-l3-de": {
+  "duration": 9.5,
+  "file": "altstadt-k10-l3-de-2a5320f79a.mp3",
+  "hash": "2a5320f79a",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k10-l3-en": {
+  "duration": 11.3,
+  "file": "altstadt-k10-l3-en-958438bebc.mp3",
+  "hash": "958438bebc",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k10-s-de": {
+  "cut": "altstadt-k10-de-99386af28c.mp3",
+  "duration": 23.2,
+  "file": "altstadt-k10-s-de-69b241b212.mp3",
+  "hash": "69b241b212",
+  "voice": "tobias_pitch"
+ },
+ "altstadt-k10-s-en": {
+  "cut": "altstadt-k10-en-3b4a153093.mp3",
+  "duration": 24.8,
+  "file": "altstadt-k10-s-en-e7cd0d329e.mp3",
+  "hash": "e7cd0d329e",
   "voice": "tobias_pitch"
  },
  "hannes-bronze-de": {
