@@ -96,15 +96,15 @@
   "voice": "tobias_pitch"
  },
  "altstadt-08-de": {
-  "duration": 27.8,
-  "file": "altstadt-08-de-a55c066eea.mp3",
-  "hash": "a55c066eea",
+  "duration": 29.8,
+  "file": "altstadt-08-de-5278b96224.mp3",
+  "hash": "5278b96224",
   "voice": "tobias_pitch"
  },
  "altstadt-08-en": {
-  "duration": 26.7,
-  "file": "altstadt-08-en-9ac089bc44.mp3",
-  "hash": "9ac089bc44",
+  "duration": 26.1,
+  "file": "altstadt-08-en-b8a6fb5c53.mp3",
+  "hash": "b8a6fb5c53",
   "voice": "tobias_pitch"
  },
  "altstadt-09-de": {
@@ -640,15 +640,15 @@
   "voice": "tobias_pitch"
  },
  "altstadt-k08-de": {
-  "duration": 25.8,
-  "file": "altstadt-k08-de-dded955c79.mp3",
-  "hash": "dded955c79",
+  "duration": 27.2,
+  "file": "altstadt-k08-de-3a4f68c9a4.mp3",
+  "hash": "3a4f68c9a4",
   "voice": "tobias_pitch"
  },
  "altstadt-k08-en": {
-  "duration": 26.6,
-  "file": "altstadt-k08-en-386a66d20f.mp3",
-  "hash": "386a66d20f",
+  "duration": 26.9,
+  "file": "altstadt-k08-en-2fc23b5e02.mp3",
+  "hash": "2fc23b5e02",
   "voice": "tobias_pitch"
  },
  "altstadt-k08-l1-de": {
@@ -676,29 +676,29 @@
   "voice": "tobias_pitch"
  },
  "altstadt-k08-l3-de": {
-  "duration": 12.5,
-  "file": "altstadt-k08-l3-de-2d187cfb11.mp3",
-  "hash": "2d187cfb11",
+  "duration": 13.7,
+  "file": "altstadt-k08-l3-de-3797b59f80.mp3",
+  "hash": "3797b59f80",
   "voice": "tobias_pitch"
  },
  "altstadt-k08-l3-en": {
-  "duration": 12.9,
-  "file": "altstadt-k08-l3-en-0c32940c8c.mp3",
-  "hash": "0c32940c8c",
+  "duration": 12.8,
+  "file": "altstadt-k08-l3-en-acb2f75cb1.mp3",
+  "hash": "acb2f75cb1",
   "voice": "tobias_pitch"
  },
  "altstadt-k08-s-de": {
-  "cut": "altstadt-k08-de-dded955c79.mp3",
-  "duration": 21.6,
-  "file": "altstadt-k08-s-de-40442edbf3.mp3",
-  "hash": "40442edbf3",
+  "cut": "altstadt-k08-de-3a4f68c9a4.mp3",
+  "duration": 22.8,
+  "file": "altstadt-k08-s-de-041ee5fee4.mp3",
+  "hash": "041ee5fee4",
   "voice": "tobias_pitch"
  },
  "altstadt-k08-s-en": {
-  "cut": "altstadt-k08-en-386a66d20f.mp3",
-  "duration": 22.6,
-  "file": "altstadt-k08-s-en-2fa626dfea.mp3",
-  "hash": "2fa626dfea",
+  "cut": "altstadt-k08-en-2fc23b5e02.mp3",
+  "duration": 22.5,
+  "file": "altstadt-k08-s-en-06118725e8.mp3",
+  "hash": "06118725e8",
   "voice": "tobias_pitch"
  },
  "altstadt-k09-de": {
@@ -1688,15 +1688,15 @@
   "voice": "tobias_pitch"
  },
  "lm-aeusseres-judentor-de": {
-  "duration": 23.2,
-  "file": "lm-aeusseres-judentor-de-42fce7db03.mp3",
-  "hash": "42fce7db03",
+  "duration": 23.1,
+  "file": "lm-aeusseres-judentor-de-1c51207493.mp3",
+  "hash": "1c51207493",
   "voice": "tobias_pitch"
  },
  "lm-aeusseres-judentor-en": {
-  "duration": 21.8,
-  "file": "lm-aeusseres-judentor-en-5fb266700a.mp3",
-  "hash": "5fb266700a",
+  "duration": 21.4,
+  "file": "lm-aeusseres-judentor-en-ea7eb302f3.mp3",
+  "hash": "ea7eb302f3",
   "voice": "tobias_pitch"
  },
  "lm-albertsplatz-de": {
@@ -1784,15 +1784,15 @@
   "voice": "tobias_pitch"
  },
  "lm-buerglass-schloesschen-de": {
-  "duration": 30.6,
-  "file": "lm-buerglass-schloesschen-de-c3e88165c7.mp3",
-  "hash": "c3e88165c7",
+  "duration": 35.9,
+  "file": "lm-buerglass-schloesschen-de-215e42cce7.mp3",
+  "hash": "215e42cce7",
   "voice": "tobias_pitch"
  },
  "lm-buerglass-schloesschen-en": {
-  "duration": 32.8,
-  "file": "lm-buerglass-schloesschen-en-d90451dc87.mp3",
-  "hash": "d90451dc87",
+  "duration": 34.8,
+  "file": "lm-buerglass-schloesschen-en-f891c642f2.mp3",
+  "hash": "f891c642f2",
   "voice": "tobias_pitch"
  },
  "lm-eckardtsturm-de": {
@@ -1808,15 +1808,15 @@
   "voice": "tobias_pitch"
  },
  "lm-ehemalige-brauerei-scheidmantel-de": {
-  "duration": 61.9,
-  "file": "lm-ehemalige-brauerei-scheidmantel-de-5eac6bb7f7.mp3",
-  "hash": "5eac6bb7f7",
+  "duration": 63.0,
+  "file": "lm-ehemalige-brauerei-scheidmantel-de-6e87f161f3.mp3",
+  "hash": "6e87f161f3",
   "voice": "tobias_pitch"
  },
  "lm-ehemalige-brauerei-scheidmantel-en": {
-  "duration": 55.8,
-  "file": "lm-ehemalige-brauerei-scheidmantel-en-60136bbd52.mp3",
-  "hash": "60136bbd52",
+  "duration": 56.3,
+  "file": "lm-ehemalige-brauerei-scheidmantel-en-07147570c2.mp3",
+  "hash": "07147570c2",
   "voice": "tobias_pitch"
  },
  "lm-ehemalige-hauptpost-de": {
@@ -1946,9 +1946,9 @@
   "voice": "tobias_pitch"
  },
  "lm-hof-apotheke-en": {
-  "duration": 52.8,
-  "file": "lm-hof-apotheke-en-f41e665871.mp3",
-  "hash": "f41e665871",
+  "duration": 54.1,
+  "file": "lm-hof-apotheke-en-0a4a585aec.mp3",
+  "hash": "0a4a585aec",
   "voice": "tobias_pitch"
  },
  "lm-hofbrauhaus-campus-design-de": {
@@ -2048,15 +2048,15 @@
   "voice": "tobias_pitch"
  },
  "lm-landestheater-de": {
-  "duration": 39.4,
-  "file": "lm-landestheater-de-530c86c466.mp3",
-  "hash": "530c86c466",
+  "duration": 39.9,
+  "file": "lm-landestheater-de-b099506e99.mp3",
+  "hash": "b099506e99",
   "voice": "tobias_pitch"
  },
  "lm-landestheater-en": {
-  "duration": 39.2,
-  "file": "lm-landestheater-en-bb2aa90383.mp3",
-  "hash": "bb2aa90383",
+  "duration": 39.4,
+  "file": "lm-landestheater-en-ed69c20229.mp3",
+  "hash": "ed69c20229",
   "voice": "tobias_pitch"
  },
  "lm-lichtensteinturm-de": {
@@ -2204,15 +2204,15 @@
   "voice": "tobias_pitch"
  },
  "lm-schloss-callenberg-de": {
-  "duration": 31.4,
-  "file": "lm-schloss-callenberg-de-0c2b34abff.mp3",
-  "hash": "0c2b34abff",
+  "duration": 38.7,
+  "file": "lm-schloss-callenberg-de-605fc97167.mp3",
+  "hash": "605fc97167",
   "voice": "tobias_pitch"
  },
  "lm-schloss-callenberg-en": {
-  "duration": 33.7,
-  "file": "lm-schloss-callenberg-en-eec7b0cdec.mp3",
-  "hash": "eec7b0cdec",
+  "duration": 38.7,
+  "file": "lm-schloss-callenberg-en-4bf450083d.mp3",
+  "hash": "4bf450083d",
   "voice": "tobias_pitch"
  },
  "lm-schloss-ehrenburg-de": {
@@ -2348,15 +2348,15 @@
   "voice": "tobias_pitch"
  },
  "lm-veste-coburg-de": {
-  "duration": 52.8,
-  "file": "lm-veste-coburg-de-460c19492c.mp3",
-  "hash": "460c19492c",
+  "duration": 53.3,
+  "file": "lm-veste-coburg-de-efe05395d1.mp3",
+  "hash": "efe05395d1",
   "voice": "tobias_pitch"
  },
  "lm-veste-coburg-en": {
-  "duration": 52.0,
-  "file": "lm-veste-coburg-en-e26deb4f82.mp3",
-  "hash": "e26deb4f82",
+  "duration": 55.8,
+  "file": "lm-veste-coburg-en-2bd8233369.mp3",
+  "hash": "2bd8233369",
   "voice": "tobias_pitch"
  },
  "lm-zeughaus-de": {
@@ -4360,15 +4360,15 @@
   "voice": "tobias_pitch"
  },
  "royals-k06-de": {
-  "duration": 32.4,
-  "file": "royals-k06-de-85b41898d4.mp3",
-  "hash": "85b41898d4",
+  "duration": 33.2,
+  "file": "royals-k06-de-186e1ad36c.mp3",
+  "hash": "186e1ad36c",
   "voice": "tobias_pitch"
  },
  "royals-k06-en": {
-  "duration": 34.0,
-  "file": "royals-k06-en-86d1f6fc76.mp3",
-  "hash": "86d1f6fc76",
+  "duration": 34.7,
+  "file": "royals-k06-en-e1a46ac457.mp3",
+  "hash": "e1a46ac457",
   "voice": "tobias_pitch"
  },
  "royals-k06-l1-de": {
@@ -4408,17 +4408,17 @@
   "voice": "tobias_pitch"
  },
  "royals-k06-s-de": {
-  "cut": "royals-k06-de-85b41898d4.mp3",
-  "duration": 27.4,
-  "file": "royals-k06-s-de-c05387e057.mp3",
-  "hash": "c05387e057",
+  "cut": "royals-k06-de-186e1ad36c.mp3",
+  "duration": 28.1,
+  "file": "royals-k06-s-de-4829bb0d91.mp3",
+  "hash": "4829bb0d91",
   "voice": "tobias_pitch"
  },
  "royals-k06-s-en": {
-  "cut": "royals-k06-en-86d1f6fc76.mp3",
-  "duration": 28.6,
-  "file": "royals-k06-s-en-9ecc9f1c9f.mp3",
-  "hash": "9ecc9f1c9f",
+  "cut": "royals-k06-en-e1a46ac457.mp3",
+  "duration": 29.3,
+  "file": "royals-k06-s-en-1644cdef8c.mp3",
+  "hash": "1644cdef8c",
   "voice": "tobias_pitch"
  },
  "royals-k07-de": {
@@ -4682,15 +4682,15 @@
   "voice": "tobias_pitch"
  },
  "schlossplatz-k00-de": {
-  "duration": 32.6,
-  "file": "schlossplatz-k00-de-fb4bd90f84.mp3",
-  "hash": "fb4bd90f84",
+  "duration": 33.3,
+  "file": "schlossplatz-k00-de-5d9c11d636.mp3",
+  "hash": "5d9c11d636",
   "voice": "tobias_pitch"
  },
  "schlossplatz-k00-en": {
   "duration": 35.7,
-  "file": "schlossplatz-k00-en-f300b7f912.mp3",
-  "hash": "f300b7f912",
+  "file": "schlossplatz-k00-en-3617155b22.mp3",
+  "hash": "3617155b22",
   "voice": "tobias_pitch"
  },
  "schlossplatz-k00-l1-de": {
@@ -4730,17 +4730,17 @@
   "voice": "tobias_pitch"
  },
  "schlossplatz-k00-s-de": {
-  "cut": "schlossplatz-k00-de-fb4bd90f84.mp3",
-  "duration": 27.7,
-  "file": "schlossplatz-k00-s-de-4a81a71734.mp3",
-  "hash": "4a81a71734",
+  "cut": "schlossplatz-k00-de-5d9c11d636.mp3",
+  "duration": 28.6,
+  "file": "schlossplatz-k00-s-de-b01ccd330f.mp3",
+  "hash": "b01ccd330f",
   "voice": "tobias_pitch"
  },
  "schlossplatz-k00-s-en": {
-  "cut": "schlossplatz-k00-en-f300b7f912.mp3",
+  "cut": "schlossplatz-k00-en-3617155b22.mp3",
   "duration": 31.6,
-  "file": "schlossplatz-k00-s-en-8be9834d85.mp3",
-  "hash": "8be9834d85",
+  "file": "schlossplatz-k00-s-en-d62cdcbfed.mp3",
+  "hash": "d62cdcbfed",
   "voice": "tobias_pitch"
  },
  "schlossplatz-k01-de": {
@@ -5336,15 +5336,15 @@
   "voice": "tobias_pitch"
  },
  "tuerme-k03-de": {
-  "duration": 28.6,
-  "file": "tuerme-k03-de-17b9145ea9.mp3",
-  "hash": "17b9145ea9",
+  "duration": 29.1,
+  "file": "tuerme-k03-de-cc045203f4.mp3",
+  "hash": "cc045203f4",
   "voice": "tobias_pitch"
  },
  "tuerme-k03-en": {
-  "duration": 33.2,
-  "file": "tuerme-k03-en-8fc52340c7.mp3",
-  "hash": "8fc52340c7",
+  "duration": 33.0,
+  "file": "tuerme-k03-en-7ca6689c28.mp3",
+  "hash": "7ca6689c28",
   "voice": "tobias_pitch"
  },
  "tuerme-k03-l1-de": {
@@ -5384,17 +5384,17 @@
   "voice": "tobias_pitch"
  },
  "tuerme-k03-s-de": {
-  "cut": "tuerme-k03-de-17b9145ea9.mp3",
-  "duration": 24.9,
-  "file": "tuerme-k03-s-de-0b9894e6f8.mp3",
-  "hash": "0b9894e6f8",
+  "cut": "tuerme-k03-de-cc045203f4.mp3",
+  "duration": 25.3,
+  "file": "tuerme-k03-s-de-039b141963.mp3",
+  "hash": "039b141963",
   "voice": "tobias_pitch"
  },
  "tuerme-k03-s-en": {
-  "cut": "tuerme-k03-en-8fc52340c7.mp3",
-  "duration": 29.1,
-  "file": "tuerme-k03-s-en-7c4040ef2b.mp3",
-  "hash": "7c4040ef2b",
+  "cut": "tuerme-k03-en-7ca6689c28.mp3",
+  "duration": 28.5,
+  "file": "tuerme-k03-s-en-c524479322.mp3",
+  "hash": "c524479322",
   "voice": "tobias_pitch"
  },
  "tuerme-k04-de": {
@@ -5782,15 +5782,15 @@
   "voice": "tobias_pitch"
  },
  "vorstadt-k04-de": {
-  "duration": 30.1,
-  "file": "vorstadt-k04-de-3c62e11609.mp3",
-  "hash": "3c62e11609",
+  "duration": 30.0,
+  "file": "vorstadt-k04-de-809e7a2a05.mp3",
+  "hash": "809e7a2a05",
   "voice": "tobias_pitch"
  },
  "vorstadt-k04-en": {
-  "duration": 32.4,
-  "file": "vorstadt-k04-en-a126e9fbc3.mp3",
-  "hash": "a126e9fbc3",
+  "duration": 31.2,
+  "file": "vorstadt-k04-en-4ba0df3d5f.mp3",
+  "hash": "4ba0df3d5f",
   "voice": "tobias_pitch"
  },
  "vorstadt-k04-l1-de": {
@@ -5830,17 +5830,17 @@
   "voice": "tobias_pitch"
  },
  "vorstadt-k04-s-de": {
-  "cut": "vorstadt-k04-de-3c62e11609.mp3",
-  "duration": 25.8,
-  "file": "vorstadt-k04-s-de-85f5ea3670.mp3",
-  "hash": "85f5ea3670",
+  "cut": "vorstadt-k04-de-809e7a2a05.mp3",
+  "duration": 25.5,
+  "file": "vorstadt-k04-s-de-3805122ac0.mp3",
+  "hash": "3805122ac0",
   "voice": "tobias_pitch"
  },
  "vorstadt-k04-s-en": {
-  "cut": "vorstadt-k04-en-a126e9fbc3.mp3",
-  "duration": 28.7,
-  "file": "vorstadt-k04-s-en-82766e9efc.mp3",
-  "hash": "82766e9efc",
+  "cut": "vorstadt-k04-en-4ba0df3d5f.mp3",
+  "duration": 27.5,
+  "file": "vorstadt-k04-s-en-5043d122f5.mp3",
+  "hash": "5043d122f5",
   "voice": "tobias_pitch"
  },
  "vorstadt-k05-de": {
@@ -6104,15 +6104,15 @@
   "voice": "tobias_pitch"
  },
  "zweitesleben-k03-de": {
-  "duration": 31.9,
-  "file": "zweitesleben-k03-de-02a95598c2.mp3",
-  "hash": "02a95598c2",
+  "duration": 32.9,
+  "file": "zweitesleben-k03-de-f50cbc79cc.mp3",
+  "hash": "f50cbc79cc",
   "voice": "tobias_pitch"
  },
  "zweitesleben-k03-en": {
-  "duration": 37.0,
-  "file": "zweitesleben-k03-en-db6d7330f7.mp3",
-  "hash": "db6d7330f7",
+  "duration": 36.3,
+  "file": "zweitesleben-k03-en-86f2ca080b.mp3",
+  "hash": "86f2ca080b",
   "voice": "tobias_pitch"
  },
  "zweitesleben-k03-l1-de": {
@@ -6152,17 +6152,17 @@
   "voice": "tobias_pitch"
  },
  "zweitesleben-k03-s-de": {
-  "cut": "zweitesleben-k03-de-02a95598c2.mp3",
-  "duration": 28.3,
-  "file": "zweitesleben-k03-s-de-3a71525f07.mp3",
-  "hash": "3a71525f07",
+  "cut": "zweitesleben-k03-de-f50cbc79cc.mp3",
+  "duration": 29.5,
+  "file": "zweitesleben-k03-s-de-8d9c6ffb7b.mp3",
+  "hash": "8d9c6ffb7b",
   "voice": "tobias_pitch"
  },
  "zweitesleben-k03-s-en": {
-  "cut": "zweitesleben-k03-en-db6d7330f7.mp3",
-  "duration": 32.2,
-  "file": "zweitesleben-k03-s-en-ebc1a3e564.mp3",
-  "hash": "ebc1a3e564",
+  "cut": "zweitesleben-k03-en-86f2ca080b.mp3",
+  "duration": 31.9,
+  "file": "zweitesleben-k03-s-en-a063a5ad2f.mp3",
+  "hash": "a063a5ad2f",
   "voice": "tobias_pitch"
  },
  "zweitesleben-k04-de": {
@@ -6202,15 +6202,15 @@
   "voice": "tobias_pitch"
  },
  "zweitesleben-k04-l3-de": {
-  "duration": 18.8,
-  "file": "zweitesleben-k04-l3-de-f6e7d86779.mp3",
-  "hash": "f6e7d86779",
+  "duration": 20.7,
+  "file": "zweitesleben-k04-l3-de-199c86fd29.mp3",
+  "hash": "199c86fd29",
   "voice": "tobias_pitch"
  },
  "zweitesleben-k04-l3-en": {
-  "duration": 19.2,
-  "file": "zweitesleben-k04-l3-en-5331f9f260.mp3",
-  "hash": "5331f9f260",
+  "duration": 20.6,
+  "file": "zweitesleben-k04-l3-en-95547cbe08.mp3",
+  "hash": "95547cbe08",
   "voice": "tobias_pitch"
  },
  "zweitesleben-k04-s-de": {

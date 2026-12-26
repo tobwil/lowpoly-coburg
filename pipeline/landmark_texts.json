@@ -3,7 +3,7 @@
  "_about_en": "Short descriptions of the landmarks, researched (December 2026) and summarised in our own words. Sources are given for each entry; Wikipedia articles are licensed under CC BY-SA 4.0.",
  "Veste Coburg": {
   "lead": "Die Veste Coburg thront rund 160 Meter über der Altstadt und ist eine der größten und am besten erhaltenen Burganlagen Deutschlands (etwa 135 × 260 Meter). Wegen ihrer Lage wird sie auch „Fränkische Krone“ genannt.",
-  "history": "Urkundlich erwähnt wurde die Burg erstmals 1225 als Besitz der Herzöge von Meranien; schon 1074 gründete Erzbischof Anno von Köln auf dem Berg eine Propstei. Über die Grafen von Henneberg kam die Veste 1353 an die Wettiner, die sie bis 1918 besaßen. 1530 wohnte Martin Luther während des Augsburger Reichstags ein halbes Jahr hier. Erobert wurde sie nie im Kampf – 1635 fiel sie nach fünf Monaten Belagerung nur durch einen gefälschten Übergabebefehl. Seit 1919 gehört sie der Coburger Landesstiftung und beherbergt heute die Kunstsammlungen.",
+  "history": "Urkundlich erwähnt wurde die Burg erstmals 1225 als Besitz der Herzöge von Meranien; schon 1074 gründete Erzbischof Anno von Köln auf dem Berg eine Propstei. Über die Grafen von Henneberg kam die Veste 1353 an die Wettiner, die sie bis 1918 besaßen. 1530 wohnte Martin Luther während des Augsburger Reichstags ein halbes Jahr hier. Erobert wurde sie nie im Kampf – 1635 fiel sie nach fünf Monaten Belagerung nur durch einen gefälschten Übergabebefehl. Seit 1919 gehört sie dem Staat, heute dem Freistaat Bayern; die Coburger Landesstiftung zeigt hier ihre Kunstsammlungen.",
   "sources": [
    [
     "Wikipedia: Veste Coburg",
@@ -13,7 +13,7 @@
   "en": {
    "name": "Veste Coburg (Coburg Fortress)",
    "lead": "Veste Coburg towers some 160 metres above the old town and is one of the largest and best-preserved castle complexes in Germany (roughly 135 × 260 metres). Because of its position it is also known as the ‘Franconian Crown’.",
-   "history": "The castle is first recorded in 1225 as a possession of the Dukes of Merania; as early as 1074 Archbishop Anno of Cologne had founded a provostry on the hill. By way of the Counts of Henneberg the fortress passed in 1353 to the House of Wettin, who owned it until 1918. In 1530 Martin Luther lived here for half a year during the Diet of Augsburg. It was never taken in battle – in 1635, after a five-month siege, it fell only because of a forged order to surrender. Since 1919 it has belonged to the Coburger Landesstiftung (Coburg State Foundation) and today houses the Art Collections."
+   "history": "The castle is first recorded in 1225 as a possession of the Dukes of Merania; as early as 1074 Archbishop Anno of Cologne had founded a provostry on the hill. By way of the Counts of Henneberg the fortress passed in 1353 to the House of Wettin, who owned it until 1918. In 1530 Martin Luther lived here for half a year during the Diet of Augsburg. It was never taken in battle – in 1635, after a five-month siege, it fell only because of a forged order to surrender. Since 1919 it has belonged to the state, today the Free State of Bavaria; the Coburger Landesstiftung (Coburg State Foundation) shows its Art Collections here."
   }
  },
  "Schloss Ehrenburg": {
@@ -141,7 +141,7 @@
   }
  },
  "Landestheater": {
-  "lead": "Das Landestheater am Schlossplatz ist ein klassizistisches Dreispartenhaus für Oper, Schauspiel und Ballett mit 480 Plätzen, getragen von Stadt und Freistaat Bayern. Seit 2023 wird es saniert; gespielt wird solange im „Globe“ am Güterbahnhof.",
+  "lead": "Das Landestheater am Schlossplatz ist ein klassizistisches Dreispartenhaus für Oper, Schauspiel und Ballett mit 480 Plätzen, getragen von Stadt und Freistaat Bayern. Seit 2023 ist es für eine Generalsanierung geschlossen; gespielt wird solange im „Globe“ am Güterbahnhof.",
   "history": "Coburg hat als Residenzstadt eine lange Theatertradition: 1684 eröffnete Herzog Albrecht ein erstes Hoftheater im Zeughaus, 1764 wurde das Ballhaus zum Schauspielhaus umgebaut. 1827 gründete Herzog Ernst I. ein ständiges Hoftheater, für das 1837–1840 der heutige Bau entstand.",
   "sources": [
    [
@@ -151,7 +151,7 @@
   ],
   "en": {
    "name": "Landestheater (State Theatre)",
-   "lead": "The Landestheater on Schlossplatz is a Neoclassical theatre with 480 seats presenting opera, drama and ballet, funded by the town and the Free State of Bavaria. It has been under renovation since 2023; in the meantime performances take place in the ‘Globe’ at the goods station.",
+   "lead": "The Landestheater on Schlossplatz is a Neoclassical theatre with 480 seats presenting opera, drama and ballet, funded by the town and the Free State of Bavaria. It has been closed for a full renovation since 2023; in the meantime performances take place in the ‘Globe’ at the goods station.",
    "history": "As a ducal residence town, Coburg has a long theatrical tradition: in 1684 Duke Albrecht opened a first court theatre in the arsenal, and in 1764 the Ballhaus (court ball-game house) was converted into a playhouse. In 1827 Duke Ernst I founded a permanent court theatre, for which the present building was erected in 1837–1840."
   }
  },
@@ -236,7 +236,7 @@
  },
  "Bürglaß-Schlösschen": {
   "lead": "Das klassizistische Bürglaß-Schlösschen steht gegenüber der Rückseite des Landestheaters. Heute ist hier das Standesamt untergebracht.",
-  "history": "An der Stelle standen zwei Häuser, die 1794 Prinz Friedrich Josias von Sachsen-Coburg-Saalfeld, ein erfolgreicher kaiserlicher Feldmarschall, kaufte und in nur zehn Monaten zu seinem Alterssitz umbauen ließ. Von 1918 an lebte hier rund 30 Jahre lang Zar Ferdinand von Bulgarien nach seiner Abdankung – daher hieß das Haus lange „Bulgaren-Schlösschen“.",
+  "history": "An der Stelle standen zwei Häuser, die 1794 Prinz Friedrich Josias von Sachsen-Coburg-Saalfeld, ein erfolgreicher kaiserlicher Feldmarschall, kaufte und in nur zehn Monaten zu seinem Alterssitz umbauen ließ. Nach seiner Abdankung 1918 kam Zar Ferdinand von Bulgarien nach Coburg; von 1925 bis zu seinem Tod 1948 wohnte er hier – daher hieß das Haus lange „Bulgaren-Schlösschen“.",
   "sources": [
    [
     "Wikipedia: Bürglaß-Schlösschen",
@@ -246,7 +246,7 @@
   "en": {
    "name": "Bürglaß-Schlösschen (Bürglaß Palace)",
    "lead": "The Neoclassical Bürglaß-Schlösschen stands opposite the rear of the Landestheater. Today it houses the register office.",
-   "history": "Two houses once stood on the site; in 1794 they were bought by Prince Friedrich Josias of Saxe-Coburg-Saalfeld, a successful Imperial field marshal, who had them converted into his retirement residence in just ten months. From 1918, Tsar Ferdinand of Bulgaria lived here for some 30 years after his abdication – which is why the house was long known as the ‘Bulgaren-Schlösschen’ (Bulgarians’ Little Palace)."
+   "history": "Two houses once stood on the site; in 1794 they were bought by Prince Friedrich Josias of Saxe-Coburg-Saalfeld, a successful Imperial field marshal, who had them converted into his retirement residence in just ten months. After his abdication in 1918 Tsar Ferdinand of Bulgaria came to Coburg; from 1925 until his death in 1948 he lived here – which is why the house was long known as the ‘Bulgaren-Schlösschen’ (Bulgarians’ Little Palace)."
   }
  },
  "Gymnasium Casimirianum": {
@@ -344,7 +344,7 @@
  },
  "Schloss Callenberg": {
   "lead": "Schloss Callenberg im Stadtteil Beiersdorf war Jagd- und Sommerschloss und zuletzt Hauptwohnsitz der Herzöge von Sachsen-Coburg und Gotha. Heute zeigt es den Herzoglichen Kunstbesitz und das Deutsche Schützenmuseum.",
-  "history": "Als „Chalwinberch“ wird der Ort 1122 erstmals genannt, damals Stammburg der Ritter von Callenberg. Später wechselten die Besitzer mehrfach, bis die Anlage an die Wettiner kam, denen sie bis heute gehört. Im 19. Jahrhundert wurde sie zum neugotischen Schloss mit Turm und Zwiebelhaube umgebaut.",
+  "history": "Als „Chalwinberch“ wird der Ort 1122 erstmals genannt, damals Stammburg der Ritter von Callenberg. Später wechselten die Besitzer mehrfach, bis die Anlage an die Wettiner kam, denen sie bis heute gehört. 1856 und 1857 ließ Herzog Ernst II. das untere Schloss neugotisch neu bauen. Die geschwungene welsche Haube auf dem Turm stammt von 1934.",
   "sources": [
    [
     "Wikipedia: Schloss Callenberg",
@@ -354,7 +354,7 @@
   "en": {
    "name": "Callenberg Castle",
    "lead": "Callenberg Castle in the district of Beiersdorf was a hunting lodge and summer residence and, latterly, the main residence of the Dukes of Saxe-Coburg and Gotha. Today it displays the Ducal Art Collection (Herzoglicher Kunstbesitz) and the German Shooting Museum (Deutsches Schützenmuseum).",
-   "history": "The site is first mentioned in 1122 as ‘Chalwinberch’, at that time the ancestral castle of the Knights of Callenberg. It later changed hands several times before passing to the House of Wettin, who still own it today. In the 19th century it was remodelled as a neo-Gothic castle with a tower and onion dome."
+   "history": "The site is first mentioned in 1122 as ‘Chalwinberch’, at that time the ancestral castle of the Knights of Callenberg. It later changed hands several times before passing to the House of Wettin, who still own it today. In 1856 and 1857 Duke Ernst II had the lower castle rebuilt in neo-Gothic style. The curved Baroque-style cap on the tower dates from 1934."
   }
  },
  "Schloss Hohenfels": {
@@ -536,7 +536,7 @@
  },
  "Äußeres Judentor": {
   "lead": "Das äußere Tor der Judenvorstadt stand an der Judengasse, etwa beim heutigen Haus Nummer 50.",
-  "history": "Es hatte einen steinernen Turm mit Durchfahrt, ähnlich dem erhaltenen inneren Judentor, und um 1626 ein steiles Satteldach. Hier begann die äußere Befestigung, die im Süden über das äußere Ketschentor bis zum Steintor lief. 1859 wurde es abgerissen.",
+  "history": "Es hatte einen steinernen Turm mit Durchfahrt, ähnlich dem erhaltenen inneren Judentor, und um 1626 ein steiles Satteldach. Hier begann die äußere Befestigung, die im Süden über das äußere Ketschentor bis zum Steintor lief. 1858 wurde es abgerissen.",
   "sources": [
    [
     "Lehfeldt/Voss: Bau- und Kunstdenkmäler Thüringens, Heft XXXII (1906), Stadtbefestigung",
@@ -546,7 +546,7 @@
   "en": {
    "name": "Outer Judentor (Jews' Gate)",
    "lead": "The outer gate of the Juden suburb stood on Judengasse, roughly at today's number 50.",
-   "history": "It had a stone tower with a passage, similar to the surviving inner Judentor, and around 1626 a steep saddle roof. The outer fortification began here and ran south past the outer Ketschentor to the Steintor. It was demolished in 1859."
+   "history": "It had a stone tower with a passage, similar to the surviving inner Judentor, and around 1626 a steep saddle roof. The outer fortification began here and ran south past the outer Ketschentor to the Steintor. It was demolished in 1858."
   }
  },
  "Kiliansturm": {
@@ -871,7 +871,7 @@
  },
  "Ehemalige Brauerei Scheidmantel": {
   "lead": "Die roten Backsteinbauten an der Rosenauer Straße gehörten der Brauerei Scheidmantel, deren Bier bis heute so heißt. Mälzerei, Darre und Kesselhaus mit dem hohen achteckigen Schornstein stehen unter Denkmalschutz.",
-  "history": "An der Itz in Cortendorf stand seit 1782 ein Floßwirtshaus mit eigenem Brauhaus. 1849 kaufte es Heinrich Scheidmantel. Sein Sohn Stephan übernahm 1880 und machte daraus eine Industriebrauerei: Bis 1921 entstanden die Backsteinbauten mit Gliederungen aus Sandstein, entworfen von Carl Kleemann, Georg Kempf und der Münchner Firma Miller & Hetzel. 1902 kamen die fünfgeschossige Mälzerei, die Darre mit ihrem runden Kaminturm unter einer doppelten Haube und das Kesselhaus mit dem Schornstein auf dem Sandsteinsockel dazu. Seit 1998 arbeitete die Brauerei mit der Kulmbacher Brauerei zusammen, die die Marke Scheidmantel weiterführt. In Cortendorf wird nicht mehr gebraut, die Mälzerei wurde nach 2018 zu Wohnungen und Gewerberäumen umgebaut.",
+  "history": "An der Itz in Cortendorf stand seit 1782 ein Floßwirtshaus, 1834 kam ein eigenes Brauhaus dazu. 1849 kaufte es Heinrich Scheidmantel. Sein Sohn Stephan übernahm 1880 und machte daraus eine Industriebrauerei: Bis 1921 entstanden die Backsteinbauten mit Gliederungen aus Sandstein, entworfen von Carl Kleemann, Georg Kempf und der Münchner Firma Miller & Hetzel. 1902 kamen die fünfgeschossige Mälzerei, die Darre mit ihrem runden Kaminturm unter einer doppelten Haube und das Kesselhaus mit dem Schornstein auf dem Sandsteinsockel dazu. Seit 1998 arbeitete die Brauerei mit der Kulmbacher Brauerei zusammen, die die Marke Scheidmantel weiterführt. In Cortendorf wird nicht mehr gebraut, die Mälzerei wurde bis 2018 zu Wohnungen und Gewerberäumen umgebaut.",
   "sources": [
    [
     "Wikipedia: Brauerei Scheidmantel",
@@ -885,7 +885,7 @@
   "en": {
    "name": "Former Scheidmantel Brewery",
    "lead": "The red brick buildings on Rosenauer Straße belonged to the Scheidmantel brewery, whose beer still carries the name. The malt house, the kiln and the boiler house with its tall octagonal chimney are listed buildings.",
-   "history": "From 1782 a raftsmen’s inn with its own brewhouse stood by the Itz in Cortendorf. Heinrich Scheidmantel bought it in 1849. His son Stephan took over in 1880 and turned it into an industrial brewery: by 1921 the brick buildings with sandstone trim had gone up, designed by Carl Kleemann, Georg Kempf and the Munich firm Miller & Hetzel. In 1902 came the five-storey malt house, the kiln with its round chimney tower under a double cap and the boiler house with the chimney on its sandstone base. From 1998 the brewery worked with the Kulmbacher brewery, which still sells the Scheidmantel brand. Beer is no longer brewed in Cortendorf, and after 2018 the malt house was converted into flats and business premises."
+   "history": "From 1782 a raftsmen’s inn stood by the Itz in Cortendorf; it got its own brewhouse in 1834. Heinrich Scheidmantel bought it in 1849. His son Stephan took over in 1880 and turned it into an industrial brewery: by 1921 the brick buildings with sandstone trim had gone up, designed by Carl Kleemann, Georg Kempf and the Munich firm Miller & Hetzel. In 1902 came the five-storey malt house, the kiln with its round chimney tower under a double cap and the boiler house with the chimney on its sandstone base. From 1998 the brewery worked with the Kulmbacher brewery, which still sells the Scheidmantel brand. Beer is no longer brewed in Cortendorf, and by 2018 the malt house had been converted into flats and business premises."
   }
  },
  "Porzellanfabrik Cortendorf (Kulturfabrik)": {

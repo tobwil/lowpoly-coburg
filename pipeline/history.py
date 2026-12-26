@@ -68,7 +68,7 @@ GATES = [
     {"name": "Kreuztor", "at": (640072, 5569912), "dir": (0.15, 1.0), "w": 5.5, "d": 5.5, "h": 11.0,
      "from": 1400, "to": 1821, "roofs": [(1400, 1821, "pyramid", 5.0)]},  # suburb gate: date not known, after 1331
     {"name": "Äußeres Judentor", "at": (639762, 5569288), "dir": (-0.95, 0.3), "w": 7.5, "d": 7.5, "h": 15.0,
-     "from": OUTER_FROM, "to": 1859, "roofs": [(OUTER_FROM, 1859, "saddle", 7.0)]},
+     "from": OUTER_FROM, "to": 1858, "roofs": [(OUTER_FROM, 1858, "saddle", 7.0)]},
 ]
 # half-round towers on the inner wall (outward side); named ones get a label
 TOWERS = [
