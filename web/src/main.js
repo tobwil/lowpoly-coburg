@@ -1586,7 +1586,7 @@ function setProgress(f) {
 }
 const welcome = new Welcome((go) => {
   startGo = go;
-  track('Startseite', { knopf: String(go).startsWith('lm:') ? 'Wahrzeichen' : { map: 'Karte', tours: 'Touren', kids: 'Kinder', time: 'Zeitreise', night: 'Nacht' }[go] || String(go) });
+  track('Startseite', { knopf: String(go).startsWith('lm:') ? 'Wahrzeichen' : { map: 'Karte', tours: 'Touren', kids: 'Kinder', time: 'Zeitreise', night: 'Nacht', news: 'Was ist neu' }[go] || String(go) });
   unzoomPage(); // a pinch on the start page must not leave the map zoomed in
   if (mapReady) mapShown();
   else loadingEl.focus({ preventScroll: true }); // the loading screen is what is left: let it be read
@@ -1620,6 +1620,7 @@ function goTo(go) {
   }
   if (go === 'landmarks') { sheet.show(landmarksView(app), { root: true }); return true; }
   if (go === 'film') { sheet.show(aboutView, { root: true }); return true; }
+  if (go === 'news') { sheet.show(newsView(newsGo), { root: true }); return true; }
   if (go.startsWith('lm:')) {
     const lm = app.landmarks.find((l) => l.id === go.slice(3));
     if (lm) { app.showLandmark(lm); return true; }

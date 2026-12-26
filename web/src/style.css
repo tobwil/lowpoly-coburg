@@ -451,6 +451,7 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
 .wqa details[open] summary::after { content: '−'; }
 .wqa summary:hover { background: var(--paper2); }
 .wqa details p { margin: 0; padding: 0 12px 14px; font-size: 14px; line-height: 1.55; color: #4a433c; max-width: 62ch; }
+.wqa details p a { color: var(--accent); font-weight: 700; text-underline-offset: 3px; }
 
 /* chapters */
 .wch { padding: 40px 18px 8px; max-width: 1120px; margin: 0 auto; width: 100%; }
@@ -527,6 +528,9 @@ input[type=checkbox]:focus-visible, input[type=range]:focus-visible { box-shadow
 .wend .vlogo { width: 96px; height: auto; margin: 0 auto 14px; }
 .wend h2 { margin: 0; font-size: clamp(24px, 6.4vw, 36px); line-height: 1.12; }
 .wend .wx { margin: 10px auto 0; font-size: 13px; color: var(--muted); }
+.wend .wnews { margin: 14px 0 0; font-size: 14px; }
+.wend .wnews button.link { min-height: 44px; font: inherit; color: inherit; }
+.wend .wnews button.link:hover { color: var(--accent); }
 
 /* the main button stays in reach at the bottom of the screen while the page scrolls */
 .wgo {
