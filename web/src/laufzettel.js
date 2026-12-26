@@ -141,9 +141,9 @@ export function classCert(tour, lv, who, line) {
   g.font = `34px ${serif}`;
   g.fillText(`hat den Rundgang „${tour.kids.de.title}“ gemeistert`, W / 2, 410, W - 240);
   g.fillText(`und alle ${tour.stops.length} Rätsel gelöst. Rätsel-Stufe: ${LEVEL_NAME[lv]}.`, W / 2, 456, W - 240);
-  if (line) { g.fillStyle = accent; g.font = `italic 28px ${serif}`; g.fillText(line, W / 2, 502, W - 240); g.fillStyle = ink; }
+  if (line) { g.fillStyle = accent; g.font = `italic 28px ${serif}`; g.fillText(line, W / 2, 498, W - 240); g.fillStyle = ink; }
   const stops = tour.stops, rows = stops.length > 6 ? 2 : 1, perRow = Math.ceil(stops.length / rows);
-  const cellW = Math.min(230, (W - 220) / perRow), rowH = 190, top = rows === 1 ? 590 : 535;
+  const cellW = Math.min(230, (W - 220) / perRow), rowH = 190, top = rows === 1 ? 590 : 508; // two rows must end above the signature
   stops.forEach((stop, k) => {
     const r = Math.floor(k / perRow), inRow = r === rows - 1 ? stops.length - perRow * r : perRow;
     const x = W / 2 + ((k % perRow) - (inRow - 1) / 2) * cellW, y = top + r * rowH;
@@ -191,12 +191,12 @@ export function classWallCert(tour, lv, cls, teams) {
   g.fillText(`alle ${tour.stops.length} Rätsel gelöst, in der Rätsel-Stufe ${LEVEL_NAME[lv]}.`, W / 2, 450, W - 240);
   // the teams, as medals in one or two rows
   const n = teams.length, rows = n > 6 ? 2 : 1, perRow = Math.ceil(n / rows);
-  const cellW = Math.min(220, (W - 240) / perRow), top = rows === 1 ? 540 : 505;
+  const cellW = Math.min(220, (W - 240) / perRow), top = rows === 1 ? 540 : 506;
   g.font = `italic 26px ${serif}`; g.fillStyle = accent;
   g.fillText(n === 1 ? 'mit dem Team' : `mit den ${n} Teams`, W / 2, top - 22);
   teams.forEach((name, k) => {
     const r = Math.floor(k / perRow), inRow = r === rows - 1 ? n - perRow * r : perRow;
-    const x = W / 2 + ((k % perRow) - (inRow - 1) / 2) * cellW, y = top + r * 170;
+    const x = W / 2 + ((k % perRow) - (inRow - 1) / 2) * cellW, y = top + r * 160;
     g.beginPath(); g.arc(x, y + 50, 46, 0, Math.PI * 2);
     g.fillStyle = '#f7e7b0'; g.fill(); g.lineWidth = 5; g.strokeStyle = gold; g.stroke();
     g.font = `50px ${emoji}`; g.textBaseline = 'middle'; g.fillStyle = ink;
@@ -206,7 +206,7 @@ export function classWallCert(tour, lv, cls, teams) {
   });
   // the badges of the tour, small, in a line above the date
   const icons = tour.stops.map((s) => s.kids.icon).join('  ');
-  g.font = `34px ${emoji}`; g.fillText(icons, W / 2, rows === 1 ? 800 : 860, W - 240);
+  g.font = `34px ${emoji}`; g.fillText(icons, W / 2, rows === 1 ? 800 : 846, W - 240); // two rows of teams: still above the signature
   const date = new Date().toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
   g.fillStyle = ink; g.font = `30px ${serif}`; g.textAlign = 'left';
   g.fillText('Coburg, ' + date, 170, 1000);
