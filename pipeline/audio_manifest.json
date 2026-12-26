@@ -5520,5 +5520,773 @@
   "file": "tuerme-k05-s-en-b6e196f82c.mp3",
   "hash": "b6e196f82c",
   "voice": "tobias_pitch"
+ },
+ "vorstadt-fin-de": {
+  "duration": 8.1,
+  "file": "vorstadt-fin-de-9818d78bb5.mp3",
+  "hash": "9818d78bb5",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-fin-en": {
+  "duration": 7.8,
+  "file": "vorstadt-fin-en-003c64d754.mp3",
+  "hash": "003c64d754",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k00-de": {
+  "duration": 35.1,
+  "file": "vorstadt-k00-de-9704322fe1.mp3",
+  "hash": "9704322fe1",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k00-en": {
+  "duration": 39.2,
+  "file": "vorstadt-k00-en-57ac72a0e2.mp3",
+  "hash": "57ac72a0e2",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k00-l1-de": {
+  "duration": 7.0,
+  "file": "vorstadt-k00-l1-de-eac265c6fd.mp3",
+  "hash": "eac265c6fd",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k00-l1-en": {
+  "duration": 7.4,
+  "file": "vorstadt-k00-l1-en-529f020040.mp3",
+  "hash": "529f020040",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k00-l1h-de": {
+  "duration": 2.1,
+  "file": "vorstadt-k00-l1h-de-c251c47585.mp3",
+  "hash": "c251c47585",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k00-l1h-en": {
+  "duration": 2.0,
+  "file": "vorstadt-k00-l1h-en-10f007d9b5.mp3",
+  "hash": "10f007d9b5",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k00-l3-de": {
+  "duration": 14.7,
+  "file": "vorstadt-k00-l3-de-1a0e9138cb.mp3",
+  "hash": "1a0e9138cb",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k00-l3-en": {
+  "duration": 14.3,
+  "file": "vorstadt-k00-l3-en-9465d0d4da.mp3",
+  "hash": "9465d0d4da",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k00-s-de": {
+  "cut": "vorstadt-k00-de-9704322fe1.mp3",
+  "duration": 31.8,
+  "file": "vorstadt-k00-s-de-f503c1d4d2.mp3",
+  "hash": "f503c1d4d2",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k00-s-en": {
+  "cut": "vorstadt-k00-en-57ac72a0e2.mp3",
+  "duration": 35.7,
+  "file": "vorstadt-k00-s-en-15b64d57bb.mp3",
+  "hash": "15b64d57bb",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k01-de": {
+  "duration": 27.3,
+  "file": "vorstadt-k01-de-4f23f59a0e.mp3",
+  "hash": "4f23f59a0e",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k01-en": {
+  "duration": 29.5,
+  "file": "vorstadt-k01-en-c0d8fec7a8.mp3",
+  "hash": "c0d8fec7a8",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k01-l1-de": {
+  "duration": 5.8,
+  "file": "vorstadt-k01-l1-de-3077600137.mp3",
+  "hash": "3077600137",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k01-l1-en": {
+  "duration": 5.5,
+  "file": "vorstadt-k01-l1-en-01f0609cd4.mp3",
+  "hash": "01f0609cd4",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k01-l1h-de": {
+  "duration": 2.3,
+  "file": "vorstadt-k01-l1h-de-3b0191015c.mp3",
+  "hash": "3b0191015c",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k01-l1h-en": {
+  "duration": 3.0,
+  "file": "vorstadt-k01-l1h-en-b565c11dc8.mp3",
+  "hash": "b565c11dc8",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k01-l3-de": {
+  "duration": 13.9,
+  "file": "vorstadt-k01-l3-de-f27fe6201f.mp3",
+  "hash": "f27fe6201f",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k01-l3-en": {
+  "duration": 12.3,
+  "file": "vorstadt-k01-l3-en-fd537ffb67.mp3",
+  "hash": "fd537ffb67",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k01-s-de": {
+  "cut": "vorstadt-k01-de-4f23f59a0e.mp3",
+  "duration": 23.5,
+  "file": "vorstadt-k01-s-de-4370804f16.mp3",
+  "hash": "4370804f16",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k01-s-en": {
+  "cut": "vorstadt-k01-en-c0d8fec7a8.mp3",
+  "duration": 25.9,
+  "file": "vorstadt-k01-s-en-bbd68b2dce.mp3",
+  "hash": "bbd68b2dce",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k02-de": {
+  "duration": 30.7,
+  "file": "vorstadt-k02-de-e4146f0bed.mp3",
+  "hash": "e4146f0bed",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k02-en": {
+  "duration": 32.4,
+  "file": "vorstadt-k02-en-dcc556fb40.mp3",
+  "hash": "dcc556fb40",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k02-l1-de": {
+  "duration": 7.4,
+  "file": "vorstadt-k02-l1-de-fbfd134c27.mp3",
+  "hash": "fbfd134c27",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k02-l1-en": {
+  "duration": 7.5,
+  "file": "vorstadt-k02-l1-en-9657c87b7f.mp3",
+  "hash": "9657c87b7f",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k02-l1h-de": {
+  "duration": 3.3,
+  "file": "vorstadt-k02-l1h-de-b267f9d683.mp3",
+  "hash": "b267f9d683",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k02-l1h-en": {
+  "duration": 4.2,
+  "file": "vorstadt-k02-l1h-en-2d6f01cf53.mp3",
+  "hash": "2d6f01cf53",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k02-l3-de": {
+  "duration": 9.5,
+  "file": "vorstadt-k02-l3-de-f40cc3cb72.mp3",
+  "hash": "f40cc3cb72",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k02-l3-en": {
+  "duration": 9.7,
+  "file": "vorstadt-k02-l3-en-3aff05400a.mp3",
+  "hash": "3aff05400a",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k02-s-de": {
+  "cut": "vorstadt-k02-de-e4146f0bed.mp3",
+  "duration": 27.9,
+  "file": "vorstadt-k02-s-de-f1590e9287.mp3",
+  "hash": "f1590e9287",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k02-s-en": {
+  "cut": "vorstadt-k02-en-dcc556fb40.mp3",
+  "duration": 29.4,
+  "file": "vorstadt-k02-s-en-956e1b08de.mp3",
+  "hash": "956e1b08de",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k03-de": {
+  "duration": 30.7,
+  "file": "vorstadt-k03-de-547c95d1af.mp3",
+  "hash": "547c95d1af",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k03-en": {
+  "duration": 30.9,
+  "file": "vorstadt-k03-en-761e836733.mp3",
+  "hash": "761e836733",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k03-l1-de": {
+  "duration": 7.0,
+  "file": "vorstadt-k03-l1-de-833b4698fd.mp3",
+  "hash": "833b4698fd",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k03-l1-en": {
+  "duration": 7.3,
+  "file": "vorstadt-k03-l1-en-60f326ff21.mp3",
+  "hash": "60f326ff21",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k03-l1h-de": {
+  "duration": 2.7,
+  "file": "vorstadt-k03-l1h-de-706e4ca797.mp3",
+  "hash": "706e4ca797",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k03-l1h-en": {
+  "duration": 2.3,
+  "file": "vorstadt-k03-l1h-en-3e89b548d4.mp3",
+  "hash": "3e89b548d4",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k03-l3-de": {
+  "duration": 15.0,
+  "file": "vorstadt-k03-l3-de-914a7d0278.mp3",
+  "hash": "914a7d0278",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k03-l3-en": {
+  "duration": 14.7,
+  "file": "vorstadt-k03-l3-en-d806205c2d.mp3",
+  "hash": "d806205c2d",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k03-s-de": {
+  "cut": "vorstadt-k03-de-547c95d1af.mp3",
+  "duration": 27.0,
+  "file": "vorstadt-k03-s-de-6b2302e08a.mp3",
+  "hash": "6b2302e08a",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k03-s-en": {
+  "cut": "vorstadt-k03-en-761e836733.mp3",
+  "duration": 27.8,
+  "file": "vorstadt-k03-s-en-99ca740859.mp3",
+  "hash": "99ca740859",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k04-de": {
+  "duration": 30.1,
+  "file": "vorstadt-k04-de-3c62e11609.mp3",
+  "hash": "3c62e11609",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k04-en": {
+  "duration": 32.4,
+  "file": "vorstadt-k04-en-a126e9fbc3.mp3",
+  "hash": "a126e9fbc3",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k04-l1-de": {
+  "duration": 7.2,
+  "file": "vorstadt-k04-l1-de-8faa936658.mp3",
+  "hash": "8faa936658",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k04-l1-en": {
+  "duration": 7.8,
+  "file": "vorstadt-k04-l1-en-7cfc6dcba8.mp3",
+  "hash": "7cfc6dcba8",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k04-l1h-de": {
+  "duration": 3.4,
+  "file": "vorstadt-k04-l1h-de-3d3506acaa.mp3",
+  "hash": "3d3506acaa",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k04-l1h-en": {
+  "duration": 3.7,
+  "file": "vorstadt-k04-l1h-en-bf618c37ba.mp3",
+  "hash": "bf618c37ba",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k04-l3-de": {
+  "duration": 13.6,
+  "file": "vorstadt-k04-l3-de-2e24ea29dd.mp3",
+  "hash": "2e24ea29dd",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k04-l3-en": {
+  "duration": 13.0,
+  "file": "vorstadt-k04-l3-en-6d98e2fe95.mp3",
+  "hash": "6d98e2fe95",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k04-s-de": {
+  "cut": "vorstadt-k04-de-3c62e11609.mp3",
+  "duration": 25.8,
+  "file": "vorstadt-k04-s-de-85f5ea3670.mp3",
+  "hash": "85f5ea3670",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k04-s-en": {
+  "cut": "vorstadt-k04-en-a126e9fbc3.mp3",
+  "duration": 28.7,
+  "file": "vorstadt-k04-s-en-82766e9efc.mp3",
+  "hash": "82766e9efc",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k05-de": {
+  "duration": 31.5,
+  "file": "vorstadt-k05-de-2361b64542.mp3",
+  "hash": "2361b64542",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k05-en": {
+  "duration": 32.7,
+  "file": "vorstadt-k05-en-e9b60109e2.mp3",
+  "hash": "e9b60109e2",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k05-l1-de": {
+  "duration": 6.1,
+  "file": "vorstadt-k05-l1-de-3e64923751.mp3",
+  "hash": "3e64923751",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k05-l1-en": {
+  "duration": 5.9,
+  "file": "vorstadt-k05-l1-en-2de0e09178.mp3",
+  "hash": "2de0e09178",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k05-l1h-de": {
+  "duration": 2.4,
+  "file": "vorstadt-k05-l1h-de-c26c79a0a8.mp3",
+  "hash": "c26c79a0a8",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k05-l1h-en": {
+  "duration": 2.5,
+  "file": "vorstadt-k05-l1h-en-220f013acb.mp3",
+  "hash": "220f013acb",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k05-l3-de": {
+  "duration": 16.5,
+  "file": "vorstadt-k05-l3-de-a7d24996bf.mp3",
+  "hash": "a7d24996bf",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k05-l3-en": {
+  "duration": 17.2,
+  "file": "vorstadt-k05-l3-en-dccefcf724.mp3",
+  "hash": "dccefcf724",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k05-s-de": {
+  "cut": "vorstadt-k05-de-2361b64542.mp3",
+  "duration": 29.0,
+  "file": "vorstadt-k05-s-de-070e54e3e4.mp3",
+  "hash": "070e54e3e4",
+  "voice": "tobias_pitch"
+ },
+ "vorstadt-k05-s-en": {
+  "cut": "vorstadt-k05-en-e9b60109e2.mp3",
+  "duration": 30.0,
+  "file": "vorstadt-k05-s-en-2225879aee.mp3",
+  "hash": "2225879aee",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-fin-de": {
+  "duration": 7.5,
+  "file": "zweitesleben-fin-de-9818d78bb5.mp3",
+  "hash": "9818d78bb5",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-fin-en": {
+  "duration": 7.5,
+  "file": "zweitesleben-fin-en-003c64d754.mp3",
+  "hash": "003c64d754",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k00-de": {
+  "duration": 33.5,
+  "file": "zweitesleben-k00-de-1f7d06c102.mp3",
+  "hash": "1f7d06c102",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k00-en": {
+  "duration": 34.1,
+  "file": "zweitesleben-k00-en-896ed4696f.mp3",
+  "hash": "896ed4696f",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k00-l1-de": {
+  "duration": 6.6,
+  "file": "zweitesleben-k00-l1-de-17d3f335b2.mp3",
+  "hash": "17d3f335b2",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k00-l1-en": {
+  "duration": 6.6,
+  "file": "zweitesleben-k00-l1-en-ed7c4107dc.mp3",
+  "hash": "ed7c4107dc",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k00-l1h-de": {
+  "duration": 2.3,
+  "file": "zweitesleben-k00-l1h-de-ee1fca8041.mp3",
+  "hash": "ee1fca8041",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k00-l1h-en": {
+  "duration": 2.6,
+  "file": "zweitesleben-k00-l1h-en-ef4547f1a1.mp3",
+  "hash": "ef4547f1a1",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k00-l3-de": {
+  "duration": 15.9,
+  "file": "zweitesleben-k00-l3-de-f3caed9953.mp3",
+  "hash": "f3caed9953",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k00-l3-en": {
+  "duration": 15.9,
+  "file": "zweitesleben-k00-l3-en-a269af48d3.mp3",
+  "hash": "a269af48d3",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k00-s-de": {
+  "cut": "zweitesleben-k00-de-1f7d06c102.mp3",
+  "duration": 29.9,
+  "file": "zweitesleben-k00-s-de-5ade59ab31.mp3",
+  "hash": "5ade59ab31",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k00-s-en": {
+  "cut": "zweitesleben-k00-en-896ed4696f.mp3",
+  "duration": 30.7,
+  "file": "zweitesleben-k00-s-en-fa1996f942.mp3",
+  "hash": "fa1996f942",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k01-de": {
+  "duration": 32.5,
+  "file": "zweitesleben-k01-de-08ca7bd7b7.mp3",
+  "hash": "08ca7bd7b7",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k01-en": {
+  "duration": 33.2,
+  "file": "zweitesleben-k01-en-93fd93d7fb.mp3",
+  "hash": "93fd93d7fb",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k01-l1-de": {
+  "duration": 7.4,
+  "file": "zweitesleben-k01-l1-de-62e20b44b4.mp3",
+  "hash": "62e20b44b4",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k01-l1-en": {
+  "duration": 7.3,
+  "file": "zweitesleben-k01-l1-en-323088c01d.mp3",
+  "hash": "323088c01d",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k01-l1h-de": {
+  "duration": 3.5,
+  "file": "zweitesleben-k01-l1h-de-411d656fd4.mp3",
+  "hash": "411d656fd4",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k01-l1h-en": {
+  "duration": 3.5,
+  "file": "zweitesleben-k01-l1h-en-01fae4a7da.mp3",
+  "hash": "01fae4a7da",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k01-l3-de": {
+  "duration": 19.8,
+  "file": "zweitesleben-k01-l3-de-87c0f1815d.mp3",
+  "hash": "87c0f1815d",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k01-l3-en": {
+  "duration": 18.1,
+  "file": "zweitesleben-k01-l3-en-5b1552a9df.mp3",
+  "hash": "5b1552a9df",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k01-s-de": {
+  "cut": "zweitesleben-k01-de-08ca7bd7b7.mp3",
+  "duration": 29.4,
+  "file": "zweitesleben-k01-s-de-b2401d36d0.mp3",
+  "hash": "b2401d36d0",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k01-s-en": {
+  "cut": "zweitesleben-k01-en-93fd93d7fb.mp3",
+  "duration": 29.3,
+  "file": "zweitesleben-k01-s-en-48b3c2c15c.mp3",
+  "hash": "48b3c2c15c",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k02-de": {
+  "duration": 26.8,
+  "file": "zweitesleben-k02-de-5c49b0afc9.mp3",
+  "hash": "5c49b0afc9",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k02-en": {
+  "duration": 29.8,
+  "file": "zweitesleben-k02-en-9fb47f8b99.mp3",
+  "hash": "9fb47f8b99",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k02-l1-de": {
+  "duration": 5.7,
+  "file": "zweitesleben-k02-l1-de-7cb2b52b9b.mp3",
+  "hash": "7cb2b52b9b",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k02-l1-en": {
+  "duration": 6.1,
+  "file": "zweitesleben-k02-l1-en-bf8c87cb64.mp3",
+  "hash": "bf8c87cb64",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k02-l1h-de": {
+  "duration": 2.4,
+  "file": "zweitesleben-k02-l1h-de-edcc02c0c3.mp3",
+  "hash": "edcc02c0c3",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k02-l1h-en": {
+  "duration": 2.2,
+  "file": "zweitesleben-k02-l1h-en-6dfc8015f8.mp3",
+  "hash": "6dfc8015f8",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k02-l3-de": {
+  "duration": 13.5,
+  "file": "zweitesleben-k02-l3-de-5e8b43c004.mp3",
+  "hash": "5e8b43c004",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k02-l3-en": {
+  "duration": 12.8,
+  "file": "zweitesleben-k02-l3-en-66c5cbade1.mp3",
+  "hash": "66c5cbade1",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k02-s-de": {
+  "cut": "zweitesleben-k02-de-5c49b0afc9.mp3",
+  "duration": 22.9,
+  "file": "zweitesleben-k02-s-de-509b69f762.mp3",
+  "hash": "509b69f762",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k02-s-en": {
+  "cut": "zweitesleben-k02-en-9fb47f8b99.mp3",
+  "duration": 25.4,
+  "file": "zweitesleben-k02-s-en-26e7ec0582.mp3",
+  "hash": "26e7ec0582",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k03-de": {
+  "duration": 31.9,
+  "file": "zweitesleben-k03-de-02a95598c2.mp3",
+  "hash": "02a95598c2",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k03-en": {
+  "duration": 37.0,
+  "file": "zweitesleben-k03-en-db6d7330f7.mp3",
+  "hash": "db6d7330f7",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k03-l1-de": {
+  "duration": 6.0,
+  "file": "zweitesleben-k03-l1-de-abd863f71d.mp3",
+  "hash": "abd863f71d",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k03-l1-en": {
+  "duration": 6.2,
+  "file": "zweitesleben-k03-l1-en-e051056faf.mp3",
+  "hash": "e051056faf",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k03-l1h-de": {
+  "duration": 2.2,
+  "file": "zweitesleben-k03-l1h-de-dc4c5b982e.mp3",
+  "hash": "dc4c5b982e",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k03-l1h-en": {
+  "duration": 2.5,
+  "file": "zweitesleben-k03-l1h-en-8edf06e3ca.mp3",
+  "hash": "8edf06e3ca",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k03-l3-de": {
+  "duration": 15.9,
+  "file": "zweitesleben-k03-l3-de-379f4c0b5b.mp3",
+  "hash": "379f4c0b5b",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k03-l3-en": {
+  "duration": 16.8,
+  "file": "zweitesleben-k03-l3-en-3520c5ca16.mp3",
+  "hash": "3520c5ca16",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k03-s-de": {
+  "cut": "zweitesleben-k03-de-02a95598c2.mp3",
+  "duration": 28.3,
+  "file": "zweitesleben-k03-s-de-3a71525f07.mp3",
+  "hash": "3a71525f07",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k03-s-en": {
+  "cut": "zweitesleben-k03-en-db6d7330f7.mp3",
+  "duration": 32.2,
+  "file": "zweitesleben-k03-s-en-ebc1a3e564.mp3",
+  "hash": "ebc1a3e564",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k04-de": {
+  "duration": 32.0,
+  "file": "zweitesleben-k04-de-ae9945fd73.mp3",
+  "hash": "ae9945fd73",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k04-en": {
+  "duration": 31.9,
+  "file": "zweitesleben-k04-en-5413c6aa1c.mp3",
+  "hash": "5413c6aa1c",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k04-l1-de": {
+  "duration": 7.3,
+  "file": "zweitesleben-k04-l1-de-7d0d095c20.mp3",
+  "hash": "7d0d095c20",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k04-l1-en": {
+  "duration": 6.0,
+  "file": "zweitesleben-k04-l1-en-0e8e4fb949.mp3",
+  "hash": "0e8e4fb949",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k04-l1h-de": {
+  "duration": 2.1,
+  "file": "zweitesleben-k04-l1h-de-2335876f6e.mp3",
+  "hash": "2335876f6e",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k04-l1h-en": {
+  "duration": 2.2,
+  "file": "zweitesleben-k04-l1h-en-02ba4ace7a.mp3",
+  "hash": "02ba4ace7a",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k04-l3-de": {
+  "duration": 18.8,
+  "file": "zweitesleben-k04-l3-de-f6e7d86779.mp3",
+  "hash": "f6e7d86779",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k04-l3-en": {
+  "duration": 19.2,
+  "file": "zweitesleben-k04-l3-en-5331f9f260.mp3",
+  "hash": "5331f9f260",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k04-s-de": {
+  "cut": "zweitesleben-k04-de-ae9945fd73.mp3",
+  "duration": 28.3,
+  "file": "zweitesleben-k04-s-de-8071cdf896.mp3",
+  "hash": "8071cdf896",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k04-s-en": {
+  "cut": "zweitesleben-k04-en-5413c6aa1c.mp3",
+  "duration": 28.3,
+  "file": "zweitesleben-k04-s-en-acd1ee7ced.mp3",
+  "hash": "acd1ee7ced",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k05-de": {
+  "duration": 33.7,
+  "file": "zweitesleben-k05-de-6c57e97387.mp3",
+  "hash": "6c57e97387",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k05-en": {
+  "duration": 36.3,
+  "file": "zweitesleben-k05-en-39381cf40a.mp3",
+  "hash": "39381cf40a",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k05-l1-de": {
+  "duration": 6.1,
+  "file": "zweitesleben-k05-l1-de-dfb09f54a4.mp3",
+  "hash": "dfb09f54a4",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k05-l1-en": {
+  "duration": 6.2,
+  "file": "zweitesleben-k05-l1-en-15b86d5e68.mp3",
+  "hash": "15b86d5e68",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k05-l1h-de": {
+  "duration": 2.3,
+  "file": "zweitesleben-k05-l1h-de-f12d1fa1f6.mp3",
+  "hash": "f12d1fa1f6",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k05-l1h-en": {
+  "duration": 2.5,
+  "file": "zweitesleben-k05-l1h-en-c9fb91d70d.mp3",
+  "hash": "c9fb91d70d",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k05-l3-de": {
+  "duration": 16.1,
+  "file": "zweitesleben-k05-l3-de-622fdd2310.mp3",
+  "hash": "622fdd2310",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k05-l3-en": {
+  "duration": 15.5,
+  "file": "zweitesleben-k05-l3-en-035945badd.mp3",
+  "hash": "035945badd",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k05-s-de": {
+  "cut": "zweitesleben-k05-de-6c57e97387.mp3",
+  "duration": 29.3,
+  "file": "zweitesleben-k05-s-de-37357421f8.mp3",
+  "hash": "37357421f8",
+  "voice": "tobias_pitch"
+ },
+ "zweitesleben-k05-s-en": {
+  "cut": "zweitesleben-k05-en-39381cf40a.mp3",
+  "duration": 31.9,
+  "file": "zweitesleben-k05-s-en-3d9b30dd35.mp3",
+  "hash": "3d9b30dd35",
+  "voice": "tobias_pitch"
  }
 }

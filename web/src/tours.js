@@ -3,6 +3,8 @@ import { t, pick, lang } from './i18n.js';
 import { h, ico } from './sheet.js';
 import { lmName } from './places.js';
 import { track } from './analytics.js';
+import { existsIn } from './timetravel.js';
+import { TODAY } from './eras.js';
 import { kidsOn, setKidsOn, kidsActive, kidsSpeech, kidsRecording, kidsLevel, setKidsLevel, hasLevels, LEVELS, levelName, riddleCard, badgeBookView, badgeCount, badgeTotal, passView, passBadges, passTotal, allBadges, smartTour } from './kids.js';
 import { paperView, PAPER_URL } from './paper.js';
 
@@ -12,7 +14,7 @@ const speech = typeof window !== 'undefined' && 'speechSynthesis' in window ? wi
 // Veste like "Feste", St. Moriz like "Moritz", HUK like "hook" (not spelled out), Theatre in English, Torturm as Tor-Turm, Callenberg with K, Turner (gymnasts), Ruggaber and Hauptpost in German.
 const spoken = (text, lang) => {
   text = text.replace(/\bVeste\b/g, 'Feste').replace(/\bMoriz\b/g, 'Moritz').replace(/\bRittersteich\b/g, 'Ritters-Teich').replace(/\bActien\b/g, 'Aktien').replace(/\bKiliansturm\b/g, 'Kilians-Turm');
-  return lang === 'en' ? text.replace(/\bHUK\b/g, 'Hook') : text.replace(/\bHUK\b/g, 'Huhk').replace(/\bTheatre\b/g, 'Thiäter').replace(/\bTorturm\b/g, 'Tor-Turm').replace(/\bCallenberg/g, 'Kallenberg').replace(/\bTurner\b/g, 'Turrner').replace(/\bRuggaber\b/g, 'Ruckgaber').replace(/\bHauptpost\b/g, 'Hauptposst');
+  return lang === 'en' ? text.replace(/\bHUK\b/g, 'Hook').replace(/\bSchnauß/g, 'Schnauss') : text.replace(/\bHUK\b/g, 'Huhk').replace(/\bTheatre\b/g, 'Thiäter').replace(/\bTorturm\b/g, 'Tor-Turm').replace(/\bCallenberg/g, 'Kallenberg').replace(/\bTurner\b/g, 'Turrner').replace(/\bRuggaber\b/g, 'Ruckgaber').replace(/\bHauptpost\b/g, 'Hauptposst');
 };
 
 // a tenth of a second of silence: played on the first tap so that the browser lets the tour play
@@ -228,6 +230,9 @@ export class TourPlayer {
       if (prev && prev.year && this.app.year === prev.year) this.app.setYear(this.yearBefore);
       this.yearBefore = null;
     }
+    // a tour without its own era shows today's town: when the map is in an era where one of its buildings
+    // does not stand yet (the Globe, 2023), it comes back to today
+    if (!tour.year && this.app.setYear && this.app.year !== TODAY && tour.stops.some((s) => { const lm = this.app.lmByName.get(s.lm); return lm && !existsIn(lm, this.app.year); })) this.app.setYear(TODAY);
     if (!opts.resume) track('Tour gestartet', { tour: tour.id, kinder: kidsActive(tour) ? 'ja' : 'nein' }); // not again after a reload
     this.arrived = -1;
     this.unlock(); // usually inside the tap on "Start"
