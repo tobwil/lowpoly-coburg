@@ -4,7 +4,7 @@
 import qrcode from 'qrcode-generator';
 import { TEAMS, cleanTeam } from './school-teams.js';
 import { track } from './analytics.js';
-import { laufzettel, loesungsblatt, classCert } from './laufzettel.js';
+import { laufzettel, loesungsblatt, classCert, classWallCert } from './laufzettel.js';
 
 const DATA = '/data/';
 const K_PLAN = 'coburg-schule-plan';
@@ -220,8 +220,13 @@ async function printOut(kind) {
     box.replaceChildren(...imgs);
     await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
     $('#certMsg').textContent = '';
+  } else if (kind === 'klasse') {
+    const teams = Array.from({ length: plan.groups }, (_, g) => 'Team ' + teamName(g));
+    const img = el('img', { class: 'pcert', alt: 'Klassen-Urkunde', src: classWallCert(tour, plan.level, cleanName($('#certLine').value, 60), teams).toDataURL('image/jpeg', 0.9) });
+    box.replaceChildren(img);
+    await img.decode().catch(() => {});
   }
-  pageSize(kind === 'urkunden');
+  pageSize(kind === 'urkunden' || kind === 'klasse');
   // only what was chosen and how many, never names
   track('Schulseite gedruckt', { art: kind, tour: tour.id, stufe: String(plan.level), gruppen: String(plan.groups) });
   window.print();
@@ -249,6 +254,7 @@ async function init() {
   $('#printLz').addEventListener('click', () => printOut('laufzettel'));
   $('#printLsg').addEventListener('click', () => printOut('loesung'));
   $('#printCerts').addEventListener('click', () => printOut('urkunden'));
+  $('#printWall').addEventListener('click', () => printOut('klasse'));
   $('#certTeams').addEventListener('click', () => {
     $('#certNames').value = Array.from({ length: plan.groups }, (_, g) => 'Team ' + teamName(g)).join('\n');
     $('#certNames').focus();

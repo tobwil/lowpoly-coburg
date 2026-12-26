@@ -8,6 +8,7 @@ import { lmName } from './places.js';
 import { imageFile, sendImage, canShareFiles, linkFor } from './share.js';
 import { stopDistance } from './tours.js';
 import { school, schoolKey, stopOrder, lastStop } from './school.js';
+import THEME_DATA from './kids-themes.json';
 
 const K_ON = 'coburg-kids', K_BADGES = 'coburg-badges', K_NAME = 'coburg-kidname', K_MARKS = 'coburg-badge-marks';
 // number of stops per tour when its badges were last stored, and the special certificates won so far
@@ -16,9 +17,11 @@ const K_LAYOUT = 'coburg-badge-layout', K_TIERS = 'coburg-tiers';
 const ON_SITE_M = 60;
 // the chosen riddle level (1 Knappe, 2 Wächter, 3 Türmer-Profi) and the closing riddles solved ({tour: day})
 const K_LEVEL = 'coburg-kids-level', K_FINALE = 'coburg-finale';
+// theme badges across tours won so far ({key: day}, see kids-themes.json)
+const K_THEMES = 'coburg-themes';
 
 // a class run (school.js) keeps its badges, marks, certificates and name apart from the child's own
-const OWN = new Set([K_BADGES, K_MARKS, K_LAYOUT, K_TIERS, K_FINALE, K_NAME]);
+const OWN = new Set([K_BADGES, K_MARKS, K_LAYOUT, K_TIERS, K_FINALE, K_NAME, K_THEMES]);
 const sk = (key) => (OWN.has(key) ? schoolKey(key) : key);
 function load(key) { try { return localStorage.getItem(sk(key)); } catch { return null; } }
 function save(key, v) { try { if (v === null) localStorage.removeItem(sk(key)); else localStorage.setItem(sk(key), v); } catch { /* storage unavailable */ } }
@@ -91,6 +94,29 @@ export function hasBadge(tour, i) { return !!got(tour)[i]; }
 export function badgeCount(tour) { return tour.stops.filter((s, i) => s.kids && hasBadge(tour, i)).length; }
 export function badgeTotal(tour) { return tour.stops.filter((s) => s.kids).length; }
 export function allBadges(tour) { return badgeTotal(tour) > 0 && badgeCount(tour) === badgeTotal(tour); }
+// ---------------------------------------------------------------- theme badges across tours (kids-themes.json)
+export const THEMES = THEME_DATA.themes;
+function readThemes() { try { return JSON.parse(load(K_THEMES) || '{}') || {}; } catch { return {}; } }
+/** the riddle at this landmark is solved, in any kids tour */
+function lmSolved(app, name) { return kidsTours(app).some((x) => x.stops.some((s, i) => s.lm === name && s.kids && hasBadge(x, i))); }
+/** the theme's landmarks that are part of a kids tour (a renamed or dropped one does not block the badge) */
+const themeLms = (app, th) => th.lms.filter((n) => kidsTours(app).some((x) => x.stops.some((s) => s.lm === n && s.kids)));
+export function themeProgress(app, th) {
+  const lms = themeLms(app, th), got = lms.filter((n) => lmSolved(app, n));
+  return { lms, got, n: lms.length };
+}
+/** a theme badge, once won, stays won */
+export function themeWon(app, th) {
+  const all = readThemes();
+  if (all[th.key]) return true;
+  const p = themeProgress(app, th);
+  if (!p.n || p.got.length < p.n) return false;
+  all[th.key] = new Date().toISOString().slice(0, 10);
+  save(K_THEMES, JSON.stringify(all));
+  return true;
+}
+const themesWon = (app) => THEMES.filter((th) => themeWon(app, th));
+
 /**
  * A class run's result for its tour (school.js): badges, riddles solved at the first try (no wrong answer, no hint
  * opened), solved on the spot, and the closing riddle where the tour has one at its level. done: all of it.
@@ -250,11 +276,12 @@ export function riddleCard(app, tour, i, rerender) {
       class: cls, disabled: solved || wrong.has(n),
       on: { click: () => {
         if (right) {
-          const before = TIERS.filter((x) => tierWon(app, x)).length;
+          const before = TIERS.filter((x) => tierWon(app, x)).length, themesBefore = themesWon(app).map((x) => x.key);
           earn(tour, i); fresh = key;
           if (r.lv !== 2) mark(key, String(r.lv));
           if (onSpot(app, stop)) mark(key, 'o');
           newTier = TIERS.filter((x) => tierWon(app, x)).length > before ? TIERS.filter((x) => tierWon(app, x)).pop() : null;
+          newTheme = themesWon(app).find((x) => !themesBefore.includes(x.key)) || null;
           track('Abzeichen', { tour: tour.id, station: String(i + 1), stufe: String(r.lv) });
         } else { wrong.add(n); tried.set(key, wrong); mark(key, 'w'); if (r.lv === 1) sayHint(app, r); }
         rerender();
@@ -286,7 +313,8 @@ export function riddleCard(app, tour, i, rerender) {
       marked(tour, i, 'o') ? h('span', { class: 'stamp small', text: '📍 ' + t('onSiteStamp') }) : null) : null,
     solved ? badgeShareBtn(tour, i) : null,
     solved && allBadges(tour) ? h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: () => app.sheet.show(badgeBookView(app, tour)) } }, ico('📜'), ' ' + t('certReady')) : null,
-    isNew && newTier ? h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: () => app.sheet.show(passView(app)) } }, ico(newTier.medal), ' ' + t('tierNew', { tier: tierName(newTier) })) : null),
+    isNew && newTier ? h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: () => app.sheet.show(passView(app)) } }, ico(newTier.medal), ' ' + t('tierNew', { tier: tierName(newTier) })) : null,
+    isNew && newTheme ? h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: () => app.sheet.show(passView(app)) } }, ico(newTheme.icon), ' ' + t('themeNew', { badge: pick(newTheme).badge })) : null),
     last && solved && finaleOpen(tour) ? finaleCard(app, tour, rerender) : null].filter(Boolean);
 }
 
@@ -365,6 +393,7 @@ function finaleCard(app, tour, rerender) {
 }
 
 let newTier = null; // a special certificate won with the answer just given
+let newTheme = null; // a theme badge won with it
 
 /** the riddle is solved standing at the stop (location on, within ON_SITE_M of the building) */
 function onSpot(app, stop) {
@@ -666,6 +695,22 @@ export function passView(app) {
         b.onclick = () => { const tour = tours[k]; if (badgeCount(tour)) app.sheet.show(badgeBookView(app, tour)); else app.startTour(tour, null, { push: true }); };
       });
       body.append(h('div', { class: 'sec' }, list));
+      // theme badges across tours: which landmarks are solved, which are still missing
+      const ths = h('div', { class: 'sec' }, h('h3', null, ico('🧭'), ' ' + t('themesTitle')),
+        h('p', { class: 'muted small', style: 'margin:0 0 8px', text: t('themesIntro') }));
+      for (const th of THEMES) {
+        const p = themeProgress(app, th), won = themeWon(app, th), tx = pick(th);
+        if (!p.n) continue;
+        const nm = (n) => { const lm = app.lmByName.get(n); return lm ? lmName(lm) : n; };
+        ths.append(h('div', { class: 'tier theme' + (won ? ' won' : '') },
+          h('span', { class: 'ico', 'aria-hidden': 'true', text: won ? th.icon : '🔒' }),
+          h('div', { class: 'tx' }, h('b', { text: tx.badge }),
+            h('div', { class: 'muted small', text: `${tx.what} · ${t('resOf', { n: p.got.length, m: p.n })}` }),
+            h('ul', { class: 'themelms small' }, ...p.lms.map((n) => h('li', { class: p.got.includes(n) ? 'have' : '' },
+              h('span', { 'aria-hidden': 'true', text: p.got.includes(n) ? '✔ ' : '○ ' }), nm(n),
+              p.got.includes(n) ? null : h('span', { class: 'sr-only', text: ' (' + t('badgeMissing') + ')' })))))));
+      }
+      body.append(ths);
       // the special certificates
       const sec = h('div', { class: 'sec' }, h('h3', null, ico('🏅'), ' ' + t('tiersTitle')),
         h('p', { class: 'muted small', style: 'margin:0 0 8px', text: t('tiersIntro', { a: TIERS[0].n, b: TIERS[1].n }) }));

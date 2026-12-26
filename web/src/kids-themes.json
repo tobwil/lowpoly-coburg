@@ -1,0 +1,17 @@
+{
+  "_about": "Themen-Abzeichen über mehrere Kindertouren (kids.js THEMES): gewonnen, sobald das Rätsel an jedem dieser Wahrzeichen gelöst ist, egal in welcher Tour. lms = Namen wie stop.lm in tours.json. Einmal gewonnen bleibt es (coburg-themes).",
+  "themes": [
+    { "key": "tore", "icon": "🗝️", "lms": ["Spitaltor", "Judentor", "Ketschentor", "Inneres Ketschentor", "Steintor", "Hahntor", "Kreuztor"],
+      "de": { "badge": "Torwächterin/Torwächter", "what": "Rätsel an allen sieben Stadttoren" },
+      "en": { "badge": "Gatekeeper", "what": "riddles at all seven town gates" } },
+    { "key": "schloesser", "icon": "👑", "lms": ["Veste Coburg", "Schloss Ehrenburg", "Schloss Callenberg", "Rosenauer Burg", "Schloss Ketschendorf", "Bürglaß-Schlösschen", "Palais Edinburgh"],
+      "de": { "badge": "Schlossherrin/Schlossherr", "what": "Rätsel an sieben Burgen, Schlössern und Palais" },
+      "en": { "badge": "Keeper of the Castles", "what": "riddles at seven castles, palaces and mansions" } },
+    { "key": "tuerme", "icon": "🗼", "lms": ["Bärenturm", "Hexenturm", "Kiliansturm", "Lichtensteinturm", "Eckardtsturm", "Bismarckturm"],
+      "de": { "badge": "Turm-Kennerin/Turm-Kenner", "what": "Rätsel an sechs Türmen" },
+      "en": { "badge": "Tower Expert", "what": "riddles at six towers" } },
+    { "key": "kirchen", "icon": "⛪", "lms": ["St. Moriz", "Salvatorkirche", "Heilig-Kreuz-Kirche", "St. Augustin"],
+      "de": { "badge": "Kirchen-Kennerin/Kirchen-Kenner", "what": "Rätsel an vier Kirchen" },
+      "en": { "badge": "Church Expert", "what": "riddles at four churches" } }
+  ]
+}

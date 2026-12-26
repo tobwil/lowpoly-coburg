@@ -167,3 +167,54 @@ export function classCert(tour, lv, who, line) {
   g.fillText('Türmer vom Spitaltor', W - 355, 1038);
   return c;
 }
+
+/** one certificate for the whole class (for the classroom wall): the class, its teams and every badge of the tour */
+export function classWallCert(tour, lv, cls, teams) {
+  const W = 1600, H = 1131;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const ink = '#2b2622', accent = '#b4513a', paper = '#fbf6ec', gold = '#c9a227';
+  g.fillStyle = paper; g.fillRect(0, 0, W, H);
+  g.strokeStyle = gold; g.lineWidth = 14; g.strokeRect(40, 40, W - 80, H - 80);
+  g.strokeStyle = accent; g.lineWidth = 3; g.strokeRect(66, 66, W - 132, H - 132);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillStyle = accent; g.font = `bold 84px ${serif}`;
+  g.fillText('Klassen-Urkunde', W / 2, 172);
+  g.fillStyle = ink; g.font = `30px ${serif}`;
+  g.fillText('Türmer Hannes vom Spitaltor bestätigt:', W / 2, 236);
+  g.font = `bold 60px ${serif}`;
+  g.fillText(cls || 'Die ganze Klasse', W / 2, 322, W - 240);
+  g.lineWidth = 2; g.beginPath(); g.moveTo(340, 346); g.lineTo(W - 340, 346); g.stroke();
+  g.font = `34px ${serif}`;
+  g.fillText(`hat den Rundgang „${tour.kids.de.title}“ gemeistert,`, W / 2, 404, W - 240);
+  g.fillText(`alle ${tour.stops.length} Rätsel gelöst, in der Rätsel-Stufe ${LEVEL_NAME[lv]}.`, W / 2, 450, W - 240);
+  // the teams, as medals in one or two rows
+  const n = teams.length, rows = n > 6 ? 2 : 1, perRow = Math.ceil(n / rows);
+  const cellW = Math.min(220, (W - 240) / perRow), top = rows === 1 ? 540 : 505;
+  g.font = `italic 26px ${serif}`; g.fillStyle = accent;
+  g.fillText(n === 1 ? 'mit dem Team' : `mit den ${n} Teams`, W / 2, top - 22);
+  teams.forEach((name, k) => {
+    const r = Math.floor(k / perRow), inRow = r === rows - 1 ? n - perRow * r : perRow;
+    const x = W / 2 + ((k % perRow) - (inRow - 1) / 2) * cellW, y = top + r * 170;
+    g.beginPath(); g.arc(x, y + 50, 46, 0, Math.PI * 2);
+    g.fillStyle = '#f7e7b0'; g.fill(); g.lineWidth = 5; g.strokeStyle = gold; g.stroke();
+    g.font = `50px ${emoji}`; g.textBaseline = 'middle'; g.fillStyle = ink;
+    g.fillText('🏅', x, y + 53);
+    g.textBaseline = 'alphabetic'; g.font = `bold 24px ${serif}`;
+    g.fillText(name, x, y + 130, cellW - 12);
+  });
+  // the badges of the tour, small, in a line above the date
+  const icons = tour.stops.map((s) => s.kids.icon).join('  ');
+  g.font = `34px ${emoji}`; g.fillText(icons, W / 2, rows === 1 ? 800 : 860, W - 240);
+  const date = new Date().toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+  g.fillStyle = ink; g.font = `30px ${serif}`; g.textAlign = 'left';
+  g.fillText('Coburg, ' + date, 170, 1000);
+  drawSeal(g, 840, 968, 76, 'TÜRMER · SPITALTOR · COBURG · ');
+  g.strokeStyle = ink; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(W - 540, 1004); g.lineTo(W - 170, 1004); g.stroke();
+  drawSignature(g, W - 500, 974, 1.5);
+  g.fillStyle = '#6b6258'; g.textAlign = 'center'; g.font = `24px ${serif}`;
+  g.fillText('Türmer vom Spitaltor', W - 355, 1038);
+  return c;
+}
