@@ -5784,6 +5784,1071 @@
      "badge": "Tower Chronicler"
     }
    }
+  },
+  "vorstadt": {
+   "only": "kids",
+   "year": 1700,
+   "before": [],
+   "de": {
+    "title": "Hannes und seine Spitalvorstadt",
+    "intro": "Türmer Hannes zeigt dir, was vor seinem Tor im Norden lag: eine Apotheke, ein Tor an einem Bach, ein Wasserschloss und eine Kirche an einer Furt. Die Karte reist dabei in die Zeit um 1700 zurück. Sechs Stationen, sechs Rätsel, sechs Abzeichen."
+   },
+   "en": {
+    "title": "Hannes and his Spital Suburb",
+    "intro": "Hannes the watchman shows you what lay outside his gate to the north: a pharmacy, a gate by a stream, a moated castle and a church by a ford. On the way, the map travels back to around 1700. Six stops, six riddles, six badges."
+   },
+   "finale": {
+    "level": 3,
+    "icon": "🧭",
+    "years": [
+     1317,
+     1434,
+     1465,
+     1543
+    ],
+    "de": {
+     "say": "Zum Schluss ein Rätsel für echte Türmer-Profis. Bring diese vier Ereignisse in die richtige Reihenfolge, vom ältesten zum jüngsten.",
+     "items": [
+      "Das Spital zum heiligen Georg wird gegründet",
+      "Die Rosenauer Burg wird gebaut",
+      "Das Hahntor wird gebaut",
+      "Die Apotheke zum goldenen Strauß öffnet"
+     ],
+     "hint": "Alle vier Jahreszahlen standen im Profi-Wissen.",
+     "badge": "Vorstadt-Chronist"
+    },
+    "en": {
+     "say": "Finally, a riddle for true watchman pros. Put these four events in the right order, from the oldest to the newest.",
+     "items": [
+      "Saint George's Hospital is founded",
+      "Rosenau Castle is built",
+      "The Hahntor is built",
+      "The Golden Ostrich Pharmacy opens"
+     ],
+     "hint": "All four years were in the expert knowledge.",
+     "badge": "Suburb Chronicler"
+    }
+   },
+   "stops": [
+    {
+     "lm": "Hof-Apotheke",
+     "icon": "⚗️",
+     "ok": 2,
+     "d": 200,
+     "de": {
+      "text": "Hallo, ich bin Hannes, der Türmer vom Spitaltor! Heute zeige ich dir meine Nachbarschaft im Norden der Stadt. Die Karte reist dafür zurück in die Zeit um 1700. Wir starten am Markt, an der Hof-Apotheke. Hier gibt es schon seit fast 500 Jahren Medizin! Der erste Apotheker nannte sie Apotheke zum goldenen Strauß. Ein Strauß ist ein großer Vogel, der nicht fliegen kann. Schau an die Hausecke: Dort steht die Mutter Gottes auf einer Mondsichel. Und um die Ecke, in der Steingasse, wacht der heilige Christophorus über der Seitentür.",
+      "q": "Wie hieß die Apotheke am Anfang?",
+      "a": [
+       "Apotheke zum roten Hahn",
+       "Apotheke zum silbernen Adler",
+       "Apotheke zum goldenen Strauß"
+      ],
+      "hint": "Hannes hat erklärt, was das für ein Vogel ist.",
+      "badge": "Apotheken-Fläschchen"
+     },
+     "en": {
+      "text": "Hello, I'm Hannes, the watchman of the Spitaltor! Today I'm showing you my neighbourhood in the north of the town. For that, the map travels back to around 1700. We start at the market square, at the Hof-Apotheke, the court pharmacy. People have been getting medicine here for almost 500 years! The first pharmacist called it the Golden Ostrich Pharmacy. An ostrich is a big bird that cannot fly. Look at the corner of the house: Mary, the mother of Jesus, stands there on a crescent moon. And round the corner, in Steingasse, Saint Christopher watches over the side door.",
+      "q": "What was the pharmacy called at the start?",
+      "a": [
+       "Red Rooster Pharmacy",
+       "Silver Eagle Pharmacy",
+       "Golden Ostrich Pharmacy"
+      ],
+      "hint": "Hannes explained what kind of bird it is.",
+      "badge": "Medicine Bottle"
+     },
+     "levels": {
+      "1": {
+       "ok": 1,
+       "pics": [
+        "☀️",
+        "🌙",
+        "⭐"
+       ],
+       "de": {
+        "q": "Worauf steht die Figur an der Hausecke?",
+        "a": [
+         "Auf einer Sonne",
+         "Auf einem Mond",
+         "Auf einem Stern"
+        ],
+        "hint": "Schau genau unter ihre Füße."
+       },
+       "en": {
+        "q": "What is the figure on the corner of the house standing on?",
+        "a": [
+         "On a sun",
+         "On a moon",
+         "On a star"
+        ],
+        "hint": "Look closely under her feet."
+       }
+      },
+      "3": {
+       "ok": 1,
+       "de": {
+        "pro": "Cyriakus Schnauß gründete die Apotheke 1543. Seit 1864 führt die Familie Priesner sie.",
+        "q": "Wie viele Jahre gab es die Apotheke schon, als die Familie Priesner sie übernahm?",
+        "a": [
+         "221",
+         "321",
+         "331",
+         "421"
+        ],
+        "hint": "Rechne zuerst von 1543 bis 1843."
+       },
+       "en": {
+        "pro": "Cyriakus Schnauß founded the pharmacy in 1543. The Priesner family has run it since 1864.",
+        "q": "How many years old was the pharmacy when the Priesner family took it over?",
+        "a": [
+         "221",
+         "321",
+         "331",
+         "421"
+        ],
+        "hint": "First count from 1543 to 1843."
+       }
+      }
+     }
+    },
+    {
+     "lm": "Spitaltor",
+     "icon": "🏠",
+     "ok": 0,
+     "d": 200,
+     "de": {
+      "text": "Jetzt sind wir bei mir zu Hause: am Spitaltor! Ganz oben im Turm ist meine Türmerstube. Von dort sehe ich weit über die Stadt. Seinen Namen hat das Tor von einem Nachbarhaus, dem Spital zum heiligen Georg. Ein Spital war ein Haus, in dem Kranke und alte Menschen gepflegt wurden. Durch mein Tor fuhren die Händler mit ihren Wagen, auf dem Weg von Nürnberg nach Erfurt. Hinter dem Tor beginnt die Vorstadt. Komm mit, da gehen wir jetzt hin!",
+      "q": "Woher hat das Spitaltor seinen Namen?",
+      "a": [
+       "Von einem Haus für Kranke und Alte",
+       "Von einem berühmten Ritter",
+       "Von einem Bach vor der Stadt"
+      ],
+      "hint": "Hannes hat das Nachbarhaus genannt.",
+      "badge": "Türmerstube"
+     },
+     "en": {
+      "text": "Now we are at my home: the Spitaltor! Right at the top of the tower is my watchman's room. From there I can see far across the town. The gate is named after a house next door, the Hospital of Saint George. A hospital back then was a house where sick and old people were looked after. Traders drove their carts through my gate, on the way from Nuremberg to Erfurt. Behind the gate the suburb begins. Come with me, that's where we are going now!",
+      "q": "Where does the Spitaltor get its name from?",
+      "a": [
+       "From a house for sick and old people",
+       "From a famous knight",
+       "From a stream outside the town"
+      ],
+      "hint": "Hannes named the house next door.",
+      "badge": "Watchman's Room"
+     },
+     "levels": {
+      "1": {
+       "ok": 2,
+       "pics": [
+        "🌳",
+        "⛵",
+        "🗼"
+       ],
+       "de": {
+        "q": "Wo wohnt Hannes?",
+        "a": [
+         "In einem Baumhaus",
+         "Auf einem Schiff",
+         "Oben im Turm"
+        ],
+        "hint": "Von dort sieht er weit über die Stadt."
+       },
+       "en": {
+        "q": "Where does Hannes live?",
+        "a": [
+         "In a tree house",
+         "On a ship",
+         "Up in the tower"
+        ],
+        "hint": "From there he can see far across the town."
+       }
+      },
+      "3": {
+       "ok": 1,
+       "de": {
+        "pro": "Das Spital zum heiligen Georg wurde 1317 gegründet. Das Spitaltor wird 1393 zum ersten Mal erwähnt.",
+        "q": "Was war zuerst da, und um wie viele Jahre?",
+        "a": [
+         "Das Spital, 176 Jahre früher",
+         "Das Spital, 76 Jahre früher",
+         "Das Tor, 76 Jahre früher",
+         "Beide im selben Jahr"
+        ],
+        "hint": "Zieh die kleinere Jahreszahl von der größeren ab."
+       },
+       "en": {
+        "pro": "Saint George's Hospital was founded in 1317. The Spitaltor is first mentioned in 1393.",
+        "q": "Which came first, and by how many years?",
+        "a": [
+         "The hospital, 176 years earlier",
+         "The hospital, 76 years earlier",
+         "The gate, 76 years earlier",
+         "Both in the same year"
+        ],
+        "hint": "Take the smaller year away from the bigger one."
+       }
+      }
+     }
+    },
+    {
+     "lm": "Hahntor",
+     "icon": "🌉",
+     "ok": 1,
+     "d": 200,
+     "de": {
+      "text": "Wir gehen den Steinweg entlang bis zum Hahntor. Manche sagen auch Haintor. Heute ist es verschwunden, aber in der Karte steht es wieder. Hier floss ein Bach, der Hahnfluss, und darüber führte eine Brücke. Das Tor passte auf diese Brücke auf. Wer hindurchging, kam zum Wasserschloss der Herren von Rosenau und weiter zur Heilig-Kreuz-Kirche. Zuerst trug das Tor ein hohes Turmdach, einen Helm. Später bekam es eine runde, geschwungene Kuppel. Vor über 200 Jahren wurde es abgerissen.",
+      "q": "Worauf passte das Hahntor auf?",
+      "a": [
+       "Auf einen Hühnerstall",
+       "Auf eine Brücke über einen Bach",
+       "Auf das Schloss Ehrenburg"
+      ],
+      "hint": "Ein Hahn hat damit nichts zu tun. Hör noch einmal auf den Anfang.",
+      "badge": "Brückenwächter"
+     },
+     "en": {
+      "text": "We walk along Steinweg to the Hahntor. Some people also call it the Haintor. Today it is gone, but on the map it stands again. A stream flowed here, the Hahn, and a bridge led over it. The gate guarded this bridge. If you went through it, you came to the moated castle of the lords of Rosenau and on to the Church of the Holy Cross. At first the gate had a tall tower roof, called a helm. Later it got a round, curved dome. It was pulled down more than 200 years ago.",
+      "q": "What did the Hahntor guard?",
+      "a": [
+       "A chicken coop",
+       "A bridge over a stream",
+       "Ehrenburg Palace"
+      ],
+      "hint": "It has nothing to do with chickens. Listen to the beginning again.",
+      "badge": "Bridge Guard"
+     },
+     "levels": {
+      "1": {
+       "ok": 1,
+       "pics": [
+        "➖",
+        "🔔",
+        "🔺"
+       ],
+       "de": {
+        "q": "Wie sieht das Dach des Tores in der Karte aus?",
+        "a": [
+         "Ganz flach",
+         "Rund und geschwungen",
+         "Hoch und spitz"
+        ],
+        "hint": "Zuerst war das Dach hoch. Später wurde es anders."
+       },
+       "en": {
+        "q": "What does the roof of the gate look like on the map?",
+        "a": [
+         "Completely flat",
+         "Round and curved",
+         "Tall and pointed"
+        ],
+        "hint": "At first the roof was tall. Later it changed."
+       }
+      },
+      "3": {
+       "ok": 3,
+       "de": {
+        "pro": "Das Hahntor wurde 1465 gebaut und 1803 abgebrochen.",
+        "q": "Wie viele Jahre stand das Tor?",
+        "a": [
+         "238",
+         "248",
+         "328",
+         "338"
+        ],
+        "hint": "Rechne zuerst bis 1765, das sind 300 Jahre."
+       },
+       "en": {
+        "pro": "The Hahntor was built in 1465 and pulled down in 1803.",
+        "q": "For how many years did the gate stand?",
+        "a": [
+         "238",
+         "248",
+         "328",
+         "338"
+        ],
+        "hint": "First count to 1765, that is 300 years."
+       }
+      }
+     }
+    },
+    {
+     "lm": "Rosenauer Burg",
+     "icon": "🧺",
+     "ok": 1,
+     "d": 220,
+     "de": {
+      "text": "Hinter dem Hahntor liegt der Rittersteich, und darin steht die Rosenauer Burg. Erinnerst du dich an den Hahnfluss? Sein Wasser füllte den Teich rund um das Haus. Gebaut haben es zwei Münzmeister, die Coburgs Münzen herstellten. Später kaufte es der Herzog. Noch später trug man den oberen Teil ab und setzte ein Stockwerk aus Fachwerk darauf. Danach war das Haus vieles: eine Brauerei, ein Fischhaus und sogar ein Waschhaus, in dem die Wäsche der Herzogsfamilie gewaschen wurde.",
+      "q": "Wofür wurde das Haus später auch benutzt?",
+      "a": [
+       "Als Schule für Prinzen",
+       "Als Waschhaus für die Herzogsfamilie",
+       "Als Gefängnis"
+      ],
+      "hint": "Hannes hat drei Dinge aufgezählt. Eins davon steht hier.",
+      "badge": "Wäschekorb"
+     },
+     "en": {
+      "text": "Behind the Hahntor lies the Rittersteich pond, and in it stands Rosenau Castle. Do you remember the Hahn stream? Its water filled the pond all around the house. Two mint masters built it, men who made Coburg's coins. Later the duke bought it. Even later the top part was taken down and a half-timbered storey was put on top. After that the house was many things: a brewery, a fish house and even a laundry, where the clothes of the duke's family were washed.",
+      "q": "What else was the house used for later?",
+      "a": [
+       "As a school for princes",
+       "As a laundry for the duke's family",
+       "As a prison"
+      ],
+      "hint": "Hannes listed three things. One of them is here.",
+      "badge": "Laundry Basket"
+     },
+     "levels": {
+      "1": {
+       "ok": 2,
+       "pics": [
+        "🌧️",
+        "🚰",
+        "🏞️"
+       ],
+       "de": {
+        "q": "Woher kam das Wasser für den Teich?",
+        "a": [
+         "Nur vom Regen",
+         "Aus dem Wasserhahn",
+         "Aus einem Bach"
+        ],
+        "hint": "Denk an das Tor, an dem wir gerade waren."
+       },
+       "en": {
+        "q": "Where did the water for the pond come from?",
+        "a": [
+         "Only from the rain",
+         "From the tap",
+         "From a stream"
+        ],
+        "hint": "Think of the gate we were just at."
+       }
+      },
+      "3": {
+       "ok": 2,
+       "de": {
+        "pro": "Die Burg wurde 1434 gebaut. 1611 kaufte sie Herzog Johann Casimir, 1671 wurde sie bis auf das Erdgeschoss abgetragen.",
+        "q": "Welcher Teil des Hauses ist also der älteste?",
+        "a": [
+         "Das Stockwerk aus Fachwerk",
+         "Das große Dach",
+         "Das Erdgeschoss aus Sandstein",
+         "Alle Teile sind gleich alt"
+        ],
+        "hint": "Was blieb stehen, als man das Haus 1671 abtrug?"
+       },
+       "en": {
+        "pro": "The castle was built in 1434. In 1611 Duke Johann Casimir bought it, and in 1671 it was taken down to the ground floor.",
+        "q": "So which part of the house is the oldest?",
+        "a": [
+         "The half-timbered storey",
+         "The big roof",
+         "The sandstone ground floor",
+         "All parts are the same age"
+        ],
+        "hint": "What was left standing when the house was taken down in 1671?"
+       }
+      }
+     }
+    },
+    {
+     "lm": "Kreuztor",
+     "icon": "🖼️",
+     "ok": 0,
+     "d": 200,
+     "de": {
+      "text": "Jetzt sind wir am Kreuztor. Das war ein kleines Tor mit einem Turm, und es stand an der Heilig-Kreuz-Kirche. Hier ging es aus der Vorstadt hinaus nach Norden. Woher wir wissen, wie es aussah? Ein Künstler namens Peter Isselburg hat vor genau 400 Jahren ein großes Bild von Coburg gemacht. Darauf ist das Kreuztor zu sehen. Den Turm hat man vor gut 200 Jahren abgerissen. Wo das Tor genau stand, weiß heute niemand ganz sicher. Darum steht es in der Karte nur ungefähr.",
+      "q": "Woher wissen wir, wie das Kreuztor aussah?",
+      "a": [
+       "Von einem alten Bild der Stadt",
+       "Aus einem Film",
+       "Von einem Foto"
+      ],
+      "hint": "Damals gab es noch keine Kameras.",
+      "badge": "Bilderrahmen"
+     },
+     "en": {
+      "text": "Now we are at the Kreuztor, the Cross Gate. It was a small gate with a tower, and it stood by the Church of the Holy Cross. Here the road left the suburb and went north. How do we know what it looked like? An artist called Peter Isselburg made a big picture of Coburg exactly 400 years ago. The Kreuztor is in it. The tower was pulled down a little over 200 years ago. Today nobody knows for sure exactly where the gate stood. That is why it is only roughly in the right place on the map.",
+      "q": "How do we know what the Kreuztor looked like?",
+      "a": [
+       "From an old picture of the town",
+       "From a film",
+       "From a photo"
+      ],
+      "hint": "There were no cameras back then.",
+      "badge": "Picture Frame"
+     },
+     "levels": {
+      "1": {
+       "ok": 2,
+       "pics": [
+        "🌳",
+        "🔔",
+        "✝️"
+       ],
+       "de": {
+        "q": "Wie heißt die Kirche neben dem Kreuztor?",
+        "a": [
+         "Lindenkirche",
+         "Glockenkirche",
+         "Heilig-Kreuz-Kirche"
+        ],
+        "hint": "Das Tor und die Kirche haben im Namen dasselbe Zeichen."
+       },
+       "en": {
+        "q": "What is the church next to the Kreuztor called?",
+        "a": [
+         "Linden Church",
+         "Bell Church",
+         "Church of the Holy Cross"
+        ],
+        "hint": "The gate and the church have the same sign in their names."
+       }
+      },
+      "3": {
+       "ok": 3,
+       "de": {
+        "pro": "Peter Isselburgs Bild der Stadt stammt von 1626. Den Turm des Kreuztors riss man 1821 ab.",
+        "q": "Warum ist so ein altes Bild heute so wertvoll?",
+        "a": [
+         "Es ist aus Gold",
+         "Es zeigt die Stadt von heute",
+         "Es wurde mit einer Kamera gemacht",
+         "Es zeigt Dinge, die es heute nicht mehr gibt"
+        ],
+        "hint": "Kannst du das Kreuztor heute noch besuchen?"
+       },
+       "en": {
+        "pro": "Peter Isselburg's picture of the town dates from 1626. The tower of the Kreuztor was pulled down in 1821.",
+        "q": "Why is such an old picture so valuable today?",
+        "a": [
+         "It is made of gold",
+         "It shows the town as it is today",
+         "It was taken with a camera",
+         "It shows things that are no longer there"
+        ],
+        "hint": "Can you still visit the Kreuztor today?"
+       }
+      }
+     }
+    },
+    {
+     "lm": "Heilig-Kreuz-Kirche",
+     "icon": "🌈",
+     "ok": 2,
+     "d": 220,
+     "de": {
+      "text": "Letzte Station: die Heilig-Kreuz-Kirche. Sie ist die zweite Stadtkirche von Coburg, nach Sankt Moriz. Gebaut wurde sie in der Nähe einer Furt. Das ist eine flache Stelle im Fluss Itz, an der man zu Fuß oder mit dem Wagen hindurchkam. Aber Wasser kann auch gefährlich sein: Nach einem Hochwasser musste ein Teil der Kirche neu gebaut werden. Und ihr Glockenturm wurde nie ganz fertig. Drinnen leuchten heute bunte Fenster. Die hat ein Zar geschenkt, Ferdinand von Bulgarien. Danke, dass du meine Vorstadt besucht hast!",
+      "q": "Was ist eine Furt?",
+      "a": [
+       "Eine Brücke aus Stein",
+       "Ein Boot für viele Leute",
+       "Eine flache Stelle im Fluss, durch die man gehen kann"
+      ],
+      "hint": "Hannes hat erklärt, wie man dort über den Fluss kam.",
+      "badge": "Vorstadt-Türmerin/Vorstadt-Türmer"
+     },
+     "en": {
+      "text": "Last stop: the Church of the Holy Cross. It is Coburg's second town church, after Saint Moriz. It was built near a ford. That is a shallow place in the river Itz, where you could get across on foot or by cart. But water can also be dangerous: after a flood, part of the church had to be built again. And its bell tower was never quite finished. Inside, colourful windows shine today. A tsar gave them as a present, Ferdinand of Bulgaria. Thank you for visiting my suburb!",
+      "q": "What is a ford?",
+      "a": [
+       "A stone bridge",
+       "A boat for lots of people",
+       "A shallow place in a river where you can walk across"
+      ],
+      "hint": "Hannes explained how people got across the river there.",
+      "badge": "Suburb Watchman"
+     },
+     "levels": {
+      "1": {
+       "ok": 1,
+       "pics": [
+        "🧑‍🌾",
+        "👑",
+        "🧑‍🚒"
+       ],
+       "de": {
+        "q": "Wer hat die bunten Fenster geschenkt?",
+        "a": [
+         "Ein Bauer",
+         "Ein Zar",
+         "Ein Feuerwehrmann"
+        ],
+        "hint": "Hannes hat ihn ganz am Ende genannt."
+       },
+       "en": {
+        "q": "Who gave the colourful windows?",
+        "a": [
+         "A farmer",
+         "A tsar",
+         "A firefighter"
+        ],
+        "hint": "Hannes named him right at the end."
+       }
+      },
+      "3": {
+       "ok": 0,
+       "de": {
+        "pro": "Der Chor der Kirche entstand von 1401 bis 1407, sein Dachstuhl stammt aus dem Jahr 1406. Zar Ferdinand stiftete die bunten Fenster 1935.",
+        "q": "Wie alt war der Dachstuhl, als die Fenster dazukamen?",
+        "a": [
+         "529",
+         "539",
+         "629",
+         "729"
+        ],
+        "hint": "Rechne zuerst bis 1906."
+       },
+       "en": {
+        "pro": "The choir of the church was built from 1401 to 1407, and its roof timbers date from 1406. Tsar Ferdinand gave the colourful windows in 1935.",
+        "q": "How old were the roof timbers when the windows were added?",
+        "a": [
+         "529",
+         "539",
+         "629",
+         "729"
+        ],
+        "hint": "First count to 1906."
+       }
+      }
+     }
+    }
+   ]
+  },
+  "zweitesleben": {
+   "only": "kids",
+   "before": [],
+   "de": {
+    "title": "Hannes und die Häuser mit zweitem Leben",
+    "intro": "Eine Brauerei wird zur Hochschule, ein Güterbahnhof zum Theater, eine Porzellanfabrik zum Haus für Künstler. Türmer Hannes zeigt dir Häuser, die ein zweites Leben bekommen haben. Die Orte liegen weit auseinander, diese Reise machst du am besten auf der Karte. Sechs Stationen, sechs Rätsel, sechs Abzeichen."
+   },
+   "en": {
+    "title": "Hannes and the Houses with a Second Life",
+    "intro": "A brewery becomes a university, a goods station becomes a theatre, a porcelain factory becomes a home for artists. Hannes the watchman shows you houses that have been given a second life. The places are far apart, so this journey is best made on the map. Six stops, six riddles, six badges."
+   },
+   "finale": {
+    "level": 3,
+    "icon": "🏭",
+    "years": [
+     1814,
+     1849,
+     1890,
+     2023
+    ],
+    "de": {
+     "say": "Zum Schluss ein Rätsel für echte Türmer-Profis. Bring diese vier Ereignisse in die richtige Reihenfolge, vom ältesten zum jüngsten.",
+     "items": [
+      "Friedrich Streib gründet seine Schule für Bauhandwerker",
+      "Heinrich Scheidmantel kauft das Gasthaus der Flößer",
+      "Die Porzellanfabrik wird gegründet",
+      "Das Globe wird eröffnet"
+     ],
+     "hint": "Alle vier Jahreszahlen standen im Profi-Wissen.",
+     "badge": "Fabrik-Chronist"
+    },
+    "en": {
+     "say": "Finally, a riddle for true watchman pros. Put these four events in the right order, from the oldest to the newest.",
+     "items": [
+      "Friedrich Streib founds his school for building craftsmen",
+      "Heinrich Scheidmantel buys the raftsmen's inn",
+      "The porcelain factory is founded",
+      "The Globe opens"
+     ],
+     "hint": "All four years were in the expert knowledge.",
+     "badge": "Factory Chronicler"
+    }
+   },
+   "stops": [
+    {
+     "lm": "Hochschule Coburg",
+     "icon": "📐",
+     "ok": 1,
+     "d": 320,
+     "de": {
+      "text": "Hallo, ich bin Hannes, der Türmer vom Spitaltor! Heute zeige ich dir Häuser, die ein zweites Leben bekommen haben. Wir beginnen an der Hochschule Coburg. Hier lernen ungefähr 4400 junge Erwachsene, sie heißen Studierende. Angefangen hat alles vor über 200 Jahren: Der Baumeister des Herzogs, Friedrich Streib, gründete eine Schule für Handwerker, die Häuser bauen. Seitdem hat die Schule oft ihren Namen gewechselt und ist umgezogen. Und eines ihrer Häuser war früher eine Brauerei! Da fahren wir als Nächstes hin.",
+      "q": "Für wen war die Schule am Anfang gedacht?",
+      "a": [
+       "Für Prinzen und Prinzessinnen",
+       "Für Handwerker, die Häuser bauen",
+       "Für Ärzte"
+      ],
+      "hint": "Ihr Gründer war selbst Baumeister.",
+      "badge": "Baumeister-Winkel"
+     },
+     "en": {
+      "text": "Hello, I'm Hannes, the watchman of the Spitaltor! Today I'm showing you houses that have been given a second life. We start at Coburg University. About 4,400 young adults learn here, they are called students. It all began more than 200 years ago: the duke's master builder, Friedrich Streib, founded a school for craftsmen who build houses. Since then the school has changed its name many times and has moved. And one of its buildings used to be a brewery! That's where we are going next.",
+      "q": "Who was the school meant for at the start?",
+      "a": [
+       "Princes and princesses",
+       "Craftsmen who build houses",
+       "Doctors"
+      ],
+      "hint": "Its founder was a master builder himself.",
+      "badge": "Builder's Square"
+     },
+     "levels": {
+      "1": {
+       "ok": 2,
+       "pics": [
+        "👴",
+        "🧒",
+        "🧑‍🎓"
+       ],
+       "de": {
+        "q": "Wer lernt an der Hochschule?",
+        "a": [
+         "Opas und Omas",
+         "Kindergartenkinder",
+         "Junge Erwachsene"
+        ],
+        "hint": "Sie sind schon groß, aber noch jung."
+       },
+       "en": {
+        "q": "Who learns at the university?",
+        "a": [
+         "Grandpas and grandmas",
+         "Nursery children",
+         "Young adults"
+        ],
+        "hint": "They are already grown up, but still young."
+       }
+      },
+      "3": {
+       "ok": 3,
+       "de": {
+        "pro": "Die Schule wurde 1814 gegründet, 1852 wurde sie zur Herzoglichen Baugewerkschule, und 1960 zog sie auf den heutigen Campus.",
+        "q": "Wie viele Jahre gab es die Schule schon, als sie auf den Campus zog?",
+        "a": [
+         "116",
+         "126",
+         "136",
+         "146"
+        ],
+        "hint": "Rechne zuerst von 1814 bis 1914."
+       },
+       "en": {
+        "pro": "The school was founded in 1814, in 1852 it became the Ducal School of Building, and in 1960 it moved to its present campus.",
+        "q": "How many years old was the school when it moved to the campus?",
+        "a": [
+         "116",
+         "126",
+         "136",
+         "146"
+        ],
+        "hint": "First count from 1814 to 1914."
+       }
+      }
+     }
+    },
+    {
+     "lm": "Hofbrauhaus (Campus Design)",
+     "icon": "🎨",
+     "ok": 2,
+     "d": 260,
+     "de": {
+      "text": "Das helle Haus aus Sandstein ist das Hofbrauhaus. Hier wurde über 120 Jahre lang Bier gebraut. Gegründet haben die Brauerei Coburger Bürger. Jeder gab Geld dazu und bekam dafür einen kleinen Teil der Brauerei, eine Aktie. Sogar der Herzog machte mit! Irgendwann hörte man auf zu brauen. Dann brannte auch noch das Dach, und die Feuerwehr löschte über 35 Stunden lang. Doch das Haus wurde wieder hergerichtet. Heute lernen hier Studierende, wie man Dinge gestaltet. Das nennt man Design.",
+      "q": "Was passiert heute im Hofbrauhaus?",
+      "a": [
+       "Die Feuerwehr wohnt hier",
+       "Es wird Bier gebraut",
+       "Studierende lernen Design"
+      ],
+      "hint": "Mit dem Brauen ist es schon lange vorbei.",
+      "badge": "Farbpalette"
+     },
+     "en": {
+      "text": "The light sandstone building is the Hofbrauhaus. Beer was brewed here for more than 120 years. People from Coburg started the brewery. Each of them put in money and got a small part of the brewery for it, called a share. Even the duke joined in! At some point the brewing stopped. Then the roof caught fire, and the fire brigade fought it for more than 35 hours. But the house was done up again. Today students learn here how to make things look good and work well. That is called design.",
+      "q": "What happens in the Hofbrauhaus today?",
+      "a": [
+       "The fire brigade lives here",
+       "Beer is brewed",
+       "Students learn design"
+      ],
+      "hint": "The brewing stopped a long time ago.",
+      "badge": "Paint Palette"
+     },
+     "levels": {
+      "1": {
+       "ok": 2,
+       "pics": [
+        "🌪️",
+        "❄️",
+        "🔥"
+       ],
+       "de": {
+        "q": "Was ist mit dem Dach passiert?",
+        "a": [
+         "Ein Sturm hat es weggeweht",
+         "Der Schnee hat es eingedrückt",
+         "Es hat gebrannt"
+        ],
+        "hint": "Hör noch einmal genau zu, was Hannes über das Dach erzählt."
+       },
+       "en": {
+        "q": "What happened to the roof?",
+        "a": [
+         "A storm blew it away",
+         "The snow crushed it",
+         "It caught fire"
+        ],
+        "hint": "Listen again closely to what Hannes says about the roof."
+       }
+      },
+      "3": {
+       "ok": 2,
+       "de": {
+        "pro": "Im November 1981 endete das Brauen, nach 123 Jahren. Im Februar 1999 brannte der Dachstuhl, und schon im Herbst 1999 zogen die Design-Studierenden ein.",
+        "q": "In welchem Jahr wurde hier also zum ersten Mal Bier gebraut?",
+        "a": [
+         "1848",
+         "1857",
+         "1858",
+         "1868"
+        ],
+        "hint": "Rechne vom letzten Jahr des Brauens zurück."
+       },
+       "en": {
+        "pro": "Brewing ended in November 1981, after 123 years. In February 1999 the roof frame burned, and in the autumn of 1999 the design students moved in.",
+        "q": "So in which year was beer first brewed here?",
+        "a": [
+         "1848",
+         "1857",
+         "1858",
+         "1868"
+        ],
+        "hint": "Count back from the last year of brewing."
+       }
+      }
+     }
+    },
+    {
+     "lm": "Globe Coburg",
+     "icon": "🎭",
+     "ok": 0,
+     "d": 260,
+     "de": {
+      "text": "Hier am Fluss Itz kamen früher Güterzüge an, auf dem Güterbahnhof. Heute steht hier ein rundes Theater aus Holz: das Globe. Es ist 18 Meter hoch und rundherum mit grauen Holzlatten verkleidet. Die Idee hatten zuerst Studierende der Hochschule, bei der wir vorhin waren! Als Vorbild nahmen sie ein berühmtes rundes Theater in London. Solange das Landestheater am Schlossplatz erneuert wird, spielt das Theater hier.",
+      "q": "Woher kam die Idee für das runde Theater?",
+      "a": [
+       "Von Studierenden der Hochschule",
+       "Von einem König aus England",
+       "Vom Bürgermeister"
+      ],
+      "hint": "Hannes hat eine frühere Station erwähnt.",
+      "badge": "Theaterring"
+     },
+     "en": {
+      "text": "Here by the river Itz, goods trains used to arrive, at the goods station. Today a round wooden theatre stands here: the Globe. It is 18 metres high and covered all round with grey wooden slats. Students from the university we visited earlier had the idea first! They took a famous round theatre in London as their model. While the Landestheater on Schlossplatz is being renovated, the theatre plays here.",
+      "q": "Where did the idea for the round theatre come from?",
+      "a": [
+       "From students at the university",
+       "From a king of England",
+       "From the mayor"
+      ],
+      "hint": "Hannes mentioned an earlier stop.",
+      "badge": "Theatre Ring"
+     },
+     "levels": {
+      "1": {
+       "ok": 2,
+       "pics": [
+        "⬛",
+        "🔺",
+        "⚪"
+       ],
+       "de": {
+        "q": "Welche Form hat das Globe?",
+        "a": [
+         "Eckig",
+         "Spitz wie ein Dreieck",
+         "Rund"
+        ],
+        "hint": "Schau es dir in der Karte von oben an."
+       },
+       "en": {
+        "q": "What shape is the Globe?",
+        "a": [
+         "Square",
+         "Pointed like a triangle",
+         "Round"
+        ],
+        "hint": "Look at it from above on the map."
+       }
+      },
+      "3": {
+       "ok": 0,
+       "de": {
+        "pro": "Das Globe hat einen Durchmesser von 36 Metern und ist 18 Meter hoch. Eröffnet wurde es am 6. Oktober 2023.",
+        "q": "Was ist größer, die Breite oder die Höhe?",
+        "a": [
+         "Die Breite, sie ist doppelt so groß wie die Höhe",
+         "Beide sind gleich groß",
+         "Die Breite, sie ist dreimal so groß wie die Höhe",
+         "Die Höhe, sie ist doppelt so groß wie die Breite"
+        ],
+        "hint": "Der Durchmesser geht einmal quer durch den Kreis."
+       },
+       "en": {
+        "pro": "The Globe is 36 metres across and 18 metres high. It opened on 6 October 2023.",
+        "q": "Which is bigger, the width or the height?",
+        "a": [
+         "The width, it is twice the height",
+         "Both are the same",
+         "The width, it is three times the height",
+         "The height, it is twice the width"
+        ],
+        "hint": "The diameter goes right across the circle."
+       }
+      }
+     }
+    },
+    {
+     "lm": "Ehemalige Hauptpost",
+     "icon": "📯",
+     "ok": 1,
+     "d": 220,
+     "de": {
+      "text": "Jetzt sind wir an der alten Hauptpost. Über 90 Jahre lang haben die Coburger hier Briefe und Pakete abgegeben. Schau dir den schmalen Turm an: Er hat gleich zwei Uhren! Als das Haus gebaut wurde, war es ganz modern, mit langen Bändern aus Fenstern. Der Mehrheit im Stadtrat gefiel das gar nicht. Sie wollten ein Haus, das aussieht wie die alten Häuser. Gebaut wurde es trotzdem. Innen hat es ein Gerippe aus Stahl, als erstes Haus in Coburg. Vor gut einem Jahr ist die Post ausgezogen. Jetzt wartet das Haus auf sein zweites Leben.",
+      "q": "Was hat der schmale Turm der Post?",
+      "a": [
+       "Einen Briefkasten ganz oben",
+       "Zwei Uhren",
+       "Eine Glocke"
+      ],
+      "hint": "Hannes hat es gleich nach den Briefen und Paketen erzählt.",
+      "badge": "Posthorn"
+     },
+     "en": {
+      "text": "Now we are at the old main post office. For more than 90 years, people in Coburg handed in letters and parcels here. Look at the narrow tower: it has two clocks! When the building was built, it was very modern, with long bands of windows. Most of the town council did not like that at all. They wanted a house that looked like the old houses. It was built anyway. Inside it has a skeleton of steel, the first building in Coburg with one. A little over a year ago the post office moved out. Now the house is waiting for its second life.",
+      "q": "What does the narrow tower of the post office have?",
+      "a": [
+       "A post box right at the top",
+       "Two clocks",
+       "A bell"
+      ],
+      "hint": "Hannes said it right after the letters and parcels.",
+      "badge": "Post Horn"
+     },
+     "levels": {
+      "1": {
+       "ok": 0,
+       "pics": [
+        "✉️",
+        "🍞",
+        "⚽"
+       ],
+       "de": {
+        "q": "Was haben die Leute hier abgegeben?",
+        "a": [
+         "Briefe und Pakete",
+         "Brot",
+         "Fußbälle"
+        ],
+        "hint": "Hannes hat es gleich am Anfang gesagt."
+       },
+       "en": {
+        "q": "What did people hand in here?",
+        "a": [
+         "Letters and parcels",
+         "Bread",
+         "Footballs"
+        ],
+        "hint": "Hannes said it right at the start."
+       }
+      },
+      "3": {
+       "ok": 1,
+       "de": {
+        "pro": "Die Post wurde am 24. August 1931 eingeweiht. Sie war Coburgs erstes Haus mit einem Gerippe aus Stahl. Im September 2025 zog die Postfiliale aus.",
+        "q": "Wie viele Jahre war hier die Post?",
+        "a": [
+         "84",
+         "94",
+         "104",
+         "194"
+        ],
+        "hint": "Bis 2031 wären es genau 100 Jahre gewesen."
+       },
+       "en": {
+        "pro": "The post office opened on 24 August 1931. It was Coburg's first building with a steel skeleton. In September 2025 the post office branch moved out.",
+        "q": "For how many years was the post office here?",
+        "a": [
+         "84",
+         "94",
+         "104",
+         "194"
+        ],
+        "hint": "By 2031 it would have been exactly 100 years."
+       }
+      }
+     }
+    },
+    {
+     "lm": "Ehemalige Brauerei Scheidmantel",
+     "icon": "🛶",
+     "ok": 0,
+     "d": 260,
+     "de": {
+      "text": "Siehst du die roten Backsteinhäuser und den hohen Schornstein mit acht Ecken? Das war die Brauerei Scheidmantel. Angefangen hat es vor über 240 Jahren mit einem Gasthaus am Fluss Itz. Dort kehrten Flößer ein. Das sind Leute, die auf Flößen aus Baumstämmen den Fluss hinunterfuhren. Später kaufte Heinrich Scheidmantel das Haus, und sein Sohn machte daraus eine große Brauerei. Heute wird hier nicht mehr gebraut. In dem großen Haus, in dem früher das Getreide für das Bier vorbereitet wurde, wohnen jetzt Menschen.",
+      "q": "Wer kehrte früher im Gasthaus am Fluss ein?",
+      "a": [
+       "Flößer",
+       "Fischer",
+       "Bergleute"
+      ],
+      "hint": "Hannes hat erklärt, wie diese Leute unterwegs waren.",
+      "badge": "Floß"
+     },
+     "en": {
+      "text": "Can you see the red brick buildings and the tall chimney with eight corners? That was the Scheidmantel brewery. It started more than 240 years ago with an inn by the river Itz. Raftsmen stopped there. They were people who travelled down the river on rafts made of tree trunks. Later Heinrich Scheidmantel bought the house, and his son turned it into a big brewery. Today no beer is brewed here any more. In the big building where the grain for the beer used to be prepared, people now live.",
+      "q": "Who used to stop at the inn by the river?",
+      "a": [
+       "Raftsmen",
+       "Fishermen",
+       "Miners"
+      ],
+      "hint": "Hannes explained how these people travelled.",
+      "badge": "Raft"
+     },
+     "levels": {
+      "1": {
+       "ok": 0,
+       "pics": [
+        "🧱",
+        "🪵",
+        "🪟"
+       ],
+       "de": {
+        "q": "Woraus sind die Häuser der Brauerei gebaut?",
+        "a": [
+         "Aus roten Backsteinen",
+         "Aus Holz",
+         "Aus Glas"
+        ],
+        "hint": "Schau auf die Farbe der Häuser."
+       },
+       "en": {
+        "q": "What are the brewery buildings made of?",
+        "a": [
+         "Red bricks",
+         "Wood",
+         "Glass"
+        ],
+        "hint": "Look at the colour of the buildings."
+       }
+      },
+      "3": {
+       "ok": 3,
+       "de": {
+        "pro": "Seit 1782 stand hier an der Itz ein Floßwirtshaus mit eigenem Brauhaus. 1849 kaufte es Heinrich Scheidmantel, ab 1880 machte sein Sohn Stephan daraus eine große Brauerei.",
+        "q": "Warum stand das Gasthaus für die Flößer wohl direkt am Fluss?",
+        "a": [
+         "Am Fluss war das Land am billigsten",
+         "Der Herzog hatte es so befohlen",
+         "Flößer durften nicht in die Stadt",
+         "Die Flößer kamen auf dem Fluss an"
+        ],
+        "hint": "Wie waren Flößer unterwegs?"
+       },
+       "en": {
+        "pro": "From 1782 a raftsmen's inn with its own brewhouse stood here by the Itz. Heinrich Scheidmantel bought it in 1849, and from 1880 his son Stephan turned it into a big brewery.",
+        "q": "Why do you think the inn for the raftsmen stood right by the river?",
+        "a": [
+         "Land by the river was the cheapest",
+         "The duke had ordered it",
+         "Raftsmen were not allowed into the town",
+         "The raftsmen arrived on the river"
+        ],
+        "hint": "How did raftsmen travel?"
+       }
+      }
+     }
+    },
+    {
+     "lm": "Porzellanfabrik Cortendorf (Kulturfabrik)",
+     "icon": "🫖",
+     "ok": 2,
+     "d": 260,
+     "de": {
+      "text": "Unsere letzte Station ist die Porzellanfabrik in Cortendorf. Über 100 Jahre lang entstand hier Porzellan: Geschirr, Tierfiguren und sogar Kannen, die aussahen wie Tiere! Stell dir vor, du gießt deinen Tee aus einem Tier. Noch früher stand an dieser Stelle eine Mühle am Fluss Itz. Vor gut 30 Jahren war mit dem Porzellan Schluss, und die Fabrik stand lange leer. Doch seit ein paar Jahren arbeiten hier Künstler in ihren Werkstätten, und es gibt Konzerte. Jetzt kennst du viele Häuser mit zweitem Leben. Danke, dass du mitgekommen bist!",
+      "q": "Was war das Besondere an manchen Kannen aus dieser Fabrik?",
+      "a": [
+       "Sie waren aus Gold",
+       "Sie konnten Musik spielen",
+       "Sie sahen aus wie Tiere"
+      ],
+      "hint": "Denk an die Figuren, die hier auch gemacht wurden.",
+      "badge": "Erfinderin/Erfinder"
+     },
+     "en": {
+      "text": "Our last stop is the porcelain factory in Cortendorf. For more than 100 years porcelain was made here: dishes, animal figures and even teapots that looked like animals! Imagine pouring your tea out of an animal. Even earlier, a mill stood here by the river Itz. A little over 30 years ago the porcelain stopped, and the factory stood empty for a long time. But for a few years now, artists have been working here in their studios, and there are concerts. Now you know lots of houses with a second life. Thank you for coming with me!",
+      "q": "What was special about some of the teapots from this factory?",
+      "a": [
+       "They were made of gold",
+       "They could play music",
+       "They looked like animals"
+      ],
+      "hint": "Think of the figures that were made here too.",
+      "badge": "Inventor"
+     },
+     "levels": {
+      "1": {
+       "ok": 0,
+       "pics": [
+        "🫖",
+        "👟",
+        "🚗"
+       ],
+       "de": {
+        "q": "Was wurde in dieser Fabrik gemacht?",
+        "a": [
+         "Geschirr aus Porzellan",
+         "Schuhe",
+         "Autos"
+        ],
+        "hint": "Der Name der Fabrik verrät es."
+       },
+       "en": {
+        "q": "What was made in this factory?",
+        "a": [
+         "Porcelain dishes",
+         "Shoes",
+         "Cars"
+        ],
+        "hint": "The name of the factory gives it away."
+       }
+      },
+      "3": {
+       "ok": 0,
+       "de": {
+        "pro": "1890 gründete Heinrich Ambrosius die Porzellanfabrik. 1952 arbeiteten hier 350 Menschen. 1995 endete die Produktion.",
+        "q": "Wie viele Jahre wurde hier Porzellan gemacht?",
+        "a": [
+         "105",
+         "115",
+         "125",
+         "205"
+        ],
+        "hint": "Rechne zuerst bis 1990."
+       },
+       "en": {
+        "pro": "Heinrich Ambrosius founded the porcelain factory in 1890. In 1952, 350 people worked here. Production ended in 1995.",
+        "q": "For how many years was porcelain made here?",
+        "a": [
+         "105",
+         "115",
+         "125",
+         "205"
+        ],
+        "hint": "First count to 1990."
+       }
+      }
+     }
+    }
+   ]
   }
  },
  "certs": {

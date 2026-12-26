@@ -45,8 +45,9 @@ PRONOUNCE = {
     # Actien(-Bierbrauerei) (Hofbrauhaus): the old spelling of "Aktien", spoken as such
     # Goebel (porcelain, Rödental): German "Göbel", oe is the umlaut
     # Kiliansturm (town wall, Ernstplatz): "Kilians Turm", not "Kilian-Schturm" (the voice reads "st" as "scht")
+    # Schnauß (Cyriakus, Hof-Apotheke): the English voice gets "ss" for the German sharp s
     "de": {"Veste": "Feste", "Globe": "Glohb", "Moriz": "Moritz", "Theatre": "Thiäter", "HUK": "Huhk", "Torturm": "Tor-Turm", "Callenberg": "Kallenberg", "Callenberger": "Kallenberger", "Turner": "Turrner", "Ruggaber": "Ruckgaber", "Czinkenwerd": "Zinkenwerd", "Vischergasse": "Fischergasse", "Rittersteich": "Ritters-Teich", "Hauptpost": "Hauptposst", "Actien": "Aktien", "Goebel": "Göbel", "Kiliansturm": "Kilians-Turm"},
-    "en": {"Veste": "Fes-teh", "Moriz": "Moritz", "HUK": "Hook", "Czinkenwerd": "Tsinkenvehrt", "Vischergasse": "Fishergasse", "Rittersteich": "Ritters-Teich", "Actien": "Aktien", "Kiliansturm": "Kilians-Turm"},
+    "en": {"Veste": "Fes-teh", "Moriz": "Moritz", "HUK": "Hook", "Czinkenwerd": "Tsinkenvehrt", "Vischergasse": "Fishergasse", "Rittersteich": "Ritters-Teich", "Actien": "Aktien", "Kiliansturm": "Kilians-Turm", "Schnauß": "Schnauss"},
 }
 # Speaking rate per recording kind ("adult"/"kids") and language; HeyGen allows 0.75 to 1.25.
 # English came out about 10 % faster than German (syllables per second), so it is slowed down a little.
