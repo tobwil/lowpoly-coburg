@@ -7,8 +7,12 @@ import { existsIn } from './timetravel.js';
 import { TODAY } from './eras.js';
 import { kidsOn, setKidsOn, kidsActive, kidsSpeech, kidsRecording, kidsLevel, setKidsLevel, hasLevels, LEVELS, levelName, riddleCard, badgeBookView, badgeCount, badgeTotal, passView, passBadges, passTotal, allBadges, smartTour } from './kids.js';
 import { paperView, PAPER_URL } from './paper.js';
+import { school, isSchoolTour, nextStop, prevStop, lastStop, stepOf } from './school.js';
+import { schoolBox, schoolLine, resultCard } from './school-ui.js';
+import { classResult, resumeStop } from './kids.js';
 
 const AUDIO_BASE = import.meta.env.BASE_URL;
+export const SCHOOL_URL = import.meta.env.BASE_URL + 'schule/';
 const speech = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
 // Spoken spelling for the browser voice (fallback without a recording), as PRONOUNCE in pipeline/tts.py:
 // Veste like "Feste", St. Moriz like "Moritz", HUK like "hook" (not spelled out), Theatre in English, Torturm as Tor-Turm, Callenberg with K, Turner (gymnasts), Ruggaber and Hauptpost in German.
@@ -92,7 +96,8 @@ export function toursListView(app) {
     title: () => t('tours'),
     render(body) {
       body.append(h('div', { class: 'sec muted small', text: t('toursIntro') }));
-      if (app.tours.some((x) => x.kids)) {
+      if (school()) body.append(schoolBox(app)); // a class run (school.js): tour and level are set by the teacher
+      else if (app.tours.some((x) => x.kids)) {
         body.append(h('div', { class: 'sec kidsswitch' },
           h('label', { class: 'check', style: 'display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:bold' },
             h('input', { type: 'checkbox', checked: kidsOn(), on: { change: (e) => { setKidsOn(e.target.checked); track('Kindermodus', { an: e.target.checked ? 'ja' : 'nein' }); app.sheet.render(); } } }),
@@ -103,12 +108,14 @@ export function toursListView(app) {
           // the printable riddle map and its solution word (paper.js)
           h('div', { class: 'actions', style: 'margin-top:8px' },
             h('a', { class: 'btn', href: PAPER_URL, target: '_blank', rel: 'noopener', on: { click: () => track('Rätselkarte geöffnet') } }, ico('🖨'), ' ' + t('paperOpen')),
-            h('button', { class: 'btn', on: { click: () => app.sheet.show(paperView(app)) } }, ico('🔑'), ' ' + t('paperWordBtn')))));
+            h('button', { class: 'btn', on: { click: () => app.sheet.show(paperView(app)) } }, ico('🔑'), ' ' + t('paperWordBtn'))),
+          h('a', { class: 'link small', style: 'display:inline-block;margin-top:8px', href: SCHOOL_URL, target: '_blank', rel: 'noopener' }, t('schoolPageLink'))));
       }
       // tours just for kids are listed in the kids mode only (a shared link still opens them)
       const only = app.tours.filter((x) => x.only === 'kids');
-      if (!kidsOn() && only.length) body.append(h('div', { class: 'sec muted small', text: '🧒 ' + t('kidsOnlyHint', { n: only.length }) }));
+      if (!kidsOn() && only.length && !school()) body.append(h('div', { class: 'sec muted small', text: '🧒 ' + t('kidsOnlyHint', { n: only.length }) }));
       for (const tour of app.tours) {
+        if (school() && !isSchoolTour(tour)) continue;
         if (tour.only === 'kids' && !kidsOn()) continue;
         if (kidsOn() && !tour.kids) continue; // a tour without a kids version is left out of the kids mode
         const kids = kidsActive(tour);
@@ -127,7 +134,7 @@ export function toursListView(app) {
           h('p', { style: 'margin:0 0 8px', text: tx.intro }),
           stops,
           h('div', { class: 'actions' },
-            h('button', { class: 'btn primary', 'aria-label': t('tourStart') + ': ' + tx.title, on: { click: () => app.startTour(tour, 0, { push: true }) } }, ico('▶'), ' ' + t('tourStart')),
+            h('button', { class: 'btn primary', 'aria-label': t('tourStart') + ': ' + tx.title, on: { click: () => app.startTour(tour, null, { push: true }) } }, ico('▶'), ' ' + t('tourStart')),
             h('span', { class: 'muted', style: 'align-self:center', text: km ? t('tourWalk', { n, d: km }) : t('tourStops', { n }) })),
           kids ? h('div', { class: 'actions', style: 'margin-top:8px' },
             h('button', { class: 'btn', 'aria-label': t('badges') + ': ' + tx.title, on: { click: () => app.sheet.show(badgeBookView(app, tour)) } }, ico('🏅'), ' ' + t('badges')),
@@ -213,7 +220,9 @@ export class TourPlayer {
     };
   }
 
-  start(tour, i = 0, opts = {}) {
+  /** i: the stop to open; null for the start (a group in a class run carries on where it stopped) */
+  start(tour, i = null, opts = {}) {
+    if (i == null) i = isSchoolTour(tour) ? resumeStop(tour) : 0;
     this.stopSpeech();
     const prev = this.tour;
     this.tour = null;
@@ -257,7 +266,7 @@ export class TourPlayer {
     const lm = this.app.lmByName.get(stop.lm);
     this.frameStop();
     if (this.app.showRoute) this.app.showRoute(tour, this.i);
-    if (this.i === tour.stops.length - 1 && !this.finished) {
+    if (this.i === lastStop(tour) && !this.finished) {
       this.finished = true; // last stop reached: counted once per tour run
       track('Tour beendet', { tour: tour.id, kinder: kidsActive(tour) ? 'ja' : 'nein' });
     }
@@ -308,13 +317,15 @@ export class TourPlayer {
     const stop = tour.stops[this.i];
     const lm = this.app.lmByName.get(stop.lm);
     const n = tour.stops.length;
-    const last = this.i === n - 1;
+    const last = this.i === lastStop(tour);
     const kids = kidsActive(tour) && stop.kids;
+    const cls = isSchoolTour(tour);
     body.append(h('div', { class: 'sec' + (kids ? ' kids' : '') },
+      cls ? schoolLine() : null,
       h('div', { class: 'tourhead' },
         h('h3', { style: 'margin:0;font-size:15px;color:var(--ink)', text: lm ? lmName(lm) : stop.lm }),
         h('span', { class: 'muted small', text: t('stopOf', { i: this.i + 1, n }) })),
-      h('div', { class: 'progress' }, h('div', { style: `width:${((this.i + 1) / n) * 100}%` })),
+      h('div', { class: 'progress' }, h('div', { style: `width:${(stepOf(tour, this.i) / n) * 100}%` })),
       lm ? this.distance(lm) : null,
       kids ? h('div', { class: 'narrator small' }, ico('🔭'), ' ' + t('kidsNarrator')) : null,
       h('div', { class: 'prose' }, h('p', { text: this.text(stop) })),
@@ -330,6 +341,8 @@ export class TourPlayer {
         t(kids ? 'autoRead' : 'autoplay')) : null,
       lm ? h('button', { class: 'btn', style: 'margin-left:auto', on: { click: () => this.app.showLandmark(lm, { push: true, keepCamera: true }) }, text: t('moreAbout') }) : null);
     if (kids) body.append(...riddleCard(this.app, tour, this.i, () => this.app.sheet.render()));
+    // a group of a class run: once all is solved, the result for the teacher (and at the group's last stop the state so far)
+    if (cls && school() && (last || classResult(tour).done)) body.append(resultCard(this.app, tour));
     body.append(h('div', { class: 'sec' }, opts));
     if (this.recording(stop)) body.append(h('div', { class: 'sec small muted', text: t('voiceCredit') }));
   }
@@ -339,15 +352,17 @@ export class TourPlayer {
     const tour = this.tour;
     if (!tour) return;
     const stop = tour.stops[this.i];
-    const last = this.i === tour.stops.length - 1;
+    // the order of the stops: a group in a class run may start at another one and go round (school.js)
+    const prev = prevStop(tour, this.i), next = nextStop(tour, this.i);
+    const last = next < 0;
     el.append(h('div', { class: 'tournav' },
-      h('button', { class: 'btn', 'data-fk': 'prev', disabled: this.i === 0, on: { click: () => this.go(this.i - 1) } }, ico('‹'), ' ' + t('prev')),
+      h('button', { class: 'btn', 'data-fk': 'prev', disabled: prev < 0, on: { click: () => this.go(prev) } }, ico('‹'), ' ' + t('prev')),
       this.canSpeak(stop)
         ? h('button', { class: 'btn', 'data-fk': 'speak', on: { click: () => this.toggleSpeech() } }, ...(this.speaking ? [ico('❚❚'), ' ' + t('pause')] : [ico('🔊'), ' ' + t('listen') + this.durLabel(stop)]))
         : h('span'),
       last
         ? h('button', { class: 'btn primary', 'data-fk': 'next', on: { click: () => this.app.sheet.close() } }, t('finish'))
-        : h('button', { class: 'btn primary', 'data-fk': 'next', on: { click: () => this.go(this.i + 1) } }, t('next') + ' ', ico('›'))));
+        : h('button', { class: 'btn primary', 'data-fk': 'next', on: { click: () => this.go(next) } }, t('next') + ' ', ico('›'))));
   }
 
   /** distance and direction from your position to the stop */

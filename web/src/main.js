@@ -1278,7 +1278,7 @@ const app = {
     track('Ort', { art: p.c, id: p.id });
     sheet.show(poiView(app, p), { root: !opts.push });
   },
-  startTour(tour, i = 0, opts = {}) { tours.start(tour, i, opts); },
+  startTour(tour, i = null, opts = {}) { tours.start(tour, i, opts); },
   toast(key, vars) { toast(key, vars); },
   // the camera as a shareable view: what it looks at, distance, compass heading and pitch in degrees
   currentView() {

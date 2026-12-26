@@ -345,6 +345,8 @@ def index_html(routes):
 <li>Für jedes Team eine Karte und ein Rätselblatt drucken.</li>
 <li>Den Schatz verstecken. Am Ziel sagen die Kinder das Lösungswort den Eltern ins Ohr und erfahren, wo der Schatz liegt.</li></ol>
 <p class="muted">Name und Alter bleiben in deinem Browser und stehen nur auf dem Papier.</p></section>
+<section><h2>Mit der Schulklasse</h2>
+<p>Für Schulklassen und Kitas gibt es die Seite <a href="/schule/">Mit der Klasse auf Tour</a>: Tour und Rätsel-Stufe wählen und für jede Gruppe einen QR-Code drucken.</p></section>
 <section><h2>Lösungswort einlösen</h2>
 <p>Wer das Lösungswort hat, gibt es in MiniCoburg ein und bekommt eine Urkunde mit allen Abzeichen: <a href="/#loesungswort">Lösungswort eingeben</a> (oder in der Karte unter Touren).</p></section>
 <section><h2>Gut zu wissen</h2>

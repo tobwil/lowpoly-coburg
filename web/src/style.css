@@ -769,3 +769,15 @@ details.qrsec summary { cursor: pointer; font-weight: bold; font-size: 13px; col
 .finale-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .finale-items .btn.answer { width: 100%; gap: 8px; }
 .finale-items .pos { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; border-radius: 50%; background: var(--paper); color: #4f7a43; font-weight: bold; }
+
+/* Schulmodus (school-ui.js): the box above the tour list, the line above a stop, the result card */
+.school h3 { color: var(--ink); }
+.teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.teampick input { flex: 1; min-width: 8em; }
+.schoolline { margin: 0 0 6px; font-weight: bold; }
+.result { background: #fff4d6; }
+.result.done { border-left: 6px solid #4f7a43; }
+.reslist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.reslist li { display: flex; align-items: baseline; gap: 8px; }
+.reslist .ri { width: 1.4em; text-align: center; flex: none; }
+.reslist .rl { flex: 1; }

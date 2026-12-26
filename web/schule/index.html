@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mit der Klasse auf Tour · MiniCoburg</title>
+<meta name="description" content="Kindertouren durch Coburg für Schulklassen und Kitas: Tour und Rätsel-Stufe wählen, für jede Gruppe einen QR-Code drucken, los geht's. Kostenlos, ohne Anmeldung, alles bleibt auf den Geräten.">
+<link rel="canonical" href="https://minicoburg.de/schule/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MiniCoburg">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Mit der Klasse auf Tour · MiniCoburg">
+<meta property="og:description" content="Kindertouren durch Coburg für Schulklassen und Kitas, mit Türmer Hannes, Rätseln in drei Stufen und einem QR-Code für jede Gruppe.">
+<meta property="og:url" content="https://minicoburg.de/schule/">
+<meta property="og:image" content="https://minicoburg.de/og/start.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/seiten.css">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="8648afa0-2a40-4889-b6a5-0cfa0d3dc2cc"
+  data-domains="minicoburg.de,www.minicoburg.de,coburg-lowpoly.netlify.app"
+  data-do-not-track="true" data-exclude-hash="true" data-exclude-search="true"></script>
+<script type="module" src="../src/schule-page.js"></script>
+</head>
+<body class="schule">
+<header class="top noprint">
+  <a class="brand" href="/" title="Zur Karte"><span class="wm1">Mini</span>Coburg</a>
+  <nav aria-label="Menü">
+    <a href="/">Karte</a>
+    <a href="/raetselkarte/">Rätselkarte</a>
+    <a href="/touren/">Touren</a>
+  </nav>
+</header>
+<main class="noprint">
+<h1>Mit der Klasse auf Tour</h1>
+<p class="lead">Türmer Hannes führt Kinder durch Coburg. An jeder Station erzählt er eine kurze Geschichte, dann wartet ein Rätsel. Für jede richtige Antwort gibt es ein Abzeichen, am Ende eine Urkunde. Auf dieser Seite stellen Sie Tour und Rätsel-Stufe für Ihre Klasse ein und drucken für jede Gruppe einen QR-Code. Das ist kostenlos und ohne Anmeldung.</p>
+
+<h2>So geht es</h2>
+<ol class="steps">
+  <li>Tour, Rätsel-Stufe und die Zahl der Gruppen wählen.</li>
+  <li>Die Gruppenblätter drucken. Jede Gruppe bekommt ein Blatt mit ihrem QR-Code, Sie bekommen eine Übersicht mit dem Lehrer-Code.</li>
+  <li>Jede Gruppe scannt ihren Code mit einem Handy oder Tablet. Tour und Stufe sind dann fest eingestellt.</li>
+  <li>Am Ende zeigt jede Gruppe ihre Ergebniskarte: Abzeichen, Treffer beim ersten Versuch, Zeit. Mit dem Lehrer-Code beenden Sie den Schulmodus auf dem Gerät.</li>
+</ol>
+
+<form id="plan" autocomplete="off">
+  <h2 id="hTour">1. Tour</h2>
+  <div id="tours" class="tourpick" role="radiogroup" aria-labelledby="hTour"><p class="muted">Touren werden geladen …</p></div>
+
+  <h2 id="hLevel">2. Rätsel-Stufe</h2>
+  <div class="levelpick" role="radiogroup" aria-labelledby="hLevel">
+    <label class="opt"><input type="radio" name="stufe" value="1"><span><b>🐣 Knappe</b><br>Kindergarten bis Klasse 2. Antworten mit Bildern, Hannes liest Frage und Antworten vor.</span></label>
+    <label class="opt"><input type="radio" name="stufe" value="2" checked><span><b>🛡️ Wächter</b><br>Klasse 3 und 4. Drei Antworten, ein Tipp nach einer falschen Antwort.</span></label>
+    <label class="opt"><input type="radio" name="stufe" value="3"><span><b>🔭 Türmer-Profi</b><br>Ab Klasse 4. Ein Profi-Wissen vor der Frage, vier Antworten, zum Schluss ein Zeitleisten-Rätsel.</span></label>
+  </div>
+
+  <h2>3. Gruppen</h2>
+  <p><label for="groups">Zahl der Gruppen</label>
+    <select id="groups"></select>
+    <span class="muted small">Gut sind 4 bis 5 Kinder pro Gruppe, mit einem Gerät und einer erwachsenen Begleitung.</span></p>
+  <div id="teams" class="teamlist"></div>
+  <p id="staggerRow"><label class="check"><input type="checkbox" id="stagger" checked> Gruppen beginnen an verschiedenen Stationen</label><br>
+    <span class="muted small" id="staggerHint"></span></p>
+</form>
+
+<section id="out" aria-live="polite"></section>
+
+<h2>Ohne Handys</h2>
+<p>Für Klassen ohne Geräte gibt es die <a href="/raetselkarte/">Rätselkarte zum Ausdrucken</a>: drei Runden durch die Altstadt mit Karte, Rätselblatt und Lösungswort. Mit dem Lösungswort gibt es danach auch die Urkunde in der App.</p>
+
+<h2>Datenschutz</h2>
+<ul>
+  <li>Es gibt keine Konten und keine Anmeldung. Kindernamen braucht es nicht, die Gruppen haben Team-Namen.</li>
+  <li>Abzeichen, Ergebnis und Team-Name bleiben auf dem jeweiligen Gerät. Die Besucherstatistik zählt nur, dass eine Klassentour mit welcher Tour und Stufe begonnen wurde, nie Team-Namen oder den Code (<a href="/datenschutz.html">Datenschutz</a>).</li>
+  <li>Der Schulmodus endet mit dem Lehrer-Code oder von selbst nach 12 Stunden. Abzeichen, die ein Kind vorher auf dem Gerät gesammelt hat, bleiben dabei erhalten.</li>
+</ul>
+
+<h2>Gut zu wissen</h2>
+<ul>
+  <li>Die Touren passen zum Heimat- und Sachunterricht, zum Beispiel zum Lernbereich „Zeit und Wandel“ in Klasse 3 und 4 (LehrplanPLUS Bayern).</li>
+  <li>Vor dem Ausflug: Ton an, Akku voll, Standort erlauben. Dann öffnet sich jede Station von selbst, sobald die Gruppe davor steht. Ohne Standort tippt die Gruppe auf „Weiter“.</li>
+  <li>Die Touren lassen sich vorher im Klassenzimmer an der Tafel ausprobieren: Die Kamera fliegt dann von Station zu Station.</li>
+  <li>Einige Wege führen über Straßen. Der Weg zur Veste ist steil und hat Stufen.</li>
+</ul>
+</main>
+<div id="print" class="printonly"></div>
+<footer class="noprint">
+  <p>MiniCoburg ist ein privates Projekt von Tobias Wilhelm, Coburg, und kein Angebot der Stadt Coburg oder des Freistaats Bayern. · <a href="/">Zur Karte</a> · <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></p>
+</footer>
+</body>
+</html>

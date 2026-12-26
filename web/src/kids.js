@@ -7,6 +7,7 @@ import { h, ico } from './sheet.js';
 import { lmName } from './places.js';
 import { imageFile, sendImage, canShareFiles, linkFor } from './share.js';
 import { stopDistance } from './tours.js';
+import { school, schoolKey, stopOrder, lastStop } from './school.js';
 
 const K_ON = 'coburg-kids', K_BADGES = 'coburg-badges', K_NAME = 'coburg-kidname', K_MARKS = 'coburg-badge-marks';
 // number of stops per tour when its badges were last stored, and the special certificates won so far
@@ -16,8 +17,11 @@ const ON_SITE_M = 60;
 // the chosen riddle level (1 Knappe, 2 Wächter, 3 Türmer-Profi) and the closing riddles solved ({tour: day})
 const K_LEVEL = 'coburg-kids-level', K_FINALE = 'coburg-finale';
 
-function load(key) { try { return localStorage.getItem(key); } catch { return null; } }
-function save(key, v) { try { if (v === null) localStorage.removeItem(key); else localStorage.setItem(key, v); } catch { /* storage unavailable */ } }
+// a class run (school.js) keeps its badges, marks, certificates and name apart from the child's own
+const OWN = new Set([K_BADGES, K_MARKS, K_LAYOUT, K_TIERS, K_FINALE, K_NAME]);
+const sk = (key) => (OWN.has(key) ? schoolKey(key) : key);
+function load(key) { try { return localStorage.getItem(sk(key)); } catch { return null; } }
+function save(key, v) { try { if (v === null) localStorage.removeItem(sk(key)); else localStorage.setItem(sk(key), v); } catch { /* storage unavailable */ } }
 
 let on = load(K_ON) === '1';
 
@@ -33,13 +37,14 @@ try {
   const q = new URLSearchParams(location.search), v = +(q.get('stufe') || q.get('level'));
   if (isLevel(v)) { level = v; save(K_LEVEL, String(v)); on = true; save(K_ON, '1'); }
 } catch { /* no location */ }
-export function kidsLevel() { return level; }
-export function setKidsLevel(v) { if (isLevel(v)) { level = v; save(K_LEVEL, v === 2 ? null : String(v)); } }
+/** the riddle level; in a class run the one the teacher chose */
+export function kidsLevel() { return school() ? school().level : level; }
+export function setKidsLevel(v) { if (isLevel(v) && !school()) { level = v; save(K_LEVEL, v === 2 ? null : String(v)); } }
 export const levelName = (n) => t('lv_' + LEVELS[n - 1].key);
 /** the tour has riddles in more than one level */
 export function hasLevels(tour) { return !!tour && tour.stops.some((s) => s.kids && s.kids.levels); }
 /** the level a tour is played at: the chosen one when the tour has riddles for it, else level 2 */
-export function tourLevel(tour) { return level !== 2 && hasLevels(tour) ? level : 2; }
+export function tourLevel(tour) { const lv = kidsLevel(); return lv !== 2 && hasLevels(tour) ? lv : 2; }
 /** the riddle of a stop at the tour's level: question, answers, hint, index of the right one; pics (level 1), pro (level 3) */
 export function riddleOf(tour, stop) {
   const lv = tourLevel(tour), L = lv !== 2 && stop.kids.levels && stop.kids.levels[lv];
@@ -73,10 +78,10 @@ const marked = (tour, i, m) => (readMarks()[`${tour.id}/${i}`] || '').includes(m
 const tried = new Map(); // "tour/i" → Set of wrong answers (this visit only)
 let fresh = ''; // "tour/i" of a badge earned just now (pop animation once)
 
-export function kidsOn() { return on; }
-export function setKidsOn(v) { on = !!v; save(K_ON, on ? '1' : null); }
+export function kidsOn() { return on || !!school(); }
+export function setKidsOn(v) { if (school()) return; on = !!v; save(K_ON, on ? '1' : null); }
 /** the tour is shown in its kids version (tours that exist only for kids always are) */
-export function kidsActive(tour) { return !!(tour && tour.kids) && (on || tour.only === 'kids'); }
+export function kidsActive(tour) { return !!(tour && tour.kids) && (kidsOn() || tour.only === 'kids'); }
 /** all tours with a kids version, in the order of the list */
 export function kidsTours(app) { return app.tours.filter((x) => x.kids); }
 
@@ -85,6 +90,23 @@ export function hasBadge(tour, i) { return !!got(tour)[i]; }
 export function badgeCount(tour) { return tour.stops.filter((s, i) => s.kids && hasBadge(tour, i)).length; }
 export function badgeTotal(tour) { return tour.stops.filter((s) => s.kids).length; }
 export function allBadges(tour) { return badgeTotal(tour) > 0 && badgeCount(tour) === badgeTotal(tour); }
+/**
+ * A class run's result for its tour (school.js): badges, riddles solved at the first try (no wrong answer, no hint
+ * opened), solved on the spot, and the closing riddle where the tour has one at its level. done: all of it.
+ */
+export function classResult(tour) {
+  const won = tour.stops.map((s, i) => !!s.kids && hasBadge(tour, i));
+  const n = badgeTotal(tour), got = won.filter(Boolean).length;
+  const first = won.filter((w, i) => w && !marked(tour, i, 'w')).length;
+  const site = won.filter((w, i) => w && marked(tour, i, 'o')).length;
+  const f = tour.kids && tour.kids.finale, fin = !!f && tourLevel(tour) === f.level, finWon = fin && finaleWon(tour);
+  return { n, got, first, site, fin, finWon, done: n > 0 && got === n && (!fin || finWon) };
+}
+/** where a group carries on: the first stop in its order without a badge (the first one when all are there) */
+export function resumeStop(tour) {
+  const o = stopOrder(tour), k = o.find((i) => tour.stops[i].kids && !hasBadge(tour, i));
+  return k === undefined ? o[0] : k;
+}
 /** "Schlaukopf": every riddle of the tour solved, none of them after a wrong answer (not known for a printed round) */
 export function smartTour(tour) { return !tour.paper && allBadges(tour) && tour.stops.every((s, i) => !s.kids || !marked(tour, i, 'w')); }
 /** every badge of the tour won on the spot, walking the tour in Coburg */
@@ -243,7 +265,7 @@ export function riddleCard(app, tour, i, rerender) {
   // level 3: the hint is there to open, but whoever opens it (or answers wrong) gets no star for the tour
   const proHint = r.lv === 3 && !solved && !lastWrong;
   const showHint = lastWrong || (proHint && hinted.has(key));
-  const last = i === tour.stops.length - 1;
+  const last = i === lastStop(tour); // in a class run the group may have started at another stop
   return [h('div', { class: 'sec riddle' + (r.lv !== 2 ? ' lv' + r.lv : '') },
     h('h3', null, ico('❓'), ' ' + t('riddle'), r.lv !== 2 ? h('span', { class: 'lvtag', text: LEVELS[r.lv - 1].icon + ' ' + levelName(r.lv) }) : null),
     r.pro ? h('p', { class: 'pro' }, h('b', { text: t('proFact') }), ' ' + r.pro) : null,
@@ -636,7 +658,7 @@ export function passView(app) {
       }));
       // a click on a tour without any badge starts it; with badges it opens its badge book
       list.querySelectorAll('.passrow').forEach((b, k) => {
-        b.onclick = () => { const tour = tours[k]; if (badgeCount(tour)) app.sheet.show(badgeBookView(app, tour)); else app.startTour(tour, 0, { push: true }); };
+        b.onclick = () => { const tour = tours[k]; if (badgeCount(tour)) app.sheet.show(badgeBookView(app, tour)); else app.startTour(tour, null, { push: true }); };
       });
       body.append(h('div', { class: 'sec' }, list));
       // the special certificates

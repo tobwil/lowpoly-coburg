@@ -27,7 +27,8 @@ export default defineConfig({
   base: './',
   plugins: [sharePages()],
   build: {
-    rolldownOptions: { output: { codeSplitting: { groups: [{ name: threeCore, debugName: 'three' }] } } },
+    // the map, and the teacher page for class tours (schule/index.html, src/schule-page.js)
+    rolldownOptions: { input: { index: 'index.html', schule: 'schule/index.html' }, output: { codeSplitting: { groups: [{ name: threeCore, debugName: 'three' }] } } },
     chunkSizeWarningLimit: 700, // the three.js core alone is ~630 kB and cannot be split further
   },
 });
