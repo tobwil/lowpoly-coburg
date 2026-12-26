@@ -66,8 +66,25 @@
 
 <section id="out" aria-live="polite"></section>
 
-<h2>Ohne Handys</h2>
-<p>Für Klassen ohne Geräte gibt es die <a href="/raetselkarte/">Rätselkarte zum Ausdrucken</a>: drei Runden durch die Altstadt mit Karte, Rätselblatt und Lösungswort. Mit dem Lösungswort gibt es danach auch die Urkunde in der App.</p>
+<section id="paper">
+<h2>5. Ohne Handys: Laufzettel und Lösungsblatt</h2>
+<p>Für Klassen ohne Geräte bekommt jede Gruppe einen Laufzettel für die gewählte Tour und Stufe: an jeder Station der Text von Hannes zum Vorlesen und das Rätsel zum Ankreuzen. Die Buchstaben der richtigen Antworten ergeben ein Lösungswort. Auf dem Lösungsblatt stehen alle Antworten, Tipps und das Lösungswort.</p>
+<p class="actions">
+  <button type="button" class="btn" id="printLz">🖨 Laufzettel für alle Gruppen drucken</button>
+  <button type="button" class="btn light" id="printLsg">🖨 Lösungsblatt drucken</button>
+</p>
+<p class="muted small">Mit dem Lösungswort gibt es die Urkunde auch in MiniCoburg. Für die Altstadt gibt es außerdem die bebilderte <a href="/raetselkarte/">Rätselkarte zum Ausdrucken</a> mit Karte und Weg.</p>
+
+<h2>6. Urkunden für die ganze Klasse</h2>
+<p>Eine Urkunde pro Kind, mit allen Abzeichen der Tour, unterschrieben von Türmer Hannes. Tragen Sie die Namen ein, einen pro Zeile, oder übernehmen Sie die Team-Namen.</p>
+<p><label for="certNames"><b>Namen</b> (einer pro Zeile)</label><br>
+  <textarea id="certNames" rows="6" spellcheck="false"></textarea><br>
+  <button type="button" class="link small" id="certTeams">Team-Namen übernehmen</button></p>
+<p><label for="certLine"><b>Zeile darunter</b> (freiwillig, zum Beispiel „Klasse 3b, Grundschule am Hofgarten“)</label><br>
+  <input type="text" id="certLine" maxlength="60"></p>
+<p class="actions"><button type="button" class="btn" id="printCerts">🖨 Urkunden drucken</button> <span class="small" id="certMsg" aria-live="polite"></span></p>
+<p class="muted small">Die Namen werden nicht gespeichert und verlassen diesen Browser nicht. Nach dem Drucken oder Neuladen der Seite sind sie weg.</p>
+</section>
 
 <h2>Datenschutz</h2>
 <ul>

@@ -1,11 +1,13 @@
 // Rätselkarte: the printable riddle maps (public/raetselkarte/, made by scripts/raetselkarte/). The solution word of a
 // round, typed in here, fills the badge book of that round and so brings the certificate. The rounds are made of
-// stops of the old-town kids' tour; their badges are kept apart (tour id "karte-<round>").
+// stops of the old-town kids' tour; their badges are kept apart (tour id "karte-<round>"). The Laufzettel of the
+// teacher page (src/laufzettel.js) has a word per kids tour (paper-words.json): it brings the badges of that tour.
 import { t, pick, lang } from './i18n.js';
 import { h, ico } from './sheet.js';
 import { track } from './analytics.js';
 import { badgeBookView, earnAll, allBadges } from './kids.js';
 import ROUNDS from './paper-rounds.json';
+import WORDS from './paper-words.json'; // the Laufzettel of the teacher page: a word per kids tour
 
 export const PAPER_URL = import.meta.env.BASE_URL + 'raetselkarte/';
 
@@ -35,7 +37,9 @@ export function paperView(app) {
         const w = clean(input.value);
         if (!w) return;
         const key = Object.keys(ROUNDS).find((k) => ROUNDS[k].word === w);
-        const tour = key && paperTour(app, key);
+        // a Laufzettel (teacher page /schule/): the word of a kids tour brings that tour's badges
+        const lz = !key && Object.keys(WORDS).find((k) => k[0] !== '_' && WORDS[k] === w);
+        const tour = key ? paperTour(app, key) : lz ? app.tours.find((x) => x.id === lz && x.kids) : null;
         if (!tour) {
           msg = t('paperWrong');
           track('Rätselkarte Lösungswort', { runde: 'falsch' });
@@ -45,8 +49,8 @@ export function paperView(app) {
           return;
         }
         msg = '';
-        earnAll(tour);
-        track('Rätselkarte Lösungswort', { runde: key });
+        earnAll(tour, !!lz);
+        track('Rätselkarte Lösungswort', { runde: key || 'laufzettel-' + lz });
         app.sheet.show(badgeBookView(app, tour));
       };
       body.append(h('div', { class: 'sec' },

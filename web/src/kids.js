@@ -66,7 +66,8 @@ export function kidsRecording(tour, stop) {
 }
 // read again each time, so another tab (or a reset) is picked up
 function readBadges() { try { return JSON.parse(load(K_BADGES) || '{}') || {}; } catch { return {}; } }
-// marks per stop ("tour/i"): "w" a wrong answer was given (no star for that tour), "o" solved on the spot
+// marks per stop ("tour/i"): "w" a wrong answer was given (no star for that tour), "o" solved on the spot,
+// "p" won with the solution word of a Laufzettel (no star either)
 function readMarks() { try { return JSON.parse(load(K_MARKS) || '{}') || {}; } catch { return {}; } }
 function mark(key, m) {
   const all = readMarks();
@@ -108,7 +109,7 @@ export function resumeStop(tour) {
   return k === undefined ? o[0] : k;
 }
 /** "Schlaukopf": every riddle of the tour solved, none of them after a wrong answer (not known for a printed round) */
-export function smartTour(tour) { return !tour.paper && allBadges(tour) && tour.stops.every((s, i) => !s.kids || !marked(tour, i, 'w')); }
+export function smartTour(tour) { return !tour.paper && allBadges(tour) && tour.stops.every((s, i) => !s.kids || (!marked(tour, i, 'w') && !marked(tour, i, 'p'))); }
 /** every badge of the tour won on the spot, walking the tour in Coburg */
 export function onSiteTour(tour) { return allBadges(tour) && tour.stops.every((s, i) => !s.kids || marked(tour, i, 'o')); }
 
@@ -186,11 +187,15 @@ function earn(tour, i) {
 }
 
 /** every badge of a tour at once (the solution word of a printed riddle map, see paper.js) */
-export function earnAll(tour) {
+export function earnAll(tour, sheet = false) {
   const all = readBadges();
   const day = new Date().toISOString().slice(0, 10);
   all[tour.id] = { ...(all[tour.id] || {}) };
-  tour.stops.forEach((s, i) => { if (s.kids && !all[tour.id][i]) all[tour.id][i] = day; });
+  tour.stops.forEach((s, i) => {
+    if (!s.kids || all[tour.id][i]) return;
+    all[tour.id][i] = day;
+    if (sheet) mark(`${tour.id}/${i}`, 'p'); // solved on a class sheet: no star, nobody saw the first try
+  });
   save(K_BADGES, JSON.stringify(all));
 }
 

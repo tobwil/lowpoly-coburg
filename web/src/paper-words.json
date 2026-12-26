@@ -1,0 +1,13 @@
+{
+  "_about": "Lösungswörter der Laufzettel (Seite für Lehrkräfte /schule/, src/laufzettel.js): ein Buchstabe pro Station, die richtigen Antworten ergeben das Wort. Eingegeben in der App (paper.js) bringt es alle Abzeichen und die Urkunde der Tour. Länge = Zahl der Stationen; fehlt ein Wort oder passt die Länge nicht, hat der Laufzettel keins. Nicht gleich den Wörtern der Rätselkarte (paper-rounds.json).",
+  "altstadt": "RATHAUSTURM",
+  "luther": "LUTHER",
+  "herzoge": "FUERSTENHOF",
+  "royals": "KOENIGSHAUS",
+  "mauer": "STADTMAUER",
+  "schlossplatz": "SPUREN",
+  "markt": "GURKEN",
+  "tuerme": "TUERME",
+  "vorstadt": "SPITAL",
+  "zweitesleben": "WANDEL"
+}
