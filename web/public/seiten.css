@@ -60,3 +60,46 @@ footer a { color: var(--ink); }
   main { border: 0; box-shadow: none; }
   .top nav, .go, audio, footer { display: none; }
 }
+
+/* the teacher page /schule/ (schule/index.html, src/schule-page.js) */
+.schule .steps li { margin-bottom: 4px; }
+.schule .tourpick, .schule .levelpick { display: grid; gap: 8px; }
+.schule .opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 2px solid var(--line); background: #fff; cursor: pointer; line-height: 1.4; }
+.schule .opt:has(input:checked) { border-color: var(--ink); box-shadow: 2px 2px 0 var(--ink); background: #fff4d6; }
+.schule .opt input { margin-top: 5px; flex: none; }
+.schule .teamlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 8px 0; }
+.schule .team { display: grid; gap: 2px; }
+.schule .team input { width: 100%; box-sizing: border-box; }
+.schule .team input, .schule #groups { font: inherit; padding: 4px 6px; border: 2px solid var(--ink); background: #fff; }
+.schule .check { cursor: pointer; }
+.schule button.btn { cursor: pointer; }
+.schule .btn.light { background: #fff; color: var(--ink); }
+.schule .btn.light:hover { background: #fff4d6; border-color: var(--ink); }
+.schule .btn.small { font-size: 13px; padding: 5px 9px; box-shadow: 2px 2px 0 var(--accent); }
+.schule .link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
+.schule .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.schule .facts { background: #fff4d6; border: 2px solid var(--ink); padding: 4px 14px; }
+.schule .facts p { margin: 8px 0; }
+.schule .code { font: 700 22px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .15em; }
+.schule table.groups { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.schule .groups th, .schule .groups td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: middle; }
+.schule .groups td.qr svg { width: 88px; height: 88px; display: block; }
+.schule .err { color: var(--red); font-weight: bold; }
+.printonly { display: none; }
+@media print {
+  html, body.schule { background: #fff; padding: 0; }
+  .schule .noprint { display: none !important; }
+  .schule .printonly { display: block; font: 14px/1.45 Georgia, "Times New Roman", serif; }
+  @page { size: A4; margin: 12mm; }
+  .pover { break-after: page; }
+  .pover h1 { font-size: 24px; }
+  .pover h2 { font-size: 17px; margin-top: 14px; color: var(--ink); }
+  .pcode { font-size: 18px; }
+  .pover .groups td { height: 2.4em; }
+  .pgroup { display: flex; gap: 8mm; align-items: center; height: 128mm; border: 1px dashed #999; padding: 8mm; box-sizing: border-box; break-inside: avoid; margin-bottom: 6mm; }
+  .pbreak { break-after: page; }
+  .ptext { flex: 1; font-size: 15px; }
+  .pteam { font-size: 30px; font-weight: bold; margin: 0 0 6px; }
+  .pqr { width: 70mm; flex: none; }
+  .pqr svg { width: 70mm; height: 70mm; display: block; }
+}

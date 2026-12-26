@@ -353,7 +353,7 @@ function hubPage(c, l) {
 ${btn('/' + (l === 'en' ? '?lang=en' : ''), t.home)}
 <h2><a href="${SECTIONS.tours[l]}">${t.tours}</a></h2>
 ${listTours(c, l)}
-<p>${l === 'de' ? 'Für Kinder gibt es außerdem die <a href="/raetselkarte/">Rätselkarte zum Ausdrucken</a>: drei Runden durch die Stadt, auch als Schatzsuche zum Kindergeburtstag.' : 'For children there is also a <a href="/raetselkarte/">printable riddle map</a> (in German): three rounds through the town, also as a birthday treasure hunt.'}</p>
+<p>${l === 'de' ? 'Für Kinder gibt es außerdem die <a href="/raetselkarte/">Rätselkarte zum Ausdrucken</a>: drei Runden durch die Stadt, auch als Schatzsuche zum Kindergeburtstag. Schulklassen und Kitas gehen <a href="/schule/">mit der ganzen Klasse auf Tour</a>: mit fester Rätsel-Stufe und einem QR-Code für jede Gruppe.' : 'For children there is also a <a href="/raetselkarte/">printable riddle map</a> (in German): three rounds through the town, also as a birthday treasure hunt. School classes and nurseries can <a href="/schule/">take the whole class on a tour</a> (page in German), with a fixed riddle level and a QR code for each group.'}</p>
 <h2><a href="${SECTIONS.landmarks[l]}">${t.landmarks}</a></h2>
 <ul class="inline">${[...c.landmarks].sort((a, b) => a.name[l].localeCompare(b.name[l], l)).map((x) => `<li><a href="${rel(x.page[l])}">${esc(x.name[l])}</a></li>`).join('')}</ul>
 <h2><a href="${SECTIONS.places[l]}">${t.places}</a></h2>
@@ -452,6 +452,7 @@ ${L(SITE + '/llms-full.txt', 'Full text', 'every text of MiniCoburg in German an
 ${L(SITE + '/data/content.json', 'Structured content (JSON)', 'the same content as data, with coordinates and map links')}
 ${L(SITE + SECTIONS.ai.en, 'MCP server and AI access', 'how to connect, tools, licence')}
 ${L(SITE + '/raetselkarte/', 'Printable riddle map for children (German)', 'three rounds through the town on paper, also as a birthday treasure hunt; the code word earns a certificate in the app')}
+${L(SITE + '/schule/', 'Class tours for schools and nurseries (German)', 'teachers pick a kids tour and riddle level and print a QR code per group; the groups’ devices show a result card at the end')}
 
 ## Tours
 
@@ -554,7 +555,8 @@ function sitemap(pairs, updated) {
     <priority>${prio}</priority>
   </url>`;
   const rows = [`  <url>\n    <loc>${SITE}/</loc>\n    <lastmod>${updated}</lastmod>\n    <priority>1.0</priority>\n  </url>`];
-  // the printable riddle maps (public/raetselkarte/, German only)
+  // the teacher page for class tours (schule/index.html) and the printable riddle maps (public/raetselkarte/, German only)
+  rows.push(`  <url>\n    <loc>${SITE}/schule/</loc>\n    <lastmod>${updated}</lastmod>\n    <priority>0.7</priority>\n  </url>`);
   for (const p of ['', 'klein.html', 'gross.html', 'veste.html']) rows.push(`  <url>\n    <loc>${SITE}/raetselkarte/${p}</loc>\n    <lastmod>${updated}</lastmod>\n    <priority>${p ? '0.5' : '0.7'}</priority>\n  </url>`);
   for (const [de, en, prio] of pairs) { rows.push(url(de, de, en, prio)); rows.push(url(en, de, en, prio)); }
   return `<?xml version="1.0" encoding="UTF-8"?>

@@ -311,7 +311,7 @@ function search(app, q) {
   for (const tour of app.tours) {
     const tx = pick(tour);
     const s = score(tx.title, tour.de && tour.de.title, tour.en && tour.en.title);
-    if (s >= 0) out.push({ s, name: tx.title, kind: t('one_tour'), id: 'Tour ' + tour.id, go: () => app.startTour(tour, 0, { push: true }) });
+    if (s >= 0) out.push({ s, name: tx.title, kind: t('one_tour'), id: 'Tour ' + tour.id, go: () => app.startTour(tour, null, { push: true }) });
   }
   for (const pl of app.districts || []) {
     const s = score(pl.name);
