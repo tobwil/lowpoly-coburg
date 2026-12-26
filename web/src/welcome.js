@@ -1,5 +1,5 @@
 // Start page: shown once, before the map, to first-time visitors who come without a link to a place.
-// A short story in five chapters (landmarks, time travel, audio tours, kids, day and night), after the teaser film, each with
+// A short story in five chapters (landmarks, time travel, audio tours, kids and classes, day and night), after the teaser film, each with
 // pictures rendered from the map itself, while the map loads behind it. Returning visitors and shared
 // links (#…, /s/… pages) go straight to the map; the name in the title bar and "Über" open it again.
 // It follows the phone's light or dark mode, with the town by day or at night.
@@ -8,6 +8,7 @@ import { h } from './sheet.js';
 import { track } from './analytics.js';
 import { LOGO_SVG, WORDMARK } from './logo.js';
 import { teaserBlock } from './teaser.js';
+import { CHANGES, dayLabel } from './news.js';
 
 const SEEN = 'coburg-welcome';
 const BASE = import.meta.env.BASE_URL;
@@ -32,9 +33,11 @@ const GALLERY = [
   ['arkaden', 'Arkaden', 'Arcades'],
   ['schloss-callenberg', 'Schloss Callenberg', 'Callenberg Castle'],
 ];
+// (titles and stops as in pipeline/tours.json: keep them in step when a tour is added)
 const TOURS = [
-  ['Altstadt-Rundgang', 'Old Town Walk', 11], ['Auf Luthers Spuren', "In Luther's Footsteps", 5],
-  ['Die Herzöge', 'The Dukes', 9], ['Coburg und das britische Königshaus', 'Coburg and the British Royal Family', 8],
+  ['Altstadt-Rundgang', 'Old Town Walk', 11], ['Auf Luthers Spuren', "In Luther's Footsteps", 6],
+  ['Die Herzöge', 'The Dukes', 11], ['Coburg und das britische Königshaus', 'Coburg and the British Royal Family', 11],
+  ['Mauer, Tore und Türme', 'Walls, Gates and Towers', 7],
 ];
 // the overview under the opening picture: line icon (like the dock's), title, one line, the chapter it scrolls to
 const ICONS = {
@@ -42,6 +45,7 @@ const ICONS = {
   lm: '<path d="M4 14.5V6.5l4-5 4 5v8M2 14.5h12M6.5 14.5v-3h3v3M7 7.5h2"/>',
   time: '<path d="M4 1.5h8M4 14.5h8M5 1.5c0 4 6 4.5 6 6.5s-6 2.5-6 6.5M11 1.5c0 4-6 4.5-6 6.5s6 2.5 6 6.5"/>',
   tours: '<path d="M2.5 11V8a5.5 5.5 0 0 1 11 0v3"/><rect x="1.5" y="9.5" width="3" height="5" rx="1"/><rect x="11.5" y="9.5" width="3" height="5" rx="1"/>',
+  school: '<circle cx="5.5" cy="4.5" r="2"/><circle cx="11.5" cy="5.5" r="1.6"/><path d="M1.5 14v-1.5a4 4 0 0 1 8 0V14M10.5 9.3a3 3 0 0 1 4 2.8V14"/>',
   kids: '<circle cx="8" cy="8" r="6.5"/><path d="M6 6.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3v.4M8 11.5v.2"/>',
   night: '<path d="M11.5 10.8A5 5 0 0 1 6.2 3a5.2 5.2 0 1 0 7.3 6.7 5 5 0 0 1-2 1.1z"/>',
   faq: '<path d="M2 2.5h12v8.5H7.5l-3.5 3v-3H2z"/><path d="M5 6h6M5 8.5h4"/>',
@@ -49,8 +53,8 @@ const ICONS = {
 };
 const FEATURES = [
   ['film', 'fFilm', 'oFilm', 'wcFilm'], ['lm', 'fLm', 'oLm', 'wc1'], ['time', 'fTime', 'oTime', 'wc2'],
-  ['tours', 'fTours', 'oTours', 'wc3'], ['kids', 'fKids', 'oKids', 'wc4'], ['night', 'fNight', 'oNight', 'wc5'],
-  ['live', 'fLive', 'oLive', 'faqLive'], ['faq', 'fFaq', 'oFaq', 'wcFaq'],
+  ['tours', 'fTours', 'oTours', 'wc3'], ['kids', 'fKids', 'oKids', 'wc4'], ['school', 'fSchool', 'oSchool', 'faqSchool'],
+  ['night', 'fNight', 'oNight', 'wc5'],   ['live', 'fLive', 'oLive', 'faqLive'], ['faq', 'fFaq', 'oFaq', 'wcFaq'],
 ];
 // questions first-time visitors ask (also what a search engine shows)
 const FAQ = [
@@ -58,12 +62,15 @@ const FAQ = [
     en: ['What is MiniCoburg?', 'A 3D model of the whole town of Coburg in your browser, built from open data of the Bavarian surveying office and OpenStreetMap. MiniCoburg is a private project, not a service of the town.'] },
   { de: ['Kostet das etwas? Brauche ich eine App?', 'Nein. MiniCoburg ist kostenlos, ohne Anmeldung und läuft direkt im Browser, am Handy wie am Computer.'],
     en: ['Does it cost anything? Do I need an app?', 'No. MiniCoburg is free, needs no sign-up and runs right in your browser, on a phone or a computer.'] },
-  { de: ['Wie funktionieren die Audio-Touren?', 'Es gibt vier Rundgänge mit fünf bis elf Stationen. Zu Hause fliegt die Karte von Station zu Station, während eine Stimme erzählt. Vor Ort führt dich dein Standort, und an jeder Station wird vorgelesen.'],
-    en: ['How do the audio tours work?', 'There are four walks with five to eleven stops. At home the map flies from stop to stop while a voice tells the story. On site your location guides you and each stop is read aloud when you arrive.'] },
-  { de: ['Gibt es etwas für Kinder?', 'Ja, eine ganze Menge. Türmer Hannes erzählt jede der vier Touren kindgerecht, dazu kommen drei eigene Kindertouren: rund um die Stadtmauer, die Schlossplatz-Detektive und Gurken-Alex mit seinen Marktgeschichten. An jeder Station wartet ein Rätsel mit Abzeichen. Alle Abzeichen sammeln sich im Sammelpass, für jede Tour gibt es eine Urkunde und für zwei, vier oder alle Touren eine Sonder-Urkunde. Unter „Touren“ einfach „Für Kinder“ wählen.'],
-    en: ['Is there something for kids?', 'Yes, plenty. Hannes the watchman tells each of the four tours for kids, and there are three tours just for kids: around the town wall, the palace square detectives and Gherkin Alex with his market stories. Every stop has a riddle and a badge. All badges collect in the badge book, every tour ends with a certificate, and two, four or all tours earn a special certificate. Under “Tours”, choose “For kids”.'] },
+  { de: ['Wie funktionieren die Audio-Touren?', 'Es gibt fünf Rundgänge mit sechs bis elf Stationen. Zu Hause fliegt die Karte von Station zu Station, während eine Stimme erzählt. Vor Ort führt dich dein Standort, und an jeder Station wird vorgelesen.'],
+    en: ['How do the audio tours work?', 'There are five walks with six to eleven stops. At home the map flies from stop to stop while a voice tells the story. On site your location guides you and each stop is read aloud when you arrive.'] },
+  { de: ['Gibt es etwas für Kinder?', 'Ja, eine ganze Menge. Türmer Hannes erzählt vier der fünf Rundgänge kindgerecht, dazu kommen sechs eigene Kindertouren: rund um die Stadtmauer, die Schlossplatz-Detektive, Gurken-Alex mit seinen Marktgeschichten, die Türme rund um die Stadt, die Spitalvorstadt um 1700 und die Häuser mit zweitem Leben. An jeder Station wartet ein Rätsel mit Abzeichen, in drei Stufen: Knappe für Kindergarten bis Klasse 2 mit Bildantworten, die Hannes vorliest, Wächter für Klasse 3 und 4 und Türmer-Profi ab Klasse 4. Alle Abzeichen sammeln sich im Sammelpass, für jede Tour gibt es eine Urkunde, dazu Sonder-Urkunden und Themen-Abzeichen über mehrere Touren. Unter „Touren“ einfach „Für Kinder“ wählen.'],
+    en: ['Is there something for kids?', 'Yes, plenty. Hannes the watchman tells four of the five walks for kids, and there are six tours just for kids: around the town wall, the palace square detectives, Gherkin Alex with his market stories, the towers around town, the Spital suburb around 1700 and the houses with a second life. Every stop has a riddle and a badge, in three levels: Squire for ages 4 to 8 with picture answers that Hannes reads aloud, Guard for ages 8 to 10 and Watchman Pro for ages 9 and up. All badges collect in the badge book, every tour ends with a certificate, and there are special certificates and theme badges across several tours. Under “Tours”, choose “For kids”.'] },
   { de: ['Gibt es etwas zum Ausdrucken?', 'Ja, die Rätselkarte zum Ausdrucken: drei Runden durch die Stadt, von der kleinen Stadtrunde bis zum Abenteuer hinauf zur Veste, auch als Schatzsuche zum Kindergeburtstag. Das Lösungswort vom Papier bringt in der App eine Urkunde.', 'raetselkarte/', 'Zur Rätselkarte'],
     en: ['Is there anything to print?', 'Yes, the printable riddle map (in German): three rounds through the town, from the short town walk to the adventure up to the fortress, also as a treasure hunt for a kids’ birthday party. The code word from the paper earns a certificate in the app.', 'raetselkarte/', 'Open the riddle map'] },
+  { id: 'faqSchool',
+    de: ['Kann ich mit meiner Klasse oder Kita mitmachen?', 'Ja. Auf der Seite für Lehrkräfte wählst du eine Kindertour, die Rätsel-Stufe und die Gruppen und druckst für jede Gruppe einen QR-Code. Auf den Geräten der Gruppen sind Tour und Stufe dann fest eingestellt, und am Ende zeigt eine Ergebniskarte Abzeichen und Zeit. Für Klassen ohne Handys gibt es Laufzettel, ein Lösungsblatt und Urkunden für alle Kinder. Kostenlos, ohne Anmeldung, und alles bleibt auf den Geräten.', 'schule/', 'Mit der Klasse auf Tour'],
+    en: ['Can I bring my class or nursery group?', 'Yes. On the teachers’ page (in German) you pick a kids’ tour, the riddle level and the groups, and print a QR code for each group. On the groups’ devices tour and level are then fixed, and at the end a result card shows badges and time. For classes without phones there are class sheets, a solution sheet and certificates for every child. Free, no sign-up, and everything stays on the devices.', 'schule/', 'Open the teachers’ page'] },
   { de: ['Wie sehe ich das alte Coburg oder die Stadt bei Nacht?', 'Unten auf der Karte führt „Zeitreise“ in die Jahre 1056, 1331, 1530, 1700 und 1900. Der Mond-Knopf rechts schaltet die Nacht ein, mit beleuchteten Fenstern und Wahrzeichen.'],
     en: ['How do I see old Coburg or the town at night?', '“Time travel” at the bottom of the map takes you to 1056, 1331, 1530, 1700 and 1900. The moon button on the right switches to night, with lit windows and landmarks.'] },
   { id: 'faqLive',
@@ -95,7 +102,7 @@ const PAUSE = '<path d="M8 5.5v13M16 5.5v13" stroke-width="3"/>';
 const html = (s) => { const d = document.createElement('div'); d.innerHTML = s; return d.firstElementChild; };
 
 export class Welcome {
-  /** onGo(what): 'map', 'tours', 'kids', 'time', 'night' or 'lm:<id>' */
+  /** onGo(what): 'map', 'tours', 'kids', 'time', 'night', 'news' or 'lm:<id>' */
   constructor(onGo) {
     this.onGo = onGo;
     this.el = null;
@@ -286,7 +293,8 @@ export class Welcome {
         h('div', { class: 'wmedia' },
           h('div', { class: 'wbadges', 'aria-hidden': 'true' }, BADGES.map((b) => h('span', { text: b }))),
           h('div', { class: 'wacts' }, playBtn('kids', t('c4Play')), goBtn(t('c4Go'), 'kids'),
-            h('a', { class: 'btn wbtn', href: 'raetselkarte/' }, t('c4Print'))))),
+            h('a', { class: 'btn wbtn', href: 'raetselkarte/' }, t('c4Print')),
+            h('a', { class: 'btn wbtn', href: 'schule/' }, t('c4School'))))),
 
       // ------------------------------------------------ 05 day and night
       chapter(5, 'c5', t('c5K'), t('c5T'), t('c5X'),
@@ -306,7 +314,10 @@ export class Welcome {
       h('section', { class: 'wend', 'aria-labelledby': 'wEnd' },
         html(LOGO_SVG),
         h('h2', { id: 'wEnd', text: t('wEnd') }),
-        h('p', { class: 'wx', text: t('wMore') })),
+        h('p', { class: 'wx', text: t('wMore') }),
+        // what's new, for those who come back to the start page (the panel opens over the map)
+        h('p', { class: 'wnews' }, h('button', { class: 'link', type: 'button', on: { click: () => this.go('news') } },
+          t('wNews'), h('span', { text: ', ' + t('wNewsLast', { d: dayLabel(CHANGES[0].date) }) }), h('span', { 'aria-hidden': 'true', text: ' →' })))),
       h('div', { class: 'wgo' },
         h('button', { class: 'btn primary wopen', on: { click: () => this.go('map') } }, t('wOpen'), h('span', { 'aria-hidden': 'true', text: ' →' })),
         h('p', { class: 'wstate', id: 'wState', text: this.stateText() })),
@@ -331,7 +342,7 @@ export class Welcome {
     this.el.scrollTo({ top: sec.offsetTop - 8, behavior: smooth ? 'smooth' : 'auto' });
     head.tabIndex = -1;
     head.focus({ preventScroll: true });
-    if (id !== 'wcOver') track('Startseite', { knopf: 'Überblick ' + ({ wcFilm: 'Film', wc1: 'Wahrzeichen', wc2: 'Zeitreise', wc3: 'Touren', wc4: 'Kinder', wc5: 'Nacht', wcFaq: 'Fragen', faqLive: 'Züge live' }[id] || id) });
+    if (id !== 'wcOver') track('Startseite', { knopf: 'Überblick ' + ({ wcFilm: 'Film', wc1: 'Wahrzeichen', wc2: 'Zeitreise', wc3: 'Touren', wc4: 'Kinder', wc5: 'Nacht', wcFaq: 'Fragen', faqLive: 'Züge live', faqSchool: 'Schule' }[id] || id) });
   }
 
   /** the gallery's buttons: one screenful of cards further, not past either end */

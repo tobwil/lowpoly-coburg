@@ -6,6 +6,7 @@ Was in [MiniCoburg](https://minicoburg.de) dazugekommen ist, das Neueste zuerst.
 
 ### 26. Dezember 2026
 
+- Die Startseite ist auf dem neuesten Stand: zehn Kindertouren in drei Rätsel-Stufen, die fünfte Audio-Tour „Mauer, Tore und Türme“ und eine neue Frage für Schulen und Kitas mit dem Weg zur Seite „Mit der Klasse auf Tour“. Ganz unten führt ein Link zu „Was ist neu“.
 - Neue Themen-Abzeichen über mehrere Kindertouren hinweg: Torwächterin oder Torwächter für Rätsel an sieben Stadttoren, Schlossherrin oder Schlossherr für sieben Burgen und Schlösser, dazu Turm-Kenner und Kirchen-Kenner. Im Sammelpass steht, welche Orte noch fehlen. Für Schulklassen gibt es außerdem eine Klassen-Urkunde mit allen Teams zum Aufhängen.
 - Für Klassen ohne Handys gibt es auf der Seite für Lehrkräfte jetzt Laufzettel zu jeder Kindertour in jeder Rätsel-Stufe: mit den Texten von Hannes zum Vorlesen, den Rätseln zum Ankreuzen und einem Lösungswort, das in der App die Urkunde bringt. Dazu ein Lösungsblatt mit allen Antworten und Tipps und Urkunden für die ganze Klasse, eine pro Kind.
 - Neu für Schulen und Kitas: Auf der Seite „Mit der Klasse auf Tour“ wählen Lehrkräfte eine Kindertour, die Rätsel-Stufe und die Gruppen und drucken für jede Gruppe einen QR-Code. Auf den Geräten der Gruppen sind Tour und Stufe dann fest eingestellt, jede Gruppe hat einen Team-Namen, bei Rundwegen beginnt jede Gruppe an einer anderen Station, und am Ende zeigt eine Ergebniskarte Abzeichen, Treffer beim ersten Versuch und Zeit. Beendet wird der Schulmodus mit dem Code der Lehrkraft.
@@ -79,6 +80,7 @@ What has been added to MiniCoburg, newest first. Also in the app under **About M
 
 ### 26 December 2026
 
+- The start page is up to date: ten kids’ tours in three riddle levels, the fifth audio tour “Walls, Gates and Towers” and a new question for schools and nurseries with the way to the teachers’ page. At the very bottom a link leads to “What’s new”.
 - New theme badges across several kids’ tours: Gatekeeper for riddles at seven town gates, Keeper of the Castles for seven castles and palaces, plus Tower Expert and Church Expert. The badge pass shows which places are still missing. School classes also get a class certificate with all their teams, for the classroom wall.
 - For classes without phones, the teachers’ page now has class sheets for every kids’ tour at every riddle level: Hannes’ texts to read aloud, the riddles to tick and a solution word that brings the certificate in the app. Plus a solution sheet with all answers and hints, and certificates for the whole class, one per child.
 - New for schools and nurseries: on the page “Mit der Klasse auf Tour” teachers pick a kids’ tour, the riddle level and the groups, and print a QR code for each group. On the groups’ devices tour and level are then fixed, every group has a team name, on round tours each group starts at a different stop, and at the end a result card shows badges, answers right at the first try and the time. The teacher’s code ends school mode.

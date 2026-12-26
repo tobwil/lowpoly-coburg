@@ -9,7 +9,7 @@ import { h } from './sheet.js';
 
 export { CHANGES };
 
-function dayLabel(iso) {
+export function dayLabel(iso) {
   const d = new Date(iso + 'T12:00:00');
   return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
 }
