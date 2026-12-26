@@ -781,3 +781,7 @@ details.qrsec summary { cursor: pointer; font-weight: bold; font-size: 13px; col
 .reslist li { display: flex; align-items: baseline; gap: 8px; }
 .reslist .ri { width: 1.4em; text-align: center; flex: none; }
 .reslist .rl { flex: 1; }
+/* theme badges across tours in the badge pass (kids.js) */
+.themelms { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.themelms li { color: var(--muted); }
+.themelms li.have { color: var(--ink); }
