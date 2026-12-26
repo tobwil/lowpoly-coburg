@@ -1,5 +1,5 @@
 {
- "_about": "Kinderfassung der Touren (8 bis 11 Jahre), erzählt von Türmer Hannes vom Spitaltor (erfundene Figur). Pro Station: kurzer Text, ein Rätsel mit drei Antworten (ok = Index der richtigen), Tipp und Abzeichen. Stationen in derselben Reihenfolge wie in tours.json. Nur Fakten aus den Stationstexten verwenden. Touren mit \"only\": \"kids\" gibt es nur als Kindertour (keine Erwachsenenfassung in tours.json); ihre Fakten stammen aus landmark_texts.json. \"year\": Epoche, in die die Karte während der Tour wechselt. \"d\": Kameraabstand pro Station. \"before\": die Stationen einer Tour in ihrer vorigen Fassung (leere Liste: die Tour ist neu); damit verschiebt die App schon gesammelte Abzeichen auf die neuen Stationsnummern und behält Sonder-Urkunden, die mit den alten Touren gewonnen wurden.",
+ "_about": "Kinderfassung der Touren (8 bis 11 Jahre, Stufe 2), erzählt von Türmer Hannes vom Spitaltor (erfundene Figur). Pro Station: kurzer Text, ein Rätsel mit drei Antworten (ok = Index der richtigen), Tipp und Abzeichen. Stationen in derselben Reihenfolge wie in tours.json. Nur Fakten aus den Stationstexten verwenden. Touren mit \"only\": \"kids\" gibt es nur als Kindertour (keine Erwachsenenfassung in tours.json); ihre Fakten stammen aus landmark_texts.json. \"year\": Epoche, in die die Karte während der Tour wechselt. \"d\": Kameraabstand pro Station. \"before\": die Stationen einer Tour in ihrer vorigen Fassung (leere Liste: die Tour ist neu); damit verschiebt die App schon gesammelte Abzeichen auf die neuen Stationsnummern und behält Sonder-Urkunden, die mit den alten Touren gewonnen wurden. \"levels\" (optional, pro Station): weitere Rätsel-Stufen zur selben Geschichte. \"1\" Knappe (Kindergarten bis Klasse 2, auch ohne Lesen): drei Antworten mit Bild (\"pics\"), Hannes liest Frage, Antworten und Tipp vor. \"3\" Türmer-Profi (ab Klasse 4): vier Antworten, vor der Frage ein Satz Profi-Wissen (\"pro\"). Ohne \"levels\" gilt für alle Stufen das Rätsel der Station. \"finale\" (optional, pro Tour): Abschlussrätsel der Stufe \"level\", \"items\" in der richtigen Reihenfolge (die App mischt sie), mit eigenem Abzeichen.",
  "tours": {
   "altstadt": {
    "de": {
@@ -36,6 +36,59 @@
       ],
       "hint": "It falls from evergreen trees in the forest and is covered in scales.",
       "badge": "Bratwurst Expert"
+     },
+     "levels": {
+      "1": {
+       "ok": 1,
+       "pics": [
+        "🛡️",
+        "🤴",
+        "🎩"
+       ],
+       "de": {
+        "q": "Siehst du den Mann auf dem hohen Sockel? Wer ist das?",
+        "a": [
+         "Ein Ritter",
+         "Ein Prinz",
+         "Ein Bürgermeister"
+        ],
+        "hint": "Er hat eine Königin geheiratet."
+       },
+       "en": {
+        "q": "Can you see the man on the tall pedestal? Who is he?",
+        "a": [
+         "A knight",
+         "A prince",
+         "A mayor"
+        ],
+        "hint": "He married a queen."
+       }
+      },
+      "3": {
+       "ok": 1,
+       "de": {
+        "pro": "Hier kreuzten sich früher zwei große Handelswege: einer von Nürnberg nach Erfurt und einer von Prag nach Frankfurt.",
+        "q": "Warum war diese Kreuzung gut für Coburg?",
+        "a": [
+         "Auf dem Platz fand man Silber",
+         "Kaufleute kamen durch die Stadt und brachten ihr Geld mit",
+         "Händler durften hier keine Waren verkaufen",
+         "Wer hier vorbeikam, musste in Coburg bleiben"
+        ],
+        "hint": "Überlege, wer mit den Pferdewagen voller Waren kam und was er bei sich hatte."
+       },
+       "en": {
+        "pro": "Long ago, two big trade routes crossed here: one from Nuremberg to Erfurt and one from Prague to Frankfurt.",
+        "q": "Why was this crossing good for Coburg?",
+        "a": [
+         "Silver was found on the square",
+         "Merchants came through the town and brought their money with them",
+         "Traders were not allowed to sell anything here",
+         "Anyone passing by had to stay in Coburg"
+        ],
+        "hint": "Think about who came with the carts full of goods, and what they carried with them."
+       }
+      }
      }
     },
     {
@@ -50,7 +103,7 @@
        "Damit wir uns an die jüdischen Familien erinnern",
        "Weil ein König es so befohlen hat"
       ],
-      "hint": "Denk an meinen letzten Satz: Was tun wir bis heute?",
+      "hint": "Ein Name kann helfen, dass man etwas nicht vergisst.",
       "badge": "Torwächter"
      },
      "en": {
@@ -61,8 +114,61 @@
        "So that we remember the Jewish families",
        "Because a king ordered it"
       ],
-      "hint": "Think of my last sentence: what do we still do today?",
+      "hint": "A name can help people not to forget something.",
       "badge": "Gate Keeper"
+     },
+     "levels": {
+      "1": {
+       "ok": 0,
+       "pics": [
+        "🚪",
+        "🪜",
+        "🚣"
+       ],
+       "de": {
+        "q": "Früher war eine Mauer rund um die Stadt. Wie kam man hinein?",
+        "a": [
+         "Durch ein Tor",
+         "Mit einer Leiter",
+         "Mit einem Boot"
+        ],
+        "hint": "Wir stehen gerade an so einem Ort."
+       },
+       "en": {
+        "q": "Long ago there was a wall all around the town. How did you get in?",
+        "a": [
+         "Through a gate",
+         "With a ladder",
+         "In a boat"
+        ],
+        "hint": "We are standing at one right now."
+       }
+      },
+      "3": {
+       "ok": 2,
+       "de": {
+        "pro": "Das Tor heißt schon seit mindestens 1321 Judentor. 1938 gaben ihm die Nationalsozialisten einen anderen Namen.",
+        "q": "Wie lange hieß das Tor da schon Judentor?",
+        "a": [
+         "Etwa 100 Jahre",
+         "Etwa 300 Jahre",
+         "Mehr als 600 Jahre",
+         "Mehr als 1000 Jahre"
+        ],
+        "hint": "Rechne von 1321 bis 1938. Es reicht, die Hunderter zu vergleichen."
+       },
+       "en": {
+        "pro": "The gate has been called the Judentor since at least 1321. In 1938 the Nazis gave it a different name.",
+        "q": "How long had it been called the Judentor by then?",
+        "a": [
+         "About 100 years",
+         "About 300 years",
+         "More than 600 years",
+         "More than 1000 years"
+        ],
+        "hint": "Count from 1321 to 1938. Comparing the hundreds is enough."
+       }
+      }
      }
     },
     {
@@ -90,6 +196,59 @@
       ],
       "hint": "Back then many houses were made of wood. What was especially dangerous?",
       "badge": "Watchman's Spyglass"
+     },
+     "levels": {
+      "1": {
+       "ok": 2,
+       "pics": [
+        "🔺",
+        "➖",
+        "🔔"
+       ],
+       "de": {
+        "q": "Schau nach oben! Wie sieht das Dach oben auf dem Turm aus?",
+        "a": [
+         "Spitz wie ein Hut",
+         "Ganz flach",
+         "Rund und geschwungen wie eine Glocke"
+        ],
+        "hint": "Fahr die Form mit dem Finger in der Luft nach. Ist sie gerade oder gebogen?"
+       },
+       "en": {
+        "q": "Look up! What does the roof on top of the tower look like?",
+        "a": [
+         "Pointed like a hat",
+         "Completely flat",
+         "Round and curved like a bell"
+        ],
+        "hint": "Trace the shape in the air with your finger. Is it straight or curved?"
+       }
+      },
+      "3": {
+       "ok": 1,
+       "de": {
+        "pro": "1685 brannte der hölzerne Aufbau des Turms. Bis 1691 baute man einen neuen Aufsatz aus Stein, mit acht Ecken.",
+        "q": "Wie viele Jahre lagen zwischen dem Brand und dem fertigen Steinaufsatz?",
+        "a": [
+         "4",
+         "6",
+         "16",
+         "60"
+        ],
+        "hint": "Zähl von 1685 aus weiter, bis du bei 1691 bist."
+       },
+       "en": {
+        "pro": "In 1685 the wooden top of the tower burned down. By 1691 a new top made of stone had been built, with eight corners.",
+        "q": "How many years passed between the fire and the finished stone top?",
+        "a": [
+         "4",
+         "6",
+         "16",
+         "60"
+        ],
+        "hint": "Count on from 1685 until you reach 1691."
+       }
+      }
      }
     },
     {
@@ -117,6 +276,59 @@
       ],
       "hint": "It has to do with music and singing.",
       "badge": "Theatre Mask"
+     },
+     "levels": {
+      "1": {
+       "ok": 0,
+       "pics": [
+        "🎭",
+        "🦁",
+        "🚂"
+       ],
+       "de": {
+        "q": "Was kann man in diesem großen Haus anschauen?",
+        "a": [
+         "Theater, Oper und Tanz",
+         "Tiere wie im Zoo",
+         "Alte Eisenbahnen"
+        ],
+        "hint": "Hannes hat gefragt, ob du schon einmal hier drin warst. Wie heißt das Haus?"
+       },
+       "en": {
+        "q": "What can you watch in this big building?",
+        "a": [
+         "Theatre, opera and dance",
+         "Animals like in a zoo",
+         "Old railway trains"
+        ],
+        "hint": "Hannes asked if you have ever been inside. What is the building called?"
+       }
+      },
+      "3": {
+       "ok": 0,
+       "de": {
+        "pro": "Gebaut wurde das Haus von 1837 bis 1840 für Herzog Ernst den Ersten. Ein erstes Theater gab es in Coburg schon viel früher: 1684 eröffnete Herzog Albrecht eines im Zeughaus.",
+        "q": "Herzog Ernst der Zweite schrieb Opern für dieses Haus. Wer war Herzog Ernst der Erste für ihn?",
+        "a": [
+         "Sein Vater",
+         "Sein Großvater",
+         "Sein Bruder",
+         "Er selbst, nur jünger"
+        ],
+        "hint": "Hör noch einmal genau hin: Wer ließ das Haus bauen, und wessen Sohn war Ernst der Zweite?"
+       },
+       "en": {
+        "pro": "The building was built from 1837 to 1840 for Duke Ernst the First. Coburg had a theatre much earlier: in 1684 Duke Albrecht opened one in the Zeughaus, the old arsenal.",
+        "q": "Duke Ernst the Second wrote operas for this theatre. Who was Duke Ernst the First to him?",
+        "a": [
+         "His father",
+         "His grandfather",
+         "His brother",
+         "Himself, only younger"
+        ],
+        "hint": "Listen carefully again: who had the building built, and whose son was Ernst the Second?"
+       }
+      }
      }
     },
     {
@@ -131,7 +343,7 @@
        "Die Burg war zu klein für seinen Hof",
        "Die Burg war eingestürzt"
       ],
-      "hint": "Denk an den Wind, der oben auf dem Berg pfeift.",
+      "hint": "Hannes hat ein Wort für das Wetter oben auf der Burg benutzt.",
       "badge": "Herzogskrone"
      },
      "en": {
@@ -142,8 +354,61 @@
        "The castle was too small for his court",
        "The castle had collapsed"
       ],
-      "hint": "Think of the wind whistling on top of the hill.",
+      "hint": "Hannes used a special word for the weather up at the castle.",
       "badge": "Duke's Crown"
+     },
+     "levels": {
+      "1": {
+       "ok": 1,
+       "pics": [
+        "🟥",
+        "⬜",
+        "🟫"
+       ],
+       "de": {
+        "q": "Welche Farbe hat das Schloss?",
+        "a": [
+         "Rot",
+         "Hell, fast weiß",
+         "Dunkelbraun"
+        ],
+        "hint": "Schau genau hin: Ist es dunkel oder hell?"
+       },
+       "en": {
+        "q": "What colour is the palace?",
+        "a": [
+         "Red",
+         "Light, almost white",
+         "Dark brown"
+        ],
+        "hint": "Look closely: is it dark or light?"
+       }
+      },
+      "3": {
+       "ok": 0,
+       "de": {
+        "pro": "Herzog Johann Ernst zog 1543 mit seinem Hof hinunter in die Stadt. Man erzählt sich, das Schloss habe seinen Namen von einem berühmten Gast: Kaiser Karl dem Fünften.",
+        "q": "Wer war zuerst hier zu Gast, der Kaiser oder Königin Victoria?",
+        "a": [
+         "Der Kaiser, denn nach ihm soll das Schloss benannt sein",
+         "Die Königin, denn sie kam als Erste nach Coburg",
+         "Beide kamen zur selben Zeit",
+         "Keiner von beiden war je hier"
+        ],
+        "hint": "Hieß das Schloss schon Ehrenburg, als Victoria kam?"
+       },
+       "en": {
+        "pro": "Duke Johann Ernst moved down into the town with his court in 1543. People say the palace got its name from a famous guest: Emperor Charles the Fifth.",
+        "q": "Who stayed here first, the emperor or Queen Victoria?",
+        "a": [
+         "The emperor, because the palace is said to be named after him",
+         "The queen, because she came to Coburg first",
+         "Both came at the same time",
+         "Neither of them was ever here"
+        ],
+        "hint": "Was the palace already called the Ehrenburg when Victoria came?"
+       }
+      }
      }
     },
     {
@@ -152,52 +417,158 @@
      "ok": 1,
      "de": {
       "text": "Hier steht St. Moriz, die älteste Kirche der Stadt. Schau dir die beiden Türme an! Fällt dir etwas auf? Der eine Turm wurde nie fertig gebaut. Im anderen gibt es oben eine Stube für einen Türmer, so wie bei mir. In dieser Kirche hat Martin Luther gepredigt, vor fast 500 Jahren. Der Schutzheilige der Kirche heißt Mauritius. Er ist auch der Schutzheilige der ganzen Stadt. Seinen Kopf findest du sogar im Coburger Wappen.",
-      "q": "Sind die beiden Kirchtürme gleich hoch?",
+      "q": "Wo hast du heute schon so eine Türmerstube gesehen?",
       "a": [
-       "Ja, genau gleich",
-       "Nein, einer ist höher",
-       "Es gibt nur einen Turm"
+       "Am Landestheater",
+       "Am Spitaltor",
+       "Am Rathaus"
       ],
-      "hint": "Ein Turm wurde nie fertig gebaut. Was heißt das für seine Höhe?",
+      "hint": "Hannes hat gesagt: so wie bei mir.",
       "badge": "Stadtwappen"
      },
      "en": {
       "text": "Here is St. Moriz, the oldest church in town. Look at its two towers! Do you notice something? One tower was never finished. The other one has a little room at the top for a watchman, just like mine. Martin Luther preached in this church, almost 500 years ago. The church's patron saint is called Maurice. He is the patron saint of the whole town too. You can even find his head on Coburg's coat of arms.",
-      "q": "Are the two church towers the same height?",
+      "q": "Where have you already seen a watchman's room like this today?",
       "a": [
-       "Yes, exactly the same",
-       "No, one is taller",
-       "There is only one tower"
+       "At the Landestheater",
+       "At the Spitaltor",
+       "At the town hall"
       ],
-      "hint": "One tower was never finished. What does that mean for its height?",
+      "hint": "Hannes said: just like mine.",
       "badge": "Town Coat of Arms"
+     },
+     "levels": {
+      "1": {
+       "ok": 1,
+       "pics": [
+        "1️⃣",
+        "2️⃣",
+        "3️⃣"
+       ],
+       "de": {
+        "q": "Wie viele Türme hat die Kirche vorne?",
+        "a": [
+         "Einen",
+         "Zwei",
+         "Drei"
+        ],
+        "hint": "Zeig mit dem Finger auf jeden Turm und zähl mit."
+       },
+       "en": {
+        "q": "How many towers does the church have at the front?",
+        "a": [
+         "One",
+         "Two",
+         "Three"
+        ],
+        "hint": "Point at each tower and count along."
+       }
+      },
+      "3": {
+       "ok": 2,
+       "de": {
+        "pro": "Der Chor, das ist der hintere Teil mit dem Altar, wurde um 1400 gebaut. Das große Kirchenschiff baute man ab 1520 neu. Die Haube auf dem fertigen Turm kam erst 1586 dazu.",
+        "q": "Martin Luther predigte hier 1530. Welcher Teil der Kirche war damals schon über 100 Jahre alt?",
+        "a": [
+         "Das große Kirchenschiff",
+         "Die Haube auf dem Turm",
+         "Der Chor mit dem Altar",
+         "Keiner, alles war neu"
+        ],
+        "hint": "Vergleiche jede der drei Jahreszahlen mit 1530."
+       },
+       "en": {
+        "pro": "The choir, that is the back part with the altar, was built around 1400. The big nave was rebuilt from 1520. The cap on the finished tower was only added in 1586.",
+        "q": "Martin Luther preached here in 1530. Which part of the church was already more than 100 years old then?",
+        "a": [
+         "The big nave",
+         "The cap on the tower",
+         "The choir with the altar",
+         "None, everything was new"
+        ],
+        "hint": "Compare each of the three years with 1530."
+       }
+      }
      }
     },
     {
      "lm": "Gymnasium Casimirianum",
      "icon": "📜",
-     "ok": 1,
+     "ok": 0,
      "de": {
       "text": "Gleich nebenan steht eine sehr alte Schule: das Casimirianum. Herzog Johann Casimir hat sie vor über 400 Jahren gegründet. Damals konnten nur wenige Kinder lange zur Schule gehen. Hier aber sollten auch kluge Kinder aus armen Familien lernen dürfen, und zwar kostenlos. Das war etwas ganz Besonderes. Schau dir das prächtige Eingangstor an. Und weißt du was? Die Schule gibt es heute noch. Dort lernen bis heute Kinder.",
-      "q": "Wer durfte hier kostenlos lernen?",
+      "q": "Warum konnten damals nur wenige Kinder lange zur Schule gehen?",
       "a": [
-       "Nur die Kinder des Herzogs",
-       "Kluge Kinder aus armen Familien",
-       "Nur Kinder, die schon lesen konnten"
+       "Die Schule kostete Geld",
+       "Es gab noch keine Bücher",
+       "Kinder durften nur im Winter lernen"
       ],
-      "hint": "Das Besondere an dieser Schule war, dass Geld keine Rolle spielen sollte.",
+      "hint": "Was war an dieser Schule für arme Familien so besonders?",
       "badge": "Schulrolle"
      },
      "en": {
       "text": "Right next door is a very old school: the Casimirianum. Duke Johann Casimir founded it more than 400 years ago. Back then only a few children could stay at school for long. But here, clever children from poor families were allowed to learn too, and for free. That was something very special. Take a look at the splendid entrance. And guess what? The school still exists. Children still learn there today.",
-      "q": "Who was allowed to learn here for free?",
+      "q": "Why could only a few children stay at school for long back then?",
       "a": [
-       "Only the duke's children",
-       "Clever children from poor families",
-       "Only children who could already read"
+       "School cost money",
+       "There were no books yet",
+       "Children were only allowed to learn in winter"
       ],
-      "hint": "What was special about this school was that money should not matter.",
+      "hint": "What was so special about this school for poor families?",
       "badge": "School Scroll"
+     },
+     "levels": {
+      "1": {
+       "ok": 2,
+       "pics": [
+        "⛪",
+        "🏰",
+        "🏫"
+       ],
+       "de": {
+        "q": "Was ist dieses alte Haus?",
+        "a": [
+         "Eine Kirche",
+         "Eine Burg",
+         "Eine Schule"
+        ],
+        "hint": "Hannes hat erzählt, wer hier bis heute jeden Tag hingeht."
+       },
+       "en": {
+        "q": "What is this old building?",
+        "a": [
+         "A church",
+         "A castle",
+         "A school"
+        ],
+        "hint": "Hannes told you who still goes here every day."
+       }
+      },
+      "3": {
+       "ok": 1,
+       "de": {
+        "pro": "Herzog Johann Casimir legte 1601 den Grundstein. Gebaut hat das Haus der Baumeister Peter Sengelaub. 1605 wurde die Schule eröffnet.",
+        "q": "Die Schule heißt bis heute Casimirianum. Nach wem ist sie benannt?",
+        "a": [
+         "Nach dem Baumeister",
+         "Nach dem Herzog, der sie gegründet hat",
+         "Nach der Kirche nebenan",
+         "Nach dem ersten Schüler"
+        ],
+        "hint": "Sprich den Namen langsam aus. Welchen Namen hörst du darin?"
+       },
+       "en": {
+        "pro": "Duke Johann Casimir laid the foundation stone in 1601. The building was designed by the master builder Peter Sengelaub. The school opened in 1605.",
+        "q": "The school is still called the Casimirianum. Who is it named after?",
+        "a": [
+         "The master builder",
+         "The duke who founded it",
+         "The church next door",
+         "The first pupil"
+        ],
+        "hint": "Say the name slowly. Which name can you hear in it?"
+       }
+      }
      }
     },
     {
@@ -225,33 +596,139 @@
       ],
       "hint": "Turn the map until you see the side facing Ketschengasse. Then count the round openings at the bottom.",
       "badge": "Gold Coin"
+     },
+     "levels": {
+      "1": {
+       "ok": 1,
+       "pics": [
+        "🍞",
+        "🪙",
+        "👞"
+       ],
+       "de": {
+        "q": "Was hat der Münzmeister gemacht?",
+        "a": [
+         "Brot",
+         "Geld",
+         "Schuhe"
+        ],
+        "hint": "Damit bezahlt man beim Bäcker."
+       },
+       "en": {
+        "q": "What did the mint master make?",
+        "a": [
+         "Bread",
+         "Money",
+         "Shoes"
+        ],
+        "hint": "You pay with it at the bakery."
+       }
+      },
+      "3": {
+       "ok": 2,
+       "de": {
+        "pro": "Das Haus wurde 1444 gebaut. Solche Bogengänge schützten die Leute vor Regen und Sonne.",
+        "q": "Zähl die Bögen. Wenn unter jedem Bogen drei Leute Schutz suchen, wie viele passen dann darunter?",
+        "a": [
+         "12",
+         "15",
+         "18",
+         "24"
+        ],
+        "hint": "Erst zählen, dann malnehmen."
+       },
+       "en": {
+        "pro": "The house was built in 1444. Arcades like these protected people from rain and sun.",
+        "q": "Count the arches. If three people shelter under each arch, how many fit underneath?",
+        "a": [
+         "12",
+         "15",
+         "18",
+         "24"
+        ],
+        "hint": "Count first, then multiply."
+       }
+      }
      }
     },
     {
      "lm": "Ketschentor",
      "icon": "🗝️",
-     "ok": 2,
+     "ok": 1,
      "de": {
       "text": "Das Ketschentor bewachte den Süden der Stadt. Durch dieses Tor fuhren früher die Pferdewagen hinaus nach Nürnberg. Der Turm ist ungefähr 700 Jahre alt. Seitdem wurde immer wieder an ihm gebaut. Zuerst bekam er seine steinerne Haube, später die Seitenflügel. Und der große runde Bogen, durch den heute die Autos fahren? Der ist der jüngste Teil. Er wurde erst vor etwa 70 Jahren gebaut.",
-      "q": "Welcher Teil des Ketschentors wurde zuletzt gebaut?",
+      "q": "Wohin fuhren die Pferdewagen durch dieses Tor?",
       "a": [
-       "Der Turm",
-       "Die steinerne Haube",
-       "Der große Bogen für die Autos"
+       "Nach Erfurt",
+       "Nach Nürnberg",
+       "Nach Berlin"
       ],
-      "hint": "Vor 700 Jahren gab es noch keine Autos.",
+      "hint": "Das Ketschentor bewachte den Süden der Stadt.",
       "badge": "Torschlüssel"
      },
      "en": {
       "text": "The Ketschentor guarded the south of the town. In the old days, horse carts drove out through this gate towards Nuremberg. The tower is about 700 years old. Since then people have kept building on it. First it got its stone cap, later the side wings. And the big round arch that cars drive through today? That is the youngest part. It was only built about 70 years ago.",
-      "q": "Which part of the Ketschentor was built last?",
+      "q": "Where did the horse carts go through this gate?",
       "a": [
-       "The tower",
-       "The stone cap",
-       "The big arch for the cars"
+       "To Erfurt",
+       "To Nuremberg",
+       "To Berlin"
       ],
-      "hint": "There were no cars 700 years ago.",
+      "hint": "The Ketschentor guarded the south of the town.",
       "badge": "Gate Key"
+     },
+     "levels": {
+      "1": {
+       "ok": 0,
+       "pics": [
+        "🚗",
+        "🚂",
+        "⛵"
+       ],
+       "de": {
+        "q": "Was fährt heute durch den großen Bogen im Tor?",
+        "a": [
+         "Autos",
+         "Züge",
+         "Schiffe"
+        ],
+        "hint": "Hör auf die Geräusche. Was brummt da?"
+       },
+       "en": {
+        "q": "What drives through the big arch in the gate today?",
+        "a": [
+         "Cars",
+         "Trains",
+         "Boats"
+        ],
+        "hint": "Listen to the sounds. What is humming past?"
+       }
+      },
+      "3": {
+       "ok": 1,
+       "de": {
+        "pro": "Die steinerne Haube bekam der Turm 1713. Der große Bogen für die Autos kam 1956 dazu.",
+        "q": "Wie viele Jahre liegen zwischen Haube und Bogen?",
+        "a": [
+         "143",
+         "243",
+         "343",
+         "43"
+        ],
+        "hint": "Rechne erst bis 1913, dann den Rest."
+       },
+       "en": {
+        "pro": "The tower got its stone cap in 1713. The big arch for the cars was added in 1956.",
+        "q": "How many years lie between the cap and the arch?",
+        "a": [
+         "143",
+         "243",
+         "343",
+         "43"
+        ],
+        "hint": "Count to 1913 first, then the rest."
+       }
+      }
      }
     },
     {
@@ -279,6 +756,59 @@
       ],
       "hint": "The curving paths only came later.",
       "badge": "Garden Leaf"
+     },
+     "levels": {
+      "1": {
+       "ok": 2,
+       "pics": [
+        "🌵",
+        "🌾",
+        "🌳"
+       ],
+       "de": {
+        "q": "Was wächst heute im Hofgarten?",
+        "a": [
+         "Kakteen",
+         "Ein Kornfeld",
+         "Große Bäume"
+        ],
+        "hint": "Schau dich um: Was ist hier höher als ein Haus?"
+       },
+       "en": {
+        "q": "What grows in the Hofgarten today?",
+        "a": [
+         "Cacti",
+         "A cornfield",
+         "Big trees"
+        ],
+        "hint": "Look around: what here is taller than a house?"
+       }
+      },
+      "3": {
+       "ok": 2,
+       "de": {
+        "pro": "Herzog Albrecht ließ den Garten ab 1680 anlegen.",
+        "q": "An einer früheren Station hat Hannes dir schon von Herzog Albrecht erzählt. Was hat er außer dem Garten nach Coburg gebracht?",
+        "a": [
+         "Die Schule am Kirchhof",
+         "Das Schloss Ehrenburg",
+         "Das erste Theater, im Zeughaus",
+         "Den Marktplatz"
+        ],
+        "hint": "Denk an Station 4 am Schlossplatz."
+       },
+       "en": {
+        "pro": "Duke Albrecht had the garden laid out from 1680.",
+        "q": "At an earlier stop Hannes already told you about Duke Albrecht. What else did he bring to Coburg besides the garden?",
+        "a": [
+         "The school by the churchyard",
+         "Ehrenburg Palace",
+         "The first theatre, in the Zeughaus",
+         "The Market Square"
+        ],
+        "hint": "Think back to stop 4 on Schlossplatz."
+       }
+      }
      }
     },
     {
@@ -306,9 +836,94 @@
       ],
       "hint": "It was no battle and no hiding place. It had to do with paper and ink.",
       "badge": "Lady or Lord of the Castle"
+     },
+     "levels": {
+      "1": {
+       "ok": 0,
+       "pics": [
+        "⛰️",
+        "🌊",
+        "🏘️"
+       ],
+       "de": {
+        "q": "Wo steht die Burg?",
+        "a": [
+         "Hoch oben auf einem Berg",
+         "Am Meer",
+         "Mitten in der Stadt"
+        ],
+        "hint": "Wir mussten eine halbe Stunde bergauf laufen."
+       },
+       "en": {
+        "q": "Where is the castle?",
+        "a": [
+         "High up on a hill",
+         "By the sea",
+         "In the middle of town"
+        ],
+        "hint": "We had to walk uphill for half an hour."
+       }
+      },
+      "3": {
+       "ok": 2,
+       "de": {
+        "pro": "Die Veste liegt rund 160 Meter über der Altstadt. Ihr Spitzname ist Fränkische Krone.",
+        "q": "Warum passt dieser Name?",
+        "a": [
+         "Sie gehörte einem König aus Franken",
+         "Ihre Türme sehen aus wie goldene Zacken",
+         "Sie thront hoch über dem Land wie eine Krone auf dem Kopf",
+         "Hier wurden Kronen für Könige gemacht"
+        ],
+        "hint": "Wo sitzt eine Krone, und wo sitzt die Veste?"
+       },
+       "en": {
+        "pro": "The Veste stands about 160 metres above the old town. Its nickname is the Franconian Crown.",
+        "q": "Why does this name fit?",
+        "a": [
+         "It belonged to a king from Franconia",
+         "Its towers look like golden spikes",
+         "It sits high above the land like a crown on a head",
+         "Crowns for kings were made here"
+        ],
+        "hint": "Where does a crown sit, and where does the Veste sit?"
+       }
+      }
      }
     }
-   ]
+   ],
+   "finale": {
+    "level": 3,
+    "icon": "⏳",
+    "years": [
+     1530,
+     1543,
+     1605,
+     1837
+    ],
+    "de": {
+     "say": "Zum Schluss ein Rätsel für echte Türmer-Profis. Bring diese vier Ereignisse in die richtige Reihenfolge, vom ältesten zum jüngsten.",
+     "items": [
+      "Martin Luther predigt in St. Moriz",
+      "Der Herzog zieht von der Burg in die Ehrenburg",
+      "Das Casimirianum wird eröffnet",
+      "Das Landestheater wird gebaut"
+     ],
+     "hint": "Vergleiche zuerst die ersten zwei Ziffern der Jahreszahlen.",
+     "badge": "Zeitleisten-Meister"
+    },
+    "en": {
+     "say": "Finally, a riddle for true watchman pros. Put these four events in the right order, from the oldest to the newest.",
+     "items": [
+      "Martin Luther preaches in St. Moriz",
+      "The duke moves from the castle into the Ehrenburg",
+      "The Casimirianum opens",
+      "The Landestheater is built"
+     ],
+     "hint": "First compare the first two digits of the years.",
+     "badge": "Timeline Master"
+    }
+   }
   },
   "luther": {
    "de": {

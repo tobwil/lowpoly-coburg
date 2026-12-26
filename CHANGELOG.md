@@ -4,6 +4,10 @@ Was in [MiniCoburg](https://minicoburg.de) dazugekommen ist, das Neueste zuerst.
 
 <!-- Diese Datei wird aus web/src/changelog.json erzeugt (npm run changelog im Ordner web). Bitte dort ändern. -->
 
+### 26. Dezember 2026
+
+- Die Kinder-Altstadttour gibt es jetzt in drei Rätsel-Stufen: Knappe für Kindergarten bis Klasse 2 mit Bildantworten, die Hannes alle vorliest, Wächter für Klasse 3 und 4, und Türmer-Profi ab Klasse 4 mit Profi-Wissen, vier Antworten und einem Abschlussrätsel zur Zeitleiste. Die Stufe wählst du in der Tourenliste, Schulklassen können sie per Link festlegen.
+
 ### 22. Dezember 2026
 
 - Die HUK-Zentrale auf der Bertelsdorfer Höhe ist jetzt hellgrau mit durchgehenden Fensterbändern wie in echt, und ihre gläserne Brücke im vierten Stock reicht von Flügel zu Flügel, statt auf Stelzen in der Luft zu enden.
@@ -67,6 +71,10 @@ Was in [MiniCoburg](https://minicoburg.de) dazugekommen ist, das Neueste zuerst.
 ## In English
 
 What has been added to MiniCoburg, newest first. Also in the app under **About MiniCoburg → What’s new** and at [minicoburg.de/en/whats-new/](https://minicoburg.de/en/whats-new/).
+
+### 26 December 2026
+
+- The kids’ Old Town tour now comes in three riddle levels: Squire for ages 4 to 8 with picture answers that Hannes reads aloud, Guard for ages 8 to 10, and Watchman Pro for ages 9 and up with expert knowledge, four answers and a final timeline riddle. Pick the level in the tour list; school classes can set it with a link.
 
 ### 22 December 2026
 

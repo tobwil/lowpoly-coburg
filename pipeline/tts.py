@@ -5,6 +5,10 @@ Run by hand when tour texts change (not part of the daily build):
   python tts.py --lang de --tour luther       # a subset
 Only stops whose text changed are recorded again (hash of voice + language + text).
 The kids version (tours_kids.json, keys like altstadt-k00-de) is recorded too: story, then the riddle.
+Stops with riddle levels ("levels" in tours_kids.json) get more pieces that the app plays after the story:
+the story alone (altstadt-k00-s-de, cut from the recording above without HeyGen, see cut_story), the level 1
+question with its answers (-l1-), its hint (-l1h-), the level 3 question with the expert fact (-l3-), and the
+closing riddle of a tour (altstadt-fin-de).
 Every landmark card is recorded as well (landmark_texts.json: name, description, history; keys like lm-hahntor-de),
 so the "Read aloud" button works outside the tours too:  python tts.py --tour landmarks
 Kids-only tours (tours_kids.json, "only": "kids") are recorded like the kids versions; Hannes' congratulations on
@@ -135,6 +139,24 @@ def landmark_text(name, t, lang):
 
 
 RIDDLE = {"de": "Und jetzt dein Rätsel:", "en": "And now your riddle:"}
+PRO = {"de": ("Profi-Wissen:", "Und jetzt dein Profi-Rätsel:"), "en": ("Expert knowledge:", "And now your expert riddle:")}
+OR = {"de": "Oder", "en": "Or"}
+
+
+def level_texts(ks, lang):
+    """(suffix, text) of the extra recordings for the riddle levels of a stop: the level 1 question with its
+    answers read out (children who cannot read yet) and its hint, the level 3 question after the expert fact"""
+    lv = ks.get("levels", {})
+    if "1" in lv:
+        k = lv["1"][lang]
+        a = [x + "?" for x in k["a"]]
+        # "Or in a boat?"; German keeps the capital (nouns), the voice reads it the same
+        a[-1] = f"{OR[lang]} {a[-1][0].lower() + a[-1][1:] if lang == 'en' else a[-1]}"
+        yield "l1", f"{RIDDLE[lang]} {k['q']} {' '.join(a)}"
+        yield "l1h", k["hint"]
+    if "3" in lv:
+        k = lv["3"][lang]
+        yield "l3", f"{PRO[lang][0]} {k['pro']} {PRO[lang][1]} {k['q']}"
 
 
 def kids_text(ks, lang):
@@ -156,7 +178,16 @@ def items(tours, kids, landmarks, certs=None):
         if k:
             for i, ks in enumerate(k["stops"]):
                 for lang in ["de", "en"]:
-                    yield tour["id"], f"{tour['id']}-k{i:02d}-{lang}", lang, kids_text(ks, lang), "kids", "tours"
+                    key = f"{tour['id']}-k{i:02d}-{lang}"
+                    yield tour["id"], key, lang, kids_text(ks, lang), "kids", "tours"
+                    if ks.get("levels"):
+                        # the story alone, cut from the recording just above (no HeyGen)
+                        yield tour["id"], f"{tour['id']}-k{i:02d}-s-{lang}", lang, key, "cut", "tours"
+                        for suffix, text in level_texts(ks, lang):
+                            yield tour["id"], f"{tour['id']}-k{i:02d}-{suffix}-{lang}", lang, text, "kids", "tours"
+            if k.get("finale"):
+                for lang in ["de", "en"]:
+                    yield tour["id"], f"{tour['id']}-fin-{lang}", lang, k["finale"][lang]["say"], "kids", "tours"
     for key, c in (certs or {}).items():
         if not key.startswith("_"):
             for lang in ["de", "en"]:
@@ -166,6 +197,42 @@ def items(tours, kids, landmarks, certs=None):
             continue
         for lang in ["de", "en"]:
             yield "landmarks", f"lm-{slugify(name)}-{lang}", lang, landmark_text(name, t, lang), "adult", "landmarks"
+
+
+def cut_story(src, dst, lang):
+    """Write the story part of a kids recording (story, then "And now your riddle: ...") to dst. Whisper finds
+    where "Und jetzt" / "And now" begins (faster-whisper, only needed here), the cut goes into the pause just
+    before it. Returns the new duration in seconds."""
+    import subprocess
+    import numpy as np
+    from faster_whisper import WhisperModel
+    global _whisper
+    if "_whisper" not in globals():
+        _whisper = WhisperModel("small", device="cpu", compute_type="int8")
+    probe = subprocess.run(["ffmpeg", "-hide_banner", "-i", src, "-af", "silencedetect=noise=-35dB:d=0.15", "-f", "null", "-"],
+                           capture_output=True, text=True).stderr
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", probe)
+    dur = int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3])
+    gaps = list(zip([float(x) for x in re.findall(r"silence_start: ([\d.]+)", probe)],
+                    [float(x) for x in re.findall(r"silence_end: ([\d.]+)", probe)]))
+    # the riddle is at the end: listen to the last 20 seconds (av.open in faster-whisper is broken, so PCM)
+    off = max(0.0, dur - 20)
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{off:.2f}", "-i", src, "-f", "s16le", "-ac", "1", "-ar", "16000", "-"],
+                         capture_output=True, check=True).stdout
+    segs, _ = _whisper.transcribe(np.frombuffer(raw, np.int16).astype(np.float32) / 32768, language=lang, word_timestamps=True)
+    words = [(w.word.strip(" .,:!?").lower(), off + w.start) for sg in segs for w in sg.words]
+    first, second = ("und", "jetzt") if lang == "de" else ("and", "now")
+    at = [t for (w, t), (w2, _) in zip(words, words[1:]) if w == first and w2 == second]
+    if not at:
+        raise SystemExit(f"cut_story {src}: no '{first} {second}' heard: {' '.join(w for w, _ in words)}")
+    start = at[-1]
+    # the pause that ends right where the riddle begins (whisper's word start can be a little early or late)
+    before = [g for g in gaps if g[0] < start + 0.3 and g[1] > start - 0.6]
+    end = min(before[-1][0] + 0.3, before[-1][1]) if before else start - 0.05
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", src, "-t", f"{end:.3f}",
+                    "-af", f"afade=t=out:st={end - 0.08:.3f}:d=0.08", "-ac", "1", "-ar", str(FORMAT["sample_rate_hertz"]),
+                    "-b:a", f"{FORMAT['bitrate_bps'] // 1000}k", dst], check=True)
+    return round(end, 1)
 
 
 def main():
@@ -184,6 +251,21 @@ def main():
     wanted = set()
     for tour_id, key, lang, text, kind, folder in items(tours, kids, landmarks, certs):
         AUDIO = os.path.join(AUDIO_ROOT, folder)
+        if kind == "cut":
+            # text is the key of the full recording; the cut is redone whenever that recording changes
+            src = manifest.get(text)
+            if not src or not os.path.exists(os.path.join(AUDIO, src["file"])):
+                continue
+            h = hashlib.sha1(json.dumps(["story", src["hash"]]).encode()).hexdigest()[:10]
+            fname = f"{key}-{h}.mp3"
+            wanted.add(fname)
+            have = manifest.get(key)
+            if have and have["hash"] == h and os.path.exists(os.path.join(AUDIO, have["file"])):
+                continue
+            d = cut_story(os.path.join(AUDIO, src["file"]), os.path.join(AUDIO, fname), lang)
+            manifest[key] = {"hash": h, "file": fname, "duration": d, "voice": src["voice"], "cut": src["file"]}
+            print(f"{key}: {d:.0f} s (cut from {src['file']})", flush=True)
+            continue
         text = spoken(text, lang)
         speed = SPEED.get((kind, lang), 1.0)
         # the speed only enters the hash when it is set, so older recordings keep their names

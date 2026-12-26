@@ -3,7 +3,7 @@ import { t, pick, lang } from './i18n.js';
 import { h, ico } from './sheet.js';
 import { lmName } from './places.js';
 import { track } from './analytics.js';
-import { kidsOn, setKidsOn, kidsActive, kidsSpeech, riddleCard, badgeBookView, badgeCount, badgeTotal, passView, passBadges, passTotal, allBadges, smartTour } from './kids.js';
+import { kidsOn, setKidsOn, kidsActive, kidsSpeech, kidsRecording, kidsLevel, setKidsLevel, hasLevels, LEVELS, levelName, riddleCard, badgeBookView, badgeCount, badgeTotal, passView, passBadges, passTotal, allBadges, smartTour } from './kids.js';
 import { paperView, PAPER_URL } from './paper.js';
 
 const AUDIO_BASE = import.meta.env.BASE_URL;
@@ -62,6 +62,28 @@ function walkKm(tour) {
   return (Math.round(m / 100) / 10).toLocaleString(lang === 'en' ? 'en-GB' : 'de-DE');
 }
 
+/** the riddle level (kids.js): three buttons as a radio group, and which tours have the other levels yet */
+function levelPicker(app) {
+  const cur = kidsLevel();
+  const with3 = app.tours.filter((x) => x.kids && hasLevels(x));
+  const pickL = (n) => { setKidsLevel(n); track('Rätselstufe', { stufe: String(n) }); app.sheet.render(); };
+  const btns = LEVELS.map((L) => h('button', { class: 'lvbtn' + (L.n === cur ? ' on' : ''), role: 'radio', 'aria-checked': String(L.n === cur), tabindex: L.n === cur ? '0' : '-1',
+    on: { click: () => pickL(L.n), keydown: (e) => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const n = ((L.n - 1 + d + 3) % 3) + 1;
+      pickL(n);
+      const el = document.querySelector(`.levels [data-n="${n}"]`);
+      if (el) el.focus();
+    } }, 'data-n': String(L.n) },
+  h('span', { class: 'ic', 'aria-hidden': 'true', text: L.icon }), h('b', { text: levelName(L.n) }), h('span', { class: 'for', text: t('lvFor_' + L.key) })));
+  return h('div', { class: 'levelbox', style: 'margin-top:8px' },
+    h('div', { id: 'lvTitle', class: 'small', style: 'font-weight:bold;margin-bottom:4px', text: t('levelTitle') }),
+    h('div', { class: 'levels', role: 'radiogroup', 'aria-labelledby': 'lvTitle' }, ...btns),
+    cur !== 2 && with3.length ? h('div', { class: 'muted small', style: 'margin-top:4px', text: t('levelSome', { lv: levelName(cur), tours: with3.map((x) => pick(x.kids).title).join(', ') }) }) : null);
+}
+
 export function toursListView(app) {
   return {
     key: 'tours',
@@ -74,6 +96,7 @@ export function toursListView(app) {
             h('input', { type: 'checkbox', checked: kidsOn(), on: { change: (e) => { setKidsOn(e.target.checked); track('Kindermodus', { an: e.target.checked ? 'ja' : 'nein' }); app.sheet.render(); } } }),
             ico('🧒'), ' ' + t('kidsMode')),
           h('div', { class: 'muted small', style: 'margin-top:2px', text: t('kidsModeHint') }),
+          kidsOn() ? levelPicker(app) : null,
           kidsOn() ? h('button', { class: 'btn', style: 'margin-top:8px', on: { click: () => app.sheet.show(passView(app)) } }, ico('🎒'), ' ' + t('passBtn', { n: passBadges(app), m: passTotal(app) })) : null,
           // the printable riddle map and its solution word (paper.js)
           h('div', { class: 'actions', style: 'margin-top:8px' },
@@ -97,6 +120,7 @@ export function toursListView(app) {
         }));
         body.append(h('div', { class: 'sec' },
           tour.only === 'kids' ? h('div', { class: 'tag', text: '🧒 ' + t('kidsOnlyTag') }) : null,
+          kids && hasLevels(tour) ? h('div', { class: 'tag', text: LEVELS.map((L) => L.icon).join('') + ' ' + t('levelsTag') }) : null,
           h('h3', { style: 'font-size:14px', text: tx.title }),
           h('p', { style: 'margin:0 0 8px', text: tx.intro }),
           stops,
@@ -300,7 +324,7 @@ export class TourPlayer {
         h('input', { type: 'checkbox', checked: this.auto, on: { change: (e) => { this.auto = e.target.checked; if (this.auto && !this.speaking) this.speakOrWait(); if (!this.auto) clearTimeout(this.timer); } } }),
         t(kids ? 'autoRead' : 'autoplay')) : null,
       lm ? h('button', { class: 'btn', style: 'margin-left:auto', on: { click: () => this.app.showLandmark(lm, { push: true, keepCamera: true }) }, text: t('moreAbout') }) : null);
-    if (kids) body.append(riddleCard(this.app, tour, this.i, () => this.app.sheet.render()));
+    if (kids) body.append(...riddleCard(this.app, tour, this.i, () => this.app.sheet.render()));
     body.append(h('div', { class: 'sec' }, opts));
     if (this.recording(stop)) body.append(h('div', { class: 'sec small muted', text: t('voiceCredit') }));
   }
@@ -377,10 +401,11 @@ export class TourPlayer {
 
   /** the story for a stop: the kids version when the kids mode is on */
   text(stop) { return kidsActive(this.tour) && stop.kids ? pick(stop.kids).text : pick(stop); }
-  // kids mode plays Hannes' recording (story + riddle), otherwise the grown-up one; null → device voice
+  // kids mode plays Hannes' recording (story + riddle of the level, see kidsRecording), otherwise the grown-up one;
+  // null → device voice
   recording(stop) {
-    const src = kidsActive(this.tour) && stop.kids ? stop.kids : stop;
-    return (src.audio && src.audio[lang]) || null;
+    if (kidsActive(this.tour) && stop.kids) return kidsRecording(this.tour, stop);
+    return (stop.audio && stop.audio[lang]) || null;
   }
   canSpeak(stop) { return !!(this.recording(stop) || speech); }
   durLabel(stop) {
@@ -408,15 +433,24 @@ export class TourPlayer {
     const stop = this.tour.stops[this.i];
     const rec = this.recording(stop);
     if (rec) {
-      // recorded narration (HeyGen); resume where it was paused
-      const id = rec.f;
+      // recorded narration (HeyGen); resume where it was paused. A kids stop at riddle level 1 or 3 is two
+      // files: the story, then the question of the level (rec.next)
+      const parts = rec.next ? [rec, rec.next] : [rec];
+      const ids = parts.map((p) => p.f);
       const idx = this.i;
-      if (this.audioFor !== id) {
+      if (!ids.includes(this.audioFor)) {
         this.audio.src = AUDIO_BASE + rec.f;
-        this.audioFor = id;
+        this.audioFor = rec.f;
       }
       this.audio.onended = () => {
         if (this.i !== idx) return;
+        const k = ids.indexOf(this.audioFor);
+        if (k >= 0 && k < parts.length - 1) {
+          this.audioFor = parts[k + 1].f;
+          this.audio.src = AUDIO_BASE + parts[k + 1].f;
+          this.audio.play().catch(() => { this.speaking = false; this.audioFor = null; this.focusOn(false); this.app.sheet.render(); });
+          return;
+        }
         this.speaking = false;
         this.audioFor = null;
         this.app.sheet.render();
@@ -425,7 +459,7 @@ export class TourPlayer {
       };
       this.speaking = true;
       this.audio.play().then(() => { this.unlocked = true; if (started) started(true); }).catch((e) => {
-        if (this.audioFor === id && e && e.name === 'NotAllowedError') this.audioFor = null;
+        if (ids.includes(this.audioFor) && e && e.name === 'NotAllowedError') this.audioFor = null;
         if (this.i !== idx) return;
         this.speaking = false; this.focusOn(false); this.app.sheet.render();
         if (started) started(false);
@@ -437,7 +471,7 @@ export class TourPlayer {
     if (!speech) return;
     speech.cancel();
     const lm = this.app.lmByName.get(stop.lm);
-    const u = new SpeechSynthesisUtterance(spoken(`${lm ? lmName(lm).replace(/[()]/g, ',') : stop.lm}. ${kidsActive(this.tour) && stop.kids ? kidsSpeech(stop) : pick(stop)}`, lang));
+    const u = new SpeechSynthesisUtterance(spoken(`${lm ? lmName(lm).replace(/[()]/g, ',') : stop.lm}. ${kidsActive(this.tour) && stop.kids ? kidsSpeech(this.tour, stop) : pick(stop)}`, lang));
     u.lang = lang === 'en' ? 'en-GB' : 'de-DE';
     const v = voiceFor(lang);
     if (v) u.voice = v;
