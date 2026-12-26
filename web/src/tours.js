@@ -62,10 +62,10 @@ function walkKm(tour) {
   return (Math.round(m / 100) / 10).toLocaleString(lang === 'en' ? 'en-GB' : 'de-DE');
 }
 
-/** the riddle level (kids.js): three buttons as a radio group, and which tours have the other levels yet */
+/** the riddle level (kids.js): three buttons as a radio group, and which tours have the other levels yet (while not all do) */
 function levelPicker(app) {
   const cur = kidsLevel();
-  const with3 = app.tours.filter((x) => x.kids && hasLevels(x));
+  const kidsTours = app.tours.filter((x) => x.kids), with3 = kidsTours.filter(hasLevels);
   const pickL = (n) => { setKidsLevel(n); track('Rätselstufe', { stufe: String(n) }); app.sheet.render(); };
   const btns = LEVELS.map((L) => h('button', { class: 'lvbtn' + (L.n === cur ? ' on' : ''), role: 'radio', 'aria-checked': String(L.n === cur), tabindex: L.n === cur ? '0' : '-1',
     on: { click: () => pickL(L.n), keydown: (e) => {
@@ -81,7 +81,7 @@ function levelPicker(app) {
   return h('div', { class: 'levelbox', style: 'margin-top:8px' },
     h('div', { id: 'lvTitle', class: 'small', style: 'font-weight:bold;margin-bottom:4px', text: t('levelTitle') }),
     h('div', { class: 'levels', role: 'radiogroup', 'aria-labelledby': 'lvTitle' }, ...btns),
-    cur !== 2 && with3.length ? h('div', { class: 'muted small', style: 'margin-top:4px', text: t('levelSome', { lv: levelName(cur), tours: with3.map((x) => pick(x.kids).title).join(', ') }) }) : null);
+    cur !== 2 && with3.length && with3.length < kidsTours.length ? h('div', { class: 'muted small', style: 'margin-top:4px', text: t('levelSome', { lv: levelName(cur), tours: with3.map((x) => pick(x.kids).title).join(', ') }) }) : null);
 }
 
 export function toursListView(app) {
