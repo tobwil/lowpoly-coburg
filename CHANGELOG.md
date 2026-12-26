@@ -6,6 +6,7 @@ Was in [MiniCoburg](https://minicoburg.de) dazugekommen ist, das Neueste zuerst.
 
 ### 26. Dezember 2026
 
+- Alle acht Kindertouren haben jetzt die drei Rätsel-Stufen Knappe, Wächter und Türmer-Profi. Jede Tour endet in der Profi-Stufe mit einem eigenen Abschlussrätsel und einem neuen Abzeichen, vom Luther-Chronisten bis zum Meisterdetektiv. Viele Tipps verraten die Lösung nicht mehr so schnell.
 - Die Kinder-Altstadttour gibt es jetzt in drei Rätsel-Stufen: Knappe für Kindergarten bis Klasse 2 mit Bildantworten, die Hannes alle vorliest, Wächter für Klasse 3 und 4, und Türmer-Profi ab Klasse 4 mit Profi-Wissen, vier Antworten und einem Abschlussrätsel zur Zeitleiste. Die Stufe wählst du in der Tourenliste, Schulklassen können sie per Link festlegen.
 
 ### 22. Dezember 2026
@@ -74,6 +75,7 @@ What has been added to MiniCoburg, newest first. Also in the app under **About M
 
 ### 26 December 2026
 
+- All eight kids’ tours now have the three riddle levels Squire, Guard and Watchman Pro. At the Pro level every tour ends with its own final riddle and a new badge, from Luther Chronicler to Master Detective. Many hints no longer give the answer away so quickly.
 - The kids’ Old Town tour now comes in three riddle levels: Squire for ages 4 to 8 with picture answers that Hannes reads aloud, Guard for ages 8 to 10, and Watchman Pro for ages 9 and up with expert knowledge, four answers and a final timeline riddle. Pick the level in the tour list; school classes can set it with a link.
 
 ### 22 December 2026
