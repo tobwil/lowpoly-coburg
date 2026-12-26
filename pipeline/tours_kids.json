@@ -656,7 +656,7 @@
      "icon": "🗝️",
      "ok": 1,
      "de": {
-      "text": "Das Ketschentor bewachte den Süden der Stadt. Durch dieses Tor fuhren früher die Pferdewagen hinaus nach Nürnberg. Der Turm ist ungefähr 700 Jahre alt. Seitdem wurde immer wieder an ihm gebaut. Zuerst bekam er seine steinerne Haube, später die Seitenflügel. Und der große runde Bogen, durch den heute die Autos fahren? Der ist der jüngste Teil. Er wurde erst vor etwa 70 Jahren gebaut.",
+      "text": "Das Ketschentor bewachte den Süden der Stadt. Durch dieses Tor fuhren früher die Pferdewagen hinaus nach Nürnberg. Der Turm ist ungefähr 700 Jahre alt. Seitdem wurde immer wieder an ihm gebaut. Zuerst bekam er oben einen Aufsatz aus Stein mit einer Haube, später die Seitenflügel. Und der große runde Bogen, durch den heute die Autos fahren? Der ist der jüngste Teil. Er wurde erst vor etwa 70 Jahren gebaut.",
       "q": "Wohin fuhren die Pferdewagen durch dieses Tor?",
       "a": [
        "Nach Erfurt",
@@ -667,7 +667,7 @@
       "badge": "Torschlüssel"
      },
      "en": {
-      "text": "The Ketschentor guarded the south of the town. In the old days, horse carts drove out through this gate towards Nuremberg. The tower is about 700 years old. Since then people have kept building on it. First it got its stone cap, later the side wings. And the big round arch that cars drive through today? That is the youngest part. It was only built about 70 years ago.",
+      "text": "The Ketschentor guarded the south of the town. In the old days, horse carts drove out through this gate towards Nuremberg. The tower is about 700 years old. Since then people have kept building on it. First it got a stone top with a cap, later the side wings. And the big round arch that cars drive through today? That is the youngest part. It was only built about 70 years ago.",
       "q": "Where did the horse carts go through this gate?",
       "a": [
        "To Erfurt",
@@ -707,7 +707,7 @@
       "3": {
        "ok": 1,
        "de": {
-        "pro": "Die steinerne Haube bekam der Turm 1713. Der große Bogen für die Autos kam 1956 dazu.",
+        "pro": "Den Aufsatz aus Stein mit der Haube bekam der Turm 1713. Der große Bogen für die Autos kam 1956 dazu.",
         "q": "Wie viele Jahre liegen zwischen Haube und Bogen?",
         "a": [
          "143",
@@ -718,7 +718,7 @@
         "hint": "Rechne erst bis 1913, dann den Rest."
        },
        "en": {
-        "pro": "The tower got its stone cap in 1713. The big arch for the cars was added in 1956.",
+        "pro": "The tower got its stone top with the cap in 1713. The big arch for the cars was added in 1956.",
         "q": "How many years lie between the cap and the arch?",
         "a": [
          "143",
@@ -2886,7 +2886,7 @@
      "icon": "⛪",
      "ok": 0,
      "de": {
-      "text": "Erinnerst du dich an Zar Ferdinand von Bulgarien? Seine Familie gehörte zu einem besonderen Zweig der Coburger: Sie waren katholisch. Nach Luthers Zeit gab es in Coburg lange gar keine katholische Kirche. Ferdinands Vater half dann, diese Kirche zu bauen. Darum ist sie einem Heiligen geweiht, der fast so heißt wie er: dem heiligen Augustinus. Unten in der Gruft liegt die katholische Familie begraben. Auch Zar Ferdinand lag hier, bis er vor zwei Jahren nach Bulgarien gebracht wurde.",
+      "text": "Erinnerst du dich an Zar Ferdinand von Bulgarien? Seine Familie gehörte zu einem besonderen Zweig der Coburger: Sie waren katholisch. Nach Luthers Zeit gab es in Coburg lange gar keine katholische Kirche. Ferdinands Vater half dann, diese Kirche zu bauen. Darum ist sie einem Heiligen geweiht, der fast so heißt wie er: dem heiligen Augustinus. Unten in der Gruft liegt die katholische Familie begraben. Auch Zar Ferdinand lag hier, bis er 2024 nach Bulgarien gebracht wurde.",
       "q": "Wie hieß Ferdinands Vater, der beim Bau der Kirche half?",
       "a": [
        "Prinz August",
@@ -2897,7 +2897,7 @@
       "badge": "Kirchenportal"
      },
      "en": {
-      "text": "Do you remember Tsar Ferdinand of Bulgaria? His family belonged to a special branch of the Coburgs: they were Catholic. After Luther's time there was no Catholic church at all in Coburg for a long time. Then Ferdinand's father helped to build this church. That is why it is named after a saint whose name sounds almost like his: Saint Augustine. Down in the crypt the Catholic family lies buried. Tsar Ferdinand lay here too, until he was taken to Bulgaria two years ago.",
+      "text": "Do you remember Tsar Ferdinand of Bulgaria? His family belonged to a special branch of the Coburgs: they were Catholic. After Luther's time there was no Catholic church at all in Coburg for a long time. Then Ferdinand's father helped to build this church. That is why it is named after a saint whose name sounds almost like his: Saint Augustine. Down in the crypt the Catholic family lies buried. Tsar Ferdinand lay here too, until he was taken to Bulgaria in 2024.",
       "q": "What was the name of Ferdinand's father, who helped to build the church?",
       "a": [
        "Prince August",
@@ -4207,7 +4207,7 @@
      "icon": "🔍",
      "ok": 0,
      "de": {
-      "text": "Hallo, ich bin Hannes, der Türmer vom Spitaltor! Heute bist du Detektiv. Am Schlossplatz verstecken sich viele Spuren aus der Zeit der Herzöge. Wir fangen am Landestheater an. Drinnen gibt es Platz für 480 Leute. Aber gerade wird hier nicht gespielt! Das Haus ist fast 200 Jahre alt und wird seit 2023 erneuert. So lange sind die Schauspieler, Sänger und Tänzer umgezogen, in ein rundes Theater aus Holz: das Globe. Detektive, aufgepasst!",
+      "text": "Hallo, ich bin Hannes, der Türmer vom Spitaltor! Heute bist du Detektiv. Am Schlossplatz verstecken sich viele Spuren aus der Zeit der Herzöge. Wir fangen am Landestheater an. Drinnen gibt es Platz für 480 Leute. Aber gerade wird hier nicht gespielt! Das Haus ist fast 200 Jahre alt und seit 2023 geschlossen, weil es erneuert wird. So lange sind die Schauspieler, Sänger und Tänzer umgezogen, in ein rundes Theater aus Holz: das Globe. Detektive, aufgepasst!",
       "q": "Wo wird gespielt, solange das Landestheater erneuert wird?",
       "a": [
        "Im Globe, einem runden Holztheater",
@@ -4218,7 +4218,7 @@
       "badge": "Detektiv-Lupe"
      },
      "en": {
-      "text": "Hello, I'm Hannes, the watchman of the Spitaltor! Today you are a detective. Around Schlossplatz there are lots of clues from the time of the dukes. We'll start at the Landestheater, the town's theatre. Inside there is room for 480 people. But right now there are no shows here! The building is almost 200 years old and has been renewed since 2023. Meanwhile the actors, singers and dancers have moved into a round theatre made of wood: the Globe. Detectives, pay attention!",
+      "text": "Hello, I'm Hannes, the watchman of the Spitaltor! Today you are a detective. Around Schlossplatz there are lots of clues from the time of the dukes. We'll start at the Landestheater, the town's theatre. Inside there is room for 480 people. But right now there are no shows here! The building is almost 200 years old and has been closed since 2023 because it is going to be renewed. Meanwhile the actors, singers and dancers have moved into a round theatre made of wood: the Globe. Detectives, pay attention!",
       "q": "Where are the shows while the Landestheater is being renewed?",
       "a": [
        "In the Globe, a round wooden theatre",
@@ -5514,7 +5514,7 @@
      "ok": 0,
      "d": 260,
      "de": {
-      "text": "Jetzt sind wir auf dem Himmelsacker im Westen der Stadt. Was für ein schöner Name! Hier steht der Bismarckturm. Er wurde vor 125 Jahren gebaut, zur Erinnerung an Otto von Bismarck. Der war ein berühmter Politiker und der erste Kanzler des Deutschen Reichs. Der Turm hat dicke runde Säulen an den Ecken. Oben stand früher eine Feuerschale. Wenn darin ein Feuer brannte, schlugen die Flammen vier bis fünf Meter hoch. Das konnte man von weit her sehen!",
+      "text": "Jetzt sind wir auf dem Himmelsacker im Westen der Stadt. Was für ein schöner Name! Hier steht der Bismarckturm. Er wurde vor über 120 Jahren gebaut, zur Erinnerung an Otto von Bismarck. Der war ein berühmter Politiker und der erste Kanzler des Deutschen Reichs. Der Turm hat dicke runde Säulen an den Ecken. Oben stand früher eine Feuerschale. Wenn darin ein Feuer brannte, schlugen die Flammen vier bis fünf Meter hoch. Das konnte man von weit her sehen!",
       "q": "Was stand früher oben auf dem Bismarckturm?",
       "a": [
        "Eine Feuerschale",
@@ -5525,7 +5525,7 @@
       "badge": "Feuerschale"
      },
      "en": {
-      "text": "Now we are on the Himmelsacker, the sky field, in the west of the town. What a lovely name! Here stands the Bismarck Tower. It was built 125 years ago in memory of Otto von Bismarck. He was a famous politician and the first chancellor of the German Empire. The tower has thick round columns at its corners. On top there used to be a fire bowl. When a fire burned in it, the flames shot four to five metres high. You could see that from far away!",
+      "text": "Now we are on the Himmelsacker, the sky field, in the west of the town. What a lovely name! Here stands the Bismarck Tower. It was built more than 120 years ago in memory of Otto von Bismarck. He was a famous politician and the first chancellor of the German Empire. The tower has thick round columns at its corners. On top there used to be a fire bowl. When a fire burned in it, the flames shot four to five metres high. You could see that from far away!",
       "q": "What used to stand on top of the Bismarck Tower?",
       "a": [
        "A fire bowl",
@@ -6160,7 +6160,7 @@
      "ok": 0,
      "d": 200,
      "de": {
-      "text": "Jetzt sind wir am Kreuztor. Das war ein kleines Tor mit einem Turm, und es stand an der Heilig-Kreuz-Kirche. Hier ging es aus der Vorstadt hinaus nach Norden. Woher wir wissen, wie es aussah? Ein Künstler namens Peter Isselburg hat vor genau 400 Jahren ein großes Bild von Coburg gemacht. Darauf ist das Kreuztor zu sehen. Den Turm hat man vor gut 200 Jahren abgerissen. Wo das Tor genau stand, weiß heute niemand ganz sicher. Darum steht es in der Karte nur ungefähr.",
+      "text": "Jetzt sind wir am Kreuztor. Das war ein kleines Tor mit einem Turm, und es stand an der Heilig-Kreuz-Kirche. Hier ging es aus der Vorstadt hinaus nach Norden. Woher wir wissen, wie es aussah? Ein Künstler namens Peter Isselburg hat vor 400 Jahren ein großes Bild von Coburg gemacht. Darauf ist das Kreuztor zu sehen. Den Turm hat man vor gut 200 Jahren abgerissen. Wo das Tor genau stand, weiß heute niemand ganz sicher. Darum steht es in der Karte nur ungefähr.",
       "q": "Woher wissen wir, wie das Kreuztor aussah?",
       "a": [
        "Von einem alten Bild der Stadt",
@@ -6171,7 +6171,7 @@
       "badge": "Bilderrahmen"
      },
      "en": {
-      "text": "Now we are at the Kreuztor, the Cross Gate. It was a small gate with a tower, and it stood by the Church of the Holy Cross. Here the road left the suburb and went north. How do we know what it looked like? An artist called Peter Isselburg made a big picture of Coburg exactly 400 years ago. The Kreuztor is in it. The tower was pulled down a little over 200 years ago. Today nobody knows for sure exactly where the gate stood. That is why it is only roughly in the right place on the map.",
+      "text": "Now we are at the Kreuztor, the Cross Gate. It was a small gate with a tower, and it stood by the Church of the Holy Cross. Here the road left the suburb and went north. How do we know what it looked like? An artist called Peter Isselburg made a big picture of Coburg 400 years ago. The Kreuztor is in it. The tower was pulled down a little over 200 years ago. Today nobody knows for sure exactly where the gate stood. That is why it is only roughly in the right place on the map.",
       "q": "How do we know what the Kreuztor looked like?",
       "a": [
        "From an old picture of the town",
@@ -6611,7 +6611,7 @@
      "ok": 1,
      "d": 220,
      "de": {
-      "text": "Jetzt sind wir an der alten Hauptpost. Über 90 Jahre lang haben die Coburger hier Briefe und Pakete abgegeben. Schau dir den schmalen Turm an: Er hat gleich zwei Uhren! Als das Haus gebaut wurde, war es ganz modern, mit langen Bändern aus Fenstern. Der Mehrheit im Stadtrat gefiel das gar nicht. Sie wollten ein Haus, das aussieht wie die alten Häuser. Gebaut wurde es trotzdem. Innen hat es ein Gerippe aus Stahl, als erstes Haus in Coburg. Vor gut einem Jahr ist die Post ausgezogen. Jetzt wartet das Haus auf sein zweites Leben.",
+      "text": "Jetzt sind wir an der alten Hauptpost. Über 90 Jahre lang haben die Coburger hier Briefe und Pakete abgegeben. Schau dir den schmalen Turm an: Er hat gleich zwei Uhren! Als das Haus gebaut wurde, war es ganz modern, mit langen Bändern aus Fenstern. Der Mehrheit im Stadtrat gefiel das gar nicht. Sie wollten ein Haus, das aussieht wie die alten Häuser. Gebaut wurde es trotzdem. Innen hat es ein Gerippe aus Stahl, als erstes Haus in Coburg. 2025 ist die Post ausgezogen. Jetzt wartet das Haus auf sein zweites Leben.",
       "q": "Was hat der schmale Turm der Post?",
       "a": [
        "Einen Briefkasten ganz oben",
@@ -6622,7 +6622,7 @@
       "badge": "Posthorn"
      },
      "en": {
-      "text": "Now we are at the old main post office. For more than 90 years, people in Coburg handed in letters and parcels here. Look at the narrow tower: it has two clocks! When the building was built, it was very modern, with long bands of windows. Most of the town council did not like that at all. They wanted a house that looked like the old houses. It was built anyway. Inside it has a skeleton of steel, the first building in Coburg with one. A little over a year ago the post office moved out. Now the house is waiting for its second life.",
+      "text": "Now we are at the old main post office. For more than 90 years, people in Coburg handed in letters and parcels here. Look at the narrow tower: it has two clocks! When the building was built, it was very modern, with long bands of windows. Most of the town council did not like that at all. They wanted a house that looked like the old houses. It was built anyway. Inside it has a skeleton of steel, the first building in Coburg with one. In 2025 the post office moved out. Now the house is waiting for its second life.",
       "q": "What does the narrow tower of the post office have?",
       "a": [
        "A post box right at the top",
@@ -6743,7 +6743,7 @@
       "3": {
        "ok": 3,
        "de": {
-        "pro": "Seit 1782 stand hier an der Itz ein Floßwirtshaus mit eigenem Brauhaus. 1849 kaufte es Heinrich Scheidmantel, ab 1880 machte sein Sohn Stephan daraus eine große Brauerei.",
+        "pro": "Seit 1782 stand hier an der Itz ein Floßwirtshaus, 1834 bekam es ein eigenes Brauhaus. 1849 kaufte es Heinrich Scheidmantel, ab 1880 machte sein Sohn Stephan daraus eine große Brauerei.",
         "q": "Warum stand das Gasthaus für die Flößer wohl direkt am Fluss?",
         "a": [
          "Am Fluss war das Land am billigsten",
@@ -6754,7 +6754,7 @@
         "hint": "Wie waren Flößer unterwegs?"
        },
        "en": {
-        "pro": "From 1782 a raftsmen's inn with its own brewhouse stood here by the Itz. Heinrich Scheidmantel bought it in 1849, and from 1880 his son Stephan turned it into a big brewery.",
+        "pro": "From 1782 a raftsmen's inn stood here by the Itz, and in 1834 it got its own brewhouse. Heinrich Scheidmantel bought it in 1849, and from 1880 his son Stephan turned it into a big brewery.",
         "q": "Why do you think the inn for the raftsmen stood right by the river?",
         "a": [
          "Land by the river was the cheapest",

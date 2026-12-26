@@ -87,7 +87,7 @@ export const ERA_TEXT = {
   1900: {
     de: {
       title: 'Coburg um 1900',
-      lead: 'Die Befestigung ist verschwunden: Zwischen 1791 und 1859 fielen die meisten Tore, an Stelle der Gräben liegen Grünanlagen und der Schlossplatz. Die Ehrenburg hat ihre neugotische Fassade, es gibt das Hoftheater und seit 1858 die Eisenbahn. Gut 20.000 Menschen leben in der Stadt, die eng mit dem britischen Königshaus verwandt ist.',
+      lead: 'Die Befestigung ist verschwunden: Zwischen 1791 und 1858 fielen die meisten Tore, an Stelle der Gräben liegen Grünanlagen und der Schlossplatz. Die Ehrenburg hat ihre neugotische Fassade, es gibt das Hoftheater und seit 1858 die Eisenbahn. Gut 20.000 Menschen leben in der Stadt, die eng mit dem britischen Königshaus verwandt ist.',
       items: ['Erhalten sind nur Spitaltor, Judentor und das äußere Ketschentor',
         'Neu: Schlossplatz mit Arkaden, Landestheater, Reithalle, Palais Edinburgh, Bahnhof',
         'Die Stadt wächst nach Westen zum Bahnhof und entlang der Ausfallstraßen',
@@ -96,7 +96,7 @@ export const ERA_TEXT = {
     },
     en: {
       title: 'Coburg around 1900',
-      lead: 'The fortifications have gone: most gates fell between 1791 and 1859, and parks and the Schlossplatz have replaced the moats. The Ehrenburg has its neo-Gothic front, there is the court theatre and, since 1858, the railway. Some 20,000 people live in the town, which is closely related to the British royal family.',
+      lead: 'The fortifications have gone: most gates fell between 1791 and 1858, and parks and the Schlossplatz have replaced the moats. The Ehrenburg has its neo-Gothic front, there is the court theatre and, since 1858, the railway. Some 20,000 people live in the town, which is closely related to the British royal family.',
       items: ['Only the Spitaltor, the Judentor and the outer Ketschentor survive',
         'New: Schlossplatz with the Arkaden, Landestheater, Reithalle, Palais Edinburgh, station',
         'The town grows west towards the station and along the main roads',
