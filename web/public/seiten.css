@@ -85,6 +85,7 @@ footer a { color: var(--ink); }
 .schule .groups th, .schule .groups td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: middle; }
 .schule .groups td.qr svg { width: 88px; height: 88px; display: block; }
 .schule .err { color: var(--red); font-weight: bold; }
+.schule textarea, .schule #certLine { width: 100%; box-sizing: border-box; font: inherit; padding: 6px 8px; border: 2px solid var(--ink); background: #fff; }
 .printonly { display: none; }
 @media print {
   html, body.schule { background: #fff; padding: 0; }
@@ -102,4 +103,35 @@ footer a { color: var(--ink); }
   .pteam { font-size: 30px; font-weight: bold; margin: 0 0 6px; }
   .pqr { width: 70mm; flex: none; }
   .pqr svg { width: 70mm; height: 70mm; display: block; }
+  /* Laufzettel and solution sheet (src/laufzettel.js) */
+  .lz { break-after: page; font-size: 13.5px; line-height: 1.4; }
+  .lz:last-child { break-after: auto; }
+  .lzhead { border-bottom: 2px solid #2b2622; margin-bottom: 4mm; }
+  .lzhead p { margin: 0 0 2mm; }
+  .lzteam { font-size: 22px; font-weight: bold; }
+  .lzwordsol { font-size: 18px; }
+  .lzwordsol b { letter-spacing: .2em; }
+  .lz, .lzstop { box-sizing: border-box; }
+  .lzstop { break-inside: avoid; border: 1px solid #bbb; padding: 3mm 4mm; margin-bottom: 3mm; }
+  .lzstop h3 { margin: 0 0 1.5mm; font-size: 15px; color: #a94a35; }
+  .lzread, .lzpro { margin: 0 0 1.5mm; }
+  .lzlabel { font-style: italic; color: #6b6258; }
+  .lzq { margin: 2mm 0 1.5mm; font-weight: bold; }
+  .lzans { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5mm; }
+  .lzans.pics { grid-template-columns: repeat(3, 1fr); column-gap: 6mm; }
+  .lzans li { display: flex; align-items: center; gap: 2.5mm; }
+  .lzans .box { width: 5mm; height: 5mm; border: 1.5px solid #2b2622; flex: none; }
+  .lzans .box.num { width: 8mm; height: 7mm; }
+  .lzans .pic { font-size: 22px; }
+  .lzans .txt { flex: 1; }
+  .lzans .let { font: bold 15px ui-monospace, Menlo, Consolas, monospace; border: 1px solid #999; padding: 0 2mm; }
+  .lzans.sol .mark { width: 5mm; font-weight: bold; color: #4f7a43; }
+  .lzans.sol li.right .txt { font-weight: bold; }
+  .lzword { break-inside: avoid; margin-top: 5mm; }
+  .lzword .cells { display: flex; flex-wrap: wrap; gap: 2mm; margin: 2mm 0; }
+  .lzword .cell { width: 11mm; height: 13mm; border: 2px solid #2b2622; position: relative; }
+  .lzword .cell small { position: absolute; top: .5mm; left: 1mm; font-size: 9px; color: #6b6258; }
+  /* certificates for the class: one per landscape page */
+  .pcert { display: block; width: 297mm; height: 209mm; object-fit: contain; break-after: page; }
+  .pcert:last-child { break-after: auto; }
 }

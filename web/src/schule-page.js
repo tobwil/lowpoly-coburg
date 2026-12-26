@@ -4,6 +4,7 @@
 import qrcode from 'qrcode-generator';
 import { TEAMS, cleanTeam } from './school-teams.js';
 import { track } from './analytics.js';
+import { laufzettel, loesungsblatt, classCert } from './laufzettel.js';
 
 const DATA = '/data/';
 const K_PLAN = 'coburg-schule-plan';
@@ -155,8 +156,7 @@ function renderOut() {
     el('table', { class: 'groups' }, el('thead', {}, el('tr', {}, el('th', { text: 'Gruppe' }), el('th', { text: 'Beginnt bei' }), el('th', { text: 'QR-Code' }), el('th', {}))), el('tbody', {}, rows)),
     el('p', { class: 'actions' },
       el('button', { type: 'button', class: 'btn primary', text: '🖨 Gruppenblätter und Übersicht drucken', onclick: () => {
-        track('Schulseite gedruckt', { tour: tour.id, stufe: String(plan.level), gruppen: String(plan.groups) });
-        renderPrint(); window.print();
+        printOut('gruppen');
       } }),
       el('a', { class: 'btn light', href: `/#tour-${tour.id}`, target: '_blank', rel: 'noopener', text: 'Tour vorher ansehen' })),
     el('h3', { text: 'Toiletten an der Strecke' }),
@@ -197,6 +197,39 @@ function renderPrint() {
   $('#print').replaceChildren(over, ...sheets);
 }
 
+// ---------------------------------------------------------------- printing: group sheets, Laufzettel, solution sheet, certificates
+// what is printed goes into #print (the only thing shown when printing); certificates are printed in landscape
+function pageSize(landscape) {
+  let st = document.getElementById('pageSize');
+  if (!st) { st = el('style', { id: 'pageSize' }); document.head.append(st); }
+  st.textContent = landscape ? '@media print { @page { size: A4 landscape; margin: 0; } }' : '@media print { @page { size: A4; margin: 12mm; } }';
+}
+async function printOut(kind) {
+  const tour = tourOf();
+  if (!tour) return;
+  const box = $('#print');
+  if (kind === 'gruppen') renderPrint();
+  else if (kind === 'laufzettel') box.replaceChildren(...Array.from({ length: plan.groups }, (_, g) => laufzettel(tour, plan.level, teamName(g))));
+  else if (kind === 'loesung') box.replaceChildren(loesungsblatt(tour, plan.level));
+  else if (kind === 'urkunden') {
+    const names = $('#certNames').value.split('\n').map((x) => cleanName(x)).filter(Boolean);
+    if (!names.length) { $('#certMsg').textContent = 'Bitte zuerst Namen eintragen.'; $('#certNames').focus(); return; }
+    $('#certMsg').textContent = `${names.length} ${names.length === 1 ? 'Urkunde wird' : 'Urkunden werden'} vorbereitet …`;
+    const line = cleanName($('#certLine').value, 60);
+    const imgs = names.map((n) => el('img', { class: 'pcert', alt: `Urkunde für ${n}`, src: classCert(tour, plan.level, n, line).toDataURL('image/jpeg', 0.9) }));
+    box.replaceChildren(...imgs);
+    await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
+    $('#certMsg').textContent = '';
+  }
+  pageSize(kind === 'urkunden');
+  // only what was chosen and how many, never names
+  track('Schulseite gedruckt', { art: kind, tour: tour.id, stufe: String(plan.level), gruppen: String(plan.groups) });
+  window.print();
+}
+// after printing: the group sheets are what Ctrl+P prints again, and the names of the certificates are gone from the page
+window.addEventListener('afterprint', () => { pageSize(false); renderPrint(); });
+const cleanName = (s, n = 40) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+
 function update() { renderStagger(); renderOut(); }
 
 async function init() {
@@ -213,6 +246,13 @@ async function init() {
   }
   $('#groups').addEventListener('change', (e) => { plan.groups = +e.target.value; save(); renderGroups(); renderOut(); });
   $('#stagger').addEventListener('change', (e) => { plan.stagger = e.target.checked; save(); renderOut(); });
+  $('#printLz').addEventListener('click', () => printOut('laufzettel'));
+  $('#printLsg').addEventListener('click', () => printOut('loesung'));
+  $('#printCerts').addEventListener('click', () => printOut('urkunden'));
+  $('#certTeams').addEventListener('click', () => {
+    $('#certNames').value = Array.from({ length: plan.groups }, (_, g) => 'Team ' + teamName(g)).join('\n');
+    $('#certNames').focus();
+  });
   renderTours();
   renderGroups();
   update();
