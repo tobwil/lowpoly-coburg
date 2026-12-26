@@ -70,13 +70,9 @@ const teamName = (g) => cleanTeam(plan.teams[g]) || TEAMS[g % TEAMS.length];
 function startOf(tour, g) { return plan.stagger && isRound(tour) ? Math.floor((g * tour.stops.length) / plan.groups) % tour.stops.length : 0; }
 
 function link(tour, g) {
-  const u = new URL('/', location.origin);
-  u.searchParams.set('klasse', tour.id);
-  u.searchParams.set('stufe', String(plan.level));
-  u.searchParams.set('team', teamName(g));
-  u.searchParams.set('start', String(startOf(tour, g) + 1));
-  u.searchParams.set('code', plan.code);
-  return u.toString();
+  // after the #, so that team name and code are not sent to the web server (src/school.js)
+  const q = new URLSearchParams({ klasse: tour.id, stufe: String(plan.level), team: teamName(g), start: String(startOf(tour, g) + 1), code: plan.code });
+  return `${location.origin}/#${q}`;
 }
 function qrSvg(text) {
   const qr = qrcode(0, 'M');
@@ -124,6 +120,8 @@ function renderStagger() {
   $('#stagger').disabled = !round;
   $('#staggerHint').textContent = round
     ? 'Die Tour ist ein Rundweg. Jede Gruppe läuft einmal herum und hört an der Station vor ihrem Start auf. So stehen nicht alle Gruppen gleichzeitig an derselben Station.'
+      + (plan.groups > tour.stops.length ? ` Bei mehr als ${tour.stops.length} Gruppen beginnen manche zusammen.` : '')
+    : far(tour) ? 'Diese Tour spielen Sie am besten im Klassenzimmer, alle Gruppen beginnen an der ersten Station.'
     : 'Diese Tour ist kein Rundweg, alle Gruppen beginnen an der ersten Station. Lassen Sie die Gruppen am besten im Abstand von 5 Minuten starten.';
 }
 
@@ -153,12 +151,12 @@ function renderOut() {
       el('p', {}, 'Lehrer-Code zum Beenden: ', el('b', { class: 'code', text: plan.code }), ' ',
         el('button', { type: 'button', class: 'link small', text: 'neuen Code würfeln', onclick: () => { plan.code = newCode(); save(); renderOut(); } })),
       el('p', { class: 'muted small', text: 'Der Code steht nur auf Ihrer Übersicht, nicht auf den Gruppenblättern. Ein neuer Code beginnt auf jedem Gerät eine neue Klassentour.' })),
-    el('table', { class: 'groups' }, el('thead', {}, el('tr', {}, el('th', { text: 'Gruppe' }), el('th', { text: 'Beginnt bei' }), el('th', { text: 'QR-Code' }), el('th', {}))), el('tbody', {}, rows)),
+    el('table', { class: 'groups' }, el('thead', {}, el('tr', {}, el('th', { text: 'Gruppe' }), el('th', { text: 'Beginnt bei' }), el('th', { text: 'QR-Code' }), el('th', { text: 'Link' }))), el('tbody', {}, rows)),
     el('p', { class: 'actions' },
       el('button', { type: 'button', class: 'btn primary', text: '🖨 Gruppenblätter und Übersicht drucken', onclick: () => {
         printOut('gruppen');
       } }),
-      el('a', { class: 'btn light', href: `/#tour-${tour.id}`, target: '_blank', rel: 'noopener', text: 'Tour vorher ansehen' })),
+      el('a', { class: 'btn light', href: `/?stufe=${plan.level}#tour-${tour.id}`, target: '_blank', rel: 'noopener', text: 'Tour vorher ansehen' })),
     el('h3', { text: 'Toiletten an der Strecke' }),
     wcs.length ? el('ul', {}, wcs.map((w) => el('li', { text: `bei Station ${w.i + 1} (${tour.stops[w.i].lm}): ${w.p.n}${w.p.hrs && w.p.hrs.de ? ', ' + w.p.hrs.de.join(', ') : ''}` })))
       : el('p', { class: 'muted', text: 'Keine öffentliche Toilette in der Nähe der Stationen bekannt.' }));
@@ -189,11 +187,12 @@ function renderPrint() {
         el('p', {}, 'Ihr beginnt bei ', el('b', { text: `Station ${s + 1}: ${tour.stops[s].lm}` })),
         el('ol', { class: 'small' },
           el('li', { text: 'Den QR-Code mit der Kamera des Handys scannen.' }),
-          el('li', { text: far(tour) ? 'Ton an. Die Karte fliegt von Station zu Station.' : 'Ton an und den Standort erlauben.' }),
+          el('li', { text: far(tour) ? 'Ton an. Die Karte fliegt von Station zu Station.' : 'Ton an. Unten auf „Standort“ tippen und den Standort erlauben.' }),
           el('li', { text: 'Hannes erzählt, ihr löst das Rätsel. Dann geht es zur nächsten Station.' }),
           el('li', { text: 'Am Ende zeigt ihr eurer Lehrkraft die Ergebniskarte.' }))),
       el('div', { class: 'pqr', html: qrSvg(link(tour, g)) }));
   });
+  pageSize(false);
   $('#print').replaceChildren(over, ...sheets);
 }
 
@@ -231,9 +230,7 @@ async function printOut(kind) {
   track('Schulseite gedruckt', { art: kind, tour: tour.id, stufe: String(plan.level), gruppen: String(plan.groups) });
   window.print();
 }
-// after printing: the group sheets are what Ctrl+P prints again, and the names of the certificates are gone from the page
-window.addEventListener('afterprint', () => { pageSize(false); renderPrint(); });
-const cleanName = (s, n = 40) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+const cleanName = (s, n = 70) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 function update() { renderStagger(); renderOut(); }
 
@@ -249,7 +246,7 @@ async function init() {
     r.checked = +r.value === plan.level;
     r.addEventListener('change', () => { plan.level = +r.value; save(); renderOut(); });
   }
-  $('#groups').addEventListener('change', (e) => { plan.groups = +e.target.value; save(); renderGroups(); renderOut(); });
+  $('#groups').addEventListener('change', (e) => { plan.groups = +e.target.value; save(); renderGroups(); update(); });
   $('#stagger').addEventListener('change', (e) => { plan.stagger = e.target.checked; save(); renderOut(); });
   $('#printLz').addEventListener('click', () => printOut('laufzettel'));
   $('#printLsg').addEventListener('click', () => printOut('loesung'));

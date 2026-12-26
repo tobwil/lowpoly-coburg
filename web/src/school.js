@@ -1,6 +1,7 @@
 // Schulmodus: a class walks one kids tour in groups, each group with a device of its own. The teacher page
 // (/schule/, src/schule-page.js) makes one link per group:
-//   ?klasse=<tour>&stufe=<1|2|3>&team=<name>&start=<stop number, from 1>&code=<4 digits>
+//   /#klasse=<tour>&stufe=<1|2|3>&team=<name>&start=<stop number, from 1>&code=<4 digits>
+// After the #, not the ?: that part of an address is never sent to the web server, so team name and code stay here.
 // The link fixes tour and riddle level on the device. The teacher ends the class run with the code; it also ends
 // by itself after MAX_H hours, so a parent's phone lent to a group goes back to normal on its own.
 // Badges, marks, the closing riddle and the name on the certificate of a class run are kept apart from the child's
@@ -13,7 +14,8 @@ export { TEAMS, cleanTeam } from './school-teams.js';
 
 const K = 'coburg-school', NS = 'school:';
 const MAX_H = 12;
-export const CODE_RE = /^\d{4}$/;
+const CLASS_LINK = /^#klasse=/;
+const CODE_RE = /^\d{4}$/;
 
 function get(key) { try { return localStorage.getItem(key); } catch { return null; } }
 function set(key, v) { try { if (v === null) localStorage.removeItem(key); else localStorage.setItem(key, v); } catch { /* storage unavailable */ } }
@@ -29,21 +31,18 @@ function write() { set(K, state ? JSON.stringify(state) : null); }
 /** drop everything of the class run (badges, marks, certificate name) */
 function wipe() {
   try {
-    for (let k = localStorage.length - 1; k >= 0; k--) {
-      const key = localStorage.key(k);
-      if (key && key.startsWith(NS)) localStorage.removeItem(key);
-    }
+    // take the list first: removing an entry may reorder localStorage.key(n), and one would be skipped
+    for (const key of Object.keys(localStorage)) if (key.startsWith(NS)) localStorage.removeItem(key);
   } catch { /* storage unavailable */ }
 }
 
 let state = read();
-let started = false; // this page load opened a new class run (counted once, see main.js)
 if (state && Date.now() - state.t0 > MAX_H * 3600e3) { state = null; write(); wipe(); }
 
-// a group's link: start (or carry on with) the class run, then take the parameters out of the address. The code is
+// a group's link: start (or carry on with) the class run, then take it out of the address. The code is
 // meant for the teacher only, and a reload or a shared link must not show it.
 try {
-  const q = new URLSearchParams(location.search);
+  const q = new URLSearchParams(CLASS_LINK.test(location.hash) ? location.hash.slice(1) : '');
   const tour = q.get('klasse'), lv = +q.get('stufe');
   if (tour && /^[a-z0-9-]{1,40}$/.test(tour) && [1, 2, 3].includes(lv)) {
     const code = CODE_RE.test(q.get('code') || '') ? q.get('code') : '';
@@ -55,21 +54,20 @@ try {
       state = { key, tour, level: lv, team, start, code, t0: Date.now(), done: 0 };
       write();
       if (team) set(NS + 'coburg-kidname', team);
-      started = true;
+      sessionStorage.removeItem('coburg-view'); // a view saved in this tab (main.js) must not win over the group's first stop
       track('Schulmodus', { tour, stufe: String(lv), start: String(start + 1) }); // never the team name or the code
     }
-    const u = new URL(location.href);
-    for (const p of ['klasse', 'stufe', 'level', 'team', 'start', 'code']) u.searchParams.delete(p);
-    history.replaceState(null, '', u.pathname + u.search + (u.hash || '#tour-' + tour));
+    history.replaceState(null, '', location.pathname + location.search + '#tour-' + tour);
   } else if (state && !location.hash) {
     // back on the device later: straight to the class tour, not the start page
     history.replaceState(null, '', location.pathname + location.search + '#tour-' + state.tour);
   }
+  // the link opened in a tab where the map already runs changes only the hash: load the page afresh with it
+  window.addEventListener('hashchange', () => { if (CLASS_LINK.test(location.hash)) location.reload(); });
 } catch { /* no location or history (tests) */ }
 
 /** the class run, or null: { tour, level, team, start (stop index), code, t0, done } */
 export function school() { return state; }
-export function schoolStarted() { return started; }
 /** the storage key for kids.js: in a class run its own, so a child's own badges stay as they were */
 export function schoolKey(key) { return state ? NS + key : key; }
 export function isSchoolTour(tour) { return !!(state && tour && tour.id === state.tour); }

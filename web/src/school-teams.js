@@ -4,5 +4,5 @@
 /** names to tap for a group that came without one; the teacher page fills them in as suggestions */
 export const TEAMS = ['Türmer', 'Drache', 'Falke', 'Löwe', 'Ritter', 'Eule', 'Fuchs', 'Biber', 'Adler', 'Igel', 'Luchs', 'Bär'];
 
-/** a team name as typed by the teacher: one line, no markup characters, at most 24 characters */
-export function cleanTeam(s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+/** a team name as typed: one line, no markup characters, at most 24 characters, without a "Team" in front (it is added) */
+export function cleanTeam(s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().replace(/^team\s+/i, '').slice(0, 24).trim(); }

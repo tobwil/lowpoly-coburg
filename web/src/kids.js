@@ -479,6 +479,7 @@ export function badgeBookView(app, tour) {
             h('button', { class: 'btn' + (canShareFiles() ? '' : ' primary'), on: { click: () => downloadCert(tour, name.value) } }, ico('⬇'), ' ' + t('certDownload')),
             h('button', { class: 'btn', on: { click: () => printCert(tour, name.value) } }, ico('🖨'), ' ' + t('certPrint')))));
       }
+      if (school()) return; // a class run: one tour only, and no reset that would wipe the wrong answers from the result
       body.append(h('div', { class: 'sec' }, h('button', { class: 'btn', on: { click: () => app.sheet.show(passView(app)) } }, ico('🎒'), ' ' + t('passBtn', { n: passBadges(app), m: passTotal(app) }))));
       if (badgeCount(tour) > 0) {
         body.append(h('div', { class: 'sec' }, h('button', { class: 'link small muted', on: { click: () => {

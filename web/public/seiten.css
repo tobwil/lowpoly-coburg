@@ -84,6 +84,7 @@ footer a { color: var(--ink); }
 .schule table.groups { width: 100%; border-collapse: collapse; margin: 12px 0; }
 .schule .groups th, .schule .groups td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: middle; }
 .schule .groups td.qr svg { width: 88px; height: 88px; display: block; }
+@media (max-width: 520px) { .schule .groups th, .schule .groups td { padding: 6px 4px; font-size: 14px; } .schule .groups td.qr svg { width: 72px; height: 72px; } .schule .groups .btn.small { padding: 5px 6px; font-size: 12px; } }
 .schule .err { color: var(--red); font-weight: bold; }
 .schule textarea, .schule #certLine { width: 100%; box-sizing: border-box; font: inherit; padding: 6px 8px; border: 2px solid var(--ink); background: #fff; }
 .printonly { display: none; }
